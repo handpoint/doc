@@ -16,18 +16,13 @@ const PATH_LABELS = {
 /**
  * Collapsible flavor section.
  *
- * The h3 heading with anchor lives ABOVE this component in the generated MDX.
- * The summary row shows: a short description + path chips.
- *
- * When a path is selected that isn't in `paths`, renders a compact
- * "Not supported for [path]" notice so the heading isn't orphaned.
- *
  * Props:
- *   description — one-liner shown in the summary, e.g. "On-device · card-present"
- *   paths       — array of supported path keys, e.g. ["cloud-api","android-pax"]
- *   children    — MDX content
+ *   description   — one-liner shown in the summary, e.g. "On-device · card-present"
+ *   paths         — array of supported path keys, e.g. ["cloud-api","android-pax"]
+ *   disabledPaths — array of known-unsupported path keys; shown as greyed-out chips
+ *   children      — MDX content
  */
-export default function FlavorSection({description, paths, children}) {
+export default function FlavorSection({description, paths, disabledPaths, children}) {
   const [selectedPath, setSelectedPath] = useState(() => {
     if (typeof window !== 'undefined') return localStorage.getItem(STORAGE_KEY) || '';
     return '';
@@ -39,11 +34,15 @@ export default function FlavorSection({description, paths, children}) {
     return () => window.removeEventListener('handpoint:pathChanged', handler);
   }, []);
 
-  // Back-office operations use the REST API and are accessible from any integration path.
+  // Back-office operations are accessible from any integration path — but an explicit
+  // disabledPaths entry overrides that so HiLite-path users still see "not supported".
   const isBackofficeSection = paths && paths.includes('backoffice');
+  const isDisabled = disabledPaths && disabledPaths.includes(selectedPath);
   // Only apply the "not supported" notice for recognized integration paths.
   // Unknown values (e.g. "pax-app" from the release-notes tab) are silently ignored.
-  if (selectedPath && PATH_LABELS[selectedPath] && paths && !paths.includes(selectedPath) && !isBackofficeSection) {
+  const isUnsupported = selectedPath && PATH_LABELS[selectedPath] &&
+    (isDisabled || (!isBackofficeSection && paths && !paths.includes(selectedPath)));
+  if (isUnsupported) {
     return (
       <div className="flavor-section flavor-section--not-supported">
         {description && <span className="flavor-section__description">{description}</span>}
@@ -62,11 +61,24 @@ export default function FlavorSection({description, paths, children}) {
       ))
     : null;
 
+  const disabledChips = disabledPaths
+    ? disabledPaths.map(p => (
+        <span key={p} className="flavor-section__chip flavor-section__chip--disabled">
+          {PATH_LABELS[p] || p}
+        </span>
+      ))
+    : null;
+
   return (
     <details className="flavor-section">
       <summary className="flavor-section__summary">
         {description && <span className="flavor-section__description">{description}</span>}
-        {pathChips && <span className="flavor-section__chips">{pathChips}</span>}
+        {(pathChips || disabledChips) && (
+          <span className="flavor-section__chips">
+            {pathChips}
+            {disabledChips}
+          </span>
+        )}
       </summary>
       <div className="flavor-section__body">{children}</div>
     </details>

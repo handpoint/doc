@@ -632,7 +632,7 @@ Amount in **major currency units** — `"10.00"` = $10.00. Synchronous — resul
 </FlavorSection>
 
 
-### Sale with Tokenization {#sale-and-tokenize}
+### Sale and Tokenize {#sale-and-tokenize}
 
 <FlavorSection description="On-device · stores card token for future charges" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova","javascript-sdk","windows-sdk"]}>
 
@@ -2201,7 +2201,7 @@ Same test scenarios as on-device Reversal — see [Reversal — Testing](#revers
 
 ### Pre-Auth Create {#pre-auth-create}
 
-<FlavorSection description="On-device · chip, contactless, or magstripe" paths={["cloud-api","android-pax","cordova","javascript-sdk","windows-sdk"]}>
+<FlavorSection description="On-device · chip, contactless, or magstripe" paths={["cloud-api","android-pax","cordova","javascript-sdk","windows-sdk"]} disabledPaths={["android-hilite","ios-hilite"]}>
 
 #### What this does
 Places a hold on funds without capturing them, allowing the final amount to be adjusted before settlement.
@@ -2657,7 +2657,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 
 ### Pre-Auth Capture {#pre-auth-capture}
 
-<FlavorSection description="No card required — settle the held amount" paths={["android-pax","cordova","javascript-sdk","windows-sdk","backoffice"]}>
+<FlavorSection description="No card required — settle the held amount" paths={["android-pax","cordova","javascript-sdk","windows-sdk","backoffice"]} disabledPaths={["android-hilite","ios-hilite"]}>
 
 Captures the funds from a previously created pre-authorization (completion).
 
@@ -2885,7 +2885,7 @@ Not supported on iOS HiLite.
 
 ### Pre-Auth Reversal {#pre-auth-void}
 
-<FlavorSection description="Release the hold without charging" paths={["cloud-api","android-pax","cordova","javascript-sdk","windows-sdk"]}>
+<FlavorSection description="Release the hold without charging" paths={["cloud-api","android-pax","cordova","javascript-sdk","windows-sdk"]} disabledPaths={["android-hilite","ios-hilite"]}>
 
 Releases a pre-authorization hold without capturing funds.
 
@@ -3085,9 +3085,9 @@ Not supported on iOS HiLite.
 
 
 
-## Pre-Auth Capture Reversal {#pre-auth-capture-reversal}
+### Pre-Auth Capture Reversal {#pre-auth-capture-reversal}
 
-<FlavorSection description="Void a captured pre-authorization — releases the charge" paths={["cloud-api","android-pax","backoffice"]}>
+<FlavorSection description="Void a captured pre-authorization — releases the charge" paths={["cloud-api","android-pax","backoffice"]} disabledPaths={["android-hilite","ios-hilite"]}>
 
 #### Pre-Authorization Capture Reversal
 
@@ -3423,6 +3423,82 @@ Test tokens are returned on the TEST/DEMO merchant or staging device. Use the To
 
 </FlavorSection>
 
+### Get Token {#get-token}
+
+<FlavorSection description="Retrieve a card token from a previously completed transaction — no card re-swipe needed" paths={["cloud-api","android-pax","javascript-sdk","windows-sdk"]}>
+
+#### What this does
+Retrieves a card token from a previously completed card-present transaction. The token is issued by TokenEx and is intended for card-matching, loyalty, and future-charge flows managed through the TokenEx platform. This decouples token acquisition from the original sale so a tokenization failure never affects the transaction result.
+
+#### When to use it
+Use when you want to store a stable card identifier for a returning customer without requiring the card to be present again. Retrieve the token after the sale has completed successfully.
+
+:::note
+The token returned here is a TokenEx token — it cannot be used directly in Handpoint MOTO charges. Pass it to your TokenEx integration for vault-based card-not-present workflows.
+:::
+
+#### Code
+
+<Tabs groupId="integration-path">
+<TabItem value="cloud-api" label="Cloud API">
+
+```http
+GET https://cloud.handpoint.com/transactions/{transactionId}/token
+ApiKeyCloud: YOUR_MERCHANT_API_KEY
+```
+
+Returns the `cardToken` issued during the original card-present transaction. Synchronous. No terminal required.
+
+</TabItem>
+<TabItem value="android-pax" label="Android (PAX)">
+
+```kotlin
+// Retrieve a token from a previous transaction — requires PAX device connected.
+// Available from SDK 7.1013.1+.
+hapi.deferredTokenization("01236fc0-8192-11eb-9aca-ad4b0e95f241")
+
+override fun endOfTransaction(result: TransactionResult, device: Device) {
+    val token = result.cardToken  // store securely; never log
+}
+```
+
+</TabItem>
+<TabItem value="javascript-sdk" label="JavaScript SDK">
+
+```javascript
+const response = await fetch(
+  `https://cloud.handpoint.com/transactions/${transactionId}/token`,
+  { headers: { ApiKeyCloud: 'YOUR_MERCHANT_API_KEY' } }
+);
+const { cardToken } = await response.json();
+```
+
+</TabItem>
+<TabItem value="windows-sdk" label="Windows (.NET)">
+
+```csharp
+// Use the Cloud API endpoint — no dedicated Windows SDK method.
+// GET https://cloud.handpoint.com/transactions/{transactionId}/token
+// ApiKeyCloud: YOUR_MERCHANT_API_KEY
+```
+
+</TabItem>
+</Tabs>
+
+#### Parameters
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `transactionId` | string | Yes | `transactionID` from the original card-present transaction result |
+
+#### Response
+
+| Field | Description |
+|---|---|
+| `cardToken` | TokenEx token string. Store securely — do not log or expose it |
+| `tokenProvider` | `"tokenex"` |
+
+</FlavorSection>
 
 
 ## Money Remittance {#money-remittance}

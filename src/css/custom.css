@@ -147,6 +147,11 @@
   color: var(--ifm-color-emphasis-800);
 }
 
+.flavor-section__chip--disabled {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
 /* ── Navbar ──────────────────────────────────── */
 
 .navbar {
