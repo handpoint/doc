@@ -52,19 +52,21 @@ SAF is delivered via the ANDROID_PAYMENT IPC channel, which is exclusive to PAX 
 | Network required | Yes | **No** — works offline |
 | Callback | `endOfTransaction` → `AUTHORISED` | `endOfTransaction` → **`AUTHORISED_DEFERRED`** |
 | Settlement | Immediate (online auth) | Deferred — triggered by `forwardStoredTransactions()` |
-| API object | `Hapi` (from `HapiFactory`) | `StoreAndForwardPaymentsApiImpl` (singleton) |
+| Factory method | `HapiFactory.getAsyncInterface(...)` | `HapiFactory.getStoreAndForwardPaymentsApi(...)` |
+| API object | `Hapi` | `StoreAndForwardPaymentsApi` |
 
 ## Setup
 
-Initialize the standard `Hapi` object first (this establishes credentials and device config), then start the SAF subsystem and register event delegates on both.
+SAF mode uses its own dedicated factory method — **do not** use `HapiFactory.getAsyncInterface`. No `Hapi` object or `Device` object is required; the factory self-provisions the PAX IPC device from the system.
 
 ```kotlin
 import com.handpoint.api.HapiFactory
-import com.handpoint.api.StoreAndForwardPaymentsApiImpl
-import com.handpoint.api.shared.ConnectionMethod
+import com.handpoint.api.HandpointCredentials
+import com.handpoint.api.Settings
+import com.handpoint.api.shared.ConnectionStatus
 import com.handpoint.api.shared.Device
 import com.handpoint.api.shared.Events
-import com.handpoint.api.shared.settings.Settings
+import com.handpoint.api.shared.storeandforward.StoreAndForwardPaymentsApi
 
 class MyActivity : AppCompatActivity(),
     Events.SmartposRequired,
@@ -74,59 +76,99 @@ class MyActivity : AppCompatActivity(),
     Events.GetSafTransactionStatusEvent,
     Events.Log {
 
-    private var hapi: Hapi? = null
-    private var safApi: StoreAndForwardPaymentsApiImpl? = null
+    private var safApi: StoreAndForwardPaymentsApi? = null
 
-    fun initSdk(context: Context, sharedSecret: String) {
-        val device = Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT)
+    fun initSdk(sharedSecret: String) {
+        val credentials = HandpointCredentials(sharedSecret)
         val settings = Settings().apply { automaticReconnection = true }
 
-        // Step 1 — create the standard Hapi object (sets credentials + device)
-        hapi = HapiFactory.getAsyncInterface(this, context, sharedSecret, settings, device)
-        hapi?.registerEventsDelegate(this)
+        // Step 1 — get the SAF-specific API object.
+        safApi = HapiFactory.getStoreAndForwardPaymentsApi(this, credentials, settings)
 
-        // Step 2 — start the SAF subsystem (singleton, initialised by HapiFactory above)
-        safApi = StoreAndForwardPaymentsApiImpl
+        // Step 2 — register the delegate explicitly.
+        // SDK 7.1014.0+: the factory does NOT register the delegate automatically.
+        // Without this call, connectionStatusChanged and currentTransactionStatus
+        // are never fired, and the app never becomes ready.
         safApi?.registerEventsDelegate(this)
 
-        // Step 3 — connect with a 5-second delay (PAX kernel lib race workaround)
-        Handler(Looper.getMainLooper()).postDelayed({ hapi?.connect() }, 5_000)
+        // Step 3 — start the PAX IPC connection.
+        // This also triggers cloud initialisation (Pusher) concurrently.
+        // Do not wait for a connection status callback before calling start().
+        safApi?.start()
     }
 }
 ```
 
 :::tip No cloudApiKey needed
-SAF uses the ANDROID_PAYMENT IPC channel, not the Pusher cloud channel. You do not need a `cloudApiKey` — only `sharedSecret` is required.
+SAF mode requires only `sharedSecret`. Passing an empty string for `cloudApiKey` is fine — it is only used for Cloud API (MOTO) mode.
 :::
+
+## Connection status events
+
+`connectionStatusChanged` fires as the SDK initialises. In SAF mode there are two independent init paths:
+
+| Status | Meaning | Action |
+|---|---|---|
+| `Connecting` | PAX IPC connecting | Wait |
+| `Connected` | PAX IPC ready; `InitialisationComplete` has fired | Enable sale button |
+| `CloudConnected` | Pusher WebSocket connected | `forwardStoredTransactions()` will succeed from here |
+| `CloudDisconnected` | Pusher disconnected | SAF sales still work; forwarding will queue until reconnect |
+| `Disconnected` | PAX IPC disconnected | Disable sale button |
+
+:::caution Dead enum values
+`CloudInitialized`, `CloudAvailable`, and `CloudUnavailable` are defined in `ConnectionStatus` but are **never dispatched** by the SDK in 7.1014.x. Do not use them as ready signals.
+:::
+
+```kotlin
+override fun connectionStatusChanged(status: ConnectionStatus, device: Device) {
+    when (status) {
+        ConnectionStatus.Connected -> {
+            // PAX IPC is up — InitialisationComplete has fired.
+            // Safe to call safApi.sale() from here.
+            enableSaleButton()
+        }
+        ConnectionStatus.CloudConnected -> {
+            // Pusher connected — forwarding will now succeed.
+            // Trigger any pending forwarding here.
+            safApi?.forwardStoredTransactions()
+        }
+        ConnectionStatus.Disconnected,
+        ConnectionStatus.CloudDisconnected -> {
+            // Handle loss of connectivity as appropriate.
+        }
+        else -> { /* Connecting, other status — no action needed */ }
+    }
+}
+```
 
 ## Taking a SAF sale
 
-Call `safApi.sale()` instead of `hapi.sale()`. The result arrives in the same `endOfTransaction` callback, but with `finStatus == AUTHORISED_DEFERRED` when offline.
+Call `safApi.sale()` instead of `hapi.sale()`. The result arrives in the same `endOfTransaction` callback, but with `finStatus == AUTHORISED_DEFERRED` when the device is offline.
 
 ```kotlin
 fun startSafSale(amountMinorUnits: Long) {
-    val options = SaleOptions()
     val result = safApi?.sale(
         BigInteger.valueOf(amountMinorUnits),
         Currency.USD,
-        options
+        SaleOptions()
     )
     if (result?.operationStarted != true) {
-        // SDK not ready or another transaction in progress
+        // SDK not ready, or another transaction is already in progress.
+        // Check that connectionStatusChanged(Connected) has fired.
     }
 }
 
-override fun endOfTransaction(transactionResult: TransactionResult, device: Device?) {
+override fun endOfTransaction(transactionResult: TransactionResult, device: Device) {
     when (transactionResult.finStatus) {
         FinancialStatus.AUTHORISED_DEFERRED -> {
-            // Transaction stored offline — treat as a success for the cardholder.
+            // Stored offline — treat as a success for the cardholder.
             // Persist the reference immediately so you can track it later.
             val ref = transactionResult.transactionReference
             saveToLocalDb(ref)
             showReceipt(transactionResult)
         }
         FinancialStatus.AUTHORISED -> {
-            // Online auth — network was available, forwarded immediately.
+            // Network was available — forwarded immediately.
             showReceipt(transactionResult)
         }
         else -> {
@@ -141,72 +183,94 @@ override fun endOfTransaction(transactionResult: TransactionResult, device: Devi
 Store `transactionResult.transactionReference` in your local database as soon as `AUTHORISED_DEFERRED` arrives. You will need it to check status, delete, or display the stored transaction later.
 :::
 
+:::caution Amount limit
+`sale()` returns `operationStarted = false` if the amount exceeds the `maxAmountPerTransaction` configured in TMS for this device. Ensure your TMS merchant config has `storeAndForward.enabled = true` and a non-zero `maxAmountPerTransaction`. Contact Handpoint Integration Support if the limit is missing or zero.
+:::
+
 ## Event interfaces
 
-Implement these four additional interfaces alongside `Events.SmartposRequired`:
+Implement these interfaces alongside `Events.SmartposRequired`. The method signatures below are exact — verify against your SDK version if you get compile errors.
 
 ### `Events.StoredTransactionsForwardingStatus`
 
 Real-time progress during `forwardStoredTransactions()`.
 
 ```kotlin
-override fun storedTransactionsForwardingStatus(status: ForwardingTransactionStatus) {
+override fun noTransactionsToForward() {
+    log("Queue is empty — nothing to forward")
+}
+
+override fun transactionsToForward(count: Int) {
+    log("Forwarding $count transaction(s)…")
+}
+
+override fun transactionForwarded(transactionReference: String, current: Int, total: Int) {
+    log("Forwarded $current/$total — ref: $transactionReference")
+}
+
+override fun transactionForwardingFinished(status: ForwardingTransactionStatus) {
     when (status) {
-        is ForwardingTransactionStatus.Success -> {
-            val count = status.successfullyForwardedTransaction
-            log("Forwarded $count transaction(s) successfully")
-        }
-        is ForwardingTransactionStatus.PartialSuccess -> {
-            log("Partial: ${status.successfullyForwarded} ok, ${status.failed} failed, " +
-                "${status.corrupted} corrupted of ${status.total}")
-            log("Reason: ${status.errorReason}")
-        }
-        is ForwardingTransactionStatus.Failed -> {
-            log("Forwarding failed: ${status.errorReason}")
-        }
+        is ForwardingTransactionStatus.Success ->
+            log("All ${status.successfullyForwardedTransaction} transaction(s) forwarded successfully")
+        is ForwardingTransactionStatus.PartialSuccess ->
+            log("Partial: ${status.successfullyForwardedTransaction} ok, " +
+                "${status.failedForwardedTransactions} failed, " +
+                "${status.corruptedTransactions} corrupted of ${status.totalStoredTransactions} " +
+                "— ${status.forwardingTransactionErrorReason}")
+        is ForwardingTransactionStatus.Failed ->
+            log("Forwarding failed: ${status.forwardingTransactionErrorReason}")
     }
 }
 ```
 
 ### `Events.StoredTransactionsEvent`
 
-Response to `getStoredTransactions()` — a list of all on-device stored transactions.
+Response to `getStoredTransactions()` — a list of stored transaction references on the device.
 
 ```kotlin
-override fun storedTransactions(transactions: List<TransactionResult>) {
-    log("Queue depth: ${transactions.size}")
-    transactions.forEach { txn ->
-        log("  ${txn.transactionReference?.value} | ${txn.finStatus} | ${txn.authorisedAmountValue}")
-    }
+override fun transactionsStoredList(
+    transactions: List<TransactionReference>,
+    currency: Currency,
+    totalAmount: BigInteger,
+    maxAmount: BigInteger
+) {
+    log("Queue: ${transactions.size} stored | total: $totalAmount | limit: $maxAmount")
+    transactions.forEach { ref -> log("  $ref") }
 }
 ```
 
 ### `Events.DeleteStoredTransactionEvent`
 
-Confirmation that a stored transaction was deleted.
+Callbacks for `deleteStoredTransaction()`.
 
 ```kotlin
-override fun deleteStoredTransactionResult(reference: TransactionReference, deleted: Boolean) {
-    if (deleted) {
-        log("Deleted: ${reference.value}")
-    } else {
-        log("Delete failed for: ${reference.value}")
-    }
+override fun storedTransactionDeletedSuccessfully(transactionReference: TransactionReference) {
+    log("Deleted: $transactionReference")
+}
+
+override fun errorDeletingStoredTransaction(
+    transactionReference: TransactionReference,
+    reason: TransactionDeletionFailed
+) {
+    log("Delete failed [$transactionReference]: $reason")
 }
 ```
 
 ### `Events.GetSafTransactionStatusEvent`
 
-Response to `getTransactionProcessingStatus()`. Note: the SDK source contains a typo in one method name — match it exactly.
+Response to `getTransactionProcessingStatus()`.
 
 ```kotlin
-override fun safTransactionProcessingStatus(reference: TransactionReference, status: SafTransactionStatus) {
-    log("Status for ${reference.value}: $status")
+override fun safTransactionStatus(
+    transactionReference: TransactionReference,
+    status: SafTransactionStatus
+) {
+    log("Status [$transactionReference]: $status")
 }
 
-// Note: "Trasnsaction" (double-n) is a typo in the SDK source — must match exactly.
-override fun unexpectedSafTrasnsactionStatusError(reference: TransactionReference, errorMessage: String) {
-    log("SAF status error: $errorMessage")
+// Note: "Trasnsaction" is a typo in the SDK source — implement it exactly as shown.
+override fun unexpectedSafTrasnsactionStatusError() {
+    log("SAF status error: unexpected error received")
 }
 ```
 
@@ -214,19 +278,11 @@ override fun unexpectedSafTrasnsactionStatusError(reference: TransactionReferenc
 
 Call `forwardStoredTransactions()` when the network is available. Good trigger points:
 
-- When the device reconnects (`connectionStatusChanged` → `Connected`)
+- On `connectionStatusChanged` → `CloudConnected` (Pusher connected — forwarding will succeed)
 - On app resume (`onResume`)
 - On explicit user action (a "Forward Now" button)
 
 ```kotlin
-// Trigger automatically on reconnect
-override fun connectionStatusChanged(status: ConnectionStatus, device: Device?) {
-    if (status == ConnectionStatus.Connected) {
-        safApi?.forwardStoredTransactions()
-    }
-}
-
-// Or manually
 fun onForwardButtonClicked() {
     if (safApi?.forwardStoredTransactions() != true) {
         log("Forward failed to start — SDK not ready?")
@@ -234,7 +290,7 @@ fun onForwardButtonClicked() {
 }
 ```
 
-Results arrive in `storedTransactionsForwardingStatus` (see above).
+Results arrive in `transactionForwardingFinished` (see above).
 
 ## Managing the queue
 
@@ -242,7 +298,7 @@ Results arrive in `storedTransactionsForwardingStatus` (see above).
 
 ```kotlin
 safApi?.getStoredTransactions()
-// → storedTransactions(transactions: List<TransactionResult>)
+// → transactionsStoredList(transactions, currency, totalAmount, maxAmount)
 ```
 
 ### Delete a stored transaction
@@ -251,14 +307,15 @@ Use this to void a stored transaction before it is forwarded (for example, if a 
 
 ```kotlin
 safApi?.deleteStoredTransaction(transactionReference)
-// → deleteStoredTransactionResult(reference, deleted)
+// → storedTransactionDeletedSuccessfully(reference)  or
+// → errorDeletingStoredTransaction(reference, reason)
 ```
 
 ### Check a transaction's processing status
 
 ```kotlin
 safApi?.getTransactionProcessingStatus(transactionReference)
-// → safTransactionProcessingStatus(reference, status)
+// → safTransactionStatus(reference, status)
 ```
 
 ### `SafTransactionStatus` enum
@@ -273,16 +330,6 @@ safApi?.getTransactionProcessingStatus(transactionReference)
 | `REFUNDED` | Refunded after forwarding |
 | `CANCELLED` | Cancelled before forwarding |
 | `NOT_FOUND` | Reference not in the local queue |
-
-## `sendSafTransactions()` on Hapi
-
-If your app uses both online and SAF payment paths, the standard `Hapi` object exposes a convenience method to trigger SAF forwarding without switching to `StoreAndForwardPaymentsApiImpl`:
-
-```kotlin
-hapi?.sendSafTransactions()
-```
-
-This is equivalent to `safApi.forwardStoredTransactions()` — use whichever is more convenient for your architecture.
 
 ## Limitations
 
@@ -304,7 +351,7 @@ Before going live, verify:
 
 - [ ] `AUTHORISED_DEFERRED` is displayed to the cardholder as a successful transaction (with receipt)
 - [ ] `transactionReference` is persisted locally on every `AUTHORISED_DEFERRED`
-- [ ] `forwardStoredTransactions()` is called automatically on network restore
+- [ ] `forwardStoredTransactions()` is called automatically on `CloudConnected`
 - [ ] All three `ForwardingTransactionStatus` outcomes (Success, PartialSuccess, Failed) are handled
 - [ ] `FAILED` forwarding outcomes are reported and recoverable (contact Handpoint Support)
 - [ ] The stored transaction queue is shown in your merchant-facing UI (`getStoredTransactions()`)
