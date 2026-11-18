@@ -129,22 +129,51 @@ const { transactionReference, transactionResult } = hp.sale(amount, currency);
 // Persist transactionReference immediately — before awaiting the result
 await db.savePendingTransaction(transactionReference);
 
-const result = await transactionResult;
+try {
+  const result = await transactionResult;
 
-switch (result.finStatus) {
-  case 'AUTHORISED':
-    console.log('Approved — receipt:', result.customerReceipt);
-    break;
-  case 'DECLINED':
-    console.log('Declined');
-    break;
-  case 'CANCELLED':
-  case 'FAILED':
-  case 'NO_CONNECTION':
-    console.log('Not charged:', result.errorMessage);
-    break;
+  switch (result.finStatus) {
+    case 'AUTHORISED':
+      console.log('Approved — receipt:', result.customerReceipt);
+      break;
+    case 'DECLINED':
+      console.log('Declined');
+      break;
+    case 'CANCELLED':
+    case 'FAILED':
+      console.log('Not charged:', result.errorMessage);
+      break;
+  }
+} catch (err) {
+  if (err?.finStatus === 'NO_CONNECTION') {
+    if (err.errorMessage === 'Connection lost with the device') {
+      // The request reached the terminal — outcome unknown.
+      // Do NOT show "not charged". Recover by polling getTransactionStatus.
+      await recoverByReference(transactionReference);
+    } else {
+      // Pre-send failure — nothing reached the terminal. Safe to retry.
+      console.log('Not sent:', err.errorMessage);
+    }
+  }
 }
 ```
+
+:::caution `NO_CONNECTION` is a rejection, not a result
+
+The SDK **rejects** the `transactionResult` promise with `{ finStatus: 'NO_CONNECTION', errorMessage }` — it never resolves with that value. It arrives in `catch`, not in the `switch`.
+
+The `errorMessage` tells you whether anything reached the terminal:
+
+| `errorMessage` | What happened | Action |
+|---|---|---|
+| `'Connection lost with the device'` | Request sent — Pusher/device connection dropped before the result arrived | **Outcome unknown.** Poll `getTransactionStatus(transactionReference)` for up to 90 s — if `/status` shows `AUTHORISED` before then, reverse it; if still `UNDEFINED` after 90 s, the transaction was not charged. Never retry the sale first. |
+| `'No device listening at the other end of the secure channel, …'` | Pre-send check failed (terminal offline) | Nothing sent. Safe to retry. |
+| `'Connect to device before executing transaction'` | `connect()` not called | Nothing sent. Safe to retry. |
+| `'Connection with device unstable status: …'` | Pusher not ready pre-send | Nothing sent. Safe to retry. |
+| `'Unable to recreate connection'` | Connection rebuild failed pre-send | Nothing sent. Safe to retry. |
+
+See [Transaction Recovery — JavaScript SDK](transaction-recovery-javascript-sdk) for the full polling pattern.
+:::
 
 ### Why save transactionReference before awaiting?
 

@@ -216,6 +216,7 @@ const status = await hp.getTransactionStatus(transactionReference);
 | `'CAPTURED'` | Pre-auth captured | Funds moving to merchant |
 | `'IN_PROGRESS'` | (getTransactionStatus) No final result yet | Poll again in 10 s |
 | `'UNDEFINED'` | (getTransactionStatus) Not found after 90 s | Card NOT charged. Safe to clear. |
+| `'NO_CONNECTION'` | **Rejection only** (catch block). `errorMessage: 'Connection lost with the device'` = Pusher/device lost connectivity; request may have reached terminal. Any pre-send errorMessage = nothing sent. | Post-send (`'Connection lost'`): poll `getTransactionStatus(transactionReference)` for up to 90 s (shorter than the ≥6 min general UNDEFINED window — connection loss usually means not processed). Pre-send: safe to retry immediately. |
 | `'REFUNDED'` | (getTransactionStatus) Original sale refunded | Informational |
 
 ---

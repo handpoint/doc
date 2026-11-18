@@ -31,6 +31,7 @@ The `callback` parameter of `hp.sale()` is a **status update callback** — it f
 |---|---|---|
 | `IN_PROGRESS` | Transaction still processing on device or host | Keep polling |
 | `UNDEFINED` | Result received but status could not be resolved | **Do not act.** Poll `/status` — card may have been charged. |
+| `NO_CONNECTION` | **Rejection** (catch block only). `errorMessage: 'Connection lost with the device'` → Pusher/device lost connectivity; request may have reached terminal. Any pre-send message → nothing sent. | Post-send (`'Connection lost'`): poll `/status` for up to **90 s** — the connection loss typically means the transaction wasn't processed, so a short window is enough; if `AUTHORISED` appears, reverse it; if still `UNDEFINED` at 90 s, not charged. Pre-send: safe to retry immediately. **Note:** 90 s is different from the ≥6 min rule that applies to the general no-result / persistent-`UNDEFINED` case. |
 | `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
@@ -110,7 +111,13 @@ try {
   }
 
   handleFinalResult(result)
-} catch (e) {
+} catch (err) {
+  // NO_CONNECTION 'Connection lost with the device' is the most common reason
+  // the result is lost: the terminal processed the payment, but the Pusher socket
+  // dropped before the eotSuccess event arrived. This is the main scenario the
+  // background recovery below is designed for. All catch-block errors start
+  // recovery identically; check err.errorMessage for pre- vs post-send context
+  // in user-facing messaging (pre-send = nothing reached the terminal).
   if (!uiTimedOut) {
     showFailedToClerk()
     await db.markPending(ref)

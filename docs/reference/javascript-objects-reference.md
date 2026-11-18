@@ -399,6 +399,7 @@ The primary result field in `TransactionResult`. Always check `finStatus` to det
 | `'REFUNDED'` | (getTransactionStatus only) Original sale has been fully refunded | No action required |
 | `'CAPTURED'` | Pre-authorization captured; funds moving to merchant | Update order status |
 | `'UNDEFINED'` | (getTransactionStatus only) Transaction not found in the gateway after 90 s | Card was **not** charged. Safe to clear pending. |
+| `'NO_CONNECTION'` | **Rejection only** — arrives in `catch(err)`, never as a resolved result. `err.errorMessage` distinguishes two cases: `'Connection lost with the device'` (request reached terminal, outcome unknown — recover via `getTransactionStatus(transactionReference)`); any pre-send message (nothing sent — safe to retry). | See [JavaScript SDK setup — NO_CONNECTION](javascript-sdk-setup#step-5--run-a-sale) for the full `errorMessage` table. |
 
 ---
 
