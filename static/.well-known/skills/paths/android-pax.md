@@ -281,7 +281,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 | `FinancialStatus.AUTHORISED` | Approved. Edge case: if card was removed mid-chip-processing, the SDK may send a forced-reversal and a subsequent `endOfTransaction` with `DECLINED` may arrive — always wait for `endOfTransaction` rather than acting on intermediate status. | Store `transactionID`, fulfil order |
 | `FinancialStatus.DECLINED` | Declined | Do not retry same card |
 | `FinancialStatus.CANCELLED` | Cardholder cancelled | Allow retry |
-| `FinancialStatus.FAILED` | Terminal error | Check `statusMessage` |
+| `FinancialStatus.FAILED` | Terminal error | Check `errorMessage`. **SDKS-533 exception (7.1004.0–7.1015.x):** `FAILED` + `errorMessage="TIMEOUT"` on a linked refund, `saleReversal`, or `refundReversal` does NOT mean "not charged" — the gateway may have processed the return. Do not auto-retry; check txnFeed by `originalTransactionID` for a child transaction. Fix: 7.1016.0. |
 | `FinancialStatus.UNDEFINED` | No result — do not retry | Query feed for recovery |
 | `FinancialStatus.PARTIAL_APPROVAL` | Partial amount approved (US only) | Fulfil at `totalAmount`; prompt for remaining balance or send reversal |
 | `FinancialStatus.PROCESSED` | Non-financial operation completed | Treat as success |
@@ -435,6 +435,21 @@ hapi.setLocale(SupportedLocales.en_US)             // set SDK UI locale
 | `Metadata` | `com.handpoint.api.shared` | Custom key-value data echoed in result. |
 
 Full reference: https://developer.handpoint.com/reference/android-objects-reference
+
+## Known issues
+
+### SDKS-533 — linked refund / saleReversal / refundReversal return false FAILED on network loss (7.1004.0–7.1015.x)
+
+Affected operations: `hapi.refund(amount, currency, originalTransactionID)`, `hapi.saleReversal`, `hapi.refundReversal`.
+
+When the gateway response is lost after the SDK sent the request, these operations return `finStatus = FAILED` with `errorMessage = "TIMEOUT"` and no `transactionID` within ~15 s. The SDK performs **no status recovery**. The gateway may have approved the return.
+
+**Never treat this FAILED as final.** Workaround:
+1. If `finStatus == FAILED && errorMessage == "TIMEOUT"` on one of these operations, do not auto-retry or show the return as failed.
+2. Query txnFeed for the `originalTransactionID` you passed in and look for a completed child transaction. If found, the return processed.
+3. If no child exists after a few minutes, the return did not process and may be retried.
+
+Not affected: sale, unlinked refund, pre-auth operations. Fix: upgrade to SDK **7.1016.0**.
 
 ## See also
 

@@ -18,6 +18,8 @@ In the Android SDK, the final transaction result is delivered asynchronously via
 This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **Pre-Auth**.
 
 It does **not** apply to: reversals, tip adjustment, pre-auth capture, or pre-auth increase. If a result is lost for those operations, it is safe to retry them — no card is charged on your behalf without an explicit authorization.
+
+*(SDK 7.1004.0–7.1015.x exception: linked refund, `saleReversal`, and `refundReversal` return a false `FAILED` on network loss — see the [SDKS-533 known issue](#known-issue--sdks-533) below.)*
 :::
 
 ## How results are normally delivered
@@ -46,7 +48,7 @@ db.savePendingTransaction(ref)
 | `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
-| `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
+| `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. *(Exception in 7.1004.0–7.1015.x: see [SDKS-533 known issue](#known-issue--sdks-533) for linked refund / reversal.)* |
 | `CANCELLED` | Cancelled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
 | `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
@@ -56,6 +58,27 @@ db.savePendingTransaction(ref)
 Retrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non-`AUTHORISED` status from the recovery flow before initiating a new sale.
 
 **PAX Android — duplicate check screen:** If the same physical card is tapped again during a potential retry, the Handpoint Payments App shows a **"Duplicate transaction — Cancel or Accept"** prompt to the cardholder. This is a last-resort safeguard, not a replacement for status recovery. Passing `SaleOptions(duplicateCheck = false)` skips this prompt entirely and is **not recommended**.
+:::
+
+## Known issue — SDKS-533 (7.1004.0–7.1015.x): linked ops return FAILED on network loss {#known-issue--sdks-533}
+
+:::warning Regression in SDK 7.1004.0–7.1015.x
+
+In SDK versions **7.1004.0 through 7.1015.x**, a **linked refund** (`hapi.refund(amount, currency, originalTransactionID)`), **`hapi.saleReversal`**, or **`hapi.refundReversal`** that loses its network response after the request was sent returns `finStatus = FAILED` with `errorMessage = "TIMEOUT"` and no `transactionID` — within about 15 s, without querying the gateway. The SDK performs **no status recovery** for these operations.
+
+The gateway may have approved the return regardless. **Do not treat this `FAILED` as final.**
+
+**How to detect:** `result.finStatus == FAILED && result.errorMessage == "TIMEOUT"` on a linked refund, `saleReversal`, or `refundReversal`.
+
+**Workaround until SDK 7.1016.0:**
+
+1. **Do not auto-retry or mark as failed** in your POS.
+2. Query txnFeed for the `originalTransactionID` you passed in and check for a completed child transaction (a refund or reversal). If one exists, the return processed — record it as successful.
+3. If no child transaction appears in txnFeed within a few minutes, the return did not process and may be retried.
+
+**Not affected:** `sale`, unlinked `refund`, `saleAndTokenize`, pre-auth operations — these recover normally.
+
+**Fix:** Upgrade to **SDK 7.1016.0**.
 :::
 
 ## Recovery flow
