@@ -156,12 +156,14 @@ below.
 **An operation with no amount carries no fee.** Tokenization, a tip adjustment and every batch
 operation set no transaction amount, so no fee can apply to them.
 
-**A reversal is automatic.** The reversal carries the same fee as the original transaction, because
-the acquirer requires the two values to match. You set nothing.
+**A reversal is automatic.** You set nothing on a reversal request. The gateway sends the original fee
+to the acquirer (the two amounts must match), but the reversal result returned to your app contains
+no `fee` block — do not try to read `result.fee` on a reversal.
 
 :::warning A refund does not return the fee for you
-`RefundOptions` accepts a fee, because it inherits the field from the base options type. The gateway
-ignores it.
+If you send `fee`, `surchargeAmount`, `taxAmount`, or `taxInformation` on a refund, the SDK raises a
+verification error and the transaction fails (`finStatus: FAILED`) before it reaches the acquirer.
+Strip these fields from refund options.
 
 Calculate the returned fee in your own application, and add it to the refund amount you send. A
 refund that does not return the fee in proportion breaks card network rules, and the merchant
@@ -240,6 +242,8 @@ hapi.moToSale(BigInteger("10000"), Currency.USD, options)
 The SDK reads `surchargeAmount` as `Fee(amount, SURCHARGE)` when you set no `fee`, and it fills
 `TransactionResult.surcharge` as well as `TransactionResult.fee` for a surcharge. Set one field or
 the other. If you set both, the two amounts must match, and the program must be `SURCHARGE`.
+
+On SDK 7.1014.5+, `TransactionResult.surcharge.reason` may be `CREDIT` when the surcharge was applied to a credit card — this is the deprecated equivalent of `fee.reason = APPLIED`.
 :::
 
 </TabItem>
@@ -326,7 +330,7 @@ acquirer.
 
 | Code | Meaning | Recovery |
 |---|---|---|
-| `4258` `SURCHARGE_NOT_ENABLED` | The merchant is not configured to surcharge, and the request carries a surcharge | Ask the merchant to enable surcharging, or send no fee |
+| `4258` `SURCHARGE_NOT_ENABLED` | The merchant is not configured to surcharge, and the request carries a surcharge. Surfaces as `finStatus: DECLINED` (card-present) or `finStatus: FAILED` (MOTO) with an untranslated `statusMessage` key — not as a readable numeric error code field | Ask the merchant to enable surcharging, or send no fee |
 | `4268` `FEE_SURCHARGE_AMOUNT_CONFLICT` | The request carries both `fee` and the deprecated `surchargeAmount`, and they disagree | Send one field or the other. If you send both, match the amounts and set `mitigationProgram` to `surcharge` |
 | `4269` `FEE_TAX_ON_FEE_EXCEEDS_L2_TAX` | `fee.taxOnFee` is greater than `taxInformation.taxAmount` | Lower `taxOnFee`, or raise the tax you declare |
 | `FIELD_REQUIRED` | `fee.amount` or `fee.mitigationProgram` is missing | Send both fields. Neither one is optional |
@@ -382,7 +386,7 @@ program has its own rule.
 
 | Program | The receipt shows |
 |---|---|
-| **Surcharge** | A separate line, clearly labelled. The card networks **require** it. Never inside the total, never mixed with the tax |
+| **Surcharge** | A separate line, clearly labelled. Mastercard, Interac and US federal law require it; the other brands recommend it. Never inside the total, never mixed with the tax |
 | **Admin fee** | A separate line, with its own label |
 | **Dual pricing** | **No fee line.** The card price is the posted price |
 | **Cash discount** | Nothing. It is not a card transaction |

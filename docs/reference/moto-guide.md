@@ -176,6 +176,10 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
 
 **Critical:** Success is indicated by `httpStatus: 200` (integer) — there is **no `finStatus` field** in this response. The GUID for reversal is in the `guid` field, **not** `transactionID`.
 
+:::note No hosted receipt for remote sales
+`POST /moto/sale` responses do not include `merchantReceipt` or `customerReceipt`. Build the receipt from the result fields using the [Receipt Compliance](/reference/receipt-compliance) template.
+:::
+
 ### Reversing a remote sale
 
 Use `POST /reversal` with the `guid` from the sale response:
