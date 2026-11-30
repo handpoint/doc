@@ -2,7 +2,7 @@
 
 **Europe only** — EEA, UK, and Monaco. Not available to US or non-European merchants.
 
-SmartBoard is Handpoint's Card-Not-Present (CNP) gateway for online payments. It runs on the CardStream/P3 platform and is entirely separate from the card-present SDK stack. No `sharedSecret` or `cloudApiKey` — eCommerce uses its own `merchantID` and `merchantSecret`.
+SmartBoard is Handpoint's Card-Not-Present (CNP) gateway for online payments. It is entirely separate from the card-present SDK stack. No `sharedSecret` or `cloudApiKey` — eCommerce uses its own `merchantID` and `merchantSecret`.
 
 Also load your acquirer skill if the merchant also uses a card-present acquirer (EmerchantPay, Paystrax, etc.) — SmartBoard does not replace it.
 
@@ -15,9 +15,9 @@ Full API reference: https://developer-ecomm.handpoint.com
 | Field | Description |
 |---|---|
 | `merchantID` | Merchant account ID — provided during onboarding by the partner |
-| `merchantSecret` | Signing secret for HMAC-SHA512 request signatures |
+| `merchantSecret` | Signing secret for SHA-512 request signatures (plain SHA-512, not HMAC) |
 
-These are not the same as `sharedSecret` or `cloudApiKey`. eCommerce credentials are scoped to the SmartBoard/CardStream gateway only.
+These are not the same as `sharedSecret` or `cloudApiKey`. eCommerce credentials are scoped to the SmartBoard gateway only.
 
 ---
 
@@ -25,15 +25,15 @@ These are not the same as `sharedSecret` or `cloudApiKey`. eCommerce credentials
 
 | Method | PCI scope | 3DS | Recurring/MIT | Google/Apple Pay |
 |---|---|---|---|---|
-| **Hosted Payment Page (HPP)** | Lowest — card data never touches your server | Automatic | CIT card-on-file only | No |
-| **Hosted Payment Fields (HPF)** | Low — iFrame fields post directly to gateway | Manual redirect | Full MIT | Yes |
-| **Direct** | Higher — card data passes through your server | Manual redirect | Full MIT | Yes |
+| **Hosted Payment Page (HPP)** | Lowest — card data never touches your server | Automatic | CIT card-on-file only | Yes — built in, no wallet code |
+| **Hosted Payment Fields (HPF)** | Low — iFrame fields post directly to gateway | Manual redirect | Full MIT | Yes — your own buttons, token via Direct API |
+| **Direct** | Higher — card data passes through your server | Manual redirect | Full MIT | Yes — your own buttons |
 | **Batch** | Varies | N/A | Supported | No |
 | **Pay By Link / Pay Button** | Out of scope | Automatic | No | No |
 | **Shopping Carts** | Out of scope | Automatic | No | No |
 | **Mobile SDKs** | Out of scope | Automatic | Card-on-file | Yes |
 
-**Default recommendation:** HPP. Handles 3DS and SCA automatically. Use Direct or HPF when you need recurring MIT, Google/Apple Pay, or REFUND/CANCEL actions.
+**Default recommendation:** HPP. Handles 3DS, SCA, Apple Pay and Google Pay automatically. Use Direct or HPF when you need recurring MIT or REFUND/CANCEL actions. See [Apple Pay and Google Pay](#apple-pay-and-google-pay).
 
 ---
 
@@ -145,13 +145,18 @@ function verifyResponse(array $response, string $secret): void {
 ```javascript
 const crypto = require('crypto');
 
+// Same output as PHP urlencode(). Do NOT use URLSearchParams to build the string you
+// sign: it leaves "*" unencoded and the gateway then rejects the signature.
+function phpUrlEncode(value) {
+    return encodeURIComponent(String(value))
+        .replace(/[!'()*~]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+        .replace(/%20/g, '+');
+}
+
 function sign(fields, secret) {
     // Sort by key in byte (ASCII) order — same as PHP ksort
-    const sorted = Object.fromEntries(
-        Object.entries(fields).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    );
-    // URLSearchParams produces application/x-www-form-urlencoded (spaces → +)
-    let str = new URLSearchParams(sorted).toString();
+    let str = Object.keys(fields).sort()
+        .map(k => `${phpUrlEncode(k)}=${phpUrlEncode(fields[k])}`).join('&');
     str = str.replace(/%0D%0A|%0A%0D|%0D/gi, '%0A');
     return crypto.createHash('sha512').update(str + secret).digest('hex');
 }
@@ -175,6 +180,65 @@ function verifyResponse(response, secret) {
 }
 ```
 
+**Python:**
+```python
+import hashlib
+from urllib.parse import quote_plus
+
+def php_urlencode(value):
+    # quote_plus matches PHP urlencode except that it leaves "~" alone.
+    # Plain urllib.parse.urlencode() therefore fails for values containing "~".
+    return quote_plus(str(value), safe="").replace("~", "%7E")
+
+def sign(fields, secret):
+    s = "&".join(f"{php_urlencode(k)}={php_urlencode(v)}" for k, v in sorted(fields.items()))
+    s = s.replace("%0D%0A", "%0A").replace("%0A%0D", "%0A").replace("%0D", "%0A")
+    return hashlib.sha512((s + secret).encode("utf-8")).hexdigest()
+```
+
+**C#:**
+```csharp
+using System.Security.Cryptography;
+using System.Text;
+
+// Same output as PHP urlencode(): keep A-Z a-z 0-9 - _ . ; space -> +; else %XX (uppercase, UTF-8)
+static string PhpUrlEncode(string value)
+{
+    var sb = new StringBuilder();
+    foreach (var b in Encoding.UTF8.GetBytes(value))
+    {
+        var c = (char)b;
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.')
+            sb.Append(c);
+        else if (c == ' ')
+            sb.Append('+');
+        else
+            sb.Append('%').Append(b.ToString("X2"));
+    }
+    return sb.ToString();
+}
+
+static string Sign(IDictionary<string, string> fields, string secret)
+{
+    var str = string.Join("&", fields.OrderBy(f => f.Key, StringComparer.Ordinal)
+                                     .Select(f => $"{PhpUrlEncode(f.Key)}={PhpUrlEncode(f.Value)}"));
+    str = str.Replace("%0D%0A", "%0A").Replace("%0A%0D", "%0A").Replace("%0D", "%0A");
+    return Convert.ToHexString(SHA512.HashData(Encoding.UTF8.GetBytes(str + secret))).ToLowerInvariant();
+}
+```
+
+### ⚠️ Common bug: encoder that differs from PHP `urlencode`
+
+The gateway rebuilds the signed string with PHP's `urlencode`. Any encoder that differs on even one character produces a signature that fails only for some values:
+
+| Encoder | Differs on | Effect |
+|---|---|---|
+| Node `URLSearchParams` | `*` (left unencoded) | Rejected when any value contains `*` |
+| Python `urllib.parse.urlencode` | `~` (left unencoded) | Rejected when any value contains `~` |
+| .NET `HttpUtility.UrlEncode` | lowercase hex (`%3a`), `!*()` unencoded | Rejected whenever any value needs encoding — including every request with a URL field (`redirectURL`, `validationURL`) |
+
+Use the encoders above. On HPP a bad signature shows the generic "Sorry, we encountered an error…" page; on the Apple Pay validation call it returns `{"success": false, "message": "Failed to validate merchant"}`.
+
 ### ⚠️ Common bug: unescaped reserved characters in field values
 
 If an integration builds its query string by hand (string concatenation) instead of using a proper query-string/form-encoding function, it will usually encode spaces (`+` or `%20`) but forget to percent-encode other reserved characters — `&`, `=`, `#` — when they appear *inside a field value* (not just inside URLs). A company name like `Sutton Stone & Ceramics Ltd.` becomes `customerName=Sutton+Stone+&+Ceramics+Ltd.` with a literal, unescaped `&`.
@@ -183,7 +247,7 @@ Since `&` is the field separator, this silently splits the value into two fields
 
 **Diagnosis:** ask for the exact raw string they hash (before hashing) and the resulting signature. If hashing their exact raw string reproduces their signature, their hashing step is fine — the bug is upstream, in whatever builds that raw string. Check every field value (not just fields that look like URLs) for a literal `&`, `=`, or `#`.
 
-**Fix:** percent-encode every field value with a real URL-encoding function (`http_build_query()` in PHP, `URLSearchParams` in Node — both already used in the code samples above) rather than hand-rolling string concatenation. This bug tends to surface intermittently — most values won't happen to contain `&`/`=`/`#`, so most transactions sign correctly and only specific customer names/addresses/order data trip it.
+**Fix:** percent-encode every field value with a PHP-compatible encoding function (`http_build_query()` in PHP, or the `phpUrlEncode` / `php_urlencode` / `PhpUrlEncode` helpers above) rather than hand-rolling string concatenation. This bug tends to surface intermittently — most values won't happen to contain `&`/`=`/`#`, so most transactions sign correctly and only specific customer names/addresses/order data trip it.
 
 ---
 
@@ -271,11 +335,16 @@ const MERCHANT_SECRET = process.env.HP_MERCHANT_SECRET;
 const HOSTED_URL      = 'https://commerce-api.handpoint.com/hosted/';
 const DIRECT_URL      = 'https://commerce-api.handpoint.com/direct/';
 
+// Same output as PHP urlencode() — see "Signature calculation"
+function phpUrlEncode(value) {
+    return encodeURIComponent(String(value))
+        .replace(/[!'()*~]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+        .replace(/%20/g, '+');
+}
+
 function sign(fields) {
-    const sorted = Object.fromEntries(
-        Object.entries(fields).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    );
-    let str = new URLSearchParams(sorted).toString();
+    let str = Object.keys(fields).sort()
+        .map(k => `${phpUrlEncode(k)}=${phpUrlEncode(fields[k])}`).join('&');
     str = str.replace(/%0D%0A|%0A%0D|%0D/gi, '%0A');
     return crypto.createHash('sha512').update(str + MERCHANT_SECRET).digest('hex');
 }
@@ -430,7 +499,7 @@ app.post('/checkout/3ds', express.urlencoded({ extended: false }), async (req, r
 
 ```php
 <?php
-require 'gateway.php';   // P3\SDK\Gateway from ecommdoc library
+require 'gateway.php';   // Gateway class from the eCommerce PHP sample code
 use \P3\SDK\Gateway;
 
 Gateway::$merchantSecret = MERCHANT_SECRET;
@@ -497,6 +566,84 @@ if ((int)$response['responseCode'] === 0) {
     echo 'Payment declined: ' . $response['responseMessage'];
 }
 ```
+
+---
+
+## Apple Pay and Google Pay
+
+**Ask first: does the merchant use HPP (incl. the modal)?** If yes, write no wallet code — the HPP shows both buttons, does Apple Pay merchant validation, decrypts tokens and runs 3DS. The result arrives at `redirectURL` / `callbackURL` like a card payment with `paymentMethod=applepay|googlepay`. Do not add your own wallet buttons on top of HPP.
+
+Prerequisites (all paths):
+- Wallets are enabled per merchant account by Handpoint support — including test accounts.
+- Google Pay: the merchant's Google Merchant ID is configured by Handpoint support; the integrator cannot set it.
+- Apple Pay: runs on Handpoint's platform credentials. No Apple Developer account, Apple merchant ID, CSR or certificate is needed from the merchant. Ignore any legacy docs that describe a CSR/certificate exchange.
+
+### HPP notes
+- Modal (`/hosted/modal/` + `hostedforms.min.js`) works: the overlay iframe has `allow="payment *"`. Apple Pay inside the iframe needs Safari/iOS 17+; older versions just don't show the button.
+- Google approval: register the website in the Google Pay & Wallet Console as `commerce-api.handpoint.com` (where the button runs); take approval screenshots from the HPP on a test merchant account.
+- The same result can be posted to `redirectURL` more than once — process each `xref` once.
+
+### Direct / HPF (integrator renders the buttons)
+
+The HPF JS library has no wallet support. Send the wallet token to `POST /direct/` with the normal fields plus:
+
+| Field | Value |
+|---|---|
+| `paymentMethod` | `applepay` or `googlepay` |
+| `paymentToken` | Google: `paymentData.paymentMethodData.tokenizationData.token` (string as returned). Apple: `JSON.stringify(event.payment.token.paymentData)` (Base64 JSON also accepted) |
+
+Wrong token shapes are rejected with `66479`: whole Apple token → `Missing or invalid 'token.version', must be 'EC_v1'`; whole Google `paymentData` → `Missing or invalid 'token.protocolVersion', must be 'ECv2'`; non-JSON → `Token must be an array, JSON formatted array or Base64 encoded JSON formatted array`.
+
+Google Pay config:
+```javascript
+tokenizationSpecification: {
+  type: 'PAYMENT_GATEWAY',
+  parameters: { gateway: 'crst', gatewayMerchantId: '<merchantID>' },
+}
+// environment: 'TEST' on test merchant accounts; 'PRODUCTION' on live ones (needs Google approval, else OR_BIBED_11).
+// A TEST token sent to a live account fails with 66479 "Token signature could not be verified".
+// PAN_ONLY cards go through 3DS like a keyed card: send 3DS fields, handle 65802
+// (without them a 3DS-enabled account returns 65796 "3-D Secure is not supported for this request").
+```
+
+Apple Pay merchant validation — in `onvalidatemerchant`, your **server** (needs the secret) posts to `https://commerce-api.handpoint.com/hosted/`:
+
+| Field | Value |
+|---|---|
+| `merchantID` | merchant ID |
+| `process` | `applepay.validateMerchant` |
+| `validationURL` | `event.validationURL` |
+| `domainName` | checkout page domain (must be registered) |
+| `displayName` | optional, ≤ 64 chars, constant |
+| `signature` | normal request signature |
+
+```javascript
+app.post('/applepay/validate', async (req, res) => {
+  const fields = {
+    merchantID: MERCHANT_ID, process: 'applepay.validateMerchant',
+    validationURL: req.body.validationURL, domainName: 'shop.example.com', displayName: 'Your Store',
+  };
+  fields.signature = sign(fields, MERCHANT_SECRET);
+  const gw = await fetch('https://commerce-api.handpoint.com/hosted/', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(fields),   // transport encoding is fine; only the SIGNED string must be PHP-encoded
+  });
+  res.type('application/json').send(await gw.text());   // pass through unchanged
+});
+```
+
+- The response is Apple's merchant session → pass it unchanged to `session.completeMerchantValidation()`. **Never run the gateway response-signature check on it** (its `signature` field is Apple's; checking it fails with "incorrectly signed response").
+- `{"success": false, "message": "Failed to validate merchant"}` = bad signature or missing field.
+- `statusCode: 417` + `mass_enablement_authorization_denied` = domain not registered on this merchant account, or Apple environment mismatch (test accounts are registered in Apple's sandbox, live accounts in production).
+- HTTP 500 with empty body = merchant account not registered with Apple Pay → contact support.
+
+Domain registration (Direct/HPF only): support provides the domain verification file; host it unchanged, no extension, permanently at `https://<domain>/.well-known/apple-developer-merchantid-domain-association`; then send support the exact hostnames (no `https://`). Registration fails if Apple can't fetch the file at that moment.
+
+### Testing
+| Account | Google Pay | Apple Pay |
+|---|---|---|
+| Test (test mode) | `TEST` environment, any card, nothing charged | Apple sandbox tester account + Apple test cards |
+| Live | `PRODUCTION` only (after approval) | Real cards only; sandbox testers fail |
 
 ---
 

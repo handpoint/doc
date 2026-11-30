@@ -20,8 +20,10 @@ Smartboard is Handpoint's European eCommerce payment gateway. It accepts online 
 | Method | PCI scope | Card data handled by | Best for |
 |---|---|---|---|
 | [Direct Integration](#direct-integration) | High (SAQ D) | Merchant server | Full control; recurring/CA |
-| [Hosted Payment Fields (HPF)](#hosted-payment-fields-hpf) | Low (SAQ A) | Gateway iframes | Custom form + digital wallets |
-| [Hosted Payment Page (HPP)](#hosted-payment-page-hpp) | Low (SAQ A) | Gateway-hosted page | Fastest integration |
+| [Hosted Payment Fields (HPF)](#hosted-payment-fields-hpf) | Low (SAQ A) | Gateway iframes | Custom-branded card form |
+| [Hosted Payment Page (HPP)](#hosted-payment-page-hpp) | Low (SAQ A) | Gateway-hosted page | Fastest integration; Apple Pay and Google Pay built in |
+
+Apple Pay and Google Pay work with Direct, HPF and HPP — see [Apple Pay and Google Pay](#apple-pay-and-google-pay).
 | [Pay Button](#pay-button) | Low (SAQ A) | Gateway-hosted page | No-code / link-based payments |
 
 ---
@@ -34,19 +36,111 @@ All requests use the same authentication scheme. Each request must include:
 |---|---|
 | `merchantID` | Your Merchant ID, provided during onboarding |
 | `merchantPwd` | Optional password for additional security |
-| `signature` | HMAC-SHA512 hash of the request fields (see below) |
+| `signature` | SHA-512 hash of the request fields plus your secret key (see below) |
 
 **Signature calculation:**
 
 1. Collect all request fields (excluding `signature` itself)
-2. Sort them alphabetically by field name (`ksort`)
-3. URL-encode the sorted key=value pairs into a query string
-4. Append your secret key to the query string
-5. Hash with HMAC-SHA512
+2. Sort them by field name in byte (ASCII) order, like PHP `ksort`
+3. Encode them as `key=value` pairs joined with `&`, exactly as PHP `http_build_query` / `urlencode` does: keep `A–Z a–z 0–9 - _ .`, turn spaces into `+`, percent-encode everything else as uppercase `%XX` of the UTF-8 bytes
+4. Normalise line breaks: replace `%0D%0A`, `%0A%0D` and `%0D` with `%0A`
+5. Append your secret key and hash the result with SHA-512 (plain SHA-512, not HMAC); send the lowercase hex digest
 
 ```
-signature = HMAC-SHA512( url_encode( ksort( fields ) ) + secret_key )
+signature = sha512( php_urlencode( ksort( fields ) ) + secret_key )
 ```
+
+:::caution Use a PHP-compatible encoder
+Most languages' default form encoders differ from PHP `urlencode` on a few characters, and the gateway rejects the signature whenever a field value contains one of them. Node's `URLSearchParams` leaves `*` unencoded and Python's `urlencode` leaves `~` unencoded — both fail only for some values. .NET's `HttpUtility.UrlEncode` writes lowercase hex (`%3a`) and fails on any request with a URL field. Use the encoders below.
+:::
+
+<Tabs>
+<TabItem value="php" label="PHP">
+
+```php
+function sign(array $fields, string $secret): string {
+    ksort($fields);
+    $str = http_build_query($fields, '', '&');
+    $str = preg_replace('/%0D%0A|%0A%0D|%0D/i', '%0A', $str);
+    return hash('SHA512', $str . $secret);
+}
+```
+
+</TabItem>
+<TabItem value="node" label="Node.js">
+
+```javascript
+const crypto = require('crypto');
+
+// Same output as PHP urlencode()
+function phpUrlEncode(value) {
+  return encodeURIComponent(String(value))
+    .replace(/[!'()*~]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+    .replace(/%20/g, '+');
+}
+
+function sign(fields, secret) {
+  const str = Object.keys(fields).sort()
+    .map(k => `${phpUrlEncode(k)}=${phpUrlEncode(fields[k])}`).join('&')
+    .replace(/%0D%0A|%0A%0D|%0D/gi, '%0A');
+  return crypto.createHash('sha512').update(str + secret).digest('hex');
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import hashlib
+from urllib.parse import quote_plus
+
+def php_urlencode(value):
+    # quote_plus matches PHP urlencode except that it leaves "~" alone
+    return quote_plus(str(value), safe="").replace("~", "%7E")
+
+def sign(fields, secret):
+    s = "&".join(f"{php_urlencode(k)}={php_urlencode(v)}" for k, v in sorted(fields.items()))
+    s = s.replace("%0D%0A", "%0A").replace("%0A%0D", "%0A").replace("%0D", "%0A")
+    return hashlib.sha512((s + secret).encode("utf-8")).hexdigest()
+```
+
+</TabItem>
+<TabItem value="csharp" label="C#">
+
+```csharp
+using System.Security.Cryptography;
+using System.Text;
+
+// Same output as PHP urlencode()
+static string PhpUrlEncode(string value)
+{
+    var sb = new StringBuilder();
+    foreach (var b in Encoding.UTF8.GetBytes(value))
+    {
+        var c = (char)b;
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.')
+            sb.Append(c);
+        else if (c == ' ')
+            sb.Append('+');
+        else
+            sb.Append('%').Append(b.ToString("X2"));
+    }
+    return sb.ToString();
+}
+
+static string Sign(IDictionary<string, string> fields, string secret)
+{
+    var str = string.Join("&", fields.OrderBy(f => f.Key, StringComparer.Ordinal)
+                                     .Select(f => $"{PhpUrlEncode(f.Key)}={PhpUrlEncode(f.Value)}"));
+    str = str.Replace("%0D%0A", "%0A").Replace("%0A%0D", "%0A").Replace("%0D", "%0A");
+    return Convert.ToHexString(SHA512.HashData(Encoding.UTF8.GetBytes(str + secret))).ToLowerInvariant();
+}
+```
+
+</TabItem>
+</Tabs>
+
+Gateway responses are signed the same way: remove `signature` from the response fields, sign the rest, and compare. The one exception is the Apple Pay merchant-validation response, which is Apple's own session object — see [Apple Pay merchant validation](#apple-pay-merchant-validation).
 
 If `merchantPwd` is included, hash it with SHA512 before adding it to the field list.
 
@@ -156,7 +250,7 @@ Set `type=9` and `rtAgreementType` to `recurring`, `instalment`, or `unscheduled
 
 The gateway injects iframes for the card number and CVV fields only. Your page controls everything else. On submit, the gateway returns a payment token; your server then calls the Direct API with that token — never touching raw card data.
 
-**When to use:** You want a custom-branded form, support for digital wallets (Apple Pay, Google Pay), and minimum PCI burden.
+**When to use:** You want a custom-branded card form with minimum PCI burden.
 
 **PCI note:** SAQ A — your server never sees card data.
 
@@ -165,8 +259,7 @@ The gateway injects iframes for the card number and CVV fields only. Your page c
 Load the HPF library from the gateway and construct fields programmatically:
 
 ```html
-<!-- Include the HPF library (URL provided at onboarding) -->
-<script src="https://commerce-api.handpoint.com/hosted/js/hostedfields.js"></script>
+<script src="https://commerce-api.handpoint.com/sdk/web/v1/js/hostedfields.min.js"></script>
 ```
 
 Fields are injected into named containers and styled via CSS classes. The library exposes:
@@ -178,7 +271,7 @@ Fields are injected into named containers and styled via CSS classes. The librar
 
 ### Digital wallets
 
-Apple Pay and Google Pay are supported via HPF. The gateway handles the wallet session and returns the result through the same response path as a card payment.
+The HPF library covers card fields only — it does not render Apple Pay or Google Pay buttons. On an HPF checkout you add the wallet buttons yourself with Apple's and Google's JavaScript, and your server sends the wallet token to the Direct API in place of the HPF token. See [Apple Pay and Google Pay on Direct and HPF](#on-direct-and-hpf-your-own-buttons). If you'd rather not build that, the [Hosted Payment Page](#hosted-payment-page-hpp) shows both wallets with no extra code.
 
 ---
 
@@ -186,7 +279,7 @@ Apple Pay and Google Pay are supported via HPF. The gateway handles the wallet s
 
 The cardholder is redirected (or shown a lightbox/iframe) to a gateway-hosted page that handles all card data collection, 3DS, and wallet support. Your server sends a signed POST; the gateway redirects back to your `redirectURL` with the result.
 
-**When to use:** You want the fastest integration with the lowest PCI overhead and don't need digital wallets or advanced recurring.
+**When to use:** You want the fastest integration with the lowest PCI overhead, including Apple Pay and Google Pay without any wallet code, and don't need advanced recurring.
 
 **PCI note:** SAQ A — `redirectURL` is mandatory.
 
@@ -218,7 +311,31 @@ The cardholder is sent to the payment page; after payment they are redirected ba
 </TabItem>
 <TabItem value="lightbox" label="Lightbox / Modal">
 
-Include the HPP JS library and call `hostedRequest()` — the payment page opens in an overlay above your page. On completion the overlay closes and the response is posted to `redirectURL`.
+Post the same signed fields to `/hosted/modal/` and load `hostedforms.min.js`. The payment page opens in a full-screen overlay (an iframe) above your page, and the result is posted to `redirectURL` inside that overlay.
+
+```html
+<form id="payForm" method="post" action="https://commerce-api.handpoint.com/hosted/modal/" data-hostedform-modal>
+  <input type="hidden" name="merchantID" value="...">
+  <input type="hidden" name="action" value="SALE">
+  <input type="hidden" name="type" value="1">
+  <input type="hidden" name="amount" value="1099">
+  <input type="hidden" name="currencyCode" value="826">
+  <input type="hidden" name="countryCode" value="826">
+  <input type="hidden" name="transactionUnique" value="...">
+  <input type="hidden" name="orderRef" value="Order 1234">
+  <input type="hidden" name="redirectURL" value="https://shop.example.com/payment/result">
+  <input type="hidden" name="signature" value="...">  <!-- computed on your server -->
+  <button type="submit">Pay</button>
+</form>
+
+<script src="https://commerce-api.handpoint.com/sdk/web/v1/js/hostedforms.min.js"></script>
+<script>
+  new window.hostedForms.classes.Form(document.getElementById('payForm'), { modal: true });
+  // or with jQuery: $('#payForm').hostedForm({ modal: true });
+</script>
+```
+
+The overlay iframe is created with `allow="payment *"`, so Apple Pay and Google Pay work inside it.
 
 </TabItem>
 <TabItem value="iframe" label="iframe embed">
@@ -230,7 +347,6 @@ Embed the payment page inside an `<iframe>` in your own page. Same signed POST, 
 
 ### Limitations
 
-- Google Pay and Apple Pay are **not** supported on HPP
 - Only `type=1` (ECOM) and `type=2` (MOTO) — no Continuous Authority
 - Management operations (REFUND, CANCEL, CAPTURE, QUERY) require Direct or HPF
 
@@ -267,7 +383,255 @@ Where `<base64>` is a URL-safe Base64 encoding of the URL-encoded signed field s
 | `redirectURL` | Where to send the customer after payment |
 | `countryCode` | ISO country code |
 | `currencyCode` | ISO currency code |
-| `signature` | HMAC-SHA512 signature |
+| `signature` | SHA-512 signature (see [Authentication](#authentication)) |
+
+---
+
+## Apple Pay and Google Pay
+
+There are two ways to offer the wallets. Both use the same merchant account and both settle like card payments.
+
+| | Hosted Payment Page (incl. modal) | Direct / HPF |
+|---|---|---|
+| Who shows the buttons | The gateway's payment page | You, with Apple's and Google's JavaScript |
+| Apple Pay merchant validation | Done by the gateway | Your server calls the gateway ([below](#apple-pay-merchant-validation)) |
+| Apple Pay domain registration | Not needed | Each checkout domain must be registered |
+| Wallet token handling | None | Send the token in `paymentToken` with `paymentMethod` |
+| Code needed | None beyond your HPP integration | Button, validation call, token forwarding |
+
+### Before you start
+
+- **Wallets are enabled per merchant account** by Handpoint (or your partner). Ask support to enable Apple Pay and/or Google Pay on each merchant account you'll use, including test accounts.
+- **Google Pay needs your Google Merchant ID**, from the [Google Pay & Wallet Console](https://pay.google.com/business/console/). Send it to support — it is configured on the merchant account by us, you can't set it yourself.
+- **Apple Pay needs no Apple certificates or Apple merchant ID from you.** Apple Pay on the web runs on Handpoint's platform credentials. You don't need an Apple Developer account for production, and there is no CSR or certificate exchange.
+
+### On the Hosted Payment Page
+
+Nothing to build. When the merchant account has the wallets enabled, the payment page shows the Apple Pay button (Safari, on a device with a card in Wallet) and the Google Pay button (supported browsers) next to the card form, in both the full-page and [modal](#embed-modes) versions. The gateway handles merchant validation, decryption, and 3-D Secure.
+
+The result reaches your `redirectURL` / `callbackURL` like any card payment, with `paymentMethod` set to `applepay` or `googlepay` and the masked card number in `cardNumberMask`.
+
+- **Google Pay approval:** Google must approve your integration before it works in its `PRODUCTION` environment. Register the website in the Google Pay & Wallet Console as `commerce-api.handpoint.com` — that is where the button runs — and take the screenshots Google asks for from the payment page on a test merchant account (see [Testing](#testing-wallets)).
+- **Apple Pay in the modal** works in Safari 17 / iOS 17 and later, because older versions block Apple Pay inside cross-origin iframes. On older versions the Apple Pay button simply doesn't appear; card payment is unaffected. The full-page version has no such limit.
+- **Handle results idempotently.** The same result can be posted to your `redirectURL` more than once. Process each `xref` only once.
+
+### On Direct and HPF (your own buttons)
+
+Use this when the wallet buttons sit on your own checkout page. Your server sends the wallet token to the Direct API endpoint you already use, in place of card details or the HPF token:
+
+| Field | Value |
+|---|---|
+| `paymentMethod` | `applepay` or `googlepay` |
+| `paymentToken` | The wallet token, in the exact form shown below |
+
+Everything else in the request (`merchantID`, `action`, `amount`, `currencyCode`, `countryCode`, `transactionUnique`, 3-D Secure fields, `signature`) is unchanged.
+
+#### Google Pay
+
+Configure Google Pay with the gateway as the tokenisation gateway:
+
+```javascript
+const cardMethod = {
+  type: 'CARD',
+  parameters: {
+    allowedAuthMethods: ['PAN_ONLY', 'CRYPTOGRAM_3DS'],
+    allowedCardNetworks: ['MASTERCARD', 'VISA'],
+  },
+  tokenizationSpecification: {
+    type: 'PAYMENT_GATEWAY',
+    parameters: { gateway: 'crst', gatewayMerchantId: '<your merchantID>' },
+  },
+};
+
+// TEST on test merchant accounts, PRODUCTION on live ones (after Google's approval)
+const client = new google.payments.api.PaymentsClient({ environment: 'TEST' });
+
+const paymentData = await client.loadPaymentData({
+  apiVersion: 2, apiVersionMinor: 0,
+  allowedPaymentMethods: [cardMethod],
+  transactionInfo: { totalPriceStatus: 'FINAL', totalPrice: '10.99', currencyCode: 'GBP', countryCode: 'GB' },
+  merchantInfo: { merchantName: 'Your Store' /* , merchantId: '<Google Merchant ID>' in PRODUCTION */ },
+});
+
+// Send ONLY this string to your server, then to the gateway as paymentToken
+const token = paymentData.paymentMethodData.tokenizationData.token;
+```
+
+- `paymentToken` = `paymentMethodData.tokenizationData.token`, exactly as Google returns it. Sending the whole `paymentData` object is rejected.
+- Cards saved in the customer's Google account (`PAN_ONLY`) go through 3-D Secure like a manually entered card, so include your usual 3DS fields and handle `responseCode = 65802`. Device tokens (`CRYPTOGRAM_3DS`) carry their own authentication.
+
+#### Apple Pay merchant validation
+
+Each time the Apple Pay sheet opens, Safari fires `onvalidatemerchant` and you must return an Apple merchant session. You don't call Apple yourself: your server asks the gateway, which calls Apple with Handpoint's platform credentials.
+
+`POST https://commerce-api.handpoint.com/hosted/` (form-encoded, signed like any request):
+
+| Field | Value |
+|---|---|
+| `merchantID` | Your merchant ID |
+| `process` | `applepay.validateMerchant` |
+| `validationURL` | `event.validationURL` from the Apple Pay event |
+| `domainName` | The domain your checkout page runs on — must be registered (below) |
+| `displayName` | Optional; your store name, 64 characters max, constant for the store |
+| `signature` | Request signature |
+
+The response is Apple's merchant session JSON. Pass it unchanged to `session.completeMerchantValidation()`. **Don't run the gateway response-signature check on it** — its `signature` field is Apple's, not the gateway's. Make this call from your server, because the signature needs your secret key.
+
+**Register each checkout domain.** Apple only issues sessions for domains registered against your merchant account:
+
+1. Ask support for the Apple Pay domain verification file and host it, unchanged and with no file extension, at `https://<your-domain>/.well-known/apple-developer-merchantid-domain-association`. Keep it there permanently — Apple can re-check it at any time.
+2. Send support the exact hostnames (for example `shop.example.com`, and `www.shop.example.com` if used). Registration fails if Apple can't fetch the file at that moment.
+3. Register test and staging domains on the test merchant account the same way.
+
+#### Apple Pay payment
+
+Send `event.payment.token.paymentData` — not the whole token — as JSON (Base64-encoded JSON is also accepted).
+
+```javascript
+const session = new ApplePaySession(3, {
+  countryCode: 'GB', currencyCode: 'GBP',
+  supportedNetworks: ['visa', 'masterCard'],
+  merchantCapabilities: ['supports3DS'],
+  total: { label: 'Your Store', amount: '10.99' },
+});
+
+session.onvalidatemerchant = async (event) => {
+  const res = await fetch('/applepay/validate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ validationURL: event.validationURL }),
+  });
+  session.completeMerchantValidation(await res.json());
+};
+
+session.onpaymentauthorized = async (event) => {
+  const res = await fetch('/wallet/pay', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paymentMethod: 'applepay', paymentToken: JSON.stringify(event.payment.token.paymentData) }),
+  });
+  const { approved } = await res.json();
+  session.completePayment(approved ? ApplePaySession.STATUS_SUCCESS : ApplePaySession.STATUS_FAILURE);
+};
+
+session.begin();
+```
+
+Server side (`sign()` is the function from [Authentication](#authentication)):
+
+<Tabs>
+<TabItem value="node" label="Node.js">
+
+```javascript
+// POST /applepay/validate
+app.post('/applepay/validate', async (req, res) => {
+  const fields = {
+    merchantID: MERCHANT_ID,
+    process: 'applepay.validateMerchant',
+    validationURL: req.body.validationURL,
+    domainName: 'shop.example.com',
+    displayName: 'Your Store',
+  };
+  fields.signature = sign(fields, MERCHANT_SECRET);
+  const gw = await fetch('https://commerce-api.handpoint.com/hosted/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(fields),
+  });
+  res.type('application/json').send(await gw.text());   // pass through unchanged
+});
+
+// POST /wallet/pay — your existing Direct API call with the wallet fields
+app.post('/wallet/pay', async (req, res) => {
+  const fields = {
+    merchantID: MERCHANT_ID, action: 'SALE', type: '1',
+    amount: '1099', currencyCode: '826', countryCode: '826',
+    transactionUnique: orderId, orderRef: `Order ${orderId}`,
+    paymentMethod: req.body.paymentMethod,     // 'applepay' | 'googlepay'
+    paymentToken: req.body.paymentToken,
+  };
+  fields.signature = sign(fields, MERCHANT_SECRET);
+  const gw = await fetch('https://commerce-api.handpoint.com/direct/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(fields),
+  });
+  const result = Object.fromEntries(new URLSearchParams(await gw.text()));
+  // verify result.signature here, then:
+  res.json({ approved: result.responseCode === '0' });
+});
+```
+
+</TabItem>
+<TabItem value="csharp" label="C#">
+
+```csharp
+// POST /applepay/validate
+app.MapPost("/applepay/validate", async (ValidateRequest req, HttpClient http) =>
+{
+    var fields = new Dictionary<string, string>
+    {
+        ["merchantID"] = merchantId,
+        ["process"] = "applepay.validateMerchant",
+        ["validationURL"] = req.ValidationURL,
+        ["domainName"] = "shop.example.com",
+        ["displayName"] = "Your Store",
+    };
+    fields["signature"] = Sign(fields, merchantSecret);
+    var gw = await http.PostAsync("https://commerce-api.handpoint.com/hosted/", new FormUrlEncodedContent(fields));
+    return Results.Content(await gw.Content.ReadAsStringAsync(), "application/json");   // pass through unchanged
+});
+
+// POST /wallet/pay: your existing Direct API request, plus
+//   ["paymentMethod"] = "applepay" | "googlepay"
+//   ["paymentToken"]  = token from the browser
+```
+
+</TabItem>
+<TabItem value="php" label="PHP">
+
+```php
+// applepay-validate.php
+$fields = [
+    'merchantID'    => MERCHANT_ID,
+    'process'       => 'applepay.validateMerchant',
+    'validationURL' => json_decode(file_get_contents('php://input'), true)['validationURL'],
+    'domainName'    => 'shop.example.com',
+    'displayName'   => 'Your Store',
+];
+$fields['signature'] = sign($fields, MERCHANT_SECRET);
+$ch = curl_init('https://commerce-api.handpoint.com/hosted/');
+curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($fields), CURLOPT_RETURNTRANSFER => true]);
+header('Content-Type: application/json');
+echo curl_exec($ch);   // pass through unchanged
+```
+
+</TabItem>
+</Tabs>
+
+### Testing wallets
+
+| Merchant account | Google Pay | Apple Pay |
+|---|---|---|
+| **Test** (test mode) | `environment: 'TEST'`. Any card returns a test token; nothing is charged. Use this for Google's approval screenshots. | Apple's sandbox: use a device signed in with an [Apple Pay sandbox tester account](https://developer.apple.com/apple-pay/sandbox-testing/) and Apple's test cards. Safari supplies the sandbox `validationURL` automatically. |
+| **Live** | `environment: 'PRODUCTION'` only, after Google approves your integration. TEST tokens are rejected. | Real devices and real cards. Sandbox tester accounts don't work. |
+
+On a live account every approved SALE is a real charge; use VERIFY (zero amount) where you can, and refund or cancel test sales.
+
+### Troubleshooting wallets
+
+| What you see | Cause | Fix |
+|---|---|---|
+| Validation returns `{"success": false, "message": "Failed to validate merchant"}` | Bad request signature or a missing field | Check the encoder against [Authentication](#authentication) — `*` and `~` in `displayName` are the usual culprits |
+| Validation returns `statusCode: 417`, `mass_enablement_authorization_denied` | The domain isn't registered on this merchant account, or the Apple environment doesn't match (test accounts are registered in Apple's sandbox, live accounts in production) | Register the domain; test test-accounts with a sandbox tester device |
+| Validation returns HTTP 500 with an empty body | The merchant account isn't registered with Apple Pay | Contact support |
+| Your code reports "incorrectly signed response" on validation | You ran the gateway signature check on Apple's session object | Pass the validation response through unchanged |
+| Apple Pay sheet opens and closes immediately | Domain verification file missing, renamed (e.g. `.txt` added) or changed | Re-host the file exactly as provided |
+| `66479` Missing or invalid `token.version`, must be `EC_v1` | Whole Apple Pay token sent | Send `event.payment.token.paymentData` |
+| `66479` Missing or invalid `token.protocolVersion`, must be `ECv2` | Whole Google Pay `paymentData` sent | Send `paymentMethodData.tokenizationData.token` |
+| `66479` Token must be an array, JSON formatted array or Base64 encoded JSON formatted array | `paymentToken` isn't JSON | Send the token as JSON (or Base64 JSON) |
+| `66479` Token signature could not be verified | Google `TEST` token sent to a live merchant account | Use `PRODUCTION` on live accounts; test on a test account |
+| `66479` Unable to decode token | Token altered or truncated in transit | Make sure the token isn't trimmed or re-encoded; ask the customer to retry |
+| `65796` 3-D Secure is not supported for this request | Google Pay `PAN_ONLY` card on a 3DS-enabled account without 3DS fields | Send your 3DS fields as for a card payment |
+| Google Pay error `OR_BIBED_11` | Google hasn't approved your integration for `PRODUCTION` | Complete Google's integration review using a test account |
 
 ---
 
@@ -277,7 +641,7 @@ Where `<base64>` is a URL-safe Base64 encoding of the URL-encoded signed field s
 |---|---|---|---|
 | AVS / CV2 checking | ✓ | ✓ | ✓ |
 | 3D Secure (EMV 3DS) | ✓ | ✓ | ✓ (gateway-managed) |
-| Apple Pay / Google Pay | — | ✓ | — |
+| Apple Pay / Google Pay | ✓ (your own buttons) | ✓ (your own buttons) | ✓ (built in) |
 | Credentials on File (CIT/MIT) | ✓ | ✓ | CIT only |
 | Continuous Authority (type=9) | ✓ | ✓ | — |
 | Gateway Wallet (tokenisation) | ✓ | ✓ | ✓ |
