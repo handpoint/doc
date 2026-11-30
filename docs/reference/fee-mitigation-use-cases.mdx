@@ -188,7 +188,7 @@ The hold is 113.00.
 | X-7 | Mixed tax rates in one cart | Your application chooses one rate for the tax on the fee and calculates `taxOnFee`. The gateway does not check the rate. It checks only that `taxOnFee` does not exceed `taxInformation.taxAmount` |
 | X-8 | The tip changes after the fee was calculated | Calculate again before the card read. After the read, the amount is fixed |
 | X-9 | `taxOnFee` is above `taxInformation.taxAmount` | Rejected with error `4269` |
-| X-10 | `fee.amount` is missing | Refused with `FEE_AMOUNT_MISSING`. With neither `amount` nor `taxOnFee`: `FEE_AMOUNT_AND_TAX_ON_FEE_MISSING`. To charge no fee, send no `fee` object |
+| X-10 | `fee.amount` is missing | Refused with error `4273` `FEE_AMOUNT_MISSING` (coming soon, GW-877: today the gateway drops the fee). With neither `amount` nor `taxOnFee`: `FEE_AMOUNT_AND_TAX_ON_FEE_MISSING`. To charge no fee, send no `fee` object |
 | X-11 | The program is not enabled for the merchant | `PROGRAM_NOT_ENABLED` |
 | X-12 | The customer cancels at a fee dialog | The transaction is cancelled with a reason. No gateway call |
 | X-13 | The fee dialog times out | The transaction is cancelled with the reason `TIMEOUT`. The terminal uses the same timeout as for its other customer prompts |

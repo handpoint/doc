@@ -97,7 +97,7 @@ Handpoint's European acquirer (OMNIPAY integration). Supports Visa, Mastercard, 
 
 ### feeCalculation
 
-A setting that says which amounts the fee percentage applies to: `FEE_ON_BASE`, `FEE_ON_BASE_TAX`, `FEE_ON_BASE_TIP`, `FEE_ON_BASE_TIP_TAX`, `FEE_ON_BASE_TAXED_FEE` or `FEE_ON_BASE_TIP_TAXED_FEE`. It lives in the SDK, Console or ISV configuration. It is not sent to the gateway: your application calculates the fee and sends only the amounts.
+A setting that says which amounts the fee percentage applies to: `FEE_ON_BASE`, `FEE_ON_BASE_TAX`, `FEE_ON_BASE_TIP`, `FEE_ON_BASE_TIP_TAX`, `FEE_ON_BASE_TAXED_FEE` or `FEE_ON_BASE_TIP_TAXED_FEE`. It is a planned setting: no component reads it yet. It will be a Console terminal parameter that TMS sends to the terminal (MPP-573, PRODUCT-210), and the payment app will calculate the fee from it. It is not sent to the gateway. Today your application calculates the fee and sends only the amounts.
 
 See also: [Calculating the fee](/reference/fee-mitigation#calculating)
 

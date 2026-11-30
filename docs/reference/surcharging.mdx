@@ -46,7 +46,7 @@ Card scheme rules and, in the US, state regulations require the cardholder to be
 
 ## Configuration
 
-The two `surchargeApplyTo…` parameters are replaced by the `feeCalculation` setting. Read the [mapping table](#relation-to-feecalculation) before you use them.
+`feeCalculation` is a planned setting that will replace the two `surchargeApplyTo…` parameters. Today the two parameters are the settings. Read the [mapping table](#relation-to-feecalculation) before you use them.
 
 These five read-only parameters are provisioned on the terminal by Handpoint. There is no self-service toggle.
 
@@ -54,8 +54,8 @@ These five read-only parameters are provisioned on the terminal by Handpoint. Th
 |---|---|---|
 | `surcharge` | boolean | Master switch. `true` means the terminal is configured to surcharge. |
 | `surchargePercent` | decimal | The rate as a percentage. `2.5` means 2.5 %. |
-| `surchargeApplyToTax` | boolean | Include the tax amount in the surcharge base. **Replaced by `feeCalculation`** (see [below](#relation-to-feecalculation)). |
-| `surchargeApplyToTip` | boolean | Include the tip amount in the surcharge base. **Replaced by `feeCalculation`** (see [below](#relation-to-feecalculation)). |
+| `surchargeApplyToTax` | boolean | Include the tax amount in the surcharge base. **Will be replaced by `feeCalculation`** (planned, see [below](#relation-to-feecalculation)). |
+| `surchargeApplyToTip` | boolean | Include the tip amount in the surcharge base. **Will be replaced by `feeCalculation`** (planned, see [below](#relation-to-feecalculation)). |
 | `bypassSurcharge` | boolean | When `true`, your app may offer the merchant a way to waive the surcharge on a single transaction. |
 
 On the Android SDK these are read at runtime through the Configuration Manager (see [Code](#code)). The Cloud API has no equivalent runtime read — server-side integrations get the rate from their own configuration, or from the [TMS APIs](/back-office/tms-apis).
@@ -67,7 +67,7 @@ Use `bypassSurcharge` to decide whether to show a "waive surcharge" option in yo
 ### Relation to `feeCalculation` {#relation-to-feecalculation}
 
 `surchargeApplyToTax` and `surchargeApplyToTip` choose the surcharge base. The
-[`feeCalculation` setting](/reference/fee-mitigation#calculating) of the fee mitigation contract chooses the same base with one value. `feeCalculation` replaces the two booleans. They stay readable and keep working. If a terminal has both, `feeCalculation` wins:
+[`feeCalculation` setting](/reference/fee-mitigation#calculating) of the fee mitigation contract chooses the same base with one value. `feeCalculation` is planned and no component reads it yet. It will replace the two booleans. They stay readable and keep working. When `feeCalculation` is built and a terminal has both, `feeCalculation` wins:
 
 | `surchargeApplyToTax` | `surchargeApplyToTip` | `feeCalculation` |
 |---|---|---|
@@ -182,7 +182,7 @@ hapi.sale(BigInteger.valueOf(saleAmount), Currency.USD, options)
 
 `surchargeAmount` is also available on `MoToOptions` (MOTO sale). On a capture, use `fee`. Never set it on a refund — see [Refunds](#refunds). Passing `null` omits the field from the request.
 
-Do not set it on the pre-authorization itself — the surcharge is realized at capture, and the SDK drops it on the initial authorization.
+Do not set it on the pre-authorization itself. Today the SDK drops it on the initial authorization, so the surcharge is realized at capture. After SDKS-519 (wave 3 of PRODUCT-26), the pre-authorization carries the fee. See [Pre-authorization and capture](/reference/fee-mitigation#transaction-types).
 
 Terminal configuration can change remotely at any time. Reload your cached values when the SDK raises `Events.ConfigurationUpdatesEvent`:
 

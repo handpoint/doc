@@ -103,8 +103,16 @@ rounded amounts.
 
 ### The calculation rule
 
-The `feeCalculation` value says what the fee is calculated on. It is a setting of the SDK, the
-Console and your application. **It is not sent to the gateway.**
+The `feeCalculation` value says what the fee is calculated on. **It is not sent to the gateway.**
+
+:::note Planned
+`feeCalculation` is a planned setting. No component reads it today, and the Android SDK calculates
+no fee. Your application calculates `fee.amount` and `fee.taxOnFee` and sends them. The decision of 27 Nov:
+`feeCalculation` is a terminal parameter in the Console. TMS sends it to the terminal, the payment
+app reads it and calculates `fee.amount` and `fee.taxOnFee`, and the Android SDK adds the amounts
+that it receives. MPP-573 adds the parameter to the catalog, and PRODUCT-210 adds it to the Console
+Pricing tab.
+:::
 
 | Value | The fee is calculated on | `taxOnFee` |
 |---|---|---|
@@ -168,8 +176,8 @@ The fee and the tax can depend on each other. The order decides which values are
 When the tax includes the fee, the fee cannot use `X`. The tax needs the fee, and the fee would need
 the tax. The platform does not offer this combination. The tip is never taxed.
 
-`taxOnFee` is the result of the rule. It is not a second rule. Nobody sets it by hand: the SDK derives
-it from `feeCalculation`.
+`taxOnFee` is the result of the rule. It is not a second rule. Today your application
+calculates it. When `feeCalculation` is built, the payment app will derive it from that value.
 
 | Program | Values that apply |
 |---|---|
@@ -187,7 +195,7 @@ A value does not always come from the same place. Four levels exist.
 | Level | Owner | Examples | Changes |
 |---|---|---|---|
 | 1. Merchant account | Handpoint, with the acquirer | Which program is enabled. Whether the merchant may surcharge | Rarely |
-| 2. Terminal or application | Handpoint TMS, or your application | `surchargePercent`, `feeCalculation`, tax rate, admin fee mode | When the merchant changes the rule |
+| 2. Terminal or application | Handpoint TMS, or your application | `surchargePercent`, `feeCalculation` (planned), tax rate, admin fee mode | When the merchant changes the rule |
 | 3. Transaction | Your application | `fee` object, `amount`, `tipAmount`, `taxInformation` | Every transaction |
 | 4. Runtime facts | The card and the acquirer | Credit, debit or prepaid. Partial approval | Every transaction, never set by you |
 
@@ -551,7 +559,7 @@ acquirer.
 | `4258` `SURCHARGE_NOT_ENABLED` | The merchant is not configured to surcharge, and the request carries a surcharge | Ask the merchant to enable surcharging, or send no fee |
 | `4268` `FEE_SURCHARGE_AMOUNT_CONFLICT` | The request carries both `fee` and the deprecated `surchargeAmount`, and they disagree | Send one field or the other. If you send both, match the amounts and set `mitigationProgram` to `surcharge` |
 | `4269` `FEE_TAX_ON_FEE_EXCEEDS_L2_TAX` | `fee.taxOnFee` is greater than `taxInformation.taxAmount` | Lower `taxOnFee`, or raise the tax you declare |
-| `FEE_AMOUNT_MISSING` | The `fee` has a `taxOnFee` but no `amount`. The gateway refuses it. It does not drop the fee | Send `fee.amount`. To charge no fee, send no `fee` object |
+| `4273` `FEE_AMOUNT_MISSING` | The `fee` has a `taxOnFee` but no `amount`. The gateway refuses it. It does not drop the fee. **Coming soon (GW-877):** until then, the gateway drops the fee and the transaction continues. The Cloud API already refuses this fee with HTTP 400 "Missing or empty fee.amount tag" | Send `fee.amount`. To charge no fee, send no `fee` object |
 | `FEE_AMOUNT_AND_TAX_ON_FEE_MISSING` | The `fee` has neither `amount` nor `taxOnFee` | Send `fee.amount`, or send no `fee` object |
 | `FIELD_REQUIRED` | `fee.amount` or `fee.mitigationProgram` is missing | Send both fields. Neither one is optional |
 | `AMOUNT_FORMAT` | `fee.amount` or `fee.taxOnFee` is malformed or negative | Send a positive amount in the documented format |
@@ -699,8 +707,19 @@ answer.
 | 7 | `feeCalculation` and the surcharge booleans | **`feeCalculation` replaces `surchargeApplyToTax` and `surchargeApplyToTip`.** The two booleans stay readable and keep working. If a terminal has both, `feeCalculation` wins. See [Surcharging](/reference/surcharging#relation-to-feecalculation) |
 | 8 | Pre-authorization and capture | **Both carry the fee,** for a surcharge and an admin fee. The pre-authorization amount includes the fee and the tax. The capture total is never above the authorized amount. The capture follows what the gateway applied on the pre-authorization. An increase carries no fee. Dual pricing applies to a sale and a MOTO sale only. See [Transaction types](#transaction-types) |
 | 9 | Tip with dual pricing | **A tip is allowed.** A `_TIP` value puts the tip in the base of the fee. Any other value leaves it out. The tip is asked **before** the price and fee screens, so the customer sees the final price. A tip adjustment after the authorization carries no fee |
-| 10 | A `fee` with a `taxOnFee` and no `amount` | **The gateway refuses it** with `FEE_AMOUNT_MISSING`. A transaction that needs no fee sends no `fee` object. The reason `FEE_AMOUNT_MISSING` no longer exists in the fee result |
+| 10 | A `fee` with a `taxOnFee` and no `amount` | **The gateway refuses it** with error `4273` `FEE_AMOUNT_MISSING`. A transaction that needs no fee sends no `fee` object. The gateway no longer returns the reason `FEE_AMOUNT_MISSING` in the fee result. The value is deprecated |
 | 11 | A cash discount fee on a card transaction | **The gateway refuses it** with error `4272`. No component removes the fee before the call. Send no `fee` on a card transaction |
+
+:::note What is built today
+The table says what to build. These decisions are not in a release yet:
+
+- **Decision 7, `feeCalculation`:** planned. No component reads it yet, and today the two booleans
+  are the settings. It will be a Console terminal parameter (MPP-573, PRODUCT-210).
+- **Decision 8, fee on a pre-authorization:** today (Android SDK 7.1016.0) the SDK drops the fee on
+  a pre-authorization. SDKS-519 (wave 3 of PRODUCT-26) changes this.
+- **Decision 10, error `4273`:** coming soon (GW-877). Today the gateway drops the fee and the
+  transaction continues. The Cloud API already refuses it with HTTP 400.
+:::
 
 ### The payment path {#payment-path}
 
@@ -727,9 +746,9 @@ Rules:
 
 | Component | Build |
 |---|---|
-| **Android SDK (PAX)** | The `Fee` object on `SaleOptions`, `MoToOptions`, and the pre-authorization and capture options. The rule `total = base + tip + tax on the base + taxOnFee + fee`. The three checks before sending. `fee.paymentPath` for dual pricing. The six `feeCalculation` values. The `FeeResult` on the transaction result. The deprecated `surchargeAmount` keeps working |
-| **Gateway** | Read the funding type. Keep or remove `fee.amount` and `fee.taxOnFee` by program and card. Refuse a fee on an operation that carries none. Refuse a `fee` with no `amount`. Refuse `cashDiscount` with error `4272`. Carry the fee on a pre-authorization and its capture, and never capture above the authorized amount. Check `paymentPath` and decline with `FEE_CARD_TYPE_MISMATCH`. Send partial approval as not allowed. Never calculate a fee, a tax or a rounding |
-| **Console and TMS** | The program, `surchargePercent`, `feeCalculation` (six values), the admin fee mode, and the "debit as cash" option for each merchant. The terminal receives them as configuration |
+| **Android SDK (PAX)** | The `Fee` object on `SaleOptions`, `MoToOptions`, and the pre-authorization and capture options. The rule `total = base + tip + tax on the base + taxOnFee + fee`. The three checks before sending. `fee.paymentPath` for dual pricing. The six `feeCalculation` values (planned). The `FeeResult` on the transaction result. The deprecated `surchargeAmount` keeps working |
+| **Gateway** | Read the funding type. Keep or remove `fee.amount` and `fee.taxOnFee` by program and card. Refuse a fee on an operation that carries none. Refuse a `fee` with no `amount`, with error `4273` (GW-877). Refuse `cashDiscount` with error `4272`. Carry the fee on a pre-authorization and its capture, and never capture above the authorized amount. Check `paymentPath` and decline with `FEE_CARD_TYPE_MISMATCH`. Send partial approval as not allowed. Never calculate a fee, a tax or a rounding |
+| **Console and TMS** | The program, `surchargePercent` and the admin fee mode for each merchant. The terminal receives them as configuration. **Planned:** `feeCalculation` (six values) is a terminal parameter, in MPP-573 (catalog) and PRODUCT-210 (Console Pricing tab). The "debit as cash" option has no ticket yet |
 | **Receipt** | A fee line only for an applied surcharge. See [the receipt](#the-receipt) |
 | **Cloud API** | Not in this release. The page says so, and the gateway behavior above is ready for it |
 
