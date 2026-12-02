@@ -581,7 +581,7 @@ Prerequisites (all paths):
 ### HPP notes
 - Modal (`/hosted/modal/` + `hostedforms.min.js`) works: the overlay iframe has `allow="payment *"`. Always load the script from the gateway (`/sdk/web/v1/js/hostedforms.min.js`) — older copies lack `allow="payment"` and block both wallets. Apple Pay inside the iframe needs Safari 17 / iOS 17 / macOS Sonoma+; third-party iOS browsers may not show it. Otherwise the button just doesn't appear; cards still work.
 - Google approval: PRODUCTION works only after Google approves (before that: `OR_BIBED_11`). Register the domain the payment runs on — for HPP, the gateway domain `commerce-api.handpoint.com`. Capture the Google Pay screens on a test merchant account (Google TEST) whose name matches the real business (ask support), since PRODUCTION can't be used before approval.
-- The same result can be posted to `redirectURL` more than once — process each `xref` once.
+- Always send a `callbackURL` and book the order from it (server-to-server); `redirectURL` depends on the cardholder's browser and is lost if they close it first. Use `redirectURL` only for the confirmation page. Verify signatures on both; the same result can arrive more than once — process each `xref` once.
 
 ### Direct / HPF (integrator renders the buttons)
 
