@@ -156,8 +156,222 @@ New [Get Transaction Status](/reference/error-codes#undefined-status) endpoint. 
 Your Android application and the Handpoint SDK run directly on the PAX SmartPOS terminal — one device handles your POS UI and the payment flow, with no external server required.
 
 :::info Latest version
-**7.1014.1** — requires a PAX debug device for unsigned APK development. See [Development hardware](/reference/development-hardware).
+**7.1015.0** — requires a PAX debug device for unsigned APK development. See [Development hardware](/reference/development-hardware).
 :::
+
+### 7.1015.0
+
+:::danger Breaking changes — read before you upgrade
+This release changes how the SDK builds the amount of sales, pre-authorizations and refunds, and how the result reports surcharge and tax amounts. Integrations that set a surcharge, a fee, a tax or Level II data must be updated. Rebuild your whole app against 7.1015.0: some signatures changed at the binary level. Each change below has a before/after example.
+:::
+
+**Breaking Changes**
+
+**1. The SDK adds the fee and the tax to the sale amount.** For `sale` (including a sale with `SaleAndTokenizeOptions`) and `motoSale`, pass the **base amount**. The SDK charges *base + tip + fee + tax*. The fee is `options.fee`, or the deprecated `surchargeAmount` when `fee` is not set. The tax is `taxInformation.taxAmount` (zero when tax exempt), or the deprecated `taxAmount` when `taxInformation` is not set. `fee.taxOnFee` is part of the tax and is never added twice. What changed:
+
+- `taxInformation.taxAmount` is now added. In 7.1014.1 only the deprecated `taxAmount` was.
+- Swiped sales follow the same rule. Before, they charged the base amount only.
+- The amount shown to the card (EMV tag 9F02) now matches the amount sent to the gateway.
+
+See [Fee Mitigation](/reference/fee-mitigation) and [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
+
+```kotlin
+// Before (7.1014.1): the Level II tax was included by the integrator
+api.sale(BigInteger("1080"), Currency.USD, options)   // 10.00 + 0.80 tax
+
+// After (7.1015.0): pass the base amount; options.taxInformation carries the 0.80
+api.sale(BigInteger("1000"), Currency.USD, options)   // charges 10.80
+```
+
+**2. A pre-authorization no longer holds the surcharge or the tax.** `preAuthorization` and Remote Pre-Authorization (`motoPreauthorization`) send the base amount (plus tip) and no surcharge, fee, tax or Level II data. Set them on the capture instead. The `preAuthorizationCapture` amount is sent as given, so it must already include the fee and the tax.
+
+```kotlin
+// Before (7.1014.1): held 103.00
+api.preAuthorization(BigInteger("10000"), Currency.USD,
+    MerchantAuthOptions().apply { surchargeAmount = BigInteger("300") })
+
+// After (7.1015.0): hold 100.00, capture 103.00
+api.preAuthorization(BigInteger("10000"), Currency.USD)
+val capture = PreAuthorizationCaptureOptions().apply {
+    fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE)
+}
+api.preAuthorizationCapture(BigInteger("10300"), Currency.USD, preAuthId, capture)
+```
+
+**3. Refunds reject a surcharge, a fee or a tax.** `refund` (all overloads, including tokenized refunds), Remote Refund (`motoRefund`) and `automaticRefund` do not start when the options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation`, even with a zero value. Send the refund total as the amount. The operation returns `OperationStartResult.operationStarted = false` and a FAILED `endOfTransaction`, both with the message *"Refunds do not accept surcharge or tax amounts: send the refund total as the amount"*.
+
+```kotlin
+// Before (7.1014.1): the surcharge was silently dropped
+api.refund(BigInteger("1000"), Currency.USD, originalId,
+    RefundOptions().apply { surchargeAmount = BigInteger("30") })
+
+// After (7.1015.0)
+api.refund(BigInteger("1030"), Currency.USD, originalId, RefundOptions())
+```
+
+**4. Surcharge and tax results are in major units.** `TransactionResult.surcharge.amount` and `TransactionResult.taxAmount` are now in **major units**, like every other `BigDecimal` amount: `3.54`, not `354`. `TransactionResult.surcharge` is `null` when the gateway response has no surcharge information. Otherwise it defaults to `amount = 0`, `applied = false`, `reason = ""`. Card-present pre-authorizations now return it too. Printed receipts do not change.
+
+```kotlin
+// Before (7.1014.1)
+val surcharge = result.surcharge?.amount?.movePointLeft(2)   // 354 → 3.54
+
+// After (7.1015.0)
+val surcharge = result.fee?.amount ?: result.surcharge?.amount // 3.54
+```
+
+**5. Level II fields moved to the options of the operations that support them.** `taxInformation` and `purchaseOrderNumber` (`@HapiExperimental`) are no longer on the `Options` base class. They come from the new `Level2Options` interface, implemented by:
+
+- `SaleOptions` (`sale`, also with `SaleAndTokenizeOptions`);
+- `MoToSaleOptions` (`motoSale`);
+- `PreAuthorizationCaptureOptions` (`preAuthorizationCapture`).
+
+`TipAdjustmentOptions` has `taxInformation` only. The `motoSale(…, MoToOptions)`, `preAuthorizationCapture(…, Options)` and `tipAdjustment(…, Options)` overloads are deprecated. Code compiled against 7.1014 that uses these fields on `Options` or `MoToOptions` fails with `NoSuchMethodError`. See [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
+
+```kotlin
+// Before (7.1014.1)
+api.motoSale(amount, Currency.USD, MoToOptions().apply {
+    taxInformation = TaxInformation(BigInteger("80"), false); purchaseOrderNumber = "PO12345" })
+
+// After (7.1015.0)
+api.motoSale(amount, Currency.USD, MoToSaleOptions().apply {
+    taxInformation = TaxInformation(BigInteger("80"), false); purchaseOrderNumber = "PO12345" })
+```
+
+**6. Level II data is validated before the operation starts.** On `sale` (with or without tokenization), `motoSale` and `preAuthorizationCapture`, the SDK refuses:
+
+- `taxInformation` without a `purchaseOrderNumber`;
+- a `purchaseOrderNumber` with characters other than `A-Z a-z 0-9`;
+- a `purchaseOrderNumber` longer than 25 characters.
+
+Cloud API requests are also refused when they carry Level II data on an operation that does not support it (before, it was silently dropped), or a `taxInformation` with a negative `taxAmount` or with `taxExempt = true` and a non-zero `taxAmount`.
+
+**7. New abstract methods on `Hapi`.** The three overloads above and `batchClose`, `batchSummary` and `batchDetails` were added to the `Hapi` interface. If you implement `Hapi` yourself (for example a test fake), add them.
+
+**8. Binary-incompatible signatures.** Recompile code that uses:
+
+| API | Change |
+|---|---|
+| `OperationStartResult` | The constructor and `copy` have a fourth parameter, `transactionResultDispatched`. |
+| `Credential` | The primary constructor and `copy` have a fifth parameter, `externalId`. The 1- to 4-argument constructors are unchanged. |
+| `MerchantCategoryCode.getMcCode()` | Removed. Use `mccode` (`getMccode()` in Java). |
+| `Acquirer.getAcquirerTag()` | Removed. Use `tag` (`getTag()` in Java). |
+
+SDK classes that are not part of this documentation were never supported API. Some of them changed or were removed in this release.
+
+**New Features**
+
+- **Fee mitigation**: the new [`Options.fee`](/reference/fee-mitigation) (`Fee`) replaces `surchargeAmount`.
+  - It supports the `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` and `DUAL_PRICING` programs on `sale` (with or without tokenization), `motoSale` and `preAuthorizationCapture`.
+  - The outcome is on `TransactionResult.fee` (`FeeResult`, major units), with `applied`, `reason` (`FeeReason`) and `reasonDetail`. For a surcharge, the deprecated `TransactionResult.surcharge` is filled too.
+  - The SDK refuses a negative amount, a `fee` and a `surchargeAmount` with different amounts, and a `fee.taxOnFee` greater than `taxInformation.taxAmount`.
+
+  ```kotlin
+  val options = SaleOptions().apply {
+      fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE, taxOnFee = BigInteger("24"))
+      taxInformation = TaxInformation(BigInteger("104"), taxExempt = false)
+      purchaseOrderNumber = "PO12345"
+  }
+  api.sale(BigInteger("10000"), Currency.USD, options)   // charges 100.00 + 3.00 + 1.04
+  ```
+
+- **Level II data in the result and on tip adjustment**: `TransactionResult.taxInformation` and `TransactionResult.purchaseOrderNumber` return the Level II data the gateway recorded. `tipAdjustment` accepts `TipAdjustmentOptions.taxInformation`.
+- **Batch operations** (`@HapiExperimental`): `batchClose(BatchNumber)`, `batchSummary(BatchNumber)` and `batchDetails(BatchNumber)`. The call returns `true` when the request was accepted, and the outcome arrives on:
+  - `Events.CloseBatchEvent`: `batchClosedSuccessfully()` / `errorClosingBatch(batchNumber, BatchError)`.
+  - `Events.BatchSummaryEvent`: `BatchSummary` with `transactionsCount` and `netAmount`, or a `BatchRetrievalError`.
+  - `Events.BatchDetailsEvent`: `BatchDetails` with `batchStatus` (`OPEN`/`CLOSED`) and the batch `transactions`, or a `BatchRetrievalError`.
+
+  A batch that does not exist is reported as `BATCH_DOES_NOT_EXIST`.
+
+  ```kotlin
+  @OptIn(HapiExperimental::class)
+  fun showBatch(api: Hapi) {
+      api.registerEventsDelegate(object : Events.BatchSummaryEvent {
+          override fun batchSummaryRetrievedSuccessfully(batchSummary: BatchSummary) =
+              show("${batchSummary.transactionsCount} transactions, net ${batchSummary.netAmount}")
+          override fun errorRetrievingBatchSummary(batchNumber: String, error: BatchRetrievalError) =
+              show("Batch $batchNumber: $error")
+      })
+      api.batchSummary(BatchNumber("42"))
+  }
+  ```
+
+- **[`Events.CardRead`](/reference/android-events-reference)**: `cardRead(CardReadData)` fires as soon as a chip, contactless or swiped card is read, before the transaction goes online.
+  - `CardReadData` has the `bin` (first 8 digits, or 6 for a card number shorter than 16 digits), `lastFourDigits`, `maskedPan`, `cardBrand`, `entryMode` (`CHIP`/`CONTACTLESS`/`MAGSTRIPE`), `applicationLabel` and `aid`.
+  - It never contains the full card number.
+  - `Events.CardBrandDisplay.readCard` is deprecated but still sent.
+- **Initialisation without credentials**: `HapiFactory.getAsyncInterface(...)` and `HapiFactory.getStoreAndForwardPaymentsApi(...)` have overloads without `HandpointCredentials`. The shared secret and the Cloud API key are loaded from the terminal's remote configuration once it connects.
+
+  ```kotlin
+  val api = HapiFactory.getAsyncInterface(eventsDelegate, context, Settings())
+  api.registerEventsDelegate(eventsDelegate)
+  ```
+
+- **New `TransactionResult` fields**:
+  - `errorCode`: the gateway error code (e.g. `"4066"`) when the gateway itself refused the request, otherwise `null`. Also sent to the Cloud API.
+  - `transactionCounter`: the transaction counter from the gateway.
+  - `eFTTimestampInstant`: a `java.time.Instant` with millisecond precision. `eFTTimestamp` is deprecated but still filled.
+- **Merchant change detection**: when the terminal is moved to another merchant, the transaction in flight ends FAILED with *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* and the SDK sends the new status `StatusInfo.Status.MerchantChanged`. Before, the transaction was resent and could be approved under the new merchant.
+  - If you initialised with a shared secret, later operations are refused with the same message until you re-initialise.
+  - If you initialised without credentials, the SDK follows the new merchant.
+  - The invalid shared secret message now reads *"Merchant credentials don't match the terminal configuration. Re-initialise the SDK."*
+- **Store and Forward decline codes**: offline sales declined by the SDK carry a stable code in `_statusMessage` (`get_statusMessage()` in Java). `statusMessage` and `errorMessage` hold the translated text, which states the limit as an amount. See the [Store and Forward guide](/reference/android-store-and-forward-guide).
+
+  | Code | Meaning |
+  |---|---|
+  | `SAF_TRANSACTION_LIMIT_EXCEEDED` | The sale is over the offline per-sale limit. |
+  | `SAF_CARD_LIMIT_EXCEEDED` | The card has reached its offline limit. |
+  | `SAF_BATCH_LIMIT_EXCEEDED` | The terminal has reached its offline limit. Forward the stored sales, then retry. |
+  | `SAF_CURRENCY_NOT_ACCEPTED` | The terminal takes offline sales in another currency only. |
+  | `SAF_SWIPE_NOT_ALLOWED` | Offline sales do not accept swiped cards. Insert or tap the card. |
+
+**Improvements**
+
+- **Configuration updates apply right away**: when a new card reader configuration is published for the terminal, the SDK downloads it immediately instead of at the next sale. You receive `UpdateStarted`, then `UpdateConfigFinished` (or `UpdateConfigFailed`), and the `supportedCardBrands` callback. This can happen more than once for one publication. A terminal with no configuration template assigned now completes initialisation.
+- **Store and Forward**:
+  - Every swiped card, including a fallback swipe, ends FAILED with `SAF_SWIPE_NOT_ALLOWED`. The card data is not stored.
+  - Stored sales are forwarded without the duplicate check.
+- **Cloud API on the terminal**:
+  - `transactionStarted` is sent only when the operation really starts. A refused request (reader not connected, device busy, Remote Sale disabled) no longer leaves the app on "Processing".
+  - While an operation started on the terminal is running, Cloud requests are refused as device busy (`1001`) before they are acknowledged.
+  - A request delivered twice with the same identifier runs once.
+  - Cloud `sale`, `motoSale` and `preAuthorizationCapture` requests now pass `fee`, `taxInformation` and `purchaseOrderNumber` to the SDK, and `bypassOptions.bypassAll` is honoured.
+- **Card language on follow-up operations**: reversals without a card, pre-authorization capture, increase and reversal, and tip adjustment now return their messages and customer receipt in the language of the original card.
+- **Translated status messages**: approved pre-authorization capture, increase and reversal results show a translated `statusMessage` (e.g. "Approved or completed successfully") instead of the raw gateway text. The decline of a reversal on a tip-adjusted transaction now explains the workaround: adjust the tip to zero, reverse, then adjust the tip again.
+- **Forced reversal outcome**: when a forced reversal (after a declined partial approval, a card decline at the second generate AC, or a cancelled signature) fails without a response, the transaction ends `UNDEFINED` with `TRANSACTION_STATUS_SERVICE_NOT_AVAILABLE`. Keep it pending and query its status with `getTransactionStatus()`: the original transaction may still be approved.
+- **Remote Sale, Remote Refund and Remote Pre-Authorization**:
+  - Results include `rrn`, `tid` and `mid`.
+  - `receiptIsReady` fires for these operations.
+  - A gateway decline ends DECLINED with the issuer response code and text, instead of FAILED.
+  - A keyed operation started without a foreground activity is refused before it starts.
+- **Receipts**:
+  - Only an applied surcharge prints its own fee line. An admin fee or a dual pricing fee is included in the Amount line.
+  - Lines whose placeholder has no value are removed instead of printing the raw tag.
+  - Remote Sale receipts now show the card brand, the currency symbol and the RRN.
+- **Logging**:
+  - The SDK log honours the level set with `setLogLevel` in every build. Set `LogLevel.Debug` to see debug lines.
+  - `setLogLevel` now works on PAX.
+  - Card numbers, expiry dates, cardholder names, address verification data and credentials are redacted from logs.
+- **Shared secret**: the shared secret in `HandpointCredentials` is converted to uppercase, so a lowercase secret no longer makes every operation fail.
+- **Tokenized sale resume**: fee, surcharge, tax and Level II fields left `null` in the resumed options now take the value of the original request.
+- **Card selection**:
+  - For a chip card with no application supported by the terminal, the SDK asks to insert, swipe or try another card only for Visa. Other brands fall back to the magnetic stripe.
+  - Diners Club and Discover cards now get the online PIN prompt when the issuer requests strong customer authentication.
+
+**Bug Fixes**
+
+- A tip adjustment to zero (removing a tip) no longer fails with "Invalid amount".
+- A successful tip adjustment response without a body now ends FAILED instead of crashing.
+- `TransactionResult.eFTTimestamp` was about 13 hours late on card-present transactions. It and the receipt date and time now match the terminal time.
+- `TransactionResult.tipPercentage` is correct when read by reflection-based JSON libraries.
+- Chip transactions verified by signature now report signature as the cardholder verification method to the gateway.
+- Card number reads, card tokenization, tokenized operations and voids are resent correctly after a configuration update or a duplicate-check approval.
+- Store and Forward:
+  - Sales in a currency other than GBP are no longer declined as an invalid currency.
+  - Production terminals forward stored sales to the production service.
+  - The card expiry is reported as MMYY.
+- A Cloud request refused before it starts always delivers one FAILED result with its transaction reference.
+- Cloud-driven tokenized refunds, refund reversals and sale reversals no longer leave the device busy when they fail or are resumed late.
+- Stopping the Cloud service now sends `ConnectionStatus.CloudDisconnected`.
 
 ### 7.1014.1
 

@@ -30,7 +30,7 @@ Handpoint has two separate environments, each requiring different hardware, cred
 | **Device type** | Debug device | Production device |
 | **Key injection** | Manual via **hiKeyLoader** app | Remote via **PAXStore RKI** |
 | **TMS environment** | Staging (`.io` domain) | Production (`.com` domain) |
-| **SDK version** | **RC build** (e.g. `7.1014.0-RC.72-SNAPSHOT`) | **Stable build** (e.g. `7.1012.3`) |
+| **SDK version** | **RC build** (e.g. `7.1015.0-RC.112-SNAPSHOT`) | **Stable build** (e.g. `7.1015.0`) |
 | **App distribution** | Side-loaded via ADB | Deployed via PAXStore |
 | **Credentials** | Staging SSK + staging Cloud API Key | Production SSK + production Cloud API Key |
 
@@ -72,12 +72,12 @@ Use the checklist below as your reference throughout. If anything is unclear, as
 
 - [ ] **Supported PAX model in DEBUG mode** — obtain a debug device from Handpoint. Only debug-mode hardware can accept manually injected staging keys.
 - [ ] **Keys injected via hiKeyLoader** — install the hiKeyLoader app on the device and inject your staging SSK and Cloud API Key. This enrolls the device in TMS Staging.
-- [ ] **Serial number assigned in TMS Staging** — Handpoint must assign the device's serial number under a test/demo merchant in TMS Staging with the transaction types you need enabled (MOTO, Pre-Auth, Interac, etc.).
+- [ ] **Serial number assigned in TMS Staging** — Handpoint must assign the device's serial number under a test/demo merchant in TMS Staging with the transaction types you need enabled (Remote Sale, Pre-Auth, Interac, etc.).
 - [ ] **RC SDK version** — use the RC version provided by Handpoint (not a stable release). RC builds target staging infrastructure.
 - [ ] **Nexus credentials** — required to resolve the RC dependency. Store as `nexusUsername` / `nexusPassword` in `local.properties` (never in source files).
 - [ ] **Merchant credentials**:
-  - **SSK** (required for all card-present operations)
-  - **Cloud API Key** (only needed for Keyed Entry / MOTO or Cloud REST API calls through the SDK)
+  - **SSK** (required for all card-present operations, unless you [initialise without credentials](#initialise-without-credentials-sdk-710150) and let the terminal's remote configuration supply it)
+  - **Cloud API Key** (only needed for Keyed Entry / Remote Sale or Cloud REST API calls through the SDK; not needed when you [initialise without credentials](#initialise-without-credentials-sdk-710150))
 
 ### Production (go-live)
 
@@ -174,9 +174,9 @@ If your project uses Groovy DSL (`build.gradle` instead of `build.gradle.kts`):
 - Exclude syntax: `exclude group: 'com.handpoint.api', module: 'paymentsdk'`
 :::
 
-**RC versions** (e.g. `7.1014.0-RC.72-SNAPSHOT`) are required for development with debug devices and staging TMS. They are only available on the Handpoint Nexus server — contact your Handpoint integration engineer for the current RC version and your Nexus credentials.
+**RC versions** (e.g. `7.1015.0-RC.112-SNAPSHOT`) are required for development with debug devices and staging TMS. They are only available on the Handpoint Nexus server — contact your Handpoint integration engineer for the current RC version and your Nexus credentials.
 
-**Stable versions** (e.g. `7.1012.3`) are used for production PAXStore builds. They resolve from the same Nexus server.
+**Stable versions** (e.g. `7.1015.0`) are used for production PAXStore builds. They resolve from the same Nexus server.
 
 Add the Handpoint Maven repository to **`settings.gradle.kts`**. Modern Android projects use `dependencyResolutionManagement` here instead of `allprojects { repositories }` in the root `build.gradle`:
 
@@ -319,11 +319,9 @@ If using the older Groovy `packagingOptions` block: replace `packaging { jniLibs
 <uses-permission android:name="android.permission.WAKE_LOCK" />
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-    android:maxSdkVersion="32" />
-<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-    android:maxSdkVersion="29" />
 ```
+
+The SDK does not need `READ_EXTERNAL_STORAGE` or `WRITE_EXTERNAL_STORAGE` (SDK 7.1014.1+). The SDK no longer downloads or installs terminal software updates; PAX device software is managed through PAX Store.
 
 :::note SDK-merged permissions
 The SDK's own `AndroidManifest.xml` automatically merges PAX-specific permissions (`com.pax.permission.ICC`, `com.pax.permission.PED`, etc.) into your APK — you do not need to declare them manually.
@@ -380,7 +378,7 @@ import com.handpoint.api.shared.Events
 // import com.handpoint.api.shared.FinancialStatus  // uncomment only if using direct enum comparisons (result.finStatus == FinancialStatus.AUTHORISED); the template below uses .toString() throughout
 import com.handpoint.api.shared.LogLevel
 import com.handpoint.api.shared.OperationStartResult
-// com.handpoint.api.shared.Settings — used as a FQN in the code below to avoid
+// com.handpoint.api.Settings — used as a FQN in the code below to avoid
 // collision with android.provider.Settings (a common import). Do not add a short import
 // for Settings if you also import android.provider.Settings — use the FQN at each use site.
 import com.handpoint.api.shared.SignatureRequest  // needed if implementing Events.SignatureRequired
@@ -389,7 +387,7 @@ import com.handpoint.api.shared.TransactionResult
 import com.handpoint.api.shared.options.Options
 import com.handpoint.api.shared.options.SaleOptions
 import com.handpoint.api.shared.options.SaleAndTokenizeOptions
-import com.handpoint.api.shared.options.MoToOptions
+import com.handpoint.api.shared.options.MoToSaleOptions
 import java.math.BigInteger
 
 class MyActivity : AppCompatActivity(), Events.SmartposRequired {
@@ -409,13 +407,16 @@ class MyActivity : AppCompatActivity(), Events.SmartposRequired {
         // See HpSdk.kt in the demo app for the correct singleton pattern.
         if (::api.isInitialized) return
 
-        // HandpointCredentials is a Java class — use positional arguments, not named arguments.
+        // sharedSecret — hex string from Handpoint. The SDK converts it to uppercase (SDK 7.1015.0+).
+        // cloudApiKey  — only needed for keyed entry, recovery polling and Cloud/integrated mode.
+        // To let the terminal's remote configuration supply both values instead, use the
+        // overload without credentials — see "Initialise without credentials" below.
         val credentials = HandpointCredentials(
-            "YOUR_SHARED_SECRET",   // sharedSecret — hex string from Handpoint
-            "YOUR_CLOUD_API_KEY"    // cloudApiKey — only needed for Cloud/integrated mode
+            "YOUR_SHARED_SECRET",
+            "YOUR_CLOUD_API_KEY"
         )
 
-        val settings = com.handpoint.api.shared.Settings().apply {
+        val settings = com.handpoint.api.Settings().apply {
             automaticReconnection = true
         }
 
@@ -426,8 +427,8 @@ class MyActivity : AppCompatActivity(), Events.SmartposRequired {
         // with a null reference, silently dropping recovery for any in-flight transaction.
         loadRecoveryState()
 
-        // HapiFactory is a Java class — use positional arguments, not named arguments.
-        // Named arguments are only available for Kotlin functions.
+        // Positional arguments are shown. HapiFactory has several overloads; if you use named
+        // arguments, name every argument so the right overload is selected.
         api = HapiFactory.getAsyncInterface(
             this,          // delegate (the Events.SmartposRequired implementor)
             this,          // context — accepted for API compatibility but not used internally;
@@ -438,7 +439,7 @@ class MyActivity : AppCompatActivity(), Events.SmartposRequired {
         )
 
         // ⚠️ REQUIRED in SDK 7.1014.0+: explicitly register the delegate BEFORE connect().
-        // In RC builds, HapiFactory.getAsyncInterface() no longer auto-registers the listener.
+        // HapiFactory.getAsyncInterface() does not keep the delegate registered as a listener.
         // Without this call, connectionStatusChanged, currentTransactionStatus, and all other
         // callbacks are silently dropped — the app stays at "INIT X" indefinitely.
         // Do NOT call this inside a callback (e.g. currentTransactionStatus) — the delegate
@@ -463,8 +464,9 @@ class MyActivity : AppCompatActivity(), Events.SmartposRequired {
         if (info.status == StatusInfo.Status.InitialisationComplete) {
             // SDK is fully initialized — safe to call financial operations.
             initialized = true   // ← arm the gate declared above
-            // LogLevel.Info for production; use LogLevel.Debug or LogLevel.Full for verbose
-            // diagnostic output during development. Never use LogLevel.Sensitive in production.
+            // LogLevel.Info for production; use LogLevel.Debug for verbose diagnostic output
+            // during development (SDK 7.1015.0+ honours this level in every build and on PAX).
+            // Never use LogLevel.Sensitive in production.
             api.setLogLevel(LogLevel.Info)
             // ⚠️ REQUIRED: call your private recoverIfPending() here on every InitialisationComplete.
             // This is one of the four non-negotiable production requirements. Define it in your
@@ -553,14 +555,12 @@ import com.handpoint.api.shared.ConnectionStatus;
 import com.handpoint.api.shared.Device;
 import com.handpoint.api.shared.Events;
 import com.handpoint.api.shared.LogLevel;
-import com.handpoint.api.shared.Settings;  // use fully-qualified name if android.provider.Settings is also imported
+import com.handpoint.api.Settings;  // use fully-qualified name if android.provider.Settings is also imported
 import com.handpoint.api.shared.StatusInfo;
 import com.handpoint.api.shared.TransactionResult;
 
-// Settings fields are Kotlin `var` properties. Without @JvmField, Kotlin generates
-// a getter and setter — use the setter form shown below. If direct field access
-// (settings.automaticReconnection = true) is ever required (e.g. the field is @JvmField),
-// the compiler will tell you — the setter call is the safe default from Java.
+// Settings fields are annotated @JvmField — from Java, assign them directly
+// (settings.automaticReconnection = true). There are no generated setters.
 
 public class HandpointDelegate implements Events.SmartposRequired {
 
@@ -573,13 +573,13 @@ public class HandpointDelegate implements Events.SmartposRequired {
         );
 
         Settings settings = new Settings();
-        // Kotlin var properties — use the generated setter from Java:
-        settings.setAutomaticReconnection(true);
+        settings.automaticReconnection = true;   // @JvmField — direct field access
 
         // Restore any pending transaction reference BEFORE connecting (see Kotlin sample above).
         loadRecoveryState();
 
         api = HapiFactory.getAsyncInterface(this, context, credentials, settings);
+        api.registerEventsDelegate(this);   // required before connect()
 
         Device device = new Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT);
         api.connect(device);
@@ -613,6 +613,27 @@ public class HandpointDelegate implements Events.SmartposRequired {
 }
 ```
 
+### Initialise without credentials (SDK 7.1015.0+)
+
+`HapiFactory.getAsyncInterface(...)` and `HapiFactory.getStoreAndForwardPaymentsApi(...)` have overloads without `HandpointCredentials`. The shared secret and the Cloud API key are then loaded from the terminal's remote configuration once it connects, so your app does not need to store them.
+
+```kotlin
+val api = HapiFactory.getAsyncInterface(this, applicationContext, com.handpoint.api.Settings())
+api.registerEventsDelegate(this)   // still required before connect()
+api.connect(Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT))
+```
+
+From Java, the credential-less overloads have no default arguments: pass the delegate, the context and a `Settings` instance.
+
+### When the terminal is moved to another merchant (SDK 7.1015.0+)
+
+If the terminal is reassigned to another merchant in TMS, the transaction in flight ends `FAILED` with *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* and `currentTransactionStatus` receives `StatusInfo.Status.MerchantChanged`. The transaction is not resent under the new merchant.
+
+- **Initialised with a shared secret:** later operations are refused with the same message until you call `HapiFactory.getAsyncInterface(...)` again with the new merchant's credentials.
+- **Initialised without credentials:** later operations follow the new merchant without re-initialising.
+
+A shared secret that does not match the terminal for any other reason fails with *"Merchant credentials don't match the terminal configuration. Re-initialise the SDK."*
+
 :::info Optional event interfaces
 Beyond the required interface, the SDK exposes additional event interfaces you can implement on the same delegate class for additional callbacks:
 
@@ -621,8 +642,9 @@ Beyond the required interface, the SDK exposes additional event interfaces you c
 | `Events.SignatureRequired` | `signatureRequired(request: SignatureRequest, device: Device)` — respond with `api?.signatureResult(accepted: Boolean)` | **PAX-only integration: not required** — the SDK renders signature, PIN, and duplicate-check screens directly on the terminal and ignores any `signatureResult()` call from the host app. Implementing the interface is nonetheless safe and is recommended if you anticipate adding HiLite/Bluetooth support later. **HiLite/Bluetooth: required** — the SDK cannot render UI on an external terminal, so the host app must show the signature screen. **Shared PAX+HiLite wrapper: implement** — call `api?.signatureResult(true)`; the SDK ignores the callback on PAX. |
 | `Events.Log` | `onMessageLogged(level: LogLevel, message: String)` (SDK log lines as they occur) and `deviceLogsReady(logs: String, device: Device)` (full terminal log dump) | Receive diagnostic output from the SDK and terminal |
 | `Events.MessageHandling` | `showMessage(message: String, dismissible: Boolean, duration: Int)` and `hideMessage(message: String)` | Display/hide messages the SDK wants to show on the Android host screen |
-| `Events.ReceiptEvent` | `receiptIsReady(guid: String, merchantReceipt: String, customerReceipt: String)` | Fires ~1.5 s after `endOfTransaction` with the full receipt HTML as inline strings. Fires even when `receiptsAsURLs = true`. **Recommended for lowest-latency receipt printing** — no URL fetch, no S3 wait, just pass `customerReceipt` directly to `printReceipt()`. Note: when `receiptsAsURLs = true`, the inline HTML may differ slightly from the hosted version — if you need the exact hosted copy (e.g. for email delivery), use `Events.ReceiptUploadingEvent` instead. |
-| `Events.ReceiptUploadingEvent` | `receiptsUploaded(guid: String, merchantUrl: String, customerUrl: String)` | Fires ~4–8 s after `endOfTransaction` once both receipts finish uploading to S3. The URLs returned here are immediately accessible (HTTP 200). Only needed when `settings.receiptsAsURLs = true` and you must use the hosted URL (e.g. for email delivery or a web receipt page). Do not fetch `result.customerReceipt` from `endOfTransaction` directly — it returns 404 until this event fires. |
+| `Events.ReceiptEvent` | `receiptIsReady(guid: String, merchantReceipt: String, customerReceipt: String)` | Fires ~1.5 s after `endOfTransaction` with the full receipt HTML as inline strings. Fires even when `getReceiptsAsURLs = true`. **Recommended for lowest-latency receipt printing** — no URL fetch, no S3 wait, just pass `customerReceipt` directly to `printReceipt()`. Note: when `getReceiptsAsURLs = true`, the inline HTML may differ slightly from the hosted version — if you need the exact hosted copy (e.g. for email delivery), use `Events.ReceiptUploadingEvent` instead. |
+| `Events.CardRead` | `cardRead(cardReadData: CardReadData)` | **SDK 7.1015.0+.** Fires as soon as a chip, contactless or swiped card is read, before the transaction goes online. `CardReadData` has `bin`, `lastFourDigits`, `maskedPan`, `cardBrand`, `entryMode`, `applicationLabel` and `aid` — never the full card number. See the [Events reference](/reference/android-events-reference). |
+| `Events.ReceiptUploadingEvent` | `receiptsUploaded(guid: String, merchantUrl: String, customerUrl: String)` | Fires ~4–8 s after `endOfTransaction` once both receipts finish uploading to S3. The URLs returned here are immediately accessible (HTTP 200). Only needed when `settings.getReceiptsAsURLs = true` and you must use the hosted URL (e.g. for email delivery or a web receipt page). Do not fetch `result.customerReceipt` from `endOfTransaction` directly — it returns 404 until this event fires. |
 
 For PAX SmartPOS, `Events.SignatureRequired` is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the [HILITE guide](android-hilite-integration-walkthrough)).
 :::
@@ -639,8 +661,9 @@ class MyActivity : AppCompatActivity(), Events.MposRequired {
         super.onCreate(savedInstanceState)
         val credentials = HandpointCredentials("YOUR_SHARED_SECRET")
         // Four-arg form is the safe default — pass a default Settings() if you have no overrides.
-        api = HapiFactory.getAsyncInterface(this, this, credentials, com.handpoint.api.shared.Settings())
-        // A three-arg overload (without Settings) may also be available — check with IDE autocomplete.
+        api = HapiFactory.getAsyncInterface(this, this, credentials, com.handpoint.api.Settings())
+        // Settings is optional in Kotlin (it defaults to Settings()).
+        api.registerEventsDelegate(this)   // required before searchDevices()/connect()
         api.searchDevices(ConnectionMethod.BLUETOOTH)
     }
 
@@ -659,7 +682,7 @@ class MyActivity : AppCompatActivity(), Events.MposRequired {
 
 `api.connect()` is asynchronous. The connection goes through two stages:
 
-1. `connectionStatusChanged(ConnectionStatus.Connected, device)` — the transport layer is connected. For ANDROID_PAYMENT you typically see `Connected`; `CloudConnected` indicates a concurrent cloud session (e.g., MOTO calls via the Cloud REST API) is also established. Treat both as "connected" for the initialized gate.
+1. `connectionStatusChanged(ConnectionStatus.Connected, device)` — the transport layer is connected. For ANDROID_PAYMENT you typically see `Connected`; `CloudConnected` indicates a concurrent cloud session (e.g., Remote Sale calls via the Cloud REST API) is also established. Treat both as "connected" for the initialized gate.
 2. `currentTransactionStatus(StatusInfo(status = InitialisationComplete), device)` — the SDK has fully initialized and synced configuration from the terminal. **Only after this event is it safe to call financial operations.**
 
 :::note Activity pattern vs singleton/listener pattern
@@ -682,6 +705,11 @@ override fun currentTransactionStatus(info: StatusInfo, device: Device) {
             // Merchant (or app) called stopCurrentTransaction() — the next endOfTransaction
             // will have finStatus == CANCELLED. Use this to dismiss a "waiting for card" overlay.
         }
+        StatusInfo.Status.MerchantChanged -> {
+            // SDK 7.1015.0+: the terminal was moved to another merchant. If you initialised with
+            // a shared secret, re-initialise with the new merchant's credentials before the next
+            // operation. Its order relative to endOfTransaction is not guaranteed.
+        }
         else -> {
             // Mid-transaction status update (card inserted, PIN entry, contactless detected…)
             updateStatusDisplay(info.message)
@@ -700,12 +728,14 @@ Calling a financial operation (e.g. `api.sale()`) before `InitialisationComplete
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. |
+| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. The SDK converts it to uppercase (SDK 7.1015.0+), so a lowercase secret works. |
 | `cloudApiKey` | `String?` | Optional | Required only for: **keyed entry operations** (`motoSale`, `motoRefund`, etc.), **SDK-initiated transaction recovery** (`getTransactionStatus()`), and **cloud channel** (receiving Pusher-initiated transactions in integrated mode). Not required for card-present operations. |
 
 `HandpointCredentials` can be constructed with one or two arguments:
 - `HandpointCredentials(sharedSecret)` — card-present only; keyed entry and cloud channel are disabled.
 - `HandpointCredentials(sharedSecret, cloudApiKey)` — enables keyed entry operations, SDK transaction recovery, and cloud channel.
+
+You can also skip `HandpointCredentials` entirely and let the terminal's remote configuration supply both values (SDK 7.1015.0+) — see [Initialise without credentials](#initialise-without-credentials-sdk-710150).
 
 ## Common SDK types
 
@@ -738,7 +768,7 @@ Your acquirer determines which currencies are active on your merchant account. U
 | `CAPTURED` | Pre-auth captured |
 | `AUTHORISED_DEFERRED` | Offline/deferred auth — stored for later settlement. Use `.toString() == "AUTHORISED_DEFERRED"` — this value may not be exposed as a named `FinancialStatus` constant in all SDK versions |
 | `IN_PROGRESS` | Transaction still processing — never appears in `endOfTransaction`. Arrives via `transactionResultReady()` either as a `getTransactionStatus()` response or via `autoRecoverTransactionResult` on reconnect. Continue polling. |
-| `UNDEFINED` | Outcome unknown — start recovery |
+| `UNDEFINED` | Outcome unknown — start recovery. Since SDK 7.1015.0 this is also the result (with `TRANSACTION_STATUS_SERVICE_NOT_AVAILABLE`) when a forced reversal fails without a response: the original transaction may still be approved, so keep it pending and query it with `getTransactionStatus()`. |
 
 ### `api.getTransactionStatus()` return value
 
@@ -761,9 +791,10 @@ if (api?.getTransactionStatus(ref) != true) {
 | `sendToDeviceMaxAttempts` | `Int` | `3` | Max command delivery attempts before failure |
 | `timeBetweenAttempts` | `Int` | `5000` | Milliseconds between delivery retry attempts |
 | `showSDKUIComponents` | `Boolean` | `false` | Controls UI on the **host app's Android screen** (not the PAX terminal display). When `true`, the SDK shows a "Please Wait" spinner dialog and toast status messages on the host app screen. When `false` (default), the SDK shows nothing on the host screen — your app handles status display via `currentTransactionStatus` callbacks. The PAX terminal's own PIN, signature, and duplicate-check screens are always shown by the terminal regardless of this setting. |
-| `receiptsAsURLs` (Kotlin) / `getReceiptsAsURLs()` (Java getter) | `Boolean` | `false` | Deliver receipts as cloud-hosted URLs. Set via `settings.receiptsAsURLs = true` in Kotlin or `settings.setReceiptsAsURLs(true)` in Java. URL format: `https://receipts.handpoint.com/receipts/{guid}/{merchant\|customer}.html`. **URLs return 404 immediately after `endOfTransaction`** — the SDK uploads asynchronously after the transaction completes. Implement `Events.ReceiptUploadingEvent` to receive `receiptsUploaded(guid, merchantUrl, customerUrl)` when the URLs are safe to fetch. `Events.ReceiptEvent.receiptIsReady` fires first (inline HTML immediately available) but the cloud URLs may not yet be accessible at that point. |
+| `getReceiptsAsURLs` | `Boolean` | `false` | Deliver receipts as cloud-hosted URLs. The field is named `getReceiptsAsURLs` and is a `@JvmField`: set it with `settings.getReceiptsAsURLs = true` in both Kotlin and Java. URL format: `https://receipts.handpoint.com/receipts/{guid}/{merchant\|customer}.html`. **URLs return 404 immediately after `endOfTransaction`** — the SDK uploads asynchronously after the transaction completes. Implement `Events.ReceiptUploadingEvent` to receive `receiptsUploaded(guid, merchantUrl, customerUrl)` when the URLs are safe to fetch. `Events.ReceiptEvent.receiptIsReady` fires first (inline HTML immediately available) but the cloud URLs may not yet be accessible at that point. |
 | `locale` | `String` | `"en_US"` | SDK UI locale |
-| `softwareVersion` | `String` | `""` | Your app's version string reported to Handpoint for support and diagnostics. Use **3 numbers** (e.g. `"3.1.5"`). Handpoint prepends the first segment internally to form the full 4-part version — do not include a 4th number yourself. |
+
+`Settings` is `com.handpoint.api.Settings`. All its fields are `@JvmField`, so Java code assigns them directly (`settings.automaticReconnection = true;`).
 
 ---
 
@@ -773,6 +804,17 @@ All financial operations return `OperationStartResult` (except where noted). Che
 
 **Amounts are always in minor units** (cents, pence, etc.) as `BigInteger`. 100 = $1.00 USD, 100 = £1.00 GBP.
 
+### How the SDK builds the amount (SDK 7.1015.0+)
+
+| Operation | Amount you pass | Amount charged |
+|---|---|---|
+| `sale`, sale and tokenize, `motoSale` | Base amount | Base + tip + fee + tax. The fee is `options.fee` (or the deprecated `surchargeAmount` when `fee` is not set). The tax is `taxInformation.taxAmount` (zero when tax exempt), or the deprecated `taxAmount` when `taxInformation` is not set. `fee.taxOnFee` is part of the tax and is not added twice. |
+| `preAuthorization`, `motoPreauthorization` | Base amount | Base + tip only. No surcharge, fee, tax or Level II data is sent — set them on the capture. |
+| `preAuthorizationCapture` | Final total | Sent as given, so it must already include the fee and the tax. |
+| `refund` (all overloads), `motoRefund`, `automaticRefund` | Refund total | Sent as given. If the options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation` (even zero), the operation does not start: `operationStarted = false` and a `FAILED` `endOfTransaction` with *"Refunds do not accept surcharge or tax amounts: send the refund total as the amount"*. |
+
+Level II data (`taxInformation`, `purchaseOrderNumber`) is accepted by `SaleOptions`, `MoToSaleOptions` and `PreAuthorizationCaptureOptions`; `TipAdjustmentOptions` accepts `taxInformation` only. These fields are `@HapiExperimental`. See [Fee Mitigation](/reference/fee-mitigation) and [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
+
 ### Card-present operations
 
 Require a physical card interaction on the terminal (chip, contactless, or swipe).
@@ -780,11 +822,11 @@ Require a physical card interaction on the terminal (chip, contactless, or swipe
 | Operation | Signature | Notes |
 |---|---|---|
 | Sale | `sale(amount, currency)` | Standard card-present sale |
-| Sale with options | `sale(amount, currency, options: SaleOptions)` | Tip, pinBypass, signatureBypass |
+| Sale with options | `sale(amount, currency, options: SaleOptions)` | Tip, pinBypass, signatureBypass, fee, Level II data |
 | Sale and tokenize | `sale(amount, currency, options: SaleAndTokenizeOptions)` | Returns a card token alongside the result. `SaleAndTokenizeOptions` is a marker subclass of `SaleOptions` with no additional fields — `SaleAndTokenizeOptions()` with no args is sufficient. |
 | Tokenize card | `tokenizeCard()` | Card tokenization without a sale; result contains `cardToken` (opaque alphanumeric string managed by your token provider; the token itself typically does not expire, but the underlying card data — PAN, expiry — may become stale when the physical card is replaced) |
-| Pre-authorization | `preAuthorization(amount, currency)` | Holds funds; complete with `preAuthorizationCapture` |
-| Refund (unlinked) | `refund(amount, currency)` | Standalone refund — requires a card interaction on the terminal |
+| Pre-authorization | `preAuthorization(amount, currency)` or `preAuthorization(amount, currency, options: MerchantAuthOptions)` | Holds funds; complete with `preAuthorizationCapture`. Holds the base amount (plus tip) only (SDK 7.1015.0+). |
+| Refund (unlinked) | `refund(amount, currency)` or `refund(amount, currency, options: RefundOptions)` | Standalone refund — requires a card interaction on the terminal. Pass the refund total; a surcharge, fee or tax in the options is rejected (SDK 7.1015.0+). |
 
 ### Reference-based operations
 
@@ -795,11 +837,11 @@ No card interaction. Operate on a previously completed transaction by its ID, GU
 | Sale reversal | `saleReversal(amount, currency, originalTransactionID)` | Reverses a completed sale — no card presented |
 | Refund (linked) | `refund(amount, currency, originalTransactionID)` | Linked refund against original transaction |
 | Refund reversal | `refundReversal(amount, currency, originalTransactionID)` | Reverses a previously issued refund |
-| Pre-auth capture | `preAuthorizationCapture(amount, currency, originalTransactionID)` or `preAuthorizationCapture(amount, currency, originalTransactionID, options: PreAuthorizationCaptureOptions)` | Captures a previously authorized hold. See [Release Notes](/release-notes) for the deprecated `options: Options` overload. |
+| Pre-auth capture | `preAuthorizationCapture(amount, currency, originalTransactionID)` or `preAuthorizationCapture(amount, currency, originalTransactionID, options: PreAuthorizationCaptureOptions)` | Captures a previously authorized hold. The amount is sent as given: include any fee and tax. `PreAuthorizationCaptureOptions` carries `fee`, `taxInformation` and `purchaseOrderNumber`. The `options: Options` overload is deprecated (SDK 7.1015.0+). |
 | Pre-auth increase | `preAuthorizationIncrease(amount, currency, originalTransactionID)` | Increases an existing pre-auth hold before capture |
 | Pre-auth reversal | `preAuthorizationReversal(originalTransactionID)` or `preAuthorizationReversal(amount, currency, originalTransactionID)` | Cancels an uncaptured pre-auth hold. Amount and currency are optional — omit to cancel the full hold; include for a partial release. |
-| Tip adjustment | `tipAdjustment(tipAmount, currency, originalTransactionID): Boolean` or `tipAdjustment(tipAmount, currency, originalTransactionID, options: TipAdjustmentOptions): Boolean` | See note below. See [Release Notes](/release-notes) for the deprecated `options: Options` overload. |
-| Automatic refund | `automaticRefund(originalTransactionID)` | Full refund by original transaction ID — no card interaction, no amount required. Useful for post-transaction refunds from a back-office flow. Result delivered via `endOfTransaction`. |
+| Tip adjustment | `tipAdjustment(tipAmount, currency, originalTransactionID): Boolean` or `tipAdjustment(tipAmount, currency, originalTransactionID, options: TipAdjustmentOptions): Boolean` | See note below. A `tipAmount` of zero removes the tip (SDK 7.1015.0+). `TipAdjustmentOptions` carries `taxInformation`. The `options: Options` overload is deprecated (SDK 7.1015.0+). |
+| Automatic refund | `automaticRefund(originalTransactionID)` or `automaticRefund(amount, currency, originalTransactionID)` | Refund by original transaction ID — no card interaction. Omit the amount for a full refund. Useful for post-transaction refunds from a back-office flow. Result delivered via `endOfTransaction`. |
 
 ### Keyed entry operations
 
@@ -807,10 +849,12 @@ The cardholder keys their card details directly into the PAX terminal — no phy
 
 | Operation | Signature | Notes |
 |---|---|---|
-| Keyed entry sale | `motoSale(amount, currency, options: MoToSaleOptions)` | Card details entered on terminal keypad. See [Release Notes](/release-notes) for the deprecated `options: MoToOptions` overload. |
-| Keyed entry refund | `motoRefund(amount, currency, originalTransactionID, options: MoToOptions)` | Refund against a prior keyed entry sale |
+| Keyed entry sale (Remote Sale) | `motoSale(amount, currency)` or `motoSale(amount, currency, options: MoToSaleOptions)` | Card details entered on terminal keypad. `MoToSaleOptions` carries `fee`, `taxInformation` and `purchaseOrderNumber`. The `options: MoToOptions` overload is deprecated (SDK 7.1015.0+). |
+| Keyed entry refund (Remote Refund) | `motoRefund(amount, currency, originalTransactionID)` or `motoRefund(amount, currency, originalTransactionID, options: MoToOptions)` | `originalTransactionID` is nullable: pass `null` for an unlinked refund. Pass the refund total; a surcharge, fee or tax in the options is rejected (SDK 7.1015.0+). |
 | Keyed entry reversal | `motoReversal(originalTransactionID)` or `motoReversal(originalTransactionID, options: MoToOptions)` or `motoReversal(amount: String?, currency: String?, originalTransactionID)` (partial) | Reverses a keyed entry sale. ⚠️ **The partial-amount overload uses `String?` for amount and `String?` for currency** — not `BigInteger`/`Currency` like every other operation. Example: `motoReversal("100", "USD", originalId)` for a $1.00 partial reversal. Passing `BigInteger`/`Currency` types will cause a compile error or overload resolution failure. |
-| Keyed entry pre-auth | `motoPreauthorization(amount, currency)` or `motoPreauthorization(amount, currency, options: MoToOptions)` | Note: lowercase 'a' — `motoPreauthorization`, not `motoPreAuthorization`. |
+| Keyed entry pre-auth (Remote Pre-Authorization) | `motoPreauthorization(amount, currency)` or `motoPreauthorization(amount, currency, options: MoToOptions)` | Note: lowercase 'a' — `motoPreauthorization`, not `motoPreAuthorization`. Holds the base amount (plus tip) only (SDK 7.1015.0+). |
+
+Since SDK 7.1015.0, Remote Sale, Remote Refund and Remote Pre-Authorization results include `rrn`, `tid` and `mid`, `Events.ReceiptEvent.receiptIsReady` fires for them, and a gateway decline ends `DECLINED` with the issuer response code and text (before, `FAILED`).
 
 ### Device and session management
 
@@ -820,8 +864,11 @@ The cardholder keys their card details directly into the PAX terminal — no phy
 | Disconnect | `disconnect()` | Cleanly disconnects from the terminal |
 | Stop transaction | `stopCurrentTransaction(): Boolean` | Cancels the in-progress operation. Returns `true` if the stop was accepted. Fires `currentTransactionStatus(UserCancelled)` then `endOfTransaction(CANCELLED)`. Calling during recovery (while polling `getTransactionStatus`) is a no-op. |
 | Poll recovery | `getTransactionStatus(transactionReference: String): Boolean` | Submits a cloud recovery query; result arrives in `transactionResultReady()`. Requires `cloudApiKey` in `HandpointCredentials`. Returns `false` if the SDK rejected the request (not initialized, offline) — retry after backoff. |
-| Print receipt | `printReceipt(receiptData: String): Boolean` | Prints inline HTML or a hosted URL. Returns `true` if the print was accepted. **If `settings.receiptsAsURLs = true`: do not call from `endOfTransaction`** — the URL is not ready for 4–8 s while S3 upload completes. Use `Events.ReceiptUploadingEvent.receiptsUploaded()` for the URL, or `Events.ReceiptEvent.receiptIsReady()` for inline HTML (~1.5 s after EOT, zero fetch). |
+| Print receipt | `printReceipt(receiptData: String): Boolean` | Prints inline HTML or a hosted URL. Returns `true` if the print was accepted. **If `settings.getReceiptsAsURLs = true`: do not call from `endOfTransaction`** — the URL is not ready for 4–8 s while S3 upload completes. Use `Events.ReceiptUploadingEvent.receiptsUploaded()` for the URL, or `Events.ReceiptEvent.receiptIsReady()` for inline HTML (~1.5 s after EOT, zero fetch). |
 | Signature result | `signatureResult(accepted: Boolean): Boolean` | **HiLite/Bluetooth only** — respond to the `Events.SignatureRequired.signatureRequired()` callback. Not needed for PAX SmartPOS (terminal handles signature internally). |
+| Set log level | `setLogLevel(level: LogLevel): Boolean` | Sets the SDK log level. Works on PAX (SDK 7.1015.0+). See [`LogLevel` values](#loglevel-values). |
+| Update configuration | `update(): Boolean` | Downloads the card reader configuration. The SDK does not download or install terminal software or firmware; PAX device software is managed through PAX Store. |
+| Batch close / summary / details (experimental) | `batchClose(BatchNumber)`, `batchSummary(BatchNumber)`, `batchDetails(BatchNumber)`: `Boolean` | **SDK 7.1015.0+, `@HapiExperimental`** — requires `@OptIn(HapiExperimental::class)`. `true` means the request was accepted; the outcome arrives on `Events.CloseBatchEvent`, `Events.BatchSummaryEvent` or `Events.BatchDetailsEvent`. |
 
 :::note Reversals vs refunds
 `saleReversal` reverses a **sale** (cancels the auth before settlement, before the cardholder leaves). `refundReversal` reverses a **refund** (cancels a previously issued refund). Both require the original transaction ID and exact original amount. Reversal availability is acquirer-dependent — check your acquirer contract. Once a batch closes, use a refund instead of a reversal.
@@ -841,17 +888,23 @@ Unlike all other financial operations, **`tipAdjustment` does not need to be blo
 
 ## Transaction options
 
-Options classes live in `com.handpoint.api.shared.options`. Add the relevant imports alongside the Section 4 imports:
+Options classes live in `com.handpoint.api.shared.options`. `TipConfiguration`, `MoToChannel`, `Fee`, `FeeMitigationProgram` and `TaxInformation` live in `com.handpoint.api.shared`, and `MerchantAuth` / `Credential` in `com.handpoint.api.shared.agreements`. Add the relevant imports alongside the Section 4 imports:
 
 ```kotlin
 import com.handpoint.api.shared.options.Options
 import com.handpoint.api.shared.options.SaleOptions
 import com.handpoint.api.shared.options.SaleAndTokenizeOptions
 import com.handpoint.api.shared.options.MoToOptions
-import com.handpoint.api.shared.options.MoToChannel
-import com.handpoint.api.shared.options.TipConfiguration
-import com.handpoint.api.shared.options.MerchantAuth
-import com.handpoint.api.shared.options.Credential
+import com.handpoint.api.shared.options.MoToSaleOptions
+import com.handpoint.api.shared.options.PreAuthorizationCaptureOptions
+import com.handpoint.api.shared.options.TipAdjustmentOptions
+import com.handpoint.api.shared.MoToChannel
+import com.handpoint.api.shared.TipConfiguration
+import com.handpoint.api.shared.Fee
+import com.handpoint.api.shared.FeeMitigationProgram
+import com.handpoint.api.shared.TaxInformation
+import com.handpoint.api.shared.agreements.MerchantAuth
+import com.handpoint.api.shared.agreements.Credential
 ```
 
 `SaleOptions` inherits from `BypassOptions`, which inherits from `MerchantAuthOptions`:
@@ -864,23 +917,51 @@ import com.handpoint.api.shared.options.Credential
 // Options inheritance chain (left = root base class, right = most derived):
 // Options → MerchantAuthOptions → BypassOptions → SaleOptions → SaleAndTokenizeOptions
 //
-// Options (root): customerReference: String, metadata: Map<String, String>?
-// MerchantAuthOptions adds: merchantAuth: MerchantAuth?
-// BypassOptions adds: pinBypass, signatureBypass
-// SaleOptions adds: tipConfiguration, budgetNumber
+// Options (root): customerReference: String, metadata: Metadata?, fee: Fee?,
+//   deprecated surchargeAmount: BigInteger? and taxAmount: BigInteger?
+// MerchantAuthOptions adds: merchantAuth: MerchantAuth
+// BypassOptions adds: pinBypass, signatureBypass, bypassAll
+// SaleOptions adds: tipConfiguration, budgetNumber, checkDuplicates,
+//   and the Level II fields taxInformation, purchaseOrderNumber (SDK 7.1015.0+)
 
 // Fields in SaleOptions (SDK-defined):
 //   var tipConfiguration: TipConfiguration? = null    // configures on-device tip prompt
 //   var budgetNumber: String? = null                  // South Africa installment budget number
+//   @HapiExperimental var taxInformation: TaxInformation? = null   // Level II tax (minor units)
+//   @HapiExperimental var purchaseOrderNumber: String? = null      // Level II PO number
 
 // Fields in BypassOptions (SDK-defined):
 //   var pinBypass: Boolean = false         // shows PIN screen but allows cardholder to skip
 //   var signatureBypass: Boolean = false   // skips signature step
 ```
 
+### Fee, tax and Level II data (SDK 7.1015.0+)
+
+Pass the **base amount** to `sale`; the SDK adds the fee and the tax (see [How the SDK builds the amount](#how-the-sdk-builds-the-amount-sdk-710150)). `fee` replaces the deprecated `surchargeAmount`, and `taxInformation` replaces the deprecated `taxAmount`. All amounts in options are `BigInteger` minor units.
+
+```kotlin
+@OptIn(HapiExperimental::class)   // taxInformation and purchaseOrderNumber are experimental
+fun saleWithFeeAndTax(api: Hapi) {
+    val options = SaleOptions().apply {
+        fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE, taxOnFee = BigInteger("24"))
+        taxInformation = TaxInformation(BigInteger("104"), taxExempt = false)
+        purchaseOrderNumber = "PO12345"
+    }
+    api.sale(BigInteger("10000"), Currency.USD, options)   // charges 100.00 + 3.00 + 1.04
+}
+```
+
+The same Level II fields are on `MoToSaleOptions` (for `motoSale`) and `PreAuthorizationCaptureOptions` (for `preAuthorizationCapture`). `TipAdjustmentOptions` has `taxInformation` only. Before the operation starts, the SDK refuses:
+
+- `taxInformation` without a `purchaseOrderNumber`;
+- a `purchaseOrderNumber` with characters other than `A-Z a-z 0-9`, or longer than 25 characters;
+- a negative fee amount, a `fee` and a `surchargeAmount` with different amounts, or a `fee.taxOnFee` greater than `taxInformation.taxAmount`.
+
+`HapiExperimental` is `com.handpoint.api.HapiExperimental`. See [Fee Mitigation](/reference/fee-mitigation) and [Level 2 Purchasing Data](/reference/level-2-purchasing-data) for the full rules.
+
 ### `TipConfiguration`
 
-Field names below are shown as Kotlin property names. If the underlying SDK class is Java, the IDE will synthesize Kotlin property accessors from getters/setters — verify the exact names with IDE autocomplete on a `TipConfiguration()` instance.
+`TipConfiguration` is a Kotlin class in `com.handpoint.api.shared`. Its main fields:
 
 ```kotlin
 // ⚠️ ILLUSTRATIVE ONLY — do not copy this class declaration into your project.
@@ -917,29 +998,35 @@ api.sale(amount, currency, options)
 
 ### `MoToOptions`
 
-Used for all MOTO operations. Inherits `customerReference` and `metadata` from `Options`, and `merchantAuth` from `MerchantAuthOptions` — MOTO operations support multi-MID credential overrides via `merchantAuth`.
+Used for the card-not-present operations (Remote Sale, Remote Refund, Remote Pre-Authorization, keyed reversal, automatic refund). Inherits `customerReference` and `metadata` from `Options`, and `merchantAuth` from `MerchantAuthOptions` — these operations support multi-MID credential overrides via `merchantAuth`.
 
 ```kotlin
 // ⚠️ ILLUSTRATIVE ONLY — do not copy this class declaration into your project.
 // MoToOptions is defined in the SDK. Declaring it again causes "duplicate class" errors.
-class MoToOptions : MerchantAuthOptions() {
-    var channel: MoToChannel? = null   // ECOMMERCE, MOTO, or null (acquirer default)
+open class MoToOptions : MerchantAuthOptions() {
+    var channel: MoToChannel? = null   // MO, TO, or null (acquirer default)
     var tokenize: Boolean = false      // true to also tokenize the card
-    var cardToken: String? = null      // pass a token to perform a de-tokenized MOTO charge
+    var cardToken: String? = null      // pass a token to charge a stored card
+    var billing: Billing? = null       // billing address for address verification (AVS)
+    var enableAvsFields: Boolean = false   // ask for the AVS fields on the entry screen
 }
+
+// SDK 7.1015.0+: for motoSale use MoToSaleOptions, which extends MoToOptions and adds
+// the Level II fields taxInformation and purchaseOrderNumber (@HapiExperimental).
+class MoToSaleOptions : MoToOptions()
 ```
 
-`MoToChannel` is an enum in `com.handpoint.api.shared.options`:
+`MoToChannel` is an enum in `com.handpoint.api.shared`:
 
 ```kotlin
-import com.handpoint.api.shared.options.MoToChannel
+import com.handpoint.api.shared.MoToChannel
 
-options.channel = MoToChannel.MOTO       // mail/telephone order
-options.channel = MoToChannel.ECOMMERCE  // e-commerce / online
+options.channel = MoToChannel.MO   // mail order
+options.channel = MoToChannel.TO   // telephone order
 // null — let the acquirer apply its default channel classification
 ```
 
-For basic MOTO, `MoToOptions()` with no configuration is sufficient.
+For a basic Remote Sale, `motoSale(amount, currency)` or `MoToSaleOptions()` with no configuration is sufficient. The `motoSale(amount, currency, options: MoToOptions)` overload is deprecated (SDK 7.1015.0+).
 
 ### `MerchantAuthOptions` and multi-MID authentication
 
@@ -948,13 +1035,14 @@ For basic MOTO, `MoToOptions()` with no configuration is sufficient.
 | Field | Type | Description |
 |---|---|---|
 | `customerReference` | `String` | Arbitrary identifier passed through to the transaction result — useful for order IDs, booking references, etc. |
-| `metadata` | `Map<String, String>?` | Key-value pairs passed through to the transaction result for your own use |
+| `metadata` | `Metadata?` | Up to five free-text fields (`metadata1` … `metadata5`) passed through to the transaction result for your own use |
+| `fee` | `Fee?` | Fee-mitigation input (SDK 7.1015.0+). Replaces the deprecated `surchargeAmount`. Rejected on refunds. |
 
 `MerchantAuthOptions` extends `Options` and adds one additional field:
 
 | Field | Type | Description |
 |---|---|---|
-| `merchantAuth` | `MerchantAuth?` | Overrides the terminal's default MID/TID for this transaction. Used for multi-merchant (sub-merchant) scenarios. |
+| `merchantAuth` | `MerchantAuth` | Overrides the terminal's default MID/TID for this transaction. Used for multi-merchant (sub-merchant) scenarios. |
 
 `MerchantAuth` holds one or more `Credential` objects. A `Credential` can specify:
 - `externalId: String` — looks up the merchant configuration in the Handpoint backend. **This is the only field you normally need for multi-MID.**
@@ -976,15 +1064,18 @@ Only `externalId` is required — Handpoint resolves the full MID/TID/MCC from i
 
 ### `LogLevel` values
 
-Pass to `api.setLogLevel()` after `InitialisationComplete`:
+Pass to `api.setLogLevel()` after `InitialisationComplete`. From least to most verbose:
 
 | Value | Verbosity |
 |---|---|
+| `LogLevel.None` | No SDK log output |
 | `LogLevel.Error` | Errors only |
-| `LogLevel.Info` | Informational events (recommended for production — captures enough detail for support without excessive verbosity) |
-| `LogLevel.Debug` | Debug-level output — use during development |
-| `LogLevel.Full` | Full message payloads — more verbose than `Debug`; includes raw message content |
-| `LogLevel.Sensitive` | Maximum verbosity — includes sensitive card data. Never use in production. |
+| `LogLevel.Info` | Informational events (the default; recommended for production — captures enough detail for support without excessive verbosity) |
+| `LogLevel.Full` | Adds full message payloads |
+| `LogLevel.Debug` | Adds debug lines (HTTP traces, configuration detail) — use during development |
+| `LogLevel.Sensitive` | Maximum level. Never use in production. |
+
+Since SDK 7.1015.0, the SDK log (`SDK-Detailed-Logger` in Logcat) honours this level in every build: debug lines appear only after `setLogLevel(LogLevel.Debug)`. `setLogLevel` also works on PAX. Card numbers, expiry dates, cardholder names, address verification data and credentials are redacted from the logs.
 
 ---
 
@@ -1033,16 +1124,20 @@ This requirement was introduced in RC builds of the 7.1014.0 series. In older st
 
 ---
 
-### `setLogLevel` fails with `DeviceIsBusyVerification` right after InitialisationComplete
+### `setLogLevel` fails with `DeviceIsBusyVerification` right after InitialisationComplete (SDK 7.1014.x and earlier)
+
+:::note Fixed in SDK 7.1015.0
+On PAX, `setLogLevel` now only sets the SDK log level and returns `true`; it no longer fails with `DeviceIsBusyVerification`. The rest of this entry applies to earlier versions only.
+:::
 
 **Symptom:** You call `api.setLogLevel(LogLevel.Info)` in your `currentTransactionStatus(InitialisationComplete)` handler and the SDK logs:
 ```
 ERROR: OperationInitializerCommandDecorator: Error while executing command: SetLogLevelCommand, exception type: DeviceIsBusyVerification
 ```
 
-**Cause:** When `InitialisationComplete` fires, the cloud MOTO service initialization is still running in parallel. This briefly blocks the PAX terminal from accepting new commands.
+**Cause:** When `InitialisationComplete` fires, the cloud service initialization is still running in parallel. This briefly blocks the PAX terminal from accepting new commands.
 
-**Fix:** This error is non-critical. The SDK remains fully functional for card-present operations. You can either ignore the error (the log level defaults to `Info` in production builds) or retry `setLogLevel` after a short delay.
+**Fix:** Upgrade to SDK 7.1015.0. On earlier versions the error is non-critical: the SDK remains fully functional for card-present operations, and you can ignore the error or retry `setLogLevel` after a short delay.
 
 ---
 
@@ -1050,15 +1145,15 @@ ERROR: OperationInitializerCommandDecorator: Error while executing command: SetL
 
 **Symptom:** Build fails with `Unresolved reference: Settings` when you write `com.handpoint.api.shared.Settings()`.
 
-**Cause:** In RC builds (7.1014.0+), the `Settings` class moved from `com.handpoint.api.shared` to `com.handpoint.api`.
+**Cause:** The SDK `Settings` class is in the `com.handpoint.api` package, not `com.handpoint.api.shared`.
 
 **Fix:**
 
 ```kotlin
-// ❌ Stable SDK (≤ 7.1012.x)
+// ❌
 val settings = com.handpoint.api.shared.Settings()
 
-// ✅ RC / new SDK (7.1014.0+)
+// ✅
 val settings = com.handpoint.api.Settings()
 ```
 
@@ -1083,7 +1178,7 @@ W SDK-Detailed-Logger: <-- 400 https://cloud.handpoint.io/init (1618ms)
 W SDK-Detailed-Logger: CLOUD - CloudApiService failed to start
 ```
 
-**What this affects:** Only MOTO (mail-order / telephone-order) and cloud-initiated operations. **Card-present terminal operations (sale, refund, reversal, pre-auth) are not affected** — the terminal initializes via the PAX JNI path, independently of the cloud service.
+**What this affects:** Only card-not-present operations (Remote Sale, Remote Refund, Remote Pre-Authorization) and cloud-initiated operations. **Card-present terminal operations (sale, refund, reversal, pre-auth) are not affected** — the terminal initializes via the PAX JNI path, independently of the cloud service.
 
 **Authentication mechanism:** `cloud.handpoint.io/init` authenticates via the `ApiKeyCloud` header (the merchant's Cloud API Key). It does **not** use `CrKeyCloud`. The correct request looks like:
 ```
@@ -1103,7 +1198,7 @@ val credentials = HandpointCredentials(SHARED_SECRET)
 val credentials = HandpointCredentials(SHARED_SECRET, CLOUD_API_KEY)
 ```
 
-For MOTO operations to work, the Cloud API Key **must** be passed as the second argument to `HandpointCredentials`. Without it, the SDK cannot authenticate to `cloud.handpoint.io` even when the RC authentication bug is fixed in a stable build.
+For card-not-present operations to work, the Cloud API Key **must** be passed as the second argument to `HandpointCredentials` (or loaded from the terminal's remote configuration when you [initialise without credentials](#initialise-without-credentials-sdk-710150), SDK 7.1015.0+). Without it, the SDK cannot authenticate to `cloud.handpoint.io` even when the RC authentication bug is fixed in a stable build.
 
 **Diagnostic steps for other 400 causes:**
 
@@ -1119,7 +1214,7 @@ For MOTO operations to work, the Cloud API Key **must** be passed as the second 
    
    A staging Cloud API Key will not work against the production cloud endpoint, and vice versa.
 
-4. **Check merchant TMS config:** Call `GET /partner/{partnerId}/merchant/{merchantId}?detail=merchantobject` to confirm the merchant is active and has the correct acquirer configured for MOTO.
+4. **Check merchant TMS config:** Call `GET /partner/{partnerId}/merchant/{merchantId}?detail=merchantobject` to confirm the merchant is active and has the correct acquirer configured for Remote Sale.
 
 ---
 
@@ -1169,7 +1264,7 @@ App not initializing
 │
 ├─ Is there a <-- 400 https://cloud.handpoint.io/init in logcat?
 │   ├─ Yes, and card-present ALSO not working → SSK mismatch; check local.properties
-│   └─ Yes, but card-present works → MOTO cloud service only; not a blocker
+│   └─ Yes, but card-present works → card-not-present cloud service only; not a blocker
 │
 ├─ Build error "Unresolved reference: Settings"
 │   └─ → Change com.handpoint.api.shared.Settings to com.handpoint.api.Settings

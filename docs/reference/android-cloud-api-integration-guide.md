@@ -63,18 +63,20 @@ On-terminal app                Back-office server / POS system
                endOfTransaction(result)
 ```
 
-There is one SDK session. The cloud channel (Pusher) is established automatically once the SDK is initialized with a valid `cloudApiKey`. Transactions from either path converge at `endOfTransaction`.
+There is one SDK session. The cloud channel (Pusher) is opened automatically after `InitialisationComplete`, using the terminal's serial number and the shared secret. Transactions from either path converge at `endOfTransaction`.
 
-## Additional credentials required
+## Credentials {#additional-credentials-required}
 
-| Credential | Standalone-only | Integrated mode |
-|---|---|---|
-| `sharedSecret` | Required | Required |
-| `cloudApiKey` | Optional | **Required** |
-
-The `cloudApiKey` is what opens the cloud channel. Without it, the terminal will reach `InitialisationComplete` (card-present is ready) but will never receive `CloudConnected` — Cloud API transactions cannot reach it.
+| Credential | What it is used for |
+|---|---|
+| `sharedSecret` | Authenticates the terminal, including the cloud channel. |
+| `cloudApiKey` | Remote Sale, Remote Refund and Remote Pre-Authorization (`motoSale`, `motoRefund`, `motoPreauthorization`), whether your app starts them or the Cloud API requests them. Without it, the SDK does not set up these operations. |
 
 Obtain your `cloudApiKey` from Handpoint Integration Support or, if you manage your own TMS enrollment, via `GET /devices` on the Cloud API after device enrollment.
+
+:::tip Initialisation without credentials (SDK 7.1015.0+)
+You can call `HapiFactory.getAsyncInterface(delegate, context, settings)` without `HandpointCredentials`. The SDK then loads the shared secret and the Cloud API key from the terminal's remote configuration once it connects, and opens the cloud channel with them. If the terminal is later moved to another merchant, the SDK follows the new merchant without re-initialisation.
+:::
 
 ## SDK wiring — what changes vs standalone
 
@@ -83,9 +85,11 @@ Obtain your `cloudApiKey` from Handpoint Integration Support or, if you manage y
 ```kotlin
 val credentials = HandpointCredentials(
     sharedSecret = "YOUR_SHARED_SECRET",  // 64-char hex
-    cloudApiKey  = "YOUR_CLOUD_API_KEY"   // required for cloud channel
+    cloudApiKey  = "YOUR_CLOUD_API_KEY"   // required for Remote operations
 )
 ```
+
+Or initialise without credentials (SDK 7.1015.0+) and let the SDK load both from the terminal's remote configuration.
 
 ### 2. Use an empty string for the device address
 
@@ -107,7 +111,16 @@ Passing the device's serial number as the address does not work for `ANDROID_PAY
 
 ### 3. Implement `Events.TransactionStarted`
 
-Cloud API–initiated transactions fire `transactionStarted()` before the first `currentTransactionStatus`. Implement this interface to know the moment a server-triggered transaction arrives:
+Cloud API–initiated transactions fire `transactionStarted()` when the operation starts, before its status events and `endOfTransaction`. Implement this interface to know the moment a server-triggered transaction starts.
+
+Since SDK 7.1015.0, `transactionStarted()` is sent **only when the operation really starts**:
+
+- A request refused before it starts (card reader not connected, device busy, Remote Sale disabled) sends no event to your app, so your UI no longer stays on "Processing". The Cloud caller still gets one FAILED result with its transaction reference.
+- A request refused with a result (for example, invalid options) gives a FAILED `endOfTransaction` without a `transactionStarted()`.
+- A request that starts sends `transactionStarted()` first, then the status events and `endOfTransaction`, also when it fails at once.
+- Tokenized refunds, refund reversals and sale reversals send `transactionStarted()` when the request arrives, before your app resumes the operation through [`Events.DependantOperationEvent`](/reference/android-events-reference#eventsdependantoperationevent).
+
+The SDK delivers events on a thread pool, so two adjacent events can still reach your app in the opposite order.
 
 ```kotlin
 class MyHapiDelegate : Events.SmartposRequired, Events.TransactionStarted {
@@ -156,6 +169,8 @@ Standalone and cloud initialization complete at different times and fire through
 
 Both must fire before the terminal is fully operational in integrated mode.
 
+The cloud channel can close and reopen while the SDK runs. When it closes (the card reader disconnects, the SDK is reconfigured, or the cloud channel restarts after a configuration update, signalled by `UpdateConfigFinished`), the SDK sends `ConnectionStatus.CloudDisconnected`. Treat the terminal as not reachable from the Cloud API until the next `CloudConnected`. Before 7.1015.0, `CloudDisconnected` was not sent when the SDK stopped the cloud channel itself.
+
 :::info How to tell them apart in `connectionStatusChanged`
 `Connected` (standalone IPC established) arrives with `device.address == "PAXA920"`.  
 `CloudConnected` arrives with `device.address == ""` (empty string).  
@@ -171,6 +186,10 @@ override fun connectionStatusChanged(status: ConnectionStatus, device: Device) {
         ConnectionStatus.CloudConnected -> {
             // Cloud channel open — terminal is now reachable via Cloud REST API
             markCloudReady()
+        }
+        ConnectionStatus.CloudDisconnected -> {
+            // Cloud channel closed — wait for the next CloudConnected
+            markCloudNotReady()
         }
         ConnectionStatus.Disconnected -> {
             // Both channels down — reconnect
@@ -188,7 +207,7 @@ override fun currentTransactionStatus(info: StatusInfo, device: Device) {
 ```
 
 :::tip Timeout pattern
-If `CloudConnected` does not fire within ~15 seconds of `InitialisationComplete`, the cloud channel has likely failed (credential mismatch, connectivity issue, or enrollment problem). Surface an error to the operator rather than waiting indefinitely.
+If `CloudConnected` does not fire within ~15 seconds of `InitialisationComplete`, the cloud channel has likely failed (credential mismatch, connectivity issue, or enrollment problem). Surface an error to the operator rather than waiting indefinitely. The SDK keeps retrying in the background (first after 30 s, then at growing intervals of up to 5 minutes, for about two hours), so keep listening for `CloudConnected` after the error.
 :::
 
 ## Full initialization sequence
@@ -234,6 +253,10 @@ class MyHapiManager : Events.SmartposRequired, Events.TransactionStarted {
                 cloudReady = true
                 updateStatus("Ready — card-present and Cloud API")
             }
+            ConnectionStatus.CloudDisconnected -> {
+                cloudReady = false
+                updateStatus("Card-present ready — Cloud reconnecting…")
+            }
             ConnectionStatus.Disconnected -> {
                 standaloneReady = false
                 cloudReady = false
@@ -272,6 +295,20 @@ class MyHapiManager : Events.SmartposRequired, Events.TransactionStarted {
 }
 ```
 
+## How the terminal handles Cloud requests
+
+The SDK runs one operation at a time. From SDK 7.1015.0:
+
+| Situation | What happens |
+|---|---|
+| An operation started on the terminal is running (card prompt, or the card entry screen of a keyed operation) | The Cloud request is refused as device busy (`1001`) **before** it is acknowledged. It does not run, does not wake the screen and does not bring your app to the front. Before, it was accepted and then failed, or ran at the same time as the keyed operation. |
+| The same request is delivered twice (same identifier) | It runs once. A repeat delivery after the acknowledgement gets the acknowledgement again and does not run again. |
+| The request is refused before it starts (for example, card reader not connected) | Your app gets no event, or a FAILED `endOfTransaction` when the refusal has a result (for example, invalid options). The Cloud caller always gets one FAILED result with the request's transaction reference. |
+| The request carries `fee`, `taxInformation` or `purchaseOrderNumber` | They are passed to the SDK for `sale`, `motoSale` and `preAuthorizationCapture`, with the same rules as on the terminal. See [Fee Mitigation](/reference/fee-mitigation) and [Level 2 Purchasing Data](/reference/level-2-purchasing-data). |
+| The request sets `bypassOptions.bypassAll` | It is honoured. |
+| The request carries Level II data the operation does not support, a `taxInformation` without a `purchaseOrderNumber`, an invalid `purchaseOrderNumber` (characters other than `A-Z a-z 0-9`, or longer than 25 characters), a negative `taxAmount`, or `taxExempt = true` with a non-zero `taxAmount` | The request is refused with a FAILED result. Before, unsupported Level II data was silently dropped. |
+| The terminal was moved to another merchant | A transaction in flight ends FAILED with *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* and the SDK sends `StatusInfo.Status.MerchantChanged`. If your app initialised the SDK with a shared secret, later requests are refused with the same message until it re-initialises with the new merchant's credentials. If it initialised without credentials, later requests use the new merchant. |
+
 ## Diagnosing cloud channel failures
 
 | Symptom | Likely cause | Fix |
@@ -280,7 +317,9 @@ class MyHapiManager : Events.SmartposRequired, Events.TransactionStarted {
 | Logcat: `GET /init` returns 400 → `CloudConnected` never fires | SSK mismatch — the `sharedSecret` passed to `HandpointCredentials` doesn't match the SSK enrolled on the device | Re-fetch the SSK from `GET /devices` using a valid `ApiKeyCloud`; confirm you're using staging (`.handpoint.io`) SSK for staging and production (`.handpoint.com`) SSK for production — the two are not interchangeable |
 | Cloud REST API returns `400 No device listening` | Terminal is not on the Pusher channel yet | Ensure app waits for `CloudConnected` before signalling readiness; do not send Cloud API transactions before `CloudConnected` has fired |
 | `NotConfigured` fires | `sharedSecret` or `cloudApiKey` rejected by the on-device Payments App | Verify both credentials; staging and production values are different even for the same physical device |
-| `CloudConnected` fires then `Disconnected` immediately | Network drop or Pusher authentication failure | Check internet connectivity; confirm `cloudApiKey` has not been revoked |
+| `CloudConnected` fires then `CloudDisconnected` immediately | Network drop or Pusher authentication failure | Check internet connectivity; confirm the shared secret is still the one enrolled for the device |
+| `CloudDisconnected` after `UpdateConfigFinished` | The SDK restarts the cloud channel after a configuration update | Wait for the next `CloudConnected`. If it does not arrive, check connectivity and the shared secret |
+| Cloud API returns device busy (`1001`) | An operation is running on the terminal, or another Cloud request is being processed | Retry when the current operation has finished |
 
 ### The SSK is the linking credential
 
@@ -318,11 +357,13 @@ For Cloud API–initiated transactions, the `transactionReference` is assigned b
 
 **In addition to the standard [PAX validation checklist](/reference/validate-integration-android-sdk):**
 
-- [ ] `cloudApiKey` provided in `HandpointCredentials`
+- [ ] `cloudApiKey` provided in `HandpointCredentials` (or SDK initialised without credentials), if you use Remote operations
 - [ ] Device address is `""` (empty string) for `ConnectionMethod.ANDROID_PAYMENT`
 - [ ] `Events.TransactionStarted` implemented — `transactionStarted()` fires for Cloud API–initiated transactions
 - [ ] `CloudConnected` tracked separately from `InitialisationComplete` — app does not signal "fully ready" until both fire
 - [ ] 15 s timeout implemented after `InitialisationComplete` — surface an error if `CloudConnected` does not arrive
+- [ ] `CloudDisconnected` handled — app stops signalling Cloud readiness until the next `CloudConnected`
+- [ ] UI does not wait for `transactionStarted()` after a refused Cloud request
 - [ ] Both card-present and Cloud API–initiated transactions tested end-to-end
 - [ ] `transactionReference` from `transactionStarted()` persisted for recovery
 - [ ] `result.transactionOrigin` checked in `endOfTransaction` where source-specific behaviour is needed (`STANDALONE` vs `CLOUD`)

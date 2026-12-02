@@ -22,37 +22,53 @@ A class holding the credentials used to authenticate with the payment terminal.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `sharedSecret` | `String` | Yes | 64-character hex string unique per merchant. Authenticates the app to the terminal's payment subsystem. Obtained from Handpoint support. |
-| `cloudApiKey` | `String` | No | Required only for: keyed-entry MOTO operations, SDK-initiated transaction recovery (`getTransactionStatus()`), and cloud channel (integrated mode). Not required for card-present operations. |
+| `sharedSecret` | `String` | Yes | 64-character hex string unique per merchant. Authenticates the app to the terminal's payment subsystem. Obtained from Handpoint support. Since 7.1015.0 the SDK converts it to uppercase, so a lowercase secret works. A blank secret makes `HapiFactory` throw `InvalidParameterException`. |
+| `cloudApiKey` | `String?` | No | Required only for: card-not-present operations (Remote Sale, Remote Refund, Remote Pre-Authorization), SDK-initiated transaction recovery (`getTransactionStatus()`), and cloud channel (integrated mode). Not required for card-present operations. |
 
 ```kotlin
-// Card-present only — no MOTO or recovery polling
+// Card-present only — no Remote Sale or recovery polling
 val credentials = HandpointCredentials("YOUR_SHARED_SECRET")
 
-// Full credentials — enables MOTO, recovery polling, and cloud channel
+// Full credentials — enables Remote Sale, recovery polling, and cloud channel
 val credentials = HandpointCredentials("YOUR_SHARED_SECRET", "YOUR_CLOUD_API_KEY")
 ```
+
+**`HandpointCredentials` is optional** <span class="badge badge--success">New in 7.1015.0</span> — `HapiFactory.getAsyncInterface(...)` and `HapiFactory.getStoreAndForwardPaymentsApi(...)` have overloads without `HandpointCredentials`. The shared secret and the Cloud API key are then loaded from the terminal's remote configuration once it connects. See [`HapiFactory`](#hapifactory).
 
 ---
 
 ### `HapiFactory`
 
-A factory that creates the `Hapi` interface instance. Use the static method:
+A factory that creates the `Hapi` interface instance. `HapiFactory` is a Kotlin `object`; `getAsyncInterface` is also a static method for Java callers.
 
 ```kotlin
-// Four-argument form (current SDK — use this)
+// With credentials
 api = HapiFactory.getAsyncInterface(
-    eventsDelegate,   // Events.SmartposRequired or Events.MposRequired implementor
-    context,          // Android Context (accepted but not used internally — any value is safe)
+    eventsDelegate,   // Events.SmartposRequired, Events.PosRequired or Events.MposRequired implementor
+    context,          // Android Context (accepted but not used internally — may be null)
     credentials,      // HandpointCredentials
-    settings          // Settings
+    settings          // Settings — optional, defaults to Settings()
 )
 
 // After factory call, explicitly register your delegate (required in SDK 7.1014.0+)
 api.registerEventsDelegate(eventsDelegate)
 ```
 
-`HapiFactory` is a Java class — use positional arguments, not named arguments.
+**Initialisation without credentials** <span class="badge badge--success">New in 7.1015.0</span> — overloads without `HandpointCredentials` load the shared secret and the Cloud API key from the terminal's remote configuration once it connects:
+
+```kotlin
+val api = HapiFactory.getAsyncInterface(eventsDelegate, context, Settings())
+api.registerEventsDelegate(eventsDelegate)
+```
+
+| Method | Description |
+|---|---|
+| `getAsyncInterface(delegate, context, credentials, settings)` | Creates `Hapi` with the given credentials. `Events.SmartposRequired` and `Events.PosRequired` delegates also accept a fifth `transactionResultEnricher` argument. |
+| `getAsyncInterface(delegate, context, settings)` | <span class="badge badge--success">New in 7.1015.0</span> Creates `Hapi` without credentials. `Events.SmartposRequired` and `Events.PosRequired` delegates also accept a fourth `transactionResultEnricher` argument. |
+| `getStoreAndForwardPaymentsApi(delegate, credentials, settings)` | Creates the Store and Forward API. Not static: from Java, call it on `HapiFactory.INSTANCE`. See the [Store and Forward guide](/reference/android-store-and-forward-guide). |
+| `getStoreAndForwardPaymentsApi(delegate, settings)` | <span class="badge badge--success">New in 7.1015.0</span> Same, without credentials. |
+
+If the terminal is moved to another merchant, an SDK initialised **with** a shared secret refuses later operations until you re-initialise it with the new merchant's credentials; an SDK initialised **without** credentials follows the new merchant. See [`MerchantChanged`](#status-enum).
 
 ---
 
@@ -62,21 +78,21 @@ Controls SDK behavior at initialization time.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `automaticReconnection` | `Boolean` | `false` | Automatically reconnect to the terminal on disconnect. The SDK uses exponential backoff between reconnection attempts. |
-| `autoRecoverTransactionResult` | `Boolean` | `false` | When `true`, the SDK automatically delivers any stored transaction result via `transactionResultReady()` on reconnect. Complementary to manual `getTransactionStatus()` polling — implement the idempotency guard in `transactionResultReady` to handle both paths. |
+| `automaticReconnection` | `Boolean` | `true` | Automatically reconnect to the terminal on disconnect. The SDK uses exponential backoff between reconnection attempts. |
+| `autoRecoverTransactionResult` | `Boolean` | `true` | When `true`, the SDK automatically delivers any stored transaction result via `transactionResultReady()` on reconnect. Complementary to manual `getTransactionStatus()` polling — implement the idempotency guard in `transactionResultReady` to handle both paths. |
 | `sendToDeviceMaxAttempts` | `Int` | `3` | Maximum command delivery attempts before failure. |
 | `timeBetweenAttempts` | `Int` | `5000` | Milliseconds between delivery retry attempts. |
 | `showSDKUIComponents` | `Boolean` | `false` | When `true`, the SDK shows "Please Wait" dialogs and toast messages on the **host app's** Android screen. The PAX terminal's own PIN, signature, and duplicate-check screens are always shown regardless of this setting. |
-| `receiptsAsURLs` | `Boolean` | `false` | When `true`, receipts are delivered as cloud-hosted URLs. URLs are not immediately accessible — implement `Events.ReceiptUploadingEvent` to receive notification when uploads complete. |
-| `softwareVersion` | `String` | `""` | Your app's version string, reported to Handpoint for support. Use 3 numbers (e.g. `"3.1.5"`). |
+| `getReceiptsAsURLs` | `Boolean` | `false` | When `true`, receipts are delivered as cloud-hosted URLs. URLs are not immediately accessible — implement `Events.ReceiptUploadingEvent` to receive notification when uploads complete. |
 | `locale` | `String` | `"en_US"` | SDK UI locale. |
+
+All properties are public fields (`@JvmField`), so Java code reads and writes them directly.
 
 ```kotlin
 val settings = com.handpoint.api.Settings().apply {
     automaticReconnection = true
     autoRecoverTransactionResult = true
-    receiptsAsURLs = false
-    softwareVersion = "1.0.0"
+    getReceiptsAsURLs = false
 }
 ```
 
@@ -92,12 +108,13 @@ Represents a payment terminal connection target.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `name` | `String` | Yes | A descriptive name for the device (any string). |
+| `name` | `String?` | Yes | A descriptive name for the device (any string). |
 | `address` | `String` | Yes | For Bluetooth: the Bluetooth MAC address (e.g. `"08:00:69:02:01:FC"`). For `ANDROID_PAYMENT`: any non-null identifier (e.g. `"localhost"`). |
-| `port` | `String` | Yes | Port number. For `ANDROID_PAYMENT`: pass `""`. |
+| `port` | `String` | No | Port number. Default `""`. For `ANDROID_PAYMENT`: pass `""`. |
 | `connectionMethod` | `ConnectionMethod` | Yes | The connection type. |
-| `sharedSecret` | `String` | No | Overrides the default shared secret for this device only. |
+| `sharedSecret` | `String` | No | Overrides the default shared secret for this device only. Pass it as the fifth argument of `Device(name, address, port, connectionMethod, sharedSecret)` or call `setSharedSecret()`. |
 | `timeout` | `Int` | No | Connection timeout in milliseconds. Default: 15,000 ms. |
+| `forceReconnect` | `Boolean` | No | Default `false`. |
 
 ```kotlin
 // PAX SmartPOS (ANDROID_PAYMENT)
@@ -107,7 +124,7 @@ val device = Device("PAX A920", "localhost", "", ConnectionMethod.ANDROID_PAYMEN
 val device = Device("CardReader7", "08:00:69:02:01:FC", "1", ConnectionMethod.BLUETOOTH)
 ```
 
-The `Device.serialNumber` property (or `device.address`) identifies the terminal in logs and support requests.
+`Device` has no serial number property. The terminal serial number is in [`DeviceStatus.serialNumber`](#devicestatus).
 
 ---
 
@@ -117,22 +134,27 @@ Returned synchronously by every financial operation (`sale()`, `refund()`, etc.)
 
 | Property | Type | Description |
 |---|---|---|
-| `operationStarted` | `Boolean` | `true` if the SDK accepted and started the operation. `false` if rejected (another operation in progress, SDK not initialized, etc.). |
-| `transactionReference` | `String?` | UUID v4. **Must be persisted to durable storage immediately.** Used to query the Handpoint Gateway via `getTransactionStatus()` if the result is not delivered. Not returned for linked refunds or reversals — those use the reference of the original transaction. Can be `null` even when `operationStarted == true` in rare edge cases; log and alert the merchant if `null`. |
+| `operationStarted` | `Boolean` | `true` if the SDK accepted and started the operation. `false` if rejected (another operation in progress, SDK not initialized, invalid options, etc.). |
+| `transactionReference` | `String` | UUID v4. **Must be persisted to durable storage immediately.** Used to query the Handpoint Gateway via `getTransactionStatus()` if the result is not delivered. Not returned for linked refunds or reversals — those use the reference of the original transaction. Empty (`""`) when there is no reference; log and alert the merchant if it is empty while `operationStarted == true`. |
 | `errorMessage` | `String` | Reason the operation was rejected (`operationStarted == false`). Empty on success. |
+| `transactionResultDispatched` | `Boolean` | <span class="badge badge--success">New in 7.1015.0</span> `true` when the operation was refused (`operationStarted == false`) and the SDK has also sent, or will send, a `FAILED` result for it through `endOfTransaction`. `false` on a refusal means no result follows. Default `false`. |
 
 ```kotlin
-val result = api.sale(BigInteger.valueOf(1000), Currency.USD) ?: return
+val result = api.sale(BigInteger.valueOf(1000), Currency.USD)
 if (!result.operationStarted) {
     log("Operation rejected: ${result.errorMessage}")
+    // If result.transactionResultDispatched is true, a FAILED endOfTransaction also arrives
     return
 }
-val ref = result.transactionReference ?: run {
-    log("WARNING: operationStarted but transactionReference is null")
+val ref = result.transactionReference
+if (ref.isEmpty()) {
+    log("WARNING: operationStarted but transactionReference is empty")
     return
 }
 persistTransactionReference(ref)  // save to durable storage BEFORE waiting for result
 ```
+
+The constructor and `copy` gained the fourth parameter `transactionResultDispatched` in 7.1015.0. Code compiled against 7.1014.x that creates or copies an `OperationStartResult` (for example in a test fake) must be recompiled.
 
 ---
 
@@ -145,7 +167,7 @@ Delivered via `currentTransactionStatus(statusInfo, device)` for every mid-trans
 | `status` | `StatusInfo.Status` | The current status enum value. See [Status enum](#status-enum) below. |
 | `message` | `String` | Human-readable status message. |
 | `isCancelAllowed` | `Boolean` | When `true`, the SDK will accept a `stopCurrentTransaction()` call. |
-| `cardLanguage` | `SupportedLocales` | The card's language preference. |
+| `cardLanguage` | `SupportedLocales?` | The card's language preference. `null` when unknown. |
 | `multiLanguageMessages` | `Map<SupportedLocales, String>` | Status message in all supported locales. |
 | `deviceStatus` | `DeviceStatus` | Terminal state at the time of this status update. |
 
@@ -239,7 +261,7 @@ The primary result indicator for every financial operation. See [Transaction Res
 | `REFUNDED` | Transaction was refunded (status query response). |
 | `CAPTURED` | Pre-auth captured. |
 | `UNDEFINED` | Outcome unknown — start recovery. See [Transaction Recovery](/reference/transaction-recovery-android-sdk). |
-| `AUTHORISED_DEFERRED` | Offline deferred auth — treat as successful; settles when device reconnects. Use `.toString() == "AUTHORISED_DEFERRED"` — may not be exposed as a named constant in all SDK versions. |
+| `AUTHORISED_DEFERRED` | Offline deferred auth — treat as successful; settles when device reconnects. |
 
 ---
 
@@ -250,31 +272,31 @@ How the card was physically read by the terminal.
 | Value | Description |
 |---|---|
 | `ICC` | Chip insert (contact EMV). |
-| `MSR` | Magnetic stripe swipe. Also emitted as `MAG_STRIPE` in some firmware versions — treat both as equivalent. |
-| `CNP` | Card Not Present — MOTO/keyed entry. |
+| `MSR` | Magnetic stripe swipe. |
+| `CNP` | Card-not-present — Remote Sale / keyed entry. |
 | `UNDEFINED` | Unknown. Common on reversals and cancelled transactions where no card was presented. |
 
 ---
 
-### `CardReadData` <span class="badge badge--success">New in 7.1014.5</span>
+### `CardReadData` <span class="badge badge--success">New in 7.1015.0</span> {#cardreaddata}
 
-Delivered by [`Events.CardRead.cardRead()`](/reference/android-events-reference#eventsCardRead) as soon as the SDK reads a card, before the transaction is sent to Handpoint. Never contains the full PAN (PCI DSS 3.4.1).
+Delivered by [`Events.CardRead.cardRead()`](/reference/android-events-reference#eventscardread) as soon as the SDK reads a chip, contactless or swiped card, before the transaction is sent to Handpoint. Never contains the full PAN (PCI DSS 3.4.1).
 
 | Field | Type | Description |
 |---|---|---|
 | `bin` | `String` | First 8 digits of the PAN (or first 6 for PANs shorter than 16 digits). |
 | `lastFourDigits` | `String` | Last 4 digits of the PAN. |
-| `maskedPan` | `String` | Full PAN with middle digits replaced by `*` — e.g. `"47610000****1234"`. |
-| `cardBrand` | `CardBrands` | Detected card brand. `CardBrands.OTHER` for magstripe reads. |
+| `maskedPan` | `String` | The PAN with every digit between `bin` and `lastFourDigits` replaced by `*` — e.g. `"47610000****1234"`. |
+| `cardBrand` | `CardBrands` | Detected card brand. `CardBrands.OTHER` when the SDK does not know it (always for magstripe reads). |
 | `entryMode` | `CardEntryMode` | How the card was read — `CHIP`, `CONTACTLESS`, or `MAGSTRIPE`. |
 | `applicationLabel` | `String` | EMV application label (e.g. `"Visa Credit"`). Empty for magstripe. |
 | `aid` | `String` | EMV Application Identifier in hex (e.g. `"A0000000031010"`). Empty for magstripe. |
 
 ---
 
-### `CardEntryMode` <span class="badge badge--success">New in 7.1014.5</span>
+### `CardEntryMode` <span class="badge badge--success">New in 7.1015.0</span> {#cardentrymode}
 
-How the card was read, as reported in [`CardReadData`](#CardReadData). Distinct from [`CardEntryType`](#CardEntryType) (which appears in the transaction result).
+How the card was read, as reported in [`CardReadData`](#cardreaddata). Distinct from [`CardEntryType`](#cardentrytype) (which appears in the transaction result).
 
 | Value | Description |
 |---|---|
@@ -315,6 +337,8 @@ How the cardholder was verified.
 | `SIGNATURE` | Signature captured. |
 | `PIN_SIGNATURE` | Both PIN and signature. |
 | `MOBILE_PASS_CODE` | On-device biometric/passcode (Apple Pay, Google Pay — "See Phone"). |
+| `PIN_BYPASS` | PIN entry was bypassed. |
+| `CVC` | Card verification code (card-not-present). |
 | `FAILED` | Verification attempted but failed. |
 | `UNDEFINED` | Unknown. |
 
@@ -328,7 +352,7 @@ The card funding type.
 |---|---|
 | `CREDIT` | Credit card. |
 | `DEBIT` | Debit card. |
-| `NOT_SET` | Unknown — common on MOTO and cancelled transactions. |
+| `NOT_SET` | Unknown — common on card-not-present and cancelled transactions. |
 
 ---
 
@@ -371,9 +395,14 @@ Delivered as `statusInfo.status` in `currentTransactionStatus()`. Key values:
 | `AmountValidation` | Terminal prompting cardholder to confirm amount. | — |
 | `PrintingMerchantReceipt` | Merchant receipt printing. | — |
 | `PrintingCustomerReceipt` | Customer receipt printing. | — |
-| `UpdateStarted` | Terminal software update started. | — |
-| `UpdateFinished` | Terminal software update complete. | — |
-| `UpdateFailed` | Terminal software update failed. | — |
+| `UpdateStarted` | Card reader configuration refresh started — after `api.update()`, or when a new configuration is published for the terminal. Since 7.1015.0 a published configuration is downloaded right away, not at the next sale. | — |
+| `UpdateConfigFinished` | Configuration downloaded and applied (or no change was needed). Followed by the `supportedCardBrands` callback. Can arrive more than once for one publication. | — |
+| `UpdateConfigFailed` | Configuration download failed. | — |
+| `UpdateFinished` | `api.update()` finished: the configuration was refreshed. | — |
+| `UpdateFailed` | `api.update()` failed, or SDK initialisation failed. | — |
+| `MerchantChanged` <span class="badge badge--success">New in 7.1015.0</span> | A configuration update moved the terminal to another merchant. A transaction in flight ends `FAILED` with *"The terminal was moved to another merchant. Re-initialize the SDK with the new merchant's credentials."* | If you initialised with a shared secret, re-initialise the SDK with the new merchant's credentials — operations are refused until you do. If you initialised without credentials, no action is needed. |
+
+`UpdateStarted`, `UpdateConfigFinished`, `UpdateFinished` and their failure values report **configuration** updates, not terminal software updates. Status events are delivered on a thread pool: `MerchantChanged` can arrive before or after `UpdateConfigFinished` and the failed transaction's `endOfTransaction`, so do not rely on their order.
 
 The full `Status` enum contains many values covering every step of the card interaction. Use the `else` branch in your `when` block to handle mid-transaction updates generically (update a status message in your UI with `info.message`).
 
@@ -385,19 +414,20 @@ Controls SDK and terminal log verbosity.
 
 | Value | Use |
 |---|---|
+| `None` | No logging. |
 | `Error` | Errors only — minimum logging. |
 | `Info` | Informational events. Recommended for production. |
-| `Debug` | Debug-level output. |
-| `Full` | Full message payloads — more verbose; use during development. |
-| `Sensitive` | Maximum verbosity — includes sensitive card data. **Never use in production.** |
+| `Full` | Full message payloads; use during development. |
+| `Debug` | Debug-level output. Since 7.1015.0 the SDK log honours the level in every build: set `Debug` to see debug lines. |
+| `Sensitive` | Maximum verbosity. **Never use in production.** |
 
-Set via `api.setLogLevel(LogLevel.Info)` after `InitialisationComplete`.
+Set via `api.setLogLevel(LogLevel.Info)` after `InitialisationComplete`. Since 7.1015.0 `setLogLevel` also works on PAX, and card numbers, expiry dates, cardholder names, address verification data and credentials are redacted from the SDK log.
 
 ---
 
 ### `CardSchemeName`
 
-Card network string as emitted by the terminal firmware (always uppercase). Confirmed from live terminal captures: `VISA`, `MASTERCARD`, `DISCOVER`, `AMEX`. Other brands follow the same pattern.
+`TransactionResult.cardSchemeName` is a `String`, not an enum. It holds the card network name as emitted by the terminal firmware (always uppercase). Confirmed from live terminal captures: `VISA`, `MASTERCARD`, `DISCOVER`, `AMEX`. Other brands follow the same pattern.
 
 | Value |
 |---|
@@ -470,6 +500,7 @@ Admin parameter names for `setDeviceParameter()`. Controls terminal Bluetooth se
 | `SystemTimeout` | Set the system idle timeout (seconds). |
 | `ScreenTimeout` | Set the screen-off timeout (seconds). |
 | `SignatureTimeout` | Set the signature input timeout (seconds). |
+| `Language` | Set the terminal language. |
 
 ---
 
@@ -479,6 +510,7 @@ Error codes delivered via `Events.PrinterEvents.printError()`.
 
 | Value |
 |---|
+| `None` |
 | `Unexpected` |
 | `InvalidArgument` |
 | `CantConnectToPrinter` |
@@ -500,6 +532,8 @@ Error codes delivered via `Events.PrinterEvents.printError()`.
 | `PaperCutterJam` |
 | `CoverOpen` |
 | `UnsupportedEncoding` |
+| `EmptyReceipt` |
+| `ReceiptNotFound` |
 
 ---
 
@@ -529,12 +563,15 @@ SDK-supported UI locales. Pass to `setLocale()` and read from `StatusInfo.cardLa
 | `hr_HR` |
 | `is_IS` |
 | `fr_FR` |
+| `fr_CA` |
 | `pt_PT` |
+| `sv_SE` |
 | `it_IT` |
 | `no_NO` |
 | `de_DE` |
 | `sl_SL` |
 | `et_EE` |
+| `lv_LV` |
 
 ---
 
@@ -548,25 +585,44 @@ Available on every options object — the root of the options inheritance chain.
 |---|---|---|
 | `customerReference` | `String` | Arbitrary identifier echoed in `TransactionResult.customerReference`. Use for order IDs, booking references, etc. Max 25 characters. |
 | `metadata` | `Metadata?` | Custom key-value data echoed in the transaction result. |
-| `taxAmount` | `BigInteger?` | **Deprecated.** The SDK **adds** it to the operation amount: pass the amount before tax (`amount = 1000`, `taxAmount = 80` charges 10.80). Passing a tax-inclusive amount charges the tax twice. |
+| `fee` | `Fee?` | <span class="badge badge--success">New in 7.1015.0</span> Fee-mitigation input (amount in **minor units**). Replaces `surchargeAmount`. Used by `sale`, `motoSale` and `preAuthorizationCapture` (and a resumed tokenized sale). See [`Fee`](#fee) and [Fee Mitigation](/reference/fee-mitigation). |
+| `surchargeAmount` | `BigInteger?` | **Deprecated** — use `fee` with `FeeMitigationProgram.SURCHARGE`. Experimental (`@OptIn(HapiExperimental::class)`). Used only when `fee` is not set. If both are set, their amounts must match or the operation is refused. |
+| `taxAmount` | `BigInteger?` | **Deprecated** — use `taxInformation.taxAmount` on the options that implement [`Level2Options`](#level2options). Used only when `taxInformation` is not set. |
+
+`taxInformation` and `purchaseOrderNumber` are **not** on `Options` since 7.1015.0. They come from the [`Level2Options`](#level2options) interface, implemented by `SaleOptions`, `MoToSaleOptions` and `PreAuthorizationCaptureOptions`. `TipAdjustmentOptions` has `taxInformation` only.
+
+**How the SDK builds the amount (7.1015.0).** For `sale` and `motoSale`, pass the **base amount**. The SDK charges *base + tip + fee + tax*:
+
+- the fee is `fee.amount`, or the deprecated `surchargeAmount` when `fee` is not set;
+- the tax is `taxInformation.taxAmount` (zero when `taxExempt` is `true`), or the deprecated `taxAmount` when `taxInformation` is not set;
+- `fee.taxOnFee` is part of the tax and is never added twice.
+
+A `preAuthorization` (and `motoPreauthorization`) sends the base amount plus tip only, with no fee, tax or Level II data — set them on the capture instead. The `preAuthorizationCapture` amount is sent as given, so it must already include the fee and the tax. Refunds (`refund`, `motoRefund`, `automaticRefund`) do not start when the options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation`, even with a zero value: send the refund total as the amount.
 
 ---
 
 ### `SaleOptions`
 
-Options for `sale()` and `saleAndTokenize()`. Inherits from `BypassOptions` → `MerchantAuthOptions` → `Options`.
+Options for `sale()` and for `OperationDto.Sale`. Inherits from `BypassOptions` → `MerchantAuthOptions` → `Options`, and implements [`Level2Options`](#level2options).
 
 | Property | Type | Description |
 |---|---|---|
 | `customerReference` | `String` | (inherited) Order/reference identifier. |
 | `metadata` | `Metadata?` | (inherited) Custom data. |
-| `merchantAuth` | `MerchantAuth?` | (inherited) Multi-MID credential override. |
+| `fee` | `Fee?` | (inherited) <span class="badge badge--success">New in 7.1015.0</span> Fee-mitigation input. Added to the amount. |
+| `surchargeAmount` | `BigInteger?` | (inherited) **Deprecated** — use `fee`. |
+| `taxAmount` | `BigInteger?` | (inherited) **Deprecated** — use `taxInformation`. |
+| `merchantAuth` | `MerchantAuth` | (inherited) Multi-MID credential override. Defaults to an empty `MerchantAuth`. |
 | `pinBypass` | `Boolean` | Show PIN entry screen but allow cardholder to skip. Cards with chip-enforced PIN ignore this. |
 | `signatureBypass` | `Boolean` | Skip signature capture step. |
+| `bypassAll` | `Boolean` | Bypass all cardholder verification steps. Default `false`. |
 | `checkDuplicates` | `Boolean` | Default `true`. Enables the duplicate payment check — prompts if the same card is used twice within 5 minutes for the same amount. Set `false` to disable. |
 | `tipConfiguration` | `TipConfiguration?` | Configures the on-device tipping prompt. |
 | `budgetNumber` | `String?` | South Africa — split payments over a number of months. 2-digit string (e.g. `"06"` = 6 months). |
-| `moneyRemittanceOptions` | `MoneyRemittanceOptions?` | Required for Mastercard money remittance (MCC 4829/6540). |
+| `moneyRemittanceOptions` | `MoneyRemittanceOptions?` | Required for Mastercard money remittance (MCC 4829/6540). Read-only — pass it to the constructor: `SaleOptions(moneyRemittanceOptions = …)`. |
+| `taxInformation` | `TaxInformation?` | Level II tax data. Experimental (`@OptIn(HapiExperimental::class)`). Added to the amount. See [`Level2Options`](#level2options). |
+| `purchaseOrderNumber` | `String?` | Level II purchase order number. Experimental (`@OptIn(HapiExperimental::class)`). See [`Level2Options`](#level2options). |
+
 ```kotlin
 val options = SaleOptions().apply {
     customerReference = "ORDER-123"
@@ -582,6 +638,20 @@ val options = SaleOptions().apply {
 api.sale(BigInteger.valueOf(1000), Currency.USD, options)
 ```
 
+Sale with a fee and Level II data (charges 100.00 + 3.00 + 1.04):
+
+```kotlin
+@OptIn(HapiExperimental::class)
+fun saleWithFee(api: Hapi) {
+    val options = SaleOptions().apply {
+        fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE, taxOnFee = BigInteger("24"))
+        taxInformation = TaxInformation(BigInteger("104"), taxExempt = false)
+        purchaseOrderNumber = "PO12345"
+    }
+    api.sale(BigInteger("10000"), Currency.USD, options)
+}
+```
+
 ---
 
 ### `TipConfiguration`
@@ -590,10 +660,10 @@ Configures the tipping prompt shown on the terminal screen.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `amount` | `BigInteger?` | `null` | Fixed tip amount in minor units. If set, skips percentage selection and applies this amount directly. |
+| `tipAmount` | `BigInteger?` | `null` | Fixed tip amount in minor units. If set, skips percentage selection and applies this amount directly. Also settable with the `TipConfiguration(tipAmount)` constructor. |
 | `baseAmount` | `BigInteger?` | `null` | Base amount for percentage calculation. If `null`, uses the transaction amount. |
 | `headerName` | `String` | `"Tip"` | Header text on the terminal tipping screen. |
-| `tipPercentages` | `List<Int>` | `[5, 10, 15, 20]` | Percentage options to display. **Required** if `amount` is not set. |
+| `tipPercentages` | `List<Int>` | `[5, 10, 15, 20]` | Percentage options to display. |
 | `isEnterAmountEnabled` | `Boolean` | `true` | Allow cardholder to enter a custom tip amount. |
 | `isSkipEnabled` | `Boolean` | `true` | Allow cardholder to skip the tip step. |
 | `footer` | `String` | `""` | Footer text on the tipping screen. |
@@ -602,42 +672,56 @@ Configures the tipping prompt shown on the terminal screen.
 
 ### `RefundOptions`
 
-Options for `refund()`. Inherits `customerReference`, `metadata`, `merchantAuth`, `pinBypass`, `signatureBypass` from parent classes.
+Options for `refund()` and `OperationDto.Refund`. Inherits `customerReference`, `metadata`, `merchantAuth`, `pinBypass`, `signatureBypass`, `bypassAll` from parent classes.
 
-Additional field:
-- `checkDuplicates: Boolean` — same as `SaleOptions`.
-- `moneyRemittanceOptions: MoneyRemittanceOptions?` — Mastercard remittance.
+Additional fields:
+- `checkDuplicates: Boolean` — same as `SaleOptions` (default `true`).
+- `moneyRemittanceOptions: MoneyRemittanceOptions?` — Mastercard remittance. Pass it to the constructor.
+
+A refund does not start when the options set `surchargeAmount`, `fee` or `taxAmount`, even with a zero value. `OperationStartResult.operationStarted` is `false` and a `FAILED` `endOfTransaction` follows, both with the message *"Refunds do not accept surcharge or tax amounts: send the refund total as the amount"*.
 
 ---
 
 ### `MoToOptions`
 
-Options for all MOTO/keyed-entry operations.
+Options for all card-not-present operations (Remote Sale, Remote Refund, Remote Pre-Authorization). Inherits from `MerchantAuthOptions` → `Options`. For `motoSale`, use [`MoToSaleOptions`](#motosaleoptions).
 
 | Property | Type | Description |
 |---|---|---|
 | `customerReference` | `String` | (inherited) Reference string. |
-| `merchantAuth` | `MerchantAuth?` | (inherited) Multi-MID override. |
+| `merchantAuth` | `MerchantAuth` | (inherited) Multi-MID override. |
+| `fee` | `Fee?` | (inherited) <span class="badge badge--success">New in 7.1015.0</span> Fee-mitigation input. Applied on `motoSale` only. `motoPreauthorization` ignores it; `motoRefund` refuses it. |
 | `channel` | `MoToChannel?` | `MO` (mail order) or `TO` (telephone order). `null` uses the acquirer default. |
 | `tokenize` | `Boolean` | `true` to also tokenize the card. Token returned in `result.cardToken`. |
 | `cardToken` | `String?` | Pass a previously stored token to perform a de-tokenized charge without re-entering card details. |
 | `billing` | `Billing?` | Billing address for AVS checks. |
 | `enableAvsFields` | `Boolean` | `true` to prompt the cardholder to enter AVS fields on the terminal. Ignored if `billing` is set. |
-| `moneyRemittanceOptions` | `MoneyRemittanceOptions?` | Mastercard remittance options. |
+| `checkDuplicates` | `Boolean` | Default `false` for card-not-present operations. |
+| `moneyRemittanceOptions` | `MoneyRemittanceOptions?` | Mastercard remittance options. Pass it to the constructor: `MoToOptions(moneyRemittanceOptions)`. |
 
 ---
 
-### `MoToSaleOptions`
+### `MoToSaleOptions` <span class="badge badge--success">New in 7.1015.0</span> {#motosaleoptions}
 
-Options for the `motoSale(amount, currency, options: MoToSaleOptions)` overload. Extends `MoToOptions`.
+Options for the `motoSale(amount, currency, options: MoToSaleOptions)` overload. Extends `MoToOptions` and implements [`Level2Options`](#level2options).
 
-All fields (`channel`, `tokenize`, `cardToken`, `billing`, `enableAvsFields`, `moneyRemittanceOptions`, `customerReference`, `merchantAuth`) are inherited from `MoToOptions`.
+All `MoToOptions` fields are inherited. It adds:
+
+| Property | Type | Description |
+|---|---|---|
+| `taxInformation` | `TaxInformation?` | Level II tax data. Experimental. Added to the amount. |
+| `purchaseOrderNumber` | `String?` | Level II purchase order number. Experimental. |
 
 ```kotlin
-val options = MoToSaleOptions().apply {
-    channel = MoToChannel.TO
+@OptIn(HapiExperimental::class)
+fun remoteSale(api: Hapi) {
+    val options = MoToSaleOptions().apply {
+        channel = MoToChannel.TO
+        taxInformation = TaxInformation(BigInteger("80"), false)
+        purchaseOrderNumber = "PO12345"
+    }
+    api.motoSale(BigInteger.valueOf(1000), Currency.USD, options)   // charges 10.80
 }
-api.motoSale(BigInteger.valueOf(1000), Currency.USD, options)
 ```
 
 The older `motoSale(amount, currency, options: MoToOptions)` overload is **deprecated** in favor of the one above.
@@ -653,34 +737,43 @@ The older `motoSale(amount, currency, options: MoToOptions)` overload is **depre
 
 ---
 
-### `PreAuthorizationCaptureOptions`
+### `PreAuthorizationCaptureOptions` <span class="badge badge--success">New in 7.1015.0</span> {#preauthorizationcaptureoptions}
 
-Options for the `preAuthorizationCapture(amount, currency, originalTransactionID, options: PreAuthorizationCaptureOptions)` overload. Extends `Options` directly.
+Options for the `preAuthorizationCapture(amount, currency, originalTransactionID, options: PreAuthorizationCaptureOptions)` overload. Extends `Options` directly and implements [`Level2Options`](#level2options).
 
 | Property | Type | Description |
 |---|---|---|
 | `customerReference` | `String` | (inherited) Reference string. |
 | `metadata` | `Metadata?` | (inherited) Custom data. |
+| `fee` | `Fee?` | (inherited) Fee-mitigation input. |
+| `taxInformation` | `TaxInformation?` | Level II tax data. Experimental. |
+| `purchaseOrderNumber` | `String?` | Level II purchase order number. Experimental. |
+
+The capture amount is sent **as given**: it must already include the fee and the tax.
 
 ```kotlin
-val options = PreAuthorizationCaptureOptions().apply {
+// Pre-authorize 100.00, capture 103.00 with a 3.00 surcharge
+api.preAuthorization(BigInteger("10000"), Currency.USD)
+val capture = PreAuthorizationCaptureOptions().apply {
     customerReference = "ORDER-123"
+    fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE)
 }
-api.preAuthorizationCapture(BigInteger.valueOf(9500), Currency.USD, preAuthID, options)
+api.preAuthorizationCapture(BigInteger("10300"), Currency.USD, preAuthId, capture)
 ```
 
 The older `preAuthorizationCapture(amount, currency, originalTransactionID, options: Options)` overload is **deprecated** in favor of the one above.
 
 ---
 
-### `TipAdjustmentOptions`
+### `TipAdjustmentOptions` <span class="badge badge--success">New in 7.1015.0</span> {#tipadjustmentoptions}
 
-Options for the `tipAdjustment(tipAmount, currency, originalTransactionID, options: TipAdjustmentOptions)` overload. Extends `Options` directly.
+Options for the `tipAdjustment(tipAmount, currency, originalTransactionID, options: TipAdjustmentOptions)` overload. Extends `Options` directly. It does **not** implement `Level2Options`: it has `taxInformation` but no `purchaseOrderNumber`.
 
 | Property | Type | Description |
 |---|---|---|
 | `customerReference` | `String` | (inherited) Reference string. |
 | `metadata` | `Metadata?` | (inherited) Custom data. |
+| `taxInformation` | `TaxInformation?` | Level II tax data sent with the tip adjustment. Experimental. The tip adjustment is refused if `taxAmount` is negative, or non-zero with `taxExempt = true`. |
 
 ```kotlin
 val options = TipAdjustmentOptions().apply {
@@ -693,6 +786,71 @@ The older `tipAdjustment(tipAmount, currency, originalTransactionID, options: Op
 
 ---
 
+### `Level2Options` <span class="badge badge--success">New in 7.1015.0</span> {#level2options}
+
+Interface implemented by the options of the operations that send Level II (B2B / corporate card) purchasing data: `SaleOptions`, `MoToSaleOptions` and `PreAuthorizationCaptureOptions`. Both properties are experimental and need `@OptIn(HapiExperimental::class)`. See [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
+
+| Property | Type | Description |
+|---|---|---|
+| `taxInformation` | `TaxInformation?` | Tax amount and tax-exempt flag. `null` omits Level II tax data. |
+| `purchaseOrderNumber` | `String?` | Merchant-assigned purchase order reference. |
+
+The SDK refuses the operation before it starts when:
+
+- `taxInformation` is set without a `purchaseOrderNumber`;
+- `purchaseOrderNumber` has characters other than `A-Z a-z 0-9`;
+- `purchaseOrderNumber` is longer than 25 characters.
+
+In 7.1014.1 these two fields were on the `Options` base class. Code compiled against 7.1014.x that uses them on `Options` or `MoToOptions` fails with `NoSuchMethodError`; move them to the options classes above.
+
+---
+
+### `TaxInformation` {#taxinformation}
+
+Level II tax data. Set on `Level2Options.taxInformation` or `TipAdjustmentOptions.taxInformation`; returned on `TransactionResult.taxInformation`.
+
+| Property | Type | Description |
+|---|---|---|
+| `taxAmount` | `BigInteger` | Tax amount in **minor units**. Must be `0` when `taxExempt` is `true`. |
+| `taxExempt` | `Boolean` | `false` = local sales tax applied; `true` = the transaction is tax-exempt. |
+
+```kotlin
+val tax = TaxInformation(BigInteger("80"), taxExempt = false)   // 0.80
+```
+
+On `sale` and `motoSale` the SDK adds `taxAmount` to the amount (zero when tax exempt).
+
+---
+
+### `Fee` <span class="badge badge--success">New in 7.1015.0</span> {#fee}
+
+Fee-mitigation input, set on `Options.fee`. Supported on `sale`, `motoSale` and `preAuthorizationCapture`. Whether the fee is applied is decided by the gateway — see [`FeeResult`](#feeresult). See [Fee Mitigation](/reference/fee-mitigation).
+
+| Property | Type | Description |
+|---|---|---|
+| `amount` | `BigInteger` | Fee amount without tax, in **minor units**. |
+| `mitigationProgram` | `FeeMitigationProgram` | The fee-mitigation program the fee belongs to. |
+| `taxOnFee` | `BigInteger?` | Part of the tax amount that is tax on the fee, in minor units. Default `null`. It is part of the tax, not of `amount`, and is never added to the amount twice. |
+
+The SDK refuses the operation when `amount` or `taxOnFee` is negative, when `surchargeAmount` is also set with a different amount, or when `taxOnFee` is greater than `taxInformation.taxAmount`.
+
+```kotlin
+val fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE, taxOnFee = BigInteger("24"))
+```
+
+---
+
+### `FeeMitigationProgram` <span class="badge badge--success">New in 7.1015.0</span> {#feemitigationprogram}
+
+| Value |
+|---|
+| `SURCHARGE` |
+| `ADMIN_FEE` |
+| `CASH_DISCOUNT` |
+| `DUAL_PRICING` |
+
+---
+
 ### `MerchantAuth` and `Credential`
 
 Used for multi-MID (sub-merchant) scenarios — overrides the terminal's default MID/TID for a single transaction.
@@ -700,23 +858,30 @@ Used for multi-MID (sub-merchant) scenarios — overrides the terminal's default
 `MerchantAuth` holds one or more `Credential` objects:
 
 ```kotlin
-val credential = Credential().apply {
-    externalId = "YOUR_EXTERNAL_ID"   // recommended — Handpoint resolves MID/TID/MCC
-    // Alternative: set acquirer, mid, tid, mcc directly
-}
-val merchantAuth = MerchantAuth().also { it.add(credential) }
-options.merchantAuth = merchantAuth
+// Recommended — Handpoint resolves MID/TID/MCC from the external ID
+val credential = Credential(externalId = "YOUR_EXTERNAL_ID")
+
+// Alternative: set acquirer, mid, tid, mcc directly
+// val credential = Credential(Acquirer.EVO, "MID123", "TID456", MerchantCategoryCode.MCC_5812)
+
+options.merchantAuth = MerchantAuth(credential)
 ```
 
 `Credential` fields:
 
-| Property | Description |
-|---|---|
-| `externalId` | External ID looked up in the Handpoint backend. This is all you normally need. |
-| `acquirer` | `Acquirer` enum — required if providing more than one credential. |
-| `mid` | Overrides the terminal's default Merchant ID. |
-| `tid` | Overrides the terminal's default Terminal ID. |
-| `mcc` | Overrides the terminal's default Merchant Category Code. |
+| Property | Type | Description |
+|---|---|---|
+| `externalId` | `String?` | External ID looked up in the Handpoint backend. This is all you normally need. When set, no other field may be set. |
+| `acquirer` | `Acquirer?` | `Acquirer` enum — required if providing more than one credential. A `MerchantAuth` accepts only one credential per acquirer. |
+| `mid` | `String?` | Overrides the terminal's default Merchant ID. Truncated to 23 characters. |
+| `tid` | `String?` | Overrides the terminal's default Terminal ID. Truncated to 23 characters. |
+| `mcc` | `MerchantCategoryCode?` | Overrides the terminal's default Merchant Category Code. The numeric code is `mcc.mccode` (`getMccode()` in Java). |
+
+When `acquirer` is set, at least one of `mid`, `tid` or `mcc` must be set. Invalid combinations throw `IllegalArgumentException` when the credential is added to a `MerchantAuth`.
+
+:::note Binary changes in 7.1015.0
+The `Credential` primary constructor and `copy` have a fifth parameter, `externalId`; the one- to four-argument constructors are unchanged. `MerchantCategoryCode.getMcCode()` was removed — use `mccode` (`getMccode()` in Java). Recompile code that uses them.
+:::
 
 ---
 
@@ -754,7 +919,7 @@ VISA transactions do not require money remittance options.
 
 ### `Billing`
 
-Billing address for Address Verification Service (AVS) checks on MOTO transactions.
+Billing address for Address Verification Service (AVS) checks on card-not-present transactions.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
@@ -769,11 +934,12 @@ Balance returned by the issuer (e.g. for prepaid or debit cards).
 
 | Property | Type | Description |
 |---|---|---|
-| `amount` | `Int` | Balance amount in minor units. |
-| `currency` | `Currency` | Balance currency. |
-| `sign` | `BalanceSign` | `POSITIVE_SIGN` (credit, `C`) or `NEGATIVE_SIGN` (debit, `D`). |
+| `amount` | `BigInteger?` | Balance amount in minor units. Negative for a debit (`D`) balance. |
+| `currency` | `Currency?` | Balance currency. |
+| `isPositive` | `Boolean` | `true` unless the amount is negative. |
+| `isNegative` | `Boolean` | `true` when the amount is negative. |
 
-Use `balance.isPositive()` or `balance.isNegative()` for sign checks.
+Use `balance.isPositive` or `balance.isNegative` (`isPositive()` / `isNegative()` in Java) for sign checks.
 
 ---
 
@@ -781,30 +947,18 @@ Use `balance.isPositive()` or `balance.isNegative()` for sign checks.
 
 Provides static access to current SDK state.
 
-| Property/Method | Type | Description |
+| Method | Type | Description |
 |---|---|---|
-| `DefaultSharedSecret` | `String` | The default shared secret currently configured in the SDK. |
-| `inTransaction(device)` | `Boolean` | `true` if the SDK is currently in the middle of a transaction. |
+| `getSdkVersion()` | `String` | Current SDK version string. |
 | `getLogLevel()` | `LogLevel` | Current SDK log level. |
-| `isTransactionResultPending` | `Boolean` | `true` if a transaction result was not delivered due to a communication failure. Call `api.getPendingTransactionResult()` to fetch it. |
-| `SdkVersion` | `String` | Current SDK version string. |
-
----
-
-## `DeviceCapabilities`
-
-Returned via `Events.DeviceCapabilitiesReady.deviceCapabilities()`.
-
-| Property | Type | Description |
-|---|---|---|
-| `printer` | `Boolean` | `true` if the terminal has a printer. |
-| `cloudApi` | `Boolean` | `true` if the terminal supports cloud API operations. |
+| `isDeviceAndroidPayment()` | `Boolean` | `true` when the SDK runs on a SmartPOS terminal (`ANDROID_PAYMENT`). |
+| `deviceHasKeyboard()` | `Boolean` | `true` when the device has a physical keyboard. |
 
 ---
 
 ## `AddressVerification`
 
-AVS result — present on `TransactionResult.addressVerification` for MOTO transactions that performed an AVS check.
+AVS result — present on `TransactionResult.addressVerification` for card-not-present transactions that performed an AVS check.
 
 | Property | Type | Description |
 |---|---|---|
@@ -824,7 +978,7 @@ Parameter for `api.getTransactionsReport()`.
 | `startDate` | `String` | Start of the reporting window — format `YYYYMMDDHHmmss`. |
 | `endDate` | `String` | End of the reporting window — format `YYYYMMDDHHmmss`. |
 | `timeZone` | `String` | Time zone offset — format `+HH:MM` (e.g. `"+00:00"`). |
-| `terminalSerialNumberList` | `List<String>` | Serial numbers to filter. Pass an empty list for all terminals on the merchant. |
+| `terminalSerialNumber` | `List<String>?` | Serial numbers to filter. Default `null`. Pass `null` or an empty list for all terminals on the merchant. |
 
 ---
 
@@ -846,23 +1000,27 @@ Delivered as `cardTokenizationData` in `Events.CardTokenization.cardTokenized()`
 
 ## `OperationDto` sealed class
 
-Specifies the financial operation to execute after card tokenization. Passed to `ResumeCallback.resume()`.
+Specifies the financial operation to execute after card tokenization. Passed to `ResumeCallback.resume()` and to `api.tokenizedOperation()`.
 
 ### Subclasses
 
 | Subclass | Parameters | Description |
 |---|---|---|
-| `Sale` | `amount: BigInteger, currency: Currency, options: SaleOptions?` | Perform a sale after tokenization. |
-| `Refund` | `amount: BigInteger, currency: Currency, originalTransactionId: String?, options: RefundOptions?` | Perform a refund after tokenization. |
-| `SaleReversal` | `amount: BigInteger, currency: Currency, originalTransactionId: String, options: Options?` | Reverse a sale after tokenization. |
-| `RefundReversal` | `amount: BigInteger, currency: Currency, originalTransactionId: String, options: Options?` | Reverse a refund after tokenization. |
+| `Sale` | `amount: BigInteger, currency: Currency, options: SaleOptions` | Perform a sale after tokenization. |
+| `Refund` | `amount: BigInteger, currency: Currency, originalTransactionID: String? = null, options: RefundOptions` | Perform a refund after tokenization. |
+| `SaleReversal` | `amount: BigInteger, currency: Currency, originalTransactionID: String, options: SaleReversalOptions` | Reverse a sale after tokenization. |
+| `RefundReversal` | `amount: BigInteger, currency: Currency, originalTransactionID: String, options: RefundReversalOptions` | Reverse a refund after tokenization. |
+
+`options` is required on every subclass.
 
 ```kotlin
 // Resume with a sale after tokenization
-callback.resume(OperationDto.Sale(BigInteger.valueOf(1000), Currency.USD))
+callback.resume(OperationDto.Sale(BigInteger.valueOf(1000), Currency.USD, SaleOptions()))
 
 // Resume with a linked refund
-callback.resume(OperationDto.Refund(BigInteger.valueOf(500), Currency.USD, "original-txn-id"))
+callback.resume(
+    OperationDto.Refund(BigInteger.valueOf(500), Currency.USD, "original-txn-id", RefundOptions())
+)
 ```
 
 ---
@@ -877,23 +1035,61 @@ Returned in `Events.CardTokenization.cardTokenized()`. Call one method to contin
 | `finishWithoutCardOperation()` | Tokenization complete — finish without executing a card payment. |
 | `cancel()` | Abort the tokenized operation entirely. |
 
+Each method can be called once. A second call throws `ResumedOperation`, `CancelledOperation` or `TimeoutOperation` (if the wait timed out); any other invalid state throws `IllegalStateException`.
+
+**Resumed sale options** (7.1015.0): when you resume with `OperationDto.Sale`, the SDK merges its options with those of the original request:
+
+- `fee`, `surchargeAmount`, `taxAmount`, `taxInformation` and `purchaseOrderNumber` left `null` in the resumed options take the value of the original request;
+- `bypassAll` is `true` if either the resumed or the original options set it.
+
+There is no way to clear one of these fields on resume, and they are not re-validated against a different resumed amount or currency. The SDK adds the fee and the tax to the resumed amount, as for `sale`.
+
 ---
 
-## `ResumeDependantOperationExecutor` interface
+## `ResumeDependantOperation` interface {#resumedependantoperation-interface}
 
-Returned in `Events.DependantRefundReceived` and `Events.DependantReversalReceived` for cloud tokenized flow operations.
+Passed to `Events.DependantOperationEvent` for Cloud tokenized refunds, refund reversals and sale reversals:
+
+- `dependantRefundReceived(amount: BigInteger, currency: Currency, originalTransactionId: String, resumeDependantOperation: ResumeDependantOperation)`
+- `dependantReversalReceived(originalTransactionId: String, resumeDependantOperation: ResumeDependantOperation, cardPresent: Boolean)`
+
+Call one method to continue or abort the operation.
 
 | Method | Description |
 |---|---|
-| `executeDependantOperation(amount: BigInteger, currency: Currency, originalTransactionId: String)` | Execute the dependant refund or reversal on the card. |
+| `executeDependantOperation(dependantOperationDTO: DependantOperationDTO)` | Execute the dependant refund or reversal. |
 | `finishWithoutCardOperation()` | Complete the flow without a card operation. |
 | `cancel()` | Cancel the dependant operation. |
+
+Each method can be called once; a second call throws `ResumedOperation`, `CancelledOperation` or `TimeoutOperation`.
+
+`DependantOperationDTO` subclasses:
+
+| Subclass | Parameters |
+|---|---|
+| `Refund` | `amount: DependantOperationAmount, currency: Currency, originalGuid: String` |
+| `Reversal` | `amount: DependantOperationAmount, currency: Currency, originalGuid: String, cardPresent: Boolean` |
+
+`DependantOperationAmount(amount: BigInteger)` holds an amount in minor units and throws `IllegalArgumentException` if it is not greater than zero.
+
+```kotlin
+override fun dependantRefundReceived(
+    amount: BigInteger,
+    currency: Currency,
+    originalTransactionId: String,
+    resumeDependantOperation: ResumeDependantOperation
+) {
+    resumeDependantOperation.executeDependantOperation(
+        DependantOperationDTO.Refund(DependantOperationAmount(amount), currency, originalTransactionId)
+    )
+}
+```
 
 ---
 
 ## `Acquirer` enum
 
-Supported acquirers for merchant authentication.
+Supported acquirers for merchant authentication. Each value has a `tag` property (`getTag()` in Java), which replaces the `getAcquirerTag()` method removed in 7.1015.0.
 
 | Value |
 |---|
@@ -906,6 +1102,9 @@ Supported acquirers for merchant authentication.
 | `TSYS` |
 | `VANTIV` |
 | `SANDBOX` |
+| `UNKNOWN` |
+
+`UNKNOWN` is what `Acquirer.parse()` returns for an unrecognised value. A `Credential` with `UNKNOWN` is rejected.
 
 ---
 
@@ -924,15 +1123,113 @@ This field is useful for differentiating card-present SDK transactions from clou
 
 ## `Surcharge` object
 
-Fee mitigation surcharge detail. `TransactionResult.surcharge` returns a `Surcharge?` object (not a `BigInteger`) since SDK 7.1014.5. Deprecated — use `TransactionResult.fee` (`FeeResult?`) instead. See [Transaction Result Object](/reference/transaction-result-object).
+**Deprecated** — use `TransactionResult.fee` ([`FeeResult`](#feeresult)). `TransactionResult.surcharge` is still filled for a surcharge. See [Transaction Result Object](/reference/transaction-result-object).
 
 | Property | Type | Description |
 |---|---|---|
-| `amount` | `BigDecimal` | Surcharge amount in **major units** (e.g. `3.00` = $3.00). Major units since SDK 7.1014.5. |
+| `amount` | `BigDecimal` | Surcharge amount in **major units** (e.g. `3.54` = $3.54). Major units since SDK 7.1015.0; in 7.1014.1 it was in minor units (`354`). `0` when the gateway sent no amount. |
 | `applied` | `Boolean` | `true` if the surcharge was charged to the cardholder. |
-| `reason` | `String` | Why the surcharge was or was not applied — e.g. `"CREDIT_CARD"`, `"NOT_ELIGIBLE_DEBIT"`, `"MERCHANT_NOT_CONFIGURED"`. |
+| `reason` | `String` | The reason the gateway gave for the surcharge decision. Empty when it gave none. |
 
-Only present when fee mitigation is enabled for the merchant. See [Fee Mitigation](/reference/fee-mitigation) for merchant configuration details.
+`TransactionResult.surcharge` is `null` when the gateway response has no surcharge information. Card-present pre-authorizations return it too since 7.1015.0. See [Fee Mitigation](/reference/fee-mitigation) for merchant configuration details.
+
+---
+
+## `FeeResult` object <span class="badge badge--success">New in 7.1015.0</span> {#feeresult}
+
+Outcome of a [`Fee`](#fee) sent on a sale, Remote Sale or pre-authorization capture. Returned as `TransactionResult.fee`; `null` if no fee was sent.
+
+| Property | Type | Description |
+|---|---|---|
+| `amount` | `BigDecimal` | Fee amount in **major units**. When `applied` is `false`, it is the amount requested, not charged. |
+| `mitigationProgram` | `FeeMitigationProgram?` | The program the gateway applied the fee under. `null` when the gateway reports a program this SDK does not recognise. |
+| `taxOnFee` | `BigDecimal` | Part of the tax amount that is tax on the fee, in major units. Not included in `amount`. |
+| `applied` | `Boolean` | `true` if the gateway applied the fee. |
+| `reason` | `FeeReason` | Why the fee was applied or dropped. |
+| `reasonDetail` | `String?` | Extra text from the gateway: its own detail, or the raw reason text when `reason` is `UNKNOWN`. |
+
+```kotlin
+val feeAmount = result.fee?.amount ?: result.surcharge?.amount   // e.g. 3.54
+```
+
+### `FeeReason` {#feereason}
+
+| Value |
+|---|
+| `APPLIED` |
+| `NOT_ELIGIBLE_DEBIT` |
+| `NOT_ELIGIBLE_PREPAID` |
+| `PROGRAM_NOT_ENABLED` |
+| `PROGRAM_NOT_SUPPORTED` |
+| `FEE_AMOUNT_MISSING` |
+| `UNKNOWN` — missing or not recognised by the SDK; see `reasonDetail`. |
+
+See [Fee Mitigation](/reference/fee-mitigation#reasons) for what each reason means.
+
+---
+
+## Batch objects <span class="badge badge--success">New in 7.1015.0</span> {#batch-objects}
+
+Used by `batchClose(BatchNumber)`, `batchSummary(BatchNumber)` and `batchDetails(BatchNumber)`. These methods are **experimental** and need `@OptIn(HapiExperimental::class)`. Each returns `true` when the request was accepted; the outcome arrives on `Events.CloseBatchEvent`, `Events.BatchSummaryEvent` or `Events.BatchDetailsEvent` (see the [Events Reference](/reference/android-events-reference)).
+
+### `BatchNumber`
+
+Wraps the batch number string: `BatchNumber("42")`. Read it back with `value()`.
+
+### `BatchSummary`
+
+Delivered by `Events.BatchSummaryEvent.batchSummaryRetrievedSuccessfully()`.
+
+| Property | Type | Description |
+|---|---|---|
+| `batchNumber` | `String` | The batch number. |
+| `transactionsCount` | `Int` | Number of transactions in the batch. |
+| `netAmount` | `BigDecimal` | Net amount of the batch, as reported by the gateway. |
+
+### `BatchDetails`
+
+Delivered by `Events.BatchDetailsEvent.batchDetailsRetrievedSuccessfully()`. Totals are not included — use `BatchSummary`.
+
+| Property | Type | Description |
+|---|---|---|
+| `batchNumber` | `String` | The batch number. |
+| `batchStatus` | `BatchStatus` | `OPEN` or `CLOSED`. |
+| `transactions` | `List<BatchTransactionInfo>` | The transactions in the batch. |
+
+### `BatchTransactionInfo`
+
+| Property | Type | Description |
+|---|---|---|
+| `transactionType` | `TransactionType` | Type of the transaction. |
+| `retrievalReferenceNumber` | `String` | Retrieval reference number (RRN). |
+| `amount` | `BigDecimal` | Transaction amount, as reported by the gateway. |
+| `batchDetailElementGuid` | `String` | Identifier of the transaction in the batch. |
+
+### `BatchStatus`
+
+| Value |
+|---|
+| `OPEN` |
+| `CLOSED` |
+
+### `BatchError`
+
+Delivered by `Events.CloseBatchEvent.errorClosingBatch(batchNumber, error)`.
+
+| Value | Meaning |
+|---|---|
+| `BATCH_DOES_NOT_EXIST` | The batch does not exist. |
+| `CLOSE_BATCH_FAILED` | The batch could not be closed. |
+| `CLOSE_BATCH_UNDEFINED_STATUS` | The outcome of the close is unknown. |
+
+### `BatchRetrievalError`
+
+Delivered by `errorRetrievingBatchSummary(batchNumber, error)` and `errorRetrievingBatchDetails(batchNumber, error)`.
+
+| Value | Meaning |
+|---|---|
+| `BATCH_DOES_NOT_EXIST` | The batch does not exist. |
+| `UNKNOWN_ERROR` | Any other failure. |
 
 ---
 
