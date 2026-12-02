@@ -16,7 +16,7 @@ SAF is a feature of the **Android SDK standalone integration** — your app runs
 :::
 
 :::info Minimum SDK version
-SAF requires Android SDK **7.1012.1** or later. Use the latest stable release for production; the latest RC build for staging/development.
+SAF requires Android SDK **7.1012.1** or later. Use **7.1015.0** or later: earlier versions forwarded stored sales from production terminals to the staging service, declined every offline sale not in GBP, and reported the card expiry in the wrong format. See [Setup](#setup).
 :::
 
 ---
@@ -71,15 +71,13 @@ A card accepted offline may be declined when forwarded — for example if the ca
 
 SAF accepts **chip (EMV contact)** and **contactless (NFC)** transactions only.
 
-**From SDK 7.1014.4 (SDKS-449), the SDK actively declines every mag-stripe (swipe) attempt in SAF mode.** The terminal refuses the card and `endOfTransaction` returns `DECLINED` — the transaction is never stored. No application-side detection is needed or possible.
+**From SDK 7.1015.0, the SDK refuses every mag-stripe (swipe) card in SAF mode**, including a fallback swipe after a chip read failure. `endOfTransaction` returns `finStatus = FAILED` with the code `SAF_SWIPE_NOT_ALLOWED` (see [SAF decline codes](#saf-decline-codes)). The SDK does not ask for a PIN, does not store the sale and does not keep the card data. No application-side detection is needed.
 
 | Factor | EMV chip / contactless | Mag stripe (swipe) |
 |---|---|---|
-| **SDK behaviour** | Stored and forwarded normally | **Declined at SDK level** (7.1014.4+) |
+| **SDK behaviour** | Stored and forwarded normally | **Refused by the SDK** — `FAILED`, `SAF_SWIPE_NOT_ALLOWED` (7.1015.0+) |
 | **Fraud risk** | EMV cryptogram verifies card was physically present | No cryptogram — a cloned card is indistinguishable |
-| **Liability shift** | Issuer bears fraud liability on chip-capable cards | Merchant bears 100% liability post-2015 EMV shift |
-| **Acquirer support** | Supported (TSYS, EPI confirmed) | Not supported — most US acquirers decline forwarded swipe |
-| **Industry practice** | Universal | Stripe and Adyen block it; Square allows it |
+| **Liability shift** | Issuer bears fraud liability on chip-capable cards | Merchant bears the fraud liability on a chip-capable terminal |
 
 ---
 
@@ -90,19 +88,21 @@ SAF accepts **chip (EMV contact)** and **contactless (NFC)** transactions only.
 SAF uses the same SDK artifact as standard PAX integration. No separate dependency is required.
 
 ```kotlin
-// build.gradle.kts — use the latest stable 7.1014.x or later
-implementation("com.handpoint.api:sdk:7.1014.5") {
+// build.gradle.kts — 7.1015.0 or later
+implementation("com.handpoint.api:sdk:7.1015.0") {
     exclude(group = "com.handpoint.api", module = "paymentsdk")
 }
-implementation("com.handpoint.api:paymentsdk:7.1014.5")
+implementation("com.handpoint.api:paymentsdk:7.1015.0")
 ```
 
-:::warning Minimum recommended version: 7.1014.4
-Several critical SAF bugs were fixed after the initial 7.1014.0 release:
-- **7.1014.3** (SDKS-448): Production SAF sales were routed to the **staging** SAF service — a critical data-loss bug affecting any integration on 7.1014.0–7.1014.2.
-- **7.1014.4** (SDKS-450, SDKS-454): The `storeAndForward` flag and the `checkDuplicates=false` override were not being sent in stored transactions, causing gateway duplicate-check failures at forwarding time.
+:::warning Minimum recommended version: 7.1015.0
+Several critical SAF bugs are fixed in 7.1015.0. On 7.1014.1 and earlier:
+- Production terminals forwarded their stored sales to the **staging** SAF service, so the sales never reached the acquirer and their status stayed in progress.
+- Every SAF sale in a currency other than GBP was declined as an invalid currency, whatever currency TMS set.
+- Stored sales were forwarded with the duplicate check, so the gateway could decline them as duplicates.
+- `expiryDateMMYY` in the result was not in MMYY format.
 
-Upgrade to 7.1014.4 or later before testing or going live with SAF.
+Upgrade to 7.1015.0 or later before testing or going live with SAF.
 :::
 
 See [Android SDK — Setup & Initialization](/reference/android-sdk-setup) for the full Gradle configuration including `abiFilters`, packaging, and desugaring options.
@@ -142,6 +142,14 @@ fun init(context: Context) {
 }
 ```
 
+**Initialisation without credentials** <span class="badge badge--success">New in 7.1015.0</span> — `getStoreAndForwardPaymentsApi(delegate, settings)` has an overload without `HandpointCredentials`. The shared secret and the Cloud API key are loaded from the terminal's remote configuration once it connects. You still register the delegate and call `start()`:
+
+```kotlin
+val safApi = HapiFactory.getStoreAndForwardPaymentsApi(this, Settings())
+safApi.registerEventsDelegate(this)
+safApi.start()
+```
+
 :::caution Always call `registerEventsDelegate` after the factory
 As of SDK 7.1014.0, `HapiFactory.getStoreAndForwardPaymentsApi()` does not auto-register the delegate. Omitting `registerEventsDelegate` means none of your callbacks fire.
 :::
@@ -150,27 +158,31 @@ As of SDK 7.1014.0, `HapiFactory.getStoreAndForwardPaymentsApi()` does not auto-
 
 ## SAF sale
 
-:::danger Always set `checkDuplicates = false` for SAF
-Pass `SaleOptions(checkDuplicates = false)` on every SAF sale. The SDK enables the duplicate check by default, but in SAF mode it runs at the **gateway when the transaction is forwarded** — potentially hours after the card was accepted. A transaction flagged as a duplicate is **permanently declined** with no cardholder present to confirm the retry. There is no recovery path.
-:::
-
 ```kotlin
 fun safSale(amountMinorUnits: Long): OperationStartResult =
-    safApi.sale(BigInteger.valueOf(amountMinorUnits), Currency.EUR, SaleOptions(checkDuplicates = false))
+    safApi.sale(BigInteger.valueOf(amountMinorUnits), Currency.EUR, SaleOptions())
 ```
+
+:::note Stored sales are forwarded without the duplicate check
+From SDK 7.1015.0, the SDK always forwards a stored sale with the gateway duplicate check disabled, whatever `checkDuplicates` you set. The card was already accepted offline, so the gateway must not decline the sale as a duplicate when it is forwarded, hours later, with no cardholder present. On 7.1014.1 and earlier, pass `SaleOptions(checkDuplicates = false)` on every SAF sale.
+:::
 
 Check `operationStarted` before assuming the sale was queued:
 
 ```kotlin
 val result = safSdk.safSale(amount)
 if (!result.operationStarted) {
-    // Sale was rejected before being stored — check result.errorMessage
+    // Sale was refused before the card was read — show result.errorMessage (translated).
+    // result.transactionReference is the reference of the refused sale (7.1015.0+).
     // Common reasons:
-    //   - Amount exceeds per-transaction SAF limit configured in TMS
-    //   - Amount would push total stored batch over the batch ceiling
+    //   - Currency is not the SAF currency configured in TMS (SAF_CURRENCY_NOT_ACCEPTED)
+    //   - Amount exceeds the per-sale SAF limit configured in TMS (SAF_TRANSACTION_LIMIT_EXCEEDED)
+    //   - Amount is zero
     //   - SAF not yet initialised (call after InitialisationComplete)
 }
 ```
+
+The card limit and the batch limit are checked after the card is read, when the sale is stored. A sale refused there returns `operationStarted = true` and ends with a `FAILED` `endOfTransaction`. See [Limits and validation](#limits-and-validation).
 
 ### Handling the two `endOfTransaction` callbacks
 
@@ -178,9 +190,10 @@ if (!result.operationStarted) {
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     val ref = result.transactionReference
 
-    if (ref.isBlank()) {
-        // Pre-validation failure: amount rejected before the transaction was queued.
-        // errorMessage / statusMessage describes the reason.
+    if (result.finStatus == FinancialStatus.FAILED && !historyContains(ref)) {
+        // Refused before it was stored (limit, currency, swipe...): no AUTHORISED_DEFERRED
+        // was sent for this reference. errorMessage is the translated reason.
+        showError(result.errorMessage)
         return
     }
 
@@ -225,7 +238,7 @@ fun listStoredTransactions(): Boolean = safApi.getStoredTransactions()
 
 // Callback:
 override fun transactionsStoredList(
-    transactions: List<TransactionReference>,
+    transactionReferences: List<TransactionReference>,
     currency: Currency,
     totalAmount: BigInteger,        // SAF batch limit (despite the parameter name)
     amountProcessed: BigInteger,    // Total amount currently stored (despite the parameter name)
@@ -235,7 +248,7 @@ override fun transactionsStoredList(
     val batchLimit   = totalAmount
     val amountStored = amountProcessed
 
-    val queueSize = transactions.size
+    val queueSize = transactionReferences.size
     val storedTotal = amountStored.toLong()
 }
 ```
@@ -395,25 +408,46 @@ retryHandler.removeCallbacksAndMessages(null)
 
 ## Limits and validation
 
-SAF limits are configured per-merchant in TMS. The SDK enforces them before a transaction is queued:
+SAF limits are configured per-merchant in TMS. The SDK enforces them before a sale is stored:
 
-| Limit | TMS setting | SDK behaviour when exceeded |
+| Check | TMS setting | When | SDK behaviour when it fails |
+|---|---|---|---|
+| Currency | SAF currency | Before the card is read (checked first) | `sale()` returns `operationStarted = false`; `endOfTransaction` `FAILED` with `SAF_CURRENCY_NOT_ACCEPTED` |
+| Per-sale maximum | SAF per-transaction limit | Before the card is read | `sale()` returns `operationStarted = false`; `endOfTransaction` `FAILED` with `SAF_TRANSACTION_LIMIT_EXCEEDED` |
+| Amount zero or missing | — | Before the card is read | `sale()` returns `operationStarted = false`; `endOfTransaction` `FAILED` with `TEXT_ERROR_AMOUNT` |
+| Per-card maximum | SAF limit per card | After the card is read | `endOfTransaction` `FAILED` with `SAF_CARD_LIMIT_EXCEEDED` |
+| Batch ceiling | SAF batch limit | After the card is read | `endOfTransaction` `FAILED` with `SAF_BATCH_LIMIT_EXCEEDED` |
+| Swiped card | — | When the card is swiped | `endOfTransaction` `FAILED` with `SAF_SWIPE_NOT_ALLOWED` |
+
+The currency is checked before the per-sale limit, because the limit is in the SAF currency. A sale refused by any of these checks is not stored. A SAF sale that carries a `fee` is also checked with the same fee rules as an online sale (see [Fee Mitigation](/reference/fee-mitigation)).
+
+When a sale is refused before the card is read, both the returned `OperationStartResult` and the `FAILED` `endOfTransaction` carry the sale's `transactionReference` and the translated `errorMessage` <span class="badge badge--success">New in 7.1015.0</span>. On 7.1014.1 and earlier, the `transactionReference` of that result was empty.
+
+### SAF decline codes {#saf-decline-codes}
+
+<span class="badge badge--success">New in 7.1015.0</span>
+
+A sale refused by the SDK in SAF mode carries a stable code as the raw value of `statusMessage`, and a translated text in `statusMessage` and `errorMessage`. The text states the limit as an amount (or the accepted currency), in the card language when it is known, otherwise in the SDK's current language. Read the raw code with `result._statusMessage` (`getStatusMessage()` returns the translated text; in Java, the raw code is `get_statusMessage()`). Branch on the code, and show `errorMessage` to the merchant.
+
+| Code | English text | What to do |
 |---|---|---|
-| Per-transaction maximum | SAF per-transaction limit | `sale()` returns `operationStarted = false` with a descriptive error |
-| Batch ceiling | SAF batch limit | `sale()` returns `operationStarted = false` |
+| `SAF_TRANSACTION_LIMIT_EXCEEDED` | This sale is over the offline limit of *limit* per sale. | Take a lower amount, or wait until the terminal is online |
+| `SAF_CARD_LIMIT_EXCEEDED` | This card has reached its offline limit of *limit*. | Ask for another card, or wait until the terminal is online |
+| `SAF_BATCH_LIMIT_EXCEEDED` | The terminal has reached its offline limit of *limit*. Send the stored sales, then try again. | Call `forwardStoredTransactions()` when the gateway is reachable, then retry |
+| `SAF_CURRENCY_NOT_ACCEPTED` | This terminal takes offline sales in *currency* only. | Use the SAF currency configured in TMS |
+| `SAF_SWIPE_NOT_ALLOWED` | Offline sales do not accept swiped cards. Insert or tap the card. | Insert or tap the card |
+| `TEXT_ERROR_AMOUNT` | Invalid amount | Send an amount greater than zero |
 
-When the sale is rejected before queuing, `endOfTransaction` fires with:
-- `transactionReference` = empty string
-- `finStatus` = `FAILED`
-- `errorMessage` / `statusMessage` describing the limit that was exceeded
-
-Check for blank `transactionReference` first to distinguish pre-validation failures from post-forward results:
+On 7.1014.1 and earlier, these declines had no stable code: `statusMessage` held texts such as "Invalid amount" or "Invalid currency: X. Expected: Y".
 
 ```kotlin
 override fun endOfTransaction(result: TransactionResult, device: Device) {
-    if (result.transactionReference.isBlank()) {
-        // Pre-validation failure — no entry was created in the queue
-        showError(result.errorMessage.ifBlank { result.statusMessage })
+    if (result.finStatus == FinancialStatus.FAILED) {
+        when (result._statusMessage) {
+            "SAF_BATCH_LIMIT_EXCEEDED" -> safApi.forwardStoredTransactions()
+            "SAF_SWIPE_NOT_ALLOWED" -> promptInsertOrTap()
+        }
+        showError(result.errorMessage) // translated, states the limit
         return
     }
     // Normal SAF flow...
@@ -430,8 +464,9 @@ Ask your Handpoint integration team to configure the following in TMS for the me
 |---|---|
 | **SAF enabled** | Opt the merchant into Store-and-Forward |
 | **Per-transaction limit** | Maximum amount accepted offline per transaction |
+| **Per-card limit** | Maximum total amount stored offline for one card |
 | **Batch limit** | Maximum total amount stored before new transactions are refused |
-| **Currency** | SAF is currency-specific — confirm EUR, GBP, USD, etc. with your integration team |
+| **Currency** | SAF accepts one currency — confirm EUR, GBP, USD, etc. with your integration team. Sales in any other currency are refused with `SAF_CURRENCY_NOT_ACCEPTED` |
 
 ---
 
@@ -443,6 +478,8 @@ Print two receipts for every SAF transaction:
 |---|---|---|
 | **Deferred receipt** | On `AUTHORISED_DEFERRED` — immediately after the card is accepted | "DEFERRED — pending authorisation" or "STORED OFFLINE" |
 | **Final receipt** | On the second `endOfTransaction` (`AUTHORISED` / `DECLINED`) | Standard "APPROVED" or "DECLINED" |
+
+The SAF result reports the card expiry in `expiryDateMMYY` as MMYY (for example `1227`) from SDK 7.1015.0.
 
 Many jurisdictions require a paper receipt at the time of sale even for deferred transactions. The deferred receipt should include the amount, time, and a reference number so the cardholder can be contacted if the final status is declined.
 
@@ -464,17 +501,17 @@ The source is the internal `SAFDemo` project. Contact your Handpoint integration
 
 ## MAGStripe (swipe) in Store-and-Forward
 
-**SDK 7.1014.4+ (SDKS-449) declines every swipe in SAF mode at the SDK level** — no swipe transaction is ever stored or forwarded. The terminal refuses the card, and `endOfTransaction` returns `DECLINED`. No application code is required to block swipe.
+**SDK 7.1015.0+ refuses every swipe in SAF mode**, including a fallback swipe after a chip read failure — no swipe transaction is ever stored or forwarded. `endOfTransaction` returns `finStatus = FAILED` with the code `SAF_SWIPE_NOT_ALLOWED` and the text "Offline sales do not accept swiped cards. Insert or tap the card." The SDK does not ask for a PIN and does not keep the card data. No application code is required to block swipe.
 
-On SDK versions before 7.1014.4, swipe transactions were stored and forwarded, with significant risks:
+On SDK 7.1014.1 and earlier, a swipe was stored when the terminal had network, with significant risks:
 
 | Concern | Detail |
 |---|---|
 | **Liability shift** | US Visa and Mastercard rules: if a chip-capable terminal processes a swipe, the merchant bears liability for chargebacks — including transactions stored offline |
-| **Post-forward decline** | Some US acquirers (notably TSYS) reject mag-stripe SAF transactions at forwarding time. The merchant doesn't learn of the decline until hours after the sale |
+| **Post-forward decline** | Some acquirers reject mag-stripe SAF transactions at forwarding time. The merchant doesn't learn of the decline until hours after the sale |
 | **Fraud window** | A stolen or cloned mag-stripe card accepted offline isn't verified until forwarding — potentially many hours later |
 
-Upgrade to SDK 7.1014.4 or later (minimum recommended for SAF anyway — see the version callout at the top of this guide).
+Upgrade to SDK 7.1015.0 or later (minimum recommended for SAF anyway — see the version callout at the top of this guide).
 
 ---
 
@@ -486,7 +523,7 @@ The SDK was not fully initialised when `sale()` was called. Wait for `Initialisa
 
 ### `transactionsStoredList` fires with zero amounts when the queue is empty
 
-The SDK returns `Either.Left(NotFound)` internally when the queue is empty, which sets both `totalAmount` and `amountProcessed` to zero even though a valid SAF config is loaded. Cache the `totalAmount` (batch limit) from the first non-zero callback and reuse it for display.
+When the queue is empty, the SDK sets both `totalAmount` and `amountProcessed` to zero even though a valid SAF config is loaded. Cache the `totalAmount` (batch limit) from the first non-zero callback and reuse it for display.
 
 ### Both `endOfTransaction` callbacks update the same row with `AUTHORISED_DEFERRED`
 

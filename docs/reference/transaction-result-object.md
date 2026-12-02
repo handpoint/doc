@@ -384,7 +384,8 @@ The following shows what a `TransactionResult` looks like for a successful conta
 // --- Core identifiers ---
 result.transactionID            // "e6254050-65ab-11f1-a9af-ffa530c6e21f"
 result.eFTTransactionID         // "e6254050-65ab-11f1-a9af-ffa530c6e21f"  (alias)
-result.eFTTimestamp             // Date(1781192438000)
+result.eFTTimestampInstant      // Instant.ofEpochMilli(1781192438000)  (SDK 7.1015.0+)
+result.eFTTimestamp             // Date(1781192438000)  (deprecated, use eFTTimestampInstant)
 result.transactionReference     // "cd5c85cf-e8be-4a62-ba0a-3abd7362f610"
 result.originalEFTTransactionID // ""  (empty on original transactions)
 result.transactionOrigin        // TransactionOrigin.CLOUD
@@ -394,7 +395,7 @@ result.finStatus                // FinancialStatus.AUTHORISED
 result.type                     // TransactionType.SALE
 result.statusMessage            // "Approved"
 result.errorMessage             // ""
-result.errorCode                // null  (or e.g. "4066" on gateway refusal — SDK 7.1014.5+)
+result.errorCode                // null  (or e.g. "4066" on gateway refusal — SDK 7.1015.0+)
 result.issuerResponseCode       // "00"
 result.authorisationCode        // "123456"
 result.isRecoveredTransaction   // false
@@ -405,17 +406,21 @@ result.totalAmount              // BigInteger("100")
 result.tipAmount                // BigInteger("0")
 result.tipPercentage            // 0.0
 result.dueAmount                // BigInteger("0")
-result.taxAmount                // DEPRECATED
-result.surcharge                // BigInteger("0")  (App 4.14.0 / SDK 7.1014.0+)
 result.currency                 // Currency.USD
 
-// --- Fee mitigation ---
+// --- Fee mitigation (BigDecimal, major units) ---
 result.fee?.amount              // BigDecimal("3.60")   major units, not minor
 result.fee?.mitigationProgram   // FeeMitigationProgram.SURCHARGE
-result.fee?.taxOnFee            // BigDecimal("0.60")   inside amount
+result.fee?.taxOnFee            // BigDecimal("0.60")   part of the tax, not of fee.amount
 result.fee?.applied             // true
 result.fee?.reason              // FeeReason.APPLIED
 result.fee?.reasonDetail        // null
+result.surcharge                // Surcharge(amount=3.60, applied=true, reason="APPLIED")  (deprecated, use fee)
+result.taxAmount                // null  (deprecated, BigDecimal major units — use taxInformation.taxAmount)
+
+// --- Level II (SDK 7.1015.0+) ---
+result.taxInformation           // null  (or TaxInformation(taxAmount=BigInteger("80"), taxExempt=false))
+result.purchaseOrderNumber      // null  (or e.g. "PO12345")
 
 // --- Card ---
 result.cardEntryType            // CardEntryType.ICC
@@ -435,6 +440,7 @@ result.balance                  // null
 
 // --- Authorisation ---
 result.rrn                      // "0000611561639"
+result.transactionCounter       // ""  (transaction counter from the gateway — SDK 7.1015.0+)
 
 // --- EMV ---
 result.aid                      // "A0000000031010"
@@ -478,7 +484,8 @@ result.deviceStatus.serialNumber        // "1850025030"
 |---|---|---|
 | `transactionID` | String | UUID v4 — primary transaction identifier. Store for reversals, captures, tip adjustments. |
 | `eFTTransactionID` | String | Alias of `transactionID`. |
-| `eFTTimestamp` | Date | Transaction timestamp. |
+| `eFTTimestampInstant` | Instant | Transaction date and time as a `java.time.Instant`, at millisecond precision. SDK 7.1015.0+. |
+| `eFTTimestamp` | Date | **Deprecated** (SDK 7.1015.0+): use `eFTTimestampInstant`. Same moment as a `java.util.Date`, still filled. |
 | `transactionReference` | String | UUID v4 echoed from the request. |
 | `originalEFTTransactionID` | String | Original `transactionID` for refunds, reversals, captures. Empty on original transactions. |
 | `transactionOrigin` | TransactionOrigin? | `CLOUD` or `STANDALONE`. |
@@ -489,9 +496,9 @@ result.deviceStatus.serialNumber        // "1850025030"
 |---|---|---|
 | `finStatus` | FinancialStatus | **Primary result indicator.** See [FinancialStatus](#financialstatus-enum) below. |
 | `type` | TransactionType | Transaction type. See [TransactionType](#transactiontype-enum) below. |
-| `statusMessage` | String | Human-readable status in the **cardholder's card language** (`cardLanguagePreference`), not the terminal's configured language. |
+| `statusMessage` | String | Human-readable status in the **cardholder's card language** (`cardLanguagePreference`), not the terminal's configured language. Follow-up operations without a card (reversal without a card, pre-authorization capture, increase and reversal, tip adjustment) use the language of the **original card** (SDK 7.1015.0+). When no supported card language is known, the merchant's language is used. |
 | `errorMessage` | String | Error detail on failure. |
-| `errorCode` | String? | Gateway error code when the gateway refused the request (e.g. `"4066"` for reversal above original amount). `null` when not applicable. SDK 7.1014.5+. |
+| `errorCode` | String? | Gateway error code when the gateway refused the request (e.g. `"4066"` for reversal above original amount). `null` when the gateway did not send one. It is not linked to `errorMessage`: use it instead of `statusMessage` to handle a gateway refusal in code. SDK 7.1015.0+. |
 | `multiLanguageStatusMessages` | Map&lt;SupportedLocales, String&gt; | Localised status messages map. |
 | `multiLanguageErrorMessages` | Map&lt;SupportedLocales, String&gt; | Localised error messages map. |
 | `issuerResponseCode` | String | ISO 8583 issuer response code. `"00"` = approved. |
@@ -507,11 +514,13 @@ All amounts are `BigInteger` in the **smallest currency unit** (cents, pence, et
 | `requestedAmount` | BigInteger | Amount originally requested. |
 | `totalAmount` | BigInteger | Total charged, including tip. |
 | `tipAmount` | BigInteger | Tip amount. `BigInteger.ZERO` if none. |
-| `tipPercentage` | Double | Computed tip percentage. |
+| `tipPercentage` | Double | Tip as a percentage of the amount before tip (`totalAmount` − `tipAmount`), rounded to two decimals. Computed from `totalAmount` and `tipAmount`. |
 | `dueAmount` | BigInteger | Outstanding amount after partial payment. |
-| `taxAmount` | BigDecimal? | **Deprecated.** Tax amount (App 4.14.0 / SDK 7.1014.0+). `null` when not applicable. |
-| `surcharge` | Surcharge? | **Deprecated** (SDK 7.1014.5+). Surcharge object `{amount: BigDecimal (major units), applied: Boolean, reason: String}`. `null` if not applicable. Use `fee` instead. |
-| `fee` | FeeResult? | Outcome of a fee mitigation input. `null` when the request carried no fee. See below. |
+| `taxAmount` | BigDecimal? | **Deprecated** (SDK 7.1015.0+): use `taxInformation.taxAmount`. Tax amount from the gateway response, in **major units** (e.g. `8.00`, not `800`) since SDK 7.1015.0. `null` when the response has none. |
+| `surcharge` | Surcharge? | **Deprecated** (SDK 7.1015.0+): use `fee`. Surcharge object `{amount: BigDecimal, applied: Boolean, reason: String}`, with `amount` in **major units** (e.g. `3.54`, not `354`) since SDK 7.1015.0. `null` when the gateway response has no surcharge information; otherwise missing values default to `amount = 0`, `applied = false`, `reason = ""`. `applied = false` means the gateway evaluated the surcharge and did not apply it. Card-present pre-authorizations return it too. |
+| `fee` | FeeResult? | Outcome of a fee mitigation input, in major units. `null` when the transaction carried no fee. SDK 7.1015.0+. See below. |
+| `taxInformation` | TaxInformation? | Level II tax data the gateway recorded: `taxAmount` (BigInteger, **minor units**, like the request) and `taxExempt` (Boolean). Filled from the gateway response on card-present results, Remote (card-not-present) results, pre-authorization capture and tip adjustment. `null` when the response has none. SDK 7.1015.0+. See [Level 2 Purchasing Data](/reference/level-2-purchasing-data). |
+| `purchaseOrderNumber` | String? | Level II purchase order number the gateway recorded. Filled on card-present results, Remote results and pre-authorization capture. `null` when the response has none. SDK 7.1015.0+. |
 | `currency` | Currency | Currency enum. |
 
 ### `FeeResult`
@@ -519,20 +528,21 @@ All amounts are `BigInteger` in the **smallest currency unit** (cents, pence, et
 Populated on `result.fee` when the request carried a `Fee`. Read
 [Fee Mitigation](fee-mitigation.mdx) for the programs and the rules.
 
-**These amounts are `BigDecimal` in major units**, like `taxAmount` — not `BigInteger` minor units.
+**These amounts are `BigDecimal` in major units**, like `taxAmount` and `surcharge.amount` — not `BigInteger` minor units (`3.60`, not `360`).
 The `Fee` you send uses minor units, so the units change between the request and the result.
 
 | Field | Type | Description |
 |---|---|---|
-| `amount` | BigDecimal | The fee the gateway recorded. When `applied` is `false`, this is what you asked for, not what the customer paid. |
+| `amount` | BigDecimal | The fee the gateway recorded. When `applied` is `false`, this is what you asked for, not what the customer paid. `0` when the gateway sent no amount. |
 | `mitigationProgram` | FeeMitigationProgram? | `SURCHARGE` `ADMIN_FEE` `CASH_DISCOUNT` `DUAL_PRICING`. `null` when the gateway reports a program this SDK version does not recognise. |
-| `taxOnFee` | BigDecimal | The part of `amount` that is tax. Already inside `amount`. |
+| `taxOnFee` | BigDecimal | The part of the transaction's tax amount that is tax on the fee. It is part of the tax (`taxInformation.taxAmount`), **not** of `amount`, and is never added twice. |
 | `applied` | Boolean | `true` when the gateway charged the fee. |
-| `reason` | FeeReason | `APPLIED` `NOT_ELIGIBLE_DEBIT` `NOT_ELIGIBLE_PREPAID` `PROGRAM_NOT_ENABLED` `PROGRAM_NOT_SUPPORTED` `UNKNOWN`. |
-| `reasonDetail` | String? | Raw gateway text. Set when `reason` is `UNKNOWN`. |
+| `reason` | FeeReason | `APPLIED` `NOT_ELIGIBLE_DEBIT` `NOT_ELIGIBLE_PREPAID` `PROGRAM_NOT_ENABLED` `PROGRAM_NOT_SUPPORTED` `FEE_AMOUNT_MISSING` `UNKNOWN`. `UNKNOWN` when the gateway sent no reason or one this SDK version does not recognise. |
+| `reasonDetail` | String? | Extra text from the gateway: its own detail when it sends one, otherwise the raw reason text when `reason` is `UNKNOWN`. Otherwise `null`. |
 
-For a surcharge the SDK fills `result.surcharge` as well, so an integration written against the
-deprecated object keeps working.
+For a surcharge (`mitigationProgram` `SURCHARGE`) the SDK fills `result.surcharge` as well, with the
+same amount (major units), so an integration written against the deprecated object keeps working. For
+the other programs, `result.surcharge` is `null`.
 
 ### Card
 
@@ -568,11 +578,12 @@ deprecated object keeps working.
 
 | Field | Type | Description |
 |---|---|---|
-| `mid` | String | Merchant ID. Empty for MOTO/cloud-processed operations. |
-| `tid` | String | Terminal ID. Empty for MOTO/cloud-processed operations. |
+| `mid` | String | Merchant ID. On Remote (card-not-present) results, the acquirer merchant ID returned by the gateway (SDK 7.1015.0+). May be empty on other card-less operations. |
+| `tid` | String | Terminal ID. On Remote (card-not-present) results, the acquirer terminal ID returned by the gateway (SDK 7.1015.0+). May be empty on other card-less operations. |
 | `merchantName` | String | Merchant name from terminal config. Empty for MOTO/cloud-processed operations. |
 | `merchantAddress` | String | Merchant address from terminal config. Empty for MOTO/cloud-processed operations. |
-| `rrn` | String | Retrieval Reference Number from acquirer. Empty for MOTO/CNP operations. |
+| `rrn` | String | Retrieval Reference Number from acquirer. Also filled on Remote (card-not-present) results since SDK 7.1015.0. Empty when the gateway does not return one. |
+| `transactionCounter` | String | Transaction counter returned by the gateway. Empty when the gateway does not return one. SDK 7.1015.0+. |
 | `customerReference` | String | Echoed-back `customerReference` from request. |
 | `budgetNumber` | String | Budget/instalment number (SA acquirers). |
 | `batchNumber` | String | Batch number (App 4.14.0 / SDK 7.1014.0+). Empty string if not yet available or acquirer does not return it. |
@@ -599,9 +610,9 @@ deprecated object keeps working.
 
 ### Per-operation field population
 
-Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73.
+Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73. The `rrn` and `mid` / `tid` values of the Remote columns reflect the change in SDK 7.1015.0.
 
-| Field | Card-present Sale | Card-present Refund (linked or unlinked) | MOTO Sale | Sale Reversal (`saleReversal`) | MOTO Refund / `automaticRefund` | Cancelled Sale |
+| Field | Card-present Sale | Card-present Refund (linked or unlinked) | Remote Sale (`motoSale`) | Sale Reversal (`saleReversal`) | Remote Refund (`motoRefund`) / `automaticRefund` | Cancelled Sale |
 |---|---|---|---|---|---|---|
 | `transactionID` / `eFTTransactionID` | UUID v4 | UUID v4 | UUID v4 | UUID v4 | UUID v4 | **Empty** |
 | `transactionReference` | UUID v4 (SDK key) | **Empty** | UUID v4 (SDK key) | Empty | Empty | UUID v4 |
@@ -611,8 +622,9 @@ Fields behave differently depending on the operation type. The following table s
 | `paymentScenario` | `CHIP` / `CHIPCONTACTLESS` / etc. | `CHIP` / `CHIPCONTACTLESS` / etc. | `MOTO` | `UNKNOWN` | `MOTO` | `UNKNOWN` |
 | `tenderType` | `CREDIT` / `DEBIT` | `CREDIT` / `DEBIT` | `NOT_SET` | `CREDIT` | `NOT_SET` | `NOT_SET` |
 | `batchNumber` | Populated | **Empty** | Populated | Populated | Populated | **Empty** |
-| `rrn` | Populated | **Empty** | **Empty** | Empty | **Empty** | Empty |
-| `mid` / `tid` / `merchantName` | Populated | Populated | **Empty** | Populated | **Empty** | Populated |
+| `rrn` | Populated | **Empty** | From the gateway (SDK 7.1015.0+) | Empty | From the gateway (SDK 7.1015.0+) | Empty |
+| `mid` / `tid` | Populated | Populated | From the gateway (SDK 7.1015.0+) | Populated | From the gateway (SDK 7.1015.0+) | Populated |
+| `merchantName` | Populated | Populated | **Empty** | Populated | **Empty** | Populated |
 | `aid` / `tvr` / `iad` | Populated (chip/contactless) | Populated (chip/contactless) | **Empty** | **Empty** | **Empty** | **Empty** |
 | `tsi` | Populated (insert only) | Populated (insert only) | **Empty** | **Empty** | **Empty** | **Empty** |
 | `arc` | Populated | Populated | Empty | `"0000"` | Empty | `"0000"` |
@@ -663,7 +675,7 @@ Linking is a **Handpoint gateway** concept, not an acquirer-level one. If a merc
 | `MOTO_REFUND` | `"MOTO REFUND"` | `motoRefund()` · `automaticRefund()` of a MOTO original |
 | `MOTO_REVERSAL` | `"MOTO REVERSAL"` | `motoReversal()` |
 | `TOKENIZE_CARD` | `"TOKENIZE CARD"` | `tokenizeCard()` |
-| `SALE_AND_TOKENIZE_CARD` | `"SALE AND TOKENIZE CARD"` | `saleAndTokenizeCard()` |
+| `SALE_AND_TOKENIZE_CARD` | `"SALE AND TOKENIZE CARD"` | `sale()` with `SaleAndTokenizeOptions` |
 | `TIP_ADJUSTMENT` | `"TIP ADJUSTMENT"` | `tipAdjustment()` |
 | `VOID_SALE` | `"SALE VOID"` | `saleReversal()` |
 | `TRANSACTION_STATUS` | `"TRANSACTION STATUS"` | `getTransactionStatus()` |

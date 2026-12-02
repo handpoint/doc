@@ -20,7 +20,7 @@ dependencies {
 }
 ```
 
-Both lines must use the IDENTICAL version string. RC builds (e.g. `7.1014.0-RC.72-SNAPSHOT`) for development; stable builds (e.g. `7.1012.3`) for production PAXStore. Add Nexus repo to `settings.gradle.kts` — credentials from Handpoint support.
+Both lines must use the IDENTICAL version string. RC builds (e.g. `7.1015.0-RC.112`) for development; stable builds (e.g. `7.1015.0`) for production PAXStore. This skill describes SDK 7.1015.0. Add Nexus repo to `settings.gradle.kts` — credentials from Handpoint support.
 
 Latest stable version: https://developer.handpoint.com/release-notes/release-notes
 
@@ -37,7 +37,7 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // HandpointCredentials is a Java class — use positional args, not named args
+        // Use positional args. The shared secret is converted to uppercase by the SDK.
         val credentials = HandpointCredentials(
             "0102030405060708091011121314151617181920212223242526272829303132",  // sharedSecret
             "YOUR_CLOUD_API_KEY"  // required for MOTO and getTransactionStatus(); omit for card-present only
@@ -46,6 +46,9 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
             automaticReconnection = true
         }
         hapi = HapiFactory.getAsyncInterface(this, this, credentials, settings)
+        // SDK 7.1015.0+ credential-less alternative (PAX only): the shared secret and Cloud API key
+        // are loaded from the terminal's remote configuration once it connects.
+        // hapi = HapiFactory.getAsyncInterface(this, this, settings)
         // REQUIRED in SDK 7.1014.0+: explicitly register delegate BEFORE connect()
         hapi.registerEventsDelegate(this)
         val device = Device("PAX A920", "localhost", "", ConnectionMethod.ANDROID_PAYMENT)
@@ -64,8 +67,14 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
 
     // SDK status callback — wait for InitialisationComplete before starting transactions
     override fun currentTransactionStatus(statusInfo: StatusInfo, device: Device) {
-        if (statusInfo.status == StatusInfo.Status.InitialisationComplete) {
-            // Safe to call hapi.sale() and other financial operations now
+        when (statusInfo.status) {
+            StatusInfo.Status.InitialisationComplete -> { /* safe to call hapi.sale() etc. now */ }
+            // SDK 7.1015.0+: the terminal was moved to another merchant in TMS. The transaction in
+            // flight ends FAILED. If you initialised with a shared secret, later operations are
+            // refused until you re-initialise with the new merchant's credentials. Credential-less
+            // init follows the new merchant automatically.
+            StatusInfo.Status.MerchantChanged -> { /* re-initialise the SDK */ }
+            else -> {}
         }
     }
 
@@ -78,14 +87,21 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
     // Events.MessageHandling — showMessage(msg, dismissible, duration) / hideMessage(msg)
     // Events.SignatureRequired — signatureRequired(request, device); call hapi.signatureResult(true)
     //                            PAX ignores signatureResult(); safe to implement for HiLite compat
+    // Events.CardRead (SDK 7.1015.0+) — cardRead(CardReadData) as soon as a chip, contactless or
+    //   swiped card is read, before the transaction goes online. CardReadData: bin (first 8 digits,
+    //   or 6 for a card number shorter than 16 digits), lastFourDigits, maskedPan, cardBrand,
+    //   entryMode (CHIP/CONTACTLESS/MAGSTRIPE), applicationLabel, aid. Never the full card number.
     // Events.CardBrandDisplay — supportedCardBrands(list) + readCard(usedCard)
+    //   (readCard is deprecated in 7.1015.0 — use Events.CardRead; still sent)
 }
 ```
 
 ## Sale
 
 ```kotlin
-// All amounts in MINOR UNITS (BigInteger): 1000 = $10.00
+// All request amounts in MINOR UNITS (BigInteger): 1000 = $10.00
+// SDK 7.1015.0+: pass the BASE amount. The SDK charges base + tip + fee + tax
+// (fee = options.fee, tax = taxInformation.taxAmount; see "Fee mitigation" below).
 val result = hapi.sale(BigInteger("1000"), Currency.USD) ?: return
 if (!result.operationStarted) return  // SDK rejected — check result.errorMessage
 val ref = result.transactionReference ?: return  // persist to durable storage immediately
@@ -124,6 +140,11 @@ hapi.tokenizeCard()
 
 ## Refund
 
+Refunds (all `refund` overloads, `motoRefund`, `automaticRefund`) do not start when the options set
+`surchargeAmount`, `fee`, `taxAmount` or `taxInformation`, even with a zero value (SDK 7.1015.0+):
+`operationStarted = false` and a FAILED `endOfTransaction` with *"Refunds do not accept surcharge or
+tax amounts: send the refund total as the amount"*. Send the refund total as the amount.
+
 ```kotlin
 // Linked refund — pass original transactionID
 hapi.refund(BigInteger("1000"), Currency.USD, "transactionID-from-sale", RefundOptions())
@@ -149,19 +170,29 @@ hapi.refundReversal(BigInteger("1000"), Currency.USD, "transactionID-from-refund
 
 ## Pre-authorization (EPI, EmerchantPay, Paystrax)
 
+SDK 7.1015.0+: `preAuthorization` (and `motoPreauthorization`) sends the base amount (plus tip) only —
+no surcharge, fee, tax or Level II data. Set those on the capture. The `preAuthorizationCapture`
+amount is sent **as given**, so it must already include the fee and the tax.
+
 ```kotlin
-// Create pre-auth — holds funds on the card
-hapi.preAuthorization(BigInteger("1000"), Currency.USD)
+// Create pre-auth — holds funds on the card (base amount only)
+hapi.preAuthorization(BigInteger("10000"), Currency.USD)
 
 // Capture — completes the pre-auth (can capture different amount than held)
-hapi.preAuthorizationCapture(BigInteger("1000"), Currency.USD, "transactionID-from-preauth")
+hapi.preAuthorizationCapture(BigInteger("10000"), Currency.USD, "transactionID-from-preauth")
 
-// Capture with Level II data (@HapiExperimental, SDK 7.1015.0+ — pending release) — PreAuthorizationCaptureOptions,
-// not the deprecated Options overload. Needs @OptIn(HapiExperimental::class) on the enclosing declaration,
-// or the compiler emits a warning.
-hapi.preAuthorizationCapture(BigInteger("1000"), Currency.USD, "transactionID-from-preauth", PreAuthorizationCaptureOptions().apply {
+// Capture with a fee: hold 100.00, capture 103.00 (amount already includes the fee)
+hapi.preAuthorizationCapture(BigInteger("10300"), Currency.USD, "transactionID-from-preauth",
+    PreAuthorizationCaptureOptions().apply {
+        fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE)
+    })
+
+// Capture with Level II data (@HapiExperimental) — use PreAuthorizationCaptureOptions,
+// not the deprecated Options overload. Needs @OptIn(HapiExperimental::class) on the enclosing
+// declaration, or the compiler emits a warning. Amount already includes the 1.00 tax.
+hapi.preAuthorizationCapture(BigInteger("1100"), Currency.USD, "transactionID-from-preauth", PreAuthorizationCaptureOptions().apply {
     taxInformation = TaxInformation(BigInteger("100"), false)
-    purchaseOrderNumber = "PO4711" // required alongside taxInformation; alphanumeric only
+    purchaseOrderNumber = "PO4711" // required alongside taxInformation; alphanumeric only, max 25 chars
 })
 
 // Increase — raises the held amount before capture
@@ -176,15 +207,15 @@ hapi.preAuthorizationReversal(BigInteger("500"), Currency.USD, "transactionID-fr
 ## Tip adjustment (EPI only — post-sale)
 
 ```kotlin
-// Returns Boolean directly (not OperationStartResult) — but it DOES still fire endOfTransaction:
-// TipAdjustmentResponseCallback builds a TransactionResult (taxInformation included, when sent) and
-// delivers it via EventHandler.endOfTransaction, same as other financial operations.
+// Returns Boolean directly (not OperationStartResult) — but the outcome still arrives in
+// endOfTransaction (taxInformation included, when sent), like other financial operations.
+// A tip adjustment to zero (removing a tip) is accepted.
 val accepted: Boolean = hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID-from-sale")
 // true = tip recorded; false = rejected (unsupported by acquirer or wrong reference)
 
-// With Level II tax data (@HapiExperimental, SDK 7.1015.0+ — pending release) — TipAdjustmentOptions has
-// taxInformation only, no purchaseOrderNumber field. Needs @OptIn(HapiExperimental::class) on the
-// enclosing declaration, or the compiler emits a warning.
+// With Level II tax data (@HapiExperimental, SDK 7.1015.0+) — TipAdjustmentOptions has
+// taxInformation only, no purchaseOrderNumber field. The (…, Options) overload is deprecated.
+// Needs @OptIn(HapiExperimental::class) on the enclosing declaration, or the compiler emits a warning.
 hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID-from-sale", TipAdjustmentOptions().apply {
     taxInformation = TaxInformation(BigInteger("50"), false)
 })
@@ -192,14 +223,29 @@ hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID-from-sale", T
 
 Do not call for EmerchantPay / Paystrax — include tip in SaleOptions.tipConfiguration at sale time.
 
-## Batch close (EPI only)
+## Batch operations (experimental, SDK 7.1015.0+)
+
+`batchClose`, `batchSummary` and `batchDetails` are `@HapiExperimental`: annotate the caller with
+`@OptIn(HapiExperimental::class)`; the API may change. There is no `endOfDay()` method. The call
+returns `true` when the request was accepted; the outcome arrives on a registered delegate.
 
 ```kotlin
-hapi.endOfDay()
-// Result arrives asynchronously — implement the appropriate callback
+@OptIn(HapiExperimental::class)
+fun closeBatch(hapi: Hapi) {
+    hapi.registerEventsDelegate(object : Events.CloseBatchEvent {
+        override fun batchClosedSuccessfully() { /* closed */ }
+        override fun errorClosingBatch(batchNumber: String, error: BatchError) { /* BATCH_DOES_NOT_EXIST, CLOSE_BATCH_FAILED, CLOSE_BATCH_UNDEFINED_STATUS */ }
+    })
+    hapi.batchClose(BatchNumber("42"))
+}
+// Events.BatchSummaryEvent: batchSummaryRetrievedSuccessfully(BatchSummary: transactionsCount, netAmount)
+//   / errorRetrievingBatchSummary(batchNumber, BatchRetrievalError)  — from hapi.batchSummary(BatchNumber(..))
+// Events.BatchDetailsEvent: batchDetailsRetrievedSuccessfully(BatchDetails: batchStatus OPEN/CLOSED, transactions)
+//   / errorRetrievingBatchDetails(batchNumber, BatchRetrievalError)  — from hapi.batchDetails(BatchNumber(..))
+// BatchRetrievalError: BATCH_DOES_NOT_EXIST, UNKNOWN_ERROR
 ```
 
-Do not call for EmerchantPay or Paystrax.
+Check your acquirer skill before relying on batch operations.
 
 ## Remote sale / MOTO (EPI, EmerchantPay, Paystrax — on-terminal)
 
@@ -214,75 +260,98 @@ val options = MoToOptions().apply {
     tokenize = true             // also tokenize the card
 }
 
-// With Level II data (@HapiExperimental, SDK 7.1015.0+ — pending release) — MoToSaleOptions (extends MoToOptions),
-// not the deprecated MoToOptions overload. Needs @OptIn(HapiExperimental::class) on the enclosing declaration,
-// or the compiler emits a warning.
+// With Level II data (@HapiExperimental) — MoToSaleOptions (extends MoToOptions), not the
+// deprecated motoSale(…, MoToOptions) overload. Needs @OptIn(HapiExperimental::class) on the
+// enclosing declaration, or the compiler emits a warning. Pass the BASE amount: charges 11.00.
 hapi.motoSale(BigInteger("1000"), Currency.USD, MoToSaleOptions().apply {
     taxInformation = TaxInformation(BigInteger("100"), false)
-    purchaseOrderNumber = "PO4711" // required alongside taxInformation; alphanumeric only
+    purchaseOrderNumber = "PO4711" // required alongside taxInformation; alphanumeric only, max 25 chars
 })
 
-// MOTO refund (linked)
+// MOTO refund (linked) — refund total as amount; no fee/surcharge/tax in options
 hapi.motoRefund(BigInteger("1000"), Currency.USD, "transactionID-from-moto-sale", MoToOptions())
 
 // MOTO reversal
 hapi.motoReversal("transactionID-from-moto-sale")
 
 // MOTO pre-authorization (note: lowercase 'a' — motoPreauthorization, not motoPreAuthorization)
+// Sends the base amount only — no fee, surcharge, tax or Level II data
 hapi.motoPreauthorization(BigInteger("1000"), Currency.USD, MoToOptions())
 ```
 
-Requires MOTO enablement on the merchant account. Requires `cloudApiKey` in `HandpointCredentials`.
+Requires MOTO enablement on the merchant account. Requires `cloudApiKey` in `HandpointCredentials` (or credential-less init, which loads it from the terminal configuration).
+Results include `rrn`, `tid` and `mid`; `receiptIsReady` fires; a gateway decline ends `DECLINED` with the issuer response code (SDK 7.1015.0+).
+A keyed operation started without a foreground activity is refused before it starts.
 Load `optional/back-office.md` for back-office (card token) remote sale.
 
 ## Money remittance (EmerchantPay)
 
+There is no `moneyRemittance()` method — pass `MoneyRemittanceOptions` on a sale:
+
 ```kotlin
-hapi.moneyRemittance(BigInteger("1000"), Currency.EUR, MoneyRemittanceOptions())
+hapi.sale(BigInteger("1000"), Currency.EUR, SaleOptions(
+    moneyRemittanceOptions = MoneyRemittanceOptions(fullName = "Jane Doe", countryCode = CountryCode.ESP)
+))
 ```
 
-## Fee mitigation (EPI only — under development)
+## Fee mitigation and Level II (SDK 7.1015.0+)
 
-Surcharge, admin fee and dual pricing travel in one `Fee` object. Set it on `SaleOptions` or
-`MoToOptions`, never on a pre-authorization — the fee belongs to the capture.
+Surcharge, admin fee, cash discount and dual pricing travel in one `Fee` object on `Options.fee`.
+It applies to `sale` (incl. `SaleAndTokenizeOptions`), `motoSale` and `preAuthorizationCapture`.
+Never on a pre-authorization (dropped — set it on the capture) and never on a refund (refused).
 
 ```kotlin
-val options = SaleOptions().apply {
-    fee = Fee(
-        amount            = BigInteger("360"),  // the whole fee, minor units
-        mitigationProgram = FeeMitigationProgram.SURCHARGE,
-        taxOnFee          = BigInteger("60")    // the tax part inside amount
-    )
+@OptIn(HapiExperimental::class) // only needed for taxInformation / purchaseOrderNumber
+fun saleWithFee(hapi: Hapi) {
+    val options = SaleOptions().apply {
+        fee = Fee(
+            amount            = BigInteger("300"),  // fee WITHOUT tax, minor units
+            mitigationProgram = FeeMitigationProgram.SURCHARGE,
+            taxOnFee          = BigInteger("24")    // part of the TAX amount, not of fee.amount
+        )
+        taxInformation = TaxInformation(BigInteger("104"), false)  // total tax, includes taxOnFee
+        purchaseOrderNumber = "PO12345"
+    }
+    hapi.sale(BigInteger("10000"), Currency.USD, options)  // BASE amount — charges 100.00 + 3.00 + 1.04
 }
-hapi.sale(BigInteger("10000"), Currency.USD, options)   // pass the BASE amount
 
 override fun endOfTransaction(result: TransactionResult, device: Device) {
-    val fee = result.fee ?: return          // null when no fee was sent
-    if (fee.applied) { /* print a fee line */ } else { /* fee.reason says why */ }
+    val fee = result.fee ?: return          // FeeResult, null when no fee was sent
+    if (fee.applied) { /* fee.amount is BigDecimal major units, e.g. 3.00 */ } else { /* fee.reason / fee.reasonDetail say why */ }
 }
 ```
 
-- **Pass the base amount to the operation.** The SDK adds `fee.amount` to it. Never pre-add it.
-- **`taxOnFee` sits inside `amount`.** It is never added on top.
-- Level II (`@HapiExperimental`, SDK 7.1015.0+ — pending release; needs `@OptIn(HapiExperimental::class)` or expect a compiler warning): `taxInformation`/`purchaseOrderNumber` are NOT on the base `Options` class — only `SaleOptions`/`SaleAndTokenizeOptions`, `MoToSaleOptions`, and `PreAuthorizationCaptureOptions` have both fields; `TipAdjustmentOptions` has `taxInformation` only (no `purchaseOrderNumber`). Set `taxInformation = TaxInformation(taxAmount: BigInteger /*minor units, 0 if taxExempt*/, taxExempt: Boolean)` on one of those classes. **`purchaseOrderNumber` is required whenever `taxInformation` is set, must be alphanumeric only** (no hyphens, spaces, or punctuation), **and must be 25 characters or fewer** — always set both together and follow these rules. Read back `result.taxInformation` / `result.purchaseOrderNumber` (both nullable; null = not sent/returned). `Options.taxAmount` and `result.taxAmount` are deprecated — use `taxInformation.taxAmount` (note: `result.taxAmount` is `BigDecimal` major units, `taxInformation.taxAmount` is `BigInteger` minor units — type and unit both change).
-- Request amounts are minor units (`BigInteger`). `result.fee` amounts are major units
-  (`BigDecimal`), like `result.taxAmount`.
-- Wire values of `mitigationProgram`: `surcharge`, `adminFee`, `cashDiscount`, `dualPricing`.
-- `FeeResult.reason`: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`,
-  `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED`, `UNKNOWN`. Only the first two occur today.
-- `Options.surchargeAmount` and `result.surcharge` are deprecated and still work. Never set both
-  `fee` and `surchargeAmount` with different amounts — the gateway returns error `4268`.
-- The receipt rule differs per program. Dual pricing prints **no** fee line.
+- **Amount composition:** for `sale` (also with `SaleAndTokenizeOptions`) and `motoSale`, pass the base amount. The SDK charges *base + tip + fee + tax*. Fee = `fee.amount` (or deprecated `surchargeAmount` if `fee` is null). Tax = `taxInformation.taxAmount` (0 when `taxExempt`), or deprecated `taxAmount` if `taxInformation` is null. Never pre-add either. Swiped sales follow the same rule.
+- **`taxOnFee` is part of the tax**, not of `fee.amount`, and is never added twice. It must not exceed `taxInformation.taxAmount`.
+- **`preAuthorizationCapture` amount is sent as given** — include fee and tax yourself.
+- **SDK refuses before start** (`operationStarted = false` + FAILED `endOfTransaction`): negative `fee.amount`/`taxOnFee`; `fee` and `surchargeAmount` both set with different amounts; `taxOnFee` greater than `taxInformation.taxAmount`.
+- **Level II** (`@HapiExperimental`; needs `@OptIn(HapiExperimental::class)` or expect a compiler warning): `taxInformation`/`purchaseOrderNumber` come from the `Level2Options` interface, implemented only by `SaleOptions`/`SaleAndTokenizeOptions`, `MoToSaleOptions` and `PreAuthorizationCaptureOptions`. They are NOT on the base `Options` class or on `MoToOptions`. `TipAdjustmentOptions` has `taxInformation` only. Deprecated overloads: `motoSale(…, MoToOptions)`, `preAuthorizationCapture(…, Options)`, `tipAdjustment(…, Options)`.
+- **Level II validation** on `sale` (also with `SaleAndTokenizeOptions`), `motoSale`, `preAuthorizationCapture` — the SDK refuses `taxInformation` without `purchaseOrderNumber`, a `purchaseOrderNumber` with characters other than `A-Z a-z 0-9`, or longer than 25 characters.
+- `TaxInformation(taxAmount: BigInteger /*minor units, 0 if taxExempt*/, taxExempt: Boolean)`. Read back `result.taxInformation` (minor units, `BigInteger`) / `result.purchaseOrderNumber` (both nullable).
+- **Result amounts are major units (`BigDecimal`):** `result.fee.amount`, `result.fee.taxOnFee`, `result.surcharge.amount`, `result.taxAmount` — e.g. `3.54`, not `354`. `result.totalAmount`/`requestedAmount`/`tipAmount` stay `BigInteger` minor units. `result.surcharge` is `null` when the response has no surcharge information.
+- Deprecated but working: `Options.surchargeAmount` → `fee`; `Options.taxAmount` → `taxInformation.taxAmount`; `result.surcharge` → `result.fee`. Read `result.fee?.amount ?: result.surcharge?.amount`.
+- `FeeMitigationProgram`: `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT`, `DUAL_PRICING` (wire values `surcharge`, `adminFee`, `cashDiscount`, `dualPricing`). Only `SURCHARGE` has program-specific gateway behaviour today.
+- `FeeReason`: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`, `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED`, `FEE_AMOUNT_MISSING`, `UNKNOWN`.
+- SDK receipts: only an applied surcharge prints its own fee line; an admin fee or a dual pricing fee is included in the Amount line.
+- Fee and Level II are not available on the HiLite Bluetooth path.
+
+## Store and Forward decline codes (SDK 7.1015.0+)
+
+Offline sales declined by the SDK (Store and Forward API from `HapiFactory.getStoreAndForwardPaymentsApi(...)`)
+carry a stable code in the raw `statusMessage` and a translated `errorMessage` stating the limit as an amount:
+`SAF_TRANSACTION_LIMIT_EXCEEDED`, `SAF_CARD_LIMIT_EXCEEDED`, `SAF_BATCH_LIMIT_EXCEEDED` (forward the stored
+sales, then retry), `SAF_CURRENCY_NOT_ACCEPTED`, `SAF_SWIPE_NOT_ALLOWED` (every swipe, incl. fallback, ends
+FAILED; insert or tap). Branch on the code, never on the text. Guide: https://developer.handpoint.com/reference/android-store-and-forward-guide
 
 ## finStatus values
 
 | Value | Meaning | Action |
 |---|---|---|
-| `FinancialStatus.AUTHORISED` | Approved. Edge case: if card was removed mid-chip-processing, the SDK may send a forced-reversal and a subsequent `endOfTransaction` with `DECLINED` may arrive — always wait for `endOfTransaction` rather than acting on intermediate status. | Store `transactionID`, fulfil order |
+| `FinancialStatus.AUTHORISED` | Approved. Always act on `endOfTransaction`, never on intermediate status: the SDK can send a forced reversal (declined partial approval, card decline at the second generate AC, cancelled signature) | Store `transactionID`, fulfil order |
 | `FinancialStatus.DECLINED` | Declined | Do not retry same card |
 | `FinancialStatus.CANCELLED` | Cardholder cancelled | Allow retry |
-| `FinancialStatus.FAILED` | Terminal error | Check `statusMessage` |
-| `FinancialStatus.UNDEFINED` | No result — do not retry | Query feed for recovery |
+| `FinancialStatus.FAILED` | Terminal error, or refused before start | Check `errorMessage` / `statusMessage`; `result.errorCode` (7.1015.0+) holds the gateway error code (e.g. `"4066"`) when the gateway refused the request |
+| `FinancialStatus.UNDEFINED` | No result — do not retry. SDK 7.1015.0+: also when a forced reversal fails without a response (`statusMessage` `TRANSACTION_STATUS_SERVICE_NOT_AVAILABLE`) — the original transaction may still be approved | Keep pending; recover with `getTransactionStatus(transactionReference)` |
 | `FinancialStatus.PARTIAL_APPROVAL` | Partial amount approved (US only) | Fulfil at `totalAmount`; prompt for remaining balance or send reversal |
 | `FinancialStatus.PROCESSED` | Non-financial operation completed | Treat as success |
 | `FinancialStatus.REFUNDED` | Transaction refunded | Record refund |
@@ -292,12 +361,13 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 
 | | PAX on-device (this skill) | HiLite BT (`paths/android-hilite.md`) |
 |---|---|---|
-| `HapiFactory.getHapiInstance(ctx)` | No extra args | Add `ConnectionMethod.BLUETOOTH` |
-| `hapi.startMonitoring()` | Not needed | Required |
-| `deviceDiscoveryFinished` | Unused | Handle to get `Device` reference |
-| `hapi.sale(amount, currency, opts)` | ✅ | Pass `device` as 4th argument |
-| Pre-auth | ✅ | ❌ Not supported on HiLite |
-| Remote sale on-terminal | ✅ | ❌ No manual entry keypad |
+| Delegate | `Events.SmartposRequired` | `Events.MposRequired` (adds `deviceDiscoveryFinished`, `signatureRequired`) |
+| Device | `Device(..., ConnectionMethod.ANDROID_PAYMENT)` | `ConnectionMethod.BLUETOOTH`; `searchDevices()` / `getPairedDevices()` |
+| Credential-less init | ✅ | ❌ — always pass `HandpointCredentials` |
+| Pre-auth, Remote sale (MOTO) | ✅ | ❌ |
+| Fee, Level II, amount composition | ✅ | ❌ — amount sent to the reader as given |
+| `Events.CardRead`, batch API, `MerchantChanged`, Store and Forward | ✅ | ❌ |
+| `hapi.update()` | Refreshes the configuration only | Asks the reader to run its own update |
 
 ## Logging
 
@@ -306,9 +376,12 @@ Logging is required for integration validation. Use `android.util.Log` throughou
 ### Set SDK log level
 
 ```kotlin
-// Call before the first transaction — levels: None, Info, Warning, Full, Debug
+// Levels: None, Error, Info (default), Full, Debug.
+// SDK 7.1015.0+: honoured in every build and works on PAX; set Debug to see debug lines.
 hapi.setLogLevel(LogLevel.Debug)
 ```
+
+Card numbers, expiry dates, cardholder names, address verification data and credentials are redacted from SDK logs.
 
 ### Log every operation before sending
 
@@ -328,13 +401,16 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
         "endOfTransaction | " +
         "finStatus=${result.finStatus} " +
         "txId=${result.transactionID} " +
-        "amount=${result.amount} " +
+        "amount=${result.totalAmount} " +
         "currency=${result.currency} " +
         "card=${result.maskedCardNumber} " +
         "scheme=${result.cardSchemeName} " +
         "ref=${result.customerReference} " +
         "transactionRef=${result.transactionReference} " +
         "error=${result.errorMessage} " +
+        "errorCode=${result.errorCode} " +
+        "fee=${result.fee} " +
+        "time=${result.eFTTimestampInstant} " +
         "device=${device.name}"
     )
 }
@@ -342,10 +418,6 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 // Recovery callback — fires when hapi.getTransactionStatus() completes
 override fun transactionResultReady(result: TransactionResult, device: Device) {
     Log.d("HandpointSDK", "transactionResultReady (recovery) | finStatus=${result.finStatus} txId=${result.transactionID}")
-}
-
-override fun endOfDayResult(result: String, device: Device) {
-    Log.d("HandpointSDK", "endOfDayResult: $result device=${device.name}")
 }
 ```
 
@@ -355,13 +427,15 @@ override fun endOfDayResult(result: String, device: Device) {
 |---|---|
 | `finStatus` | Outcome — must be `AUTHORISED` to fulfil order |
 | `transactionID` | Required for reversal and refund |
-| `amount` | Actual authorised amount in minor units |
+| `totalAmount` | Actual authorised amount in minor units (`BigInteger`) |
 | `currency` | Currency |
 | `maskedCardNumber` | Cardholder match for recovery |
 | `cardSchemeName` | Visa / Mastercard / Amex / etc. |
 | `customerReference` | Links to your order |
 | `transactionReference` | Returned by the gateway in the result — store for `hapi.getTransactionStatus()` UNDEFINED recovery. Applies to all original operations: sale, pre-auth, unlinked refund |
 | `errorMessage` | Non-empty on DECLINED or FAILED |
+| `errorCode` | Gateway error code when the gateway refused the request (7.1015.0+), else `null` |
+| `eFTTimestampInstant` | Transaction time as `java.time.Instant` (7.1015.0+; `eFTTimestamp` is deprecated) |
 | `device.name` / `device.serialNumber` | Terminal that processed the transaction |
 
 ## Partial approval — ISV requirements (US only)
@@ -372,7 +446,7 @@ override fun endOfDayResult(result: String, device: Device) {
 - Fulfil at `totalAmount`. Prompt cardholder for remaining `dueAmount` via a second tender.
 
 **Option 2 — Do not support partial approvals**:
-1. Call `hapi.saleReversal(result.authorisedAmount, currency, result.transactionID)` using `totalAmount` (the authorized amount — **never** `requestedAmount`).
+1. Call `hapi.saleReversal(result.totalAmount, result.currency, result.transactionID)` — `totalAmount` is the authorized amount; **never** use `requestedAmount`.
 2. Display "Insufficient funds — transaction cancelled" or equivalent.
 3. Log **both** transactions: the `PARTIAL_APPROVAL` sale and the reversal. Both receipts must be accessible.
 4. Prompt for an alternative payment method.
@@ -388,9 +462,12 @@ Self-validation test: trigger amount `BigInteger("3757")`. Required for Handpoin
 | Calling `hapi.sale()` before `InitialisationComplete` | Gate ALL financial operations behind the `InitialisationComplete` status event |
 | Not persisting `transactionReference` before calling `hapi.sale()` | Persist the reference to DB **before** the call — if the app crashes after the card is charged, the reference is your only recovery key |
 | Reversing `requestedAmount` on a partial approval | Reverse `totalAmount` (what was authorized), never `requestedAmount` |
-| Using `FinancialStatus.UNDEFINED` comparison on older SDK builds | Some SDK builds don't have `UNDEFINED` as a named constant — use `.toString() == "UNDEFINED"` instead |
-| Adding the fee to the amount passed to `hapi.sale()` | Pass the base amount — the SDK adds `fee.amount` itself, so pre-adding it double-charges the fee |
-| Setting `fee` on a pre-authorization | The SDK drops it. Set it on the capture, which decides what the customer pays |
+| Adding the fee or the tax to the amount passed to `hapi.sale()` / `motoSale()` | Pass the base amount — the SDK adds `fee.amount` and `taxInformation.taxAmount` itself (7.1015.0+); pre-adding double-charges |
+| Putting `taxOnFee` inside `fee.amount` | `fee.amount` excludes tax; `taxOnFee` is part of `taxInformation.taxAmount` |
+| Setting `fee` / tax on a pre-authorization | The SDK drops them. Set them on the capture, and include them in the capture amount |
+| Setting surcharge, fee or tax on a refund | Refused (7.1015.0+). Send the refund total as the amount |
+| Reading `result.surcharge.amount` / `result.taxAmount` as minor units | Major units `BigDecimal` since 7.1015.0 — do not `movePointLeft(2)` |
+| Setting `taxInformation` on `Options` / `MoToOptions` | Use `SaleOptions`, `MoToSaleOptions` or `PreAuthorizationCaptureOptions` (and set `purchaseOrderNumber`) |
 | Treating `fee.applied == false` as a failure | The transaction succeeded; the gateway removed the fee. Print no fee line and settle the total that the result carries |
 
 ## Device management
@@ -408,11 +485,11 @@ hapi.getTransactionStatus("transactionReference")  // UNDEFINED recovery; result
 hapi.printReceipt(receiptHtmlOrUrl)  // prints HTML or a hosted receipt URL; returns Boolean
 
 // Terminal management
-hapi.update()                // check for and apply terminal software/config updates
-hapi.setLogLevel(LogLevel.Info)  // call after InitialisationComplete
+hapi.update()                // refreshes the reader configuration only (no software/firmware update — use PAX Store)
+                             // config publications are also downloaded automatically: UpdateStarted →
+                             // UpdateConfigFinished / UpdateConfigFailed, then supportedCardBrands
+hapi.setLogLevel(LogLevel.Info)  // SDK log level (None, Error, Info, Full, Debug)
 hapi.getDeviceLogs()         // fetch terminal logs; fires deviceLogsReady on Events.Log implementor
-hapi.getPairedDevices(ConnectionMethod.BLUETOOTH)  // list paired BT terminals
-hapi.searchDevices(ConnectionMethod.BLUETOOTH)     // discover BT terminals; fires deviceDiscoveryFinished
 hapi.getTransactionsReport(ReportConfiguration(...))  // fetch transactions report
 hapi.setLocale(SupportedLocales.en_US)             // set SDK UI locale
 ```
@@ -430,8 +507,14 @@ hapi.setLocale(SupportedLocales.en_US)             // set SDK UI locale
 | `MoToSaleOptions` | `com.handpoint.api.shared.options` | Extends `MoToOptions`; adds Level II fields (`@HapiExperimental`) for `motoSale()`. |
 | `PreAuthorizationCaptureOptions` | `com.handpoint.api.shared.options` | Options for `preAuthorizationCapture()` with Level II fields (`@HapiExperimental`). |
 | `TipAdjustmentOptions` | `com.handpoint.api.shared.options` | Options for `tipAdjustment()` with `taxInformation` only (`@HapiExperimental`, no `purchaseOrderNumber`). |
-| `TipConfiguration` | `com.handpoint.api.shared.options` | On-device tip prompt config. |
-| `MerchantAuth` | `com.handpoint.api.shared.options` | Multi-MID credential override. |
+| `TipConfiguration` | `com.handpoint.api.shared` | On-device tip prompt config. |
+| `Fee` / `FeeMitigationProgram` | `com.handpoint.api.shared` | Fee request (minor units) on `Options.fee`. |
+| `FeeResult` / `FeeReason` | `com.handpoint.api.shared` | `result.fee` — `amount`, `taxOnFee` (major units), `applied`, `reason`, `reasonDetail`. |
+| `TaxInformation` | `com.handpoint.api.shared` | Level II tax (`taxAmount` minor units, `taxExempt`). |
+| `Level2Options` | `com.handpoint.api.shared.options` | Interface with `taxInformation` + `purchaseOrderNumber` (`@HapiExperimental`). |
+| `CardReadData` | `com.handpoint.api.shared` | Payload of `Events.CardRead.cardRead` (7.1015.0+). |
+| `BatchNumber` / `BatchSummary` / `BatchDetails` | `com.handpoint.api.shared.batching` | Batch API (`@HapiExperimental`, 7.1015.0+). |
+| `MerchantAuth` | `com.handpoint.api.shared.agreements` | Multi-MID credential override. |
 | `Metadata` | `com.handpoint.api.shared` | Custom key-value data echoed in result. |
 
 Full reference: https://developer.handpoint.com/reference/android-objects-reference
