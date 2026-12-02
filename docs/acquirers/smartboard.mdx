@@ -411,8 +411,9 @@ Nothing to build. When the merchant account has the wallets enabled, the payment
 
 The result reaches your `redirectURL` / `callbackURL` like any card payment, with `paymentMethod` set to `applepay` or `googlepay` and the masked card number in `cardNumberMask`.
 
-- **Google Pay approval:** Google must approve your integration before it works in its `PRODUCTION` environment. Register the website in the Google Pay & Wallet Console as `commerce-api.handpoint.com` — that is where the button runs — and take the screenshots Google asks for from the payment page on a test merchant account (see [Testing](#testing-wallets)).
-- **Apple Pay in the modal** works in Safari 17 / iOS 17 and later, because older versions block Apple Pay inside cross-origin iframes. On older versions the Apple Pay button simply doesn't appear; card payment is unaffected. The full-page version has no such limit.
+- **Google Pay approval:** Google must approve your integration before the button works in its `PRODUCTION` environment; until then Google shows error `OR_BIBED_11`. In the Google Pay & Wallet Console, register the domain the payment runs on — for the HPP that is the gateway domain, `commerce-api.handpoint.com`. Because `PRODUCTION` only works after approval, capture the Google Pay screens on a test merchant account (Google `TEST`, see [Testing](#testing-wallets)), and ask support to give that test account your real business name so the page doesn't show a test name.
+- **Apple Pay in the modal** needs Safari 17 / iOS 17 / macOS Sonoma or later — older versions block Apple Pay inside cross-origin iframes, and third-party browsers on iOS (Chrome, Firefox) may not show it in the modal either. In those cases the Apple Pay button doesn't appear and card payment is unaffected. The full-page version avoids the iframe restriction.
+- **Load `hostedforms.min.js` from the gateway** (`/sdk/web/v1/js/hostedforms.min.js`), not a saved copy — older versions don't set `allow="payment"` on the overlay iframe, which blocks both wallets in the modal.
 - **Handle results idempotently.** The same result can be posted to your `redirectURL` more than once. Process each `xref` only once.
 
 ### On Direct and HPF (your own buttons)
