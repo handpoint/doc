@@ -357,7 +357,7 @@ val capture = PreAuthorizationCaptureOptions().apply {
 hapi.preAuthorizationCapture(BigInteger("10300"), Currency.USD, preAuthID, capture)
 ```
 
-[`PreAuthorizationCaptureOptions`](android-objects-reference.md#preauthorizationcaptureoptions) also carries `taxInformation` and `purchaseOrderNumber` (`@HapiExperimental`). The `preAuthorizationCapture(amount, currency, originalTransactionID, options: Options)` overload is deprecated in favor of this one.
+[`PreAuthorizationCaptureOptions`](/reference/android-objects-reference#preauthorizationcaptureoptions) also carries `taxInformation` and `purchaseOrderNumber` (`@HapiExperimental`). The `preAuthorizationCapture(amount, currency, originalTransactionID, options: Options)` overload is deprecated in favor of this one.
 
 ### Remote Sale (Keyed Entry) {#moto-sale-key-entry}
 
