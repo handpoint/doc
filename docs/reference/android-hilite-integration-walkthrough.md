@@ -194,8 +194,10 @@ object HpSdk : Events.MposRequired {
     fun init(context: Context) {
         appContext = context.applicationContext
         loadRecoveryState()   // ← load before connecting so ref is ready when InitialisationComplete fires
+        // Always pass credentials on HILITE: the overloads without HandpointCredentials load them
+        // from a PAX terminal's remote configuration and do not apply to Bluetooth readers.
         val credentials = HandpointCredentials(
-            sharedSecret = BuildConfig.HANDPOINT_SHARED_SECRET,
+            sharedSecret = BuildConfig.HANDPOINT_SHARED_SECRET,   // converted to uppercase by the SDK
             cloudApiKey  = BuildConfig.HANDPOINT_CLOUD_API_KEY
         )
         val settings = Settings().apply {
@@ -210,6 +212,7 @@ object HpSdk : Events.MposRequired {
             credentials = credentials,
             settings    = settings
         )
+        api?.registerEventsDelegate(this)
         log("HpSdk initialized — call connect(device) to establish Bluetooth connection")
     }
 ```
@@ -321,6 +324,8 @@ All financial operations share the same guard pattern: verify initialization, ve
         return result
     }
 
+    // Pass the refund total as the amount. Since SDK 7.1015.0 a refund whose options set
+    // surchargeAmount, fee, taxAmount or taxInformation does not start.
     fun refund(amount: BigInteger, currency: Currency, originalTransactionID: String? = null): OperationStartResult? {
         if (!requireInit() || !requireNoRecovery()) return null
         val result = if (originalTransactionID != null) {
@@ -349,77 +354,9 @@ All financial operations share the same guard pattern: verify initialization, ve
         return result
     }
 
-    fun preAuthorization(amount: BigInteger, currency: Currency): OperationStartResult? {
-        if (!requireInit() || !requireNoRecovery()) return null
-        val result = api?.preAuthorization(amount, currency) ?: return null
-        if (result.operationStarted) {
-            log("[APP] preAuthorization started | ref=${result.transactionReference} | amount=$amount")
-            recordPending(result.transactionReference)
-        } else {
-            log("[APP] preAuthorization rejected by SDK: ${result.errorMessage}")
-        }
-        return result
-    }
-
-    fun preAuthorizationCapture(amount: BigInteger, currency: Currency, originalTransactionID: String): OperationStartResult? {
-        if (!requireInit() || !requireNoRecovery()) return null
-        val result = api?.preAuthorizationCapture(amount, currency, originalTransactionID) ?: return null
-        if (result.operationStarted) {
-            log("[APP] preAuthorizationCapture started | ref=${result.transactionReference}")
-            recordPending(result.transactionReference)
-        } else {
-            log("[APP] preAuthorizationCapture rejected by SDK: ${result.errorMessage}")
-        }
-        return result
-    }
-
-    fun preAuthorizationReversal(originalTransactionID: String): OperationStartResult? {
-        if (!requireInit() || !requireNoRecovery()) return null
-        val result = api?.preAuthorizationReversal(originalTransactionID) ?: return null
-        if (result.operationStarted) {
-            log("[APP] preAuthorizationReversal started | ref=${result.transactionReference}")
-            recordPending(result.transactionReference)
-        } else {
-            log("[APP] preAuthorizationReversal rejected by SDK: ${result.errorMessage}")
-        }
-        return result
-    }
-
-    fun motoSale(amount: BigInteger, currency: Currency): OperationStartResult? {
-        if (!requireInit() || !requireNoRecovery()) return null
-        val result = api?.motoSale(amount, currency) ?: return null
-        if (result.operationStarted) {
-            log("[APP] motoSale started | ref=${result.transactionReference} | amount=$amount")
-            recordPending(result.transactionReference)
-        } else {
-            log("[APP] motoSale rejected by SDK: ${result.errorMessage}")
-        }
-        return result
-    }
-
-    fun motoRefund(amount: BigInteger, currency: Currency, originalTransactionID: String? = null): OperationStartResult? {
-        if (!requireInit() || !requireNoRecovery()) return null
-        val result = api?.motoRefund(amount, currency, originalTransactionID) ?: return null
-        if (result.operationStarted) {
-            log("[APP] motoRefund started | ref=${result.transactionReference}")
-            recordPending(result.transactionReference)
-        } else {
-            log("[APP] motoRefund rejected by SDK: ${result.errorMessage}")
-        }
-        return result
-    }
-
-    fun motoReversal(originalTransactionID: String?): OperationStartResult? {
-        if (!requireInit() || !requireNoRecovery()) return null
-        val result = api?.motoReversal(originalTransactionID) ?: return null
-        if (result.operationStarted) {
-            log("[APP] motoReversal started | ref=${result.transactionReference}")
-            recordPending(result.transactionReference)
-        } else {
-            log("[APP] motoReversal rejected by SDK: ${result.errorMessage}")
-        }
-        return result
-    }
+    // No preAuthorization*, motoSale, motoRefund or motoReversal wrappers: the HILITE path does not
+    // support pre-authorization or Remote Sale/Refund/Reversal. On a Bluetooth reader these calls
+    // return operationStarted = false.
 
     fun tokenizeCard(): OperationStartResult? {
         if (!requireInit() || !requireNoRecovery()) return null
@@ -433,9 +370,8 @@ All financial operations share the same guard pattern: verify initialization, ve
         return result
     }
 
+    // Always returns false on the HILITE path. printReceipt() is not available either.
     fun stopCurrentTransaction(): Boolean = api?.stopCurrentTransaction() ?: false
-
-    fun printReceipt(receipt: String): Boolean = api?.printReceipt(receipt) ?: false
 ```
 
 ### `Events.MposRequired` — all six implementations
@@ -993,17 +929,11 @@ Never display `AUTHORISED` or `DECLINED` when `finStatus` is `UNDEFINED`. The ou
 
 `transactionResultReady` is the complementary recovery delivery path. It carries an idempotency guard (`if (recoveryRef == null && !recoveryActive) return`) to handle the case where `endOfTransaction` delivered the terminal result while a `getTransactionStatus` request was already in-flight.
 
-### Receipt printing
+### Receipts
 
-`customerReceipt` in `TransactionResult` contains inline HTML or a hosted URL (depending on the `getReceiptsAsURLs` setting in `Settings`). Pass it to `HpSdk.printReceipt()` — the SDK sends it to the HILITE terminal's printer:
+`customerReceipt` and `merchantReceipt` in `TransactionResult` contain inline HTML or a hosted URL (depending on the `getReceiptsAsURLs` setting in `Settings`). `printReceipt()` is not available on the HILITE path — it returns `false` and reports `PrintError.CantConnectToPrinter`. Show the receipt in your app, send it to the customer, or print it on a printer your app controls.
 
-```kotlin
-if (result.finStatus == FinancialStatus.AUTHORISED || result.finStatus == FinancialStatus.PROCESSED) {
-    result.customerReceipt?.let { HpSdk.printReceipt(it) }
-}
-```
-
-Print only after `AUTHORISED` or `PROCESSED`. Never print for `UNDEFINED` or `IN_PROGRESS`.
+Issue a receipt only after `AUTHORISED` or `PROCESSED`. Never for `UNDEFINED` or `IN_PROGRESS`.
 
 ---
 
@@ -1166,6 +1096,10 @@ override fun onInitialized() {
 
 Logging is a support requirement, not a debugging convenience. When an issue reaches the support team, logs are the primary diagnostic tool. Capture everything.
 
+### SDK log level
+
+`setLogLevel(level)` sets the SDK log level and sends it to the HILITE. Levels: `None`, `Error`, `Info` (default), `Full`, `Debug`. <span class="badge badge--success">New in 7.1015.0</span> The SDK log honours this level in every build: set `LogLevel.Debug` while you reproduce an issue to see debug lines. Card numbers, expiry dates, cardholder names and credentials are redacted from SDK logs.
+
 ### SDK callbacks — log all of them
 
 Every SDK listener method should produce a log entry. Do not filter at the callback level.
@@ -1294,7 +1228,7 @@ Complete this before go-live. Every item is required.
 **Result handling**
 - [ ] `UNDEFINED` never shown as a payment result to the customer
 - [ ] `DECLINED` shows `finStatus` + `errorMessage` — merchant decides on retry
-- [ ] Receipt printed only on `AUTHORISED` / `PROCESSED`
+- [ ] Receipt issued only on `AUTHORISED` / `PROCESSED` (`printReceipt()` is not available on HILITE)
 - [ ] Idempotency guard present in `transactionResultReady`
 
 **Logging**

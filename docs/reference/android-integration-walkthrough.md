@@ -104,13 +104,16 @@ fun init(context: Context) {
         BuildConfig.HANDPOINT_SHARED_SECRET,
         BuildConfig.HANDPOINT_CLOUD_API_KEY
     )
-    val settings = com.handpoint.api.shared.Settings().apply { automaticReconnection = true }
+    // SDK 7.1015.0+: you can omit credentials and let the terminal's remote configuration supply them:
+    //   api = HapiFactory.getAsyncInterface(this, appContext, settings)
+    val settings = com.handpoint.api.Settings().apply { automaticReconnection = true }
     // The context parameter is accepted for API compatibility but not used internally —
     // the SDK provisions its own Application context via a ContentProvider at process start.
     // Passing Activity context, Application context, or null all behave identically.
     // We pass appContext (= context.applicationContext) here for consistency with how it is
     // used elsewhere in this singleton — either value is fine.
     api = HapiFactory.getAsyncInterface(this, appContext, credentials, settings)
+    api?.registerEventsDelegate(this)   // required (SDK 7.1014.0+) — without it no callbacks arrive
     api?.connect(Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT))
 }
 ```
@@ -205,11 +208,11 @@ For simple statuses guaranteed to be named constants in your SDK version (`AUTHO
 | `PROCESSED` | Approved (some acquirers use this instead of AUTHORISED) | Same as AUTHORISED |
 | `DECLINED` | Card declined by acquirer | Display `finStatus` + `errorMessage` + `statusMessage` to the merchant. The merchant decides whether it is a soft decline worth retrying — do not make this decision in code. |
 | `CANCELLED` | Cancelled by terminal or cardholder | Display the reason; safe to offer a retry |
-| `FAILED` | Terminal-level error | Display `errorMessage`; log the full result; do not retry automatically |
+| `FAILED` | Terminal-level error | Display `errorMessage`; log the full result; do not retry automatically. Since SDK 7.1015.0, `errorCode` holds the gateway error code when the gateway itself refused the request. |
 | `PARTIAL_APPROVAL` | Card approved for less than requested (e.g. prepaid with insufficient balance). Use `FinancialStatus.PARTIAL_APPROVAL`. | Fulfil at the approved amount; prompt customer for remaining balance via another tender |
 | `REFUNDED` | Refund processed successfully | Record refund; print receipt |
 | `CAPTURED` | Pre-auth captured successfully | Fulfil order; print receipt |
-| `UNDEFINED` | Outcome unknown — internet may have been lost | **Do not show a payment result.** Start recovery. See the message below. |
+| `UNDEFINED` | Outcome unknown — internet may have been lost. Since SDK 7.1015.0, also the result (with `TRANSACTION_STATUS_SERVICE_NOT_AVAILABLE`) when a forced reversal — after a declined partial approval, a card decline at the second generate AC, or a cancelled signature — fails without a response: the original transaction may still be approved. | **Do not show a payment result.** Start recovery. See the message below. |
 | `IN_PROGRESS` | Transaction still processing — never appears in `endOfTransaction`. Arrives via `transactionResultReady()` either as a `getTransactionStatus()` response or via `autoRecoverTransactionResult` on reconnect | Continue recovery polling in `transactionResultReady()` |
 | `AUTHORISED_DEFERRED` | Offline deferred auth — treat as successful, settles later | Treat as `AUTHORISED` — fulfil order; receipt available; no recovery needed. Use `.toString() == "AUTHORISED_DEFERRED"` — this value may not be exposed as a named `FinancialStatus` constant in all SDK versions. |
 
@@ -232,12 +235,12 @@ Never display `AUTHORISED` or `DECLINED` when `finStatus` is `UNDEFINED`. The ou
 
 #### Overview
 
-The SDK provides two receipt formats and three delivery mechanisms. Choosing the right combination determines whether printing is fast, whether it requires a network fetch, and whether it works when `receiptsAsURLs` is enabled.
+The SDK provides two receipt formats and three delivery mechanisms. Choosing the right combination determines whether printing is fast, whether it requires a network fetch, and whether it works when `getReceiptsAsURLs` is enabled.
 
 | Setting | `customerReceipt` in `TransactionResult` | Ready when |
 |---|---|---|
-| `receiptsAsURLs = false` (default) | Inline HTML string | Immediately at `endOfTransaction` |
-| `receiptsAsURLs = true` | Cloud URL (`https://receipts.handpoint.com/...`) | **4–8 s after `endOfTransaction`** (S3 upload completes) |
+| `getReceiptsAsURLs = false` (default) | Inline HTML string | Immediately at `endOfTransaction` |
+| `getReceiptsAsURLs = true` | Cloud URL (`https://receipts.handpoint.com/...`) | **4–8 s after `endOfTransaction`** (S3 upload completes) |
 
 **When to print:** print for terminal statuses only. Never print for `UNDEFINED` or `IN_PROGRESS`.
 
@@ -251,7 +254,7 @@ The SDK provides two receipt formats and three delivery mechanisms. Choosing the
 
 #### Option 1 — `Events.ReceiptEvent` (recommended, ~1.5 s, inline HTML)
 
-`receiptIsReady()` fires approximately 1.5 seconds after `endOfTransaction` and delivers the **full receipt HTML directly** — no URL fetch, no S3 wait. This is the lowest-latency path and works regardless of the `receiptsAsURLs` setting.
+`receiptIsReady()` fires approximately 1.5 seconds after `endOfTransaction` and delivers the **full receipt HTML directly** — no URL fetch, no S3 wait. This is the lowest-latency path and works regardless of the `getReceiptsAsURLs` setting.
 
 ```kotlin
 class MyDelegate : Events.SmartposRequired, Events.ReceiptEvent {
@@ -266,7 +269,7 @@ class MyDelegate : Events.SmartposRequired, Events.ReceiptEvent {
 }
 ```
 
-`receiptIsReady()` fires even when `receiptsAsURLs = true`. In that case, the HTML strings it delivers may differ slightly from the hosted versions — use this path only if you do not need the hosted URL itself (e.g. for email delivery or a web receipt link).
+`receiptIsReady()` fires even when `getReceiptsAsURLs = true`. In that case, the HTML strings it delivers may differ slightly from the hosted versions — use this path only if you do not need the hosted URL itself (e.g. for email delivery or a web receipt link).
 
 ---
 
@@ -287,7 +290,7 @@ class MyDelegate : Events.SmartposRequired, Events.ReceiptUploadingEvent {
 }
 ```
 
-:::caution Do NOT use `result.customerReceipt` from `endOfTransaction` when `receiptsAsURLs = true`
+:::caution Do NOT use `result.customerReceipt` from `endOfTransaction` when `getReceiptsAsURLs = true`
 `result.customerReceipt` contains the URL immediately, but **the URL returns HTTP 404 for 4–8 seconds** while the SDK uploads to S3. Passing it to `printReceipt()` from `endOfTransaction` silently fails. Always wait for `receiptsUploaded()` before using the URL.
 :::
 
@@ -295,7 +298,7 @@ class MyDelegate : Events.SmartposRequired, Events.ReceiptUploadingEvent {
 
 #### Option 3 — `endOfTransaction` with inline HTML (default mode only)
 
-When `receiptsAsURLs = false` (the default), `result.customerReceipt` is inline HTML and is safe to use immediately from `endOfTransaction`. This is the simplest path if you do not need hosted URLs.
+When `getReceiptsAsURLs = false` (the default), `result.customerReceipt` is inline HTML and is safe to use immediately from `endOfTransaction`. This is the simplest path if you do not need hosted URLs.
 
 ```kotlin
 override fun endOfTransaction(result: TransactionResult, device: Device) {
@@ -333,7 +336,7 @@ A `false` return does NOT mean printing failed completely — the terminal may h
 
 | Symptom | Likely cause |
 |---|---|
-| `false` immediately after `endOfTransaction` with `receiptsAsURLs = true` | Receipt URL not yet live — switch to `Events.ReceiptEvent` or `Events.ReceiptUploadingEvent` |
+| `false` immediately after `endOfTransaction` with `getReceiptsAsURLs = true` | Receipt URL not yet live — switch to `Events.ReceiptEvent` or `Events.ReceiptUploadingEvent` |
 | `false` consistently | Terminal printer is busy (previous print still in progress) or paper is out |
 | `null` | `api.printReceipt()` called before `InitialisationComplete` |
 | Silent failure (returns `true` but nothing prints) | Invalid HTML passed — verify the string is non-empty and well-formed |
@@ -363,7 +366,7 @@ The SDK does not cache receipts — if you need reprint capability, your app mus
 ---
 
 :::note Receipt printing in the demo app
-The reference demo (`HpSdk.kt`) exposes `printReceipt(receiptData: String)` as a public method. The receipt call itself is made in `MainActivity.onTransactionResult()`, which passes `result.customerReceipt` (when non-null) to `HpSdk.printReceipt()` after every terminal result delivered to `onTransactionResult()`. This works for the default `receiptsAsURLs = false` mode. If you enable `receiptsAsURLs = true`, replace this with either `Events.ReceiptEvent` or `Events.ReceiptUploadingEvent` as shown above.
+The reference demo (`HpSdk.kt`) exposes `printReceipt(receiptData: String)` as a public method. The receipt call itself is made in `MainActivity.onTransactionResult()`, which passes `result.customerReceipt` (when non-null) to `HpSdk.printReceipt()` after every terminal result delivered to `onTransactionResult()`. This works for the default `getReceiptsAsURLs = false` mode. If you enable `getReceiptsAsURLs = true`, replace this with either `Events.ReceiptEvent` or `Events.ReceiptUploadingEvent` as shown above.
 :::
 
 ---
@@ -456,18 +459,19 @@ import com.handpoint.api.shared.Events
 // import com.handpoint.api.shared.FinancialStatus  // uncomment only if using direct enum comparisons; examples here use .toString() throughout
 import com.handpoint.api.shared.LogLevel
 import com.handpoint.api.shared.OperationStartResult
-// com.handpoint.api.shared.Settings — used as a FQN below to avoid collision with
+// com.handpoint.api.Settings — used as a FQN below to avoid collision with
 // android.provider.Settings. Do not add a short import for Settings if you also import
-// android.provider.Settings — use com.handpoint.api.shared.Settings() at each use site.
+// android.provider.Settings — use com.handpoint.api.Settings() at each use site.
 import com.handpoint.api.shared.StatusInfo
 import com.handpoint.api.shared.TransactionResult
 import com.handpoint.api.shared.options.Options
 import com.handpoint.api.shared.options.SaleOptions
 import com.handpoint.api.shared.options.MoToOptions
-import com.handpoint.api.shared.options.MoToChannel
+import com.handpoint.api.shared.options.MoToSaleOptions
+import com.handpoint.api.shared.MoToChannel
 import com.handpoint.api.shared.options.SaleAndTokenizeOptions
-import com.handpoint.api.shared.options.MerchantAuth
-import com.handpoint.api.shared.options.Credential
+import com.handpoint.api.shared.agreements.MerchantAuth
+import com.handpoint.api.shared.agreements.Credential
 import java.math.BigInteger
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -751,6 +755,8 @@ override fun currentTransactionStatus(info: StatusInfo, device: Device) {
     mainHandler.post { listener?.onTransactionStatusUpdate(info.status.toString()) }
     if (info.status == StatusInfo.Status.InitialisationComplete) {
         initialized = true
+        // Info for production. SDK 7.1015.0+ honours the level in every build and on PAX:
+        // use LogLevel.Debug during development to see debug lines in Logcat.
         api?.setLogLevel(LogLevel.Info)
         log("✓ InitialisationComplete — SDK ready")
         mainHandler.post { listener?.onInitialized() }
@@ -759,6 +765,12 @@ override fun currentTransactionStatus(info: StatusInfo, device: Device) {
     // StatusInfo.Status.UserCancelled fires when stopCurrentTransaction() was accepted.
     // The next endOfTransaction will have finStatus == CANCELLED. Use this callback to
     // dismiss any "waiting for card" overlay before the final result arrives.
+    if (info.status == StatusInfo.Status.MerchantChanged) {
+        // SDK 7.1015.0+: the terminal was moved to another merchant. If you initialised with a
+        // shared secret, operations are refused until you re-initialise with the new merchant's
+        // credentials. Initialised without credentials, the SDK follows the new merchant.
+        log("[SDK] terminal moved to another merchant")
+    }
 }
 
 // Reset the initialized gate on disconnect — re-gate until the next InitialisationComplete.
@@ -850,7 +862,11 @@ private fun logTransactionResult(result: TransactionResult) {
         requestedAmount       : ${result.requestedAmount}
         tipAmount             : ${result.tipAmount}
         tipPercentage         : ${result.tipPercentage}
-        taxAmount             : ${result.taxAmount}
+        taxAmount             : ${result.taxAmount}          // BigDecimal, major units (SDK 7.1015.0+)
+        fee                   : ${result.fee}                // FeeResult, major units (SDK 7.1015.0+)
+        surcharge             : ${result.surcharge}          // deprecated; major units (SDK 7.1015.0+)
+        taxInformation        : ${result.taxInformation}
+        purchaseOrderNumber   : ${result.purchaseOrderNumber}
         dueAmount             : ${result.dueAmount}
         tenderType            : ${result.tenderType}
         authorisationCode     : ${result.authorisationCode}
@@ -859,12 +875,14 @@ private fun logTransactionResult(result: TransactionResult) {
         eFTTransactionID      : ${result.eFTTransactionID}
         transactionReference  : ${result.transactionReference}
         originalEFTTxnID      : ${result.originalEFTTransactionID}
-        eFTTimestamp          : ${result.eFTTimestamp}
+        eFTTimestampInstant   : ${result.eFTTimestampInstant}  // SDK 7.1015.0+; eFTTimestamp is deprecated
+        transactionCounter    : ${result.transactionCounter}
         rrn                   : ${result.rrn}
         batchNumber           : ${result.batchNumber}
         isRecoveredTransaction: ${result.isRecoveredTransaction}
         statusMessage         : ${result.statusMessage}
         errorMessage          : ${result.errorMessage}
+        errorCode             : ${result.errorCode}            // SDK 7.1015.0+
         cardSchemeName        : ${result.cardSchemeName}
         cardEntryType         : ${result.cardEntryType}
         paymentScenario       : ${result.paymentScenario}
@@ -927,13 +945,14 @@ When sending logs to Handpoint support, include output from all of these tags:
 | Tag | What it contains |
 |---|---|
 | `HpSdk` | Your SDK wrapper log output |
-| `HP-SDK-Detail` | SDK internal events |
-| `SDK-Detailed-Logger` | Full SDK trace including HTTP requests/responses |
+| `SDK-Detailed-Logger` | Full SDK trace. HTTP requests/responses and other debug lines appear only at `LogLevel.Debug` (SDK 7.1015.0+). Card data and credentials are redacted. |
 
 ```bash
 # Capture 30 minutes of relevant logs to a file
-adb logcat -s HpSdk HP-SDK-Detail SDK-Detailed-Logger > sdk_logs.txt
+adb logcat -s HpSdk SDK-Detailed-Logger > sdk_logs.txt
 ```
+
+To include debug lines when reproducing an issue, call `api?.setLogLevel(LogLevel.Debug)` first, and set it back to `LogLevel.Info` afterwards.
 
 Include the device serial number, SDK version (`BuildConfig.HP_SDK_VERSION`), and the approximate time of the issue when filing a support request.
 
@@ -960,6 +979,10 @@ The [demo app's `MainActivity.kt`](./android-demo-app.md) is the reference for t
 | `CommandNotAllowed` in `currentTransactionStatus` | Operation called before `InitialisationComplete` | Wait for `onInitialized()` before enabling buttons |
 | `UserCancelled` in `currentTransactionStatus` | `stopCurrentTransaction()` was accepted | Dismiss "waiting for card" overlay; next `endOfTransaction` will have `CANCELLED` |
 | `Configuration update failed` | SDK cannot sync config from cloud | Check SDK version vs device environment (RC = staging, stable = production) |
+| `StatusInfo.Status.MerchantChanged`, or `FAILED` with *"The terminal was moved to another merchant…"* | Terminal reassigned to another merchant (SDK 7.1015.0+) | Re-initialise the SDK with the new merchant's credentials (not needed if you initialised without credentials) |
+| `FAILED` with *"Merchant credentials don't match the terminal configuration…"* | Wrong shared secret for this terminal | Re-initialise with the correct shared secret |
+| `operationStarted == false` on a refund, with *"Refunds do not accept surcharge or tax amounts…"* | Options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation` on a refund (SDK 7.1015.0+) | Send the refund total as the amount and remove those fields |
+| `operationStarted == false` with a Level II validation message | `taxInformation` without `purchaseOrderNumber`, or an invalid `purchaseOrderNumber` (SDK 7.1015.0+) | Fix the options and retry |
 | `finStatus == DECLINED` | Acquirer declined | Show `finStatus` + `errorMessage` + `statusMessage`; let merchant decide whether to retry |
 | `finStatus == UNDEFINED` | Outcome unknown | Run recovery; show UNDEFINED message to merchant |
 | `finStatus` after 90s recovery still `UNDEFINED` | Gateway did not resolve | Surface to merchant; contact acquirer to confirm settlement before any retry |

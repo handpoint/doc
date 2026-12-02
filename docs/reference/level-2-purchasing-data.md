@@ -1,7 +1,7 @@
 ---
 title: "Level 2 Purchasing Data"
 sidebar_label: "Level 2 Purchasing Data"
-description: "Send a tax amount, tax-exempt flag and purchase order number with Cloud API transactions to qualify commercial and corporate cards for a lower interchange rate."
+description: "Send a tax amount, tax-exempt flag and purchase order number with Cloud API and Android SDK transactions to qualify commercial and corporate cards for a lower interchange rate."
 ---
 
 # Level 2 Purchasing Data
@@ -9,11 +9,11 @@ description: "Send a tax amount, tax-exempt flag and purchase order number with 
 Level 2 (Level II) purchasing data adds a tax amount, a tax-exempt flag and a purchase order number to a card transaction. On commercial and corporate cards this data can qualify the transaction for a lower interchange rate.
 
 :::info Availability
-Available via the **Cloud API**. Level 2 data must be enabled on the merchant's agreement with the acquirer — contact your Handpoint relationship manager to confirm it is enabled.
+Available via the **Cloud API** and the **Android SDK 7.1015.0** or later (experimental, see [Android SDK](#android-sdk)). Level 2 data must be enabled on the merchant's agreement with the acquirer — contact your Handpoint relationship manager to confirm it is enabled.
 :::
 
-:::warning Android SDK 7.1015 or later on the terminal
-Level II data needs Android SDK 7.1015 or later on the terminal. Terminals on 7.1014.x reject requests that carry it.
+:::warning Android SDK 7.1015.0 or later on the terminal
+Level II data needs Android SDK 7.1015.0 or later on the terminal. Terminals on 7.1014.x reject requests that carry it.
 
 This applies to `taxInformation` and `purchaseOrderNumber` on `POST /transactions`, which the terminal processes. `POST /moto/sale`, `POST /preauthorization/capture` and `POST /transactions/{guid}/tip-adjustment` do not go through the terminal.
 :::
@@ -43,7 +43,7 @@ This applies to `taxInformation` and `purchaseOrderNumber` on `POST /transaction
 
 | Field | Rules |
 |---|---|
-| `taxInformation.taxAmount` | Portion of the amount that is tax. For the Cloud API (`POST /transactions`), `amount` must already include the tax — `taxAmount` is reported as Level 2 data only, not added again. For the Android SDK 7.1014.5+, `taxAmount` **is added** to the amount by the SDK — send the base amount only. Required: `0` when `taxExempt` is `true`, greater than `0` otherwise, and never above the operation amount. |
+| `taxInformation.taxAmount` | Portion of the amount that is tax. For the Cloud API (`POST /transactions`), `amount` must already include the tax — `taxAmount` is reported as Level 2 data only, not added again. For the Android SDK 7.1015.0+ (`sale` and `motoSale`), `taxInformation.taxAmount` **is added** to the amount by the SDK — send the base amount only (see [Android SDK](#android-sdk)). Required: `0` when `taxExempt` is `true`, greater than `0` otherwise, and never above the operation amount. |
 | `taxInformation.taxExempt` | Boolean, default `false`. `true` means the transaction is tax exempt, and requires `taxAmount` to be `0`. |
 | `purchaseOrderNumber` | Must be sent together with `taxInformation`: one without the other is rejected. Alphanumeric only (`A-Z a-z 0-9`), 25 characters or fewer. `null` is treated as not sent. |
 
@@ -53,8 +53,8 @@ The top-level `taxAmount` of `POST /transactions` is deprecated: use `taxInforma
 It does **not** work like Cloud API `taxInformation.taxAmount`: the payment terminal **adds** it to `amount`. `amount: "100"` with `taxAmount: "10"` charges 1.10. If you still send it, send the amount before tax, and never send it together with `taxInformation`. An integration that sends a tax-inclusive amount plus `taxAmount` charges the tax twice.
 :::
 
-:::info Android SDK 7.1014.5+ — `taxInformation.taxAmount` is added to the amount
-On Android SDK 7.1014.5 and later, `taxInformation.taxAmount` **is added** to the amount by the SDK (like the deprecated top-level `taxAmount`). Send the **base amount before tax**; the SDK adds the tax before sending the IREQ.
+:::info Android SDK 7.1015.0+ — `taxInformation.taxAmount` is added to the amount
+On Android SDK 7.1015.0 and later, `taxInformation.taxAmount` **is added** to the sale amount by the SDK (like the deprecated top-level `taxAmount`). Send the **base amount before tax**; the SDK adds the tax to the amount it sends to the gateway and, on card-present sales, to the amount presented to the card. A tax-exempt `taxInformation` adds nothing. In 7.1014.1 only the deprecated `taxAmount` was added.
 
 This differs from the Cloud API, where `amount` must already include the tax. If you send both Cloud API and Android SDK requests, use different amount-assembly logic for each.
 :::
@@ -73,7 +73,7 @@ Tip adjustments accept `taxInformation` with relaxed rules, both on `POST /trans
 
 Level 2 data comes back in one of two shapes, depending on where the response comes from.
 
-**Transaction result** ([callback or `GET /transaction-result`](/reference/transaction-result-object)): the payment terminal echoes `taxInformation` and `purchaseOrderNumber` as they were sent, with `taxExempt`:
+**Transaction result** ([callback or `GET /transaction-result`](/reference/transaction-result-object)): the payment terminal returns the `taxInformation` and `purchaseOrderNumber` the gateway recorded, with `taxAmount` in minor units and `taxExempt`:
 
 ```json
 {
@@ -198,5 +198,83 @@ Every rule below returns `400 Bad Request`. A field with the wrong type, for exa
 {
   "amount": 5.25,
   "taxInformation": { "taxAmount": 0.50 }
+}
+```
+
+## Android SDK
+
+:::warning Experimental
+On the Android SDK, `taxInformation` and `purchaseOrderNumber` are `@HapiExperimental` (SDK 7.1015.0+): opt in with `@OptIn(HapiExperimental::class)`. They may change in a future release.
+:::
+
+### Options per operation
+
+Level II fields are only on the options of the operations that support them. In 7.1014.1 they were on the `Options` base class; code compiled against that version fails with `NoSuchMethodError` and must be rebuilt.
+
+| Operation | Options class | Fields |
+|---|---|---|
+| `sale` (also with `SaleAndTokenizeOptions` to sell and tokenize) | `SaleOptions`, `SaleAndTokenizeOptions` | `taxInformation`, `purchaseOrderNumber` |
+| `motoSale` (Remote Sale) | `MoToSaleOptions` | `taxInformation`, `purchaseOrderNumber` |
+| `preAuthorizationCapture` | `PreAuthorizationCaptureOptions` | `taxInformation`, `purchaseOrderNumber` |
+| `tipAdjustment` | `TipAdjustmentOptions` | `taxInformation` only |
+
+The `motoSale(…, MoToOptions)`, `preAuthorizationCapture(…, Options)` and `tipAdjustment(…, Options)` overloads are deprecated: they cannot carry Level II data. `TaxInformation(taxAmount, taxExempt)` takes `taxAmount` as a `BigInteger` in **minor units**, like the operation amount.
+
+### Amount rules
+
+- **Sale (including sale and tokenize) and Remote Sale**: pass the base amount. The SDK charges base + tip + fee + tax, where the tax is `taxInformation.taxAmount` (zero when `taxExempt` is `true`). When both `taxInformation` and the deprecated `Options.taxAmount` are set, only `taxInformation` counts. A fee's `taxOnFee` is part of the tax and is not added twice.
+- **Pre-authorization** (`preAuthorization`, Remote Pre-Authorization `motoPreauthorization`): carries no tax and no Level II data. Send them on the capture.
+- **Pre-authorization capture**: the amount is sent as given, so it must already include the tax (and any fee). `taxInformation` and `purchaseOrderNumber` are sent as Level II data.
+- **Tip adjustment**: `taxInformation` is sent with the tip adjustment and is not added to the tip amount.
+- **Refunds** (`refund`, Remote Refund `motoRefund`, `automaticRefund`) have no Level II data. A refund whose options set the deprecated `taxAmount`, a `fee` or a `surchargeAmount`, even zero, does not start. Send the refund total as the amount.
+
+### Validation
+
+The SDK checks Level II data before the operation starts. A refused operation does not start: it returns `OperationStartResult.operationStarted = false` (`false` for `tipAdjustment`), and a FAILED `endOfTransaction` carries the message below.
+
+| Message | Cause |
+|---|---|
+| `purchaseOrderNumber is required when taxInformation is set` | `taxInformation` without a `purchaseOrderNumber` (empty or blank counts as missing) on `sale`, `motoSale` or `preAuthorizationCapture` |
+| `purchaseOrderNumber must only contain alphanumeric characters` | `purchaseOrderNumber` with characters other than `A-Z a-z 0-9` |
+| `purchaseOrderNumber must be 25 characters or fewer` | `purchaseOrderNumber` longer than 25 characters |
+| `Fee taxOnFee must not exceed the transaction's tax amount` | `fee.taxOnFee` greater than `taxInformation.taxAmount` |
+| `Refunds do not accept surcharge or tax amounts: send the refund total as the amount` | A refund with a tax, a fee or a surcharge |
+| `Tax amount must not be negative` | `taxInformation.taxAmount` below zero on a Cloud API request or a `tipAdjustment` |
+| `Tax amount must be zero when taxExempt is true` | `taxExempt = true` with a non-zero `taxAmount` on a Cloud API request or a `tipAdjustment` |
+| `Level II data (taxInformation/purchaseOrderNumber) is not supported for this operation` | A Cloud API request with Level II data on an operation that does not support it |
+
+Messages are shown here in English; the SDK translates them to the current language.
+
+### Result
+
+`TransactionResult.taxInformation` and `TransactionResult.purchaseOrderNumber` return the Level II data the gateway recorded, on card-present and Remote results and on pre-authorization capture (`taxInformation` also on tip adjustment). `taxInformation.taxAmount` is in minor units. Both are `null` when the gateway response has none. The deprecated `TransactionResult.taxAmount` is a `BigDecimal` in **major units**. See [Transaction result object](/reference/transaction-result-object).
+
+### Example
+
+```kotlin
+@OptIn(HapiExperimental::class)
+fun level2Sale(api: Hapi) {
+    val options = SaleOptions().apply {
+        taxInformation = TaxInformation(taxAmount = BigInteger("500"), taxExempt = false)
+        purchaseOrderNumber = "PO4711"
+    }
+    api.sale(BigInteger("10000"), Currency.EUR, options)   // charges 105.00
+}
+
+@OptIn(HapiExperimental::class)
+fun level2Capture(api: Hapi, preAuthId: String) {
+    val options = PreAuthorizationCaptureOptions().apply {
+        taxInformation = TaxInformation(taxAmount = BigInteger("1000"), taxExempt = false)
+        purchaseOrderNumber = "PO4711"
+    }
+    api.preAuthorizationCapture(BigInteger("12000"), Currency.EUR, preAuthId, options)   // 120.00, tax included
+}
+
+@OptIn(HapiExperimental::class)
+fun taxExemptTipAdjustment(api: Hapi, originalId: String) {
+    val options = TipAdjustmentOptions().apply {
+        taxInformation = TaxInformation(taxAmount = BigInteger.ZERO, taxExempt = true)
+    }
+    api.tipAdjustment(BigInteger("525"), Currency.EUR, originalId, options)
 }
 ```
