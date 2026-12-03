@@ -24,6 +24,11 @@ info:
     - Back-office operations (`POST /reversal`, `POST /moto/sale`): `amount` is major-unit decimal string (`"10.00"` = $10.00)
     - Pre-auth capture (`capturedAmount`): major-unit decimal string (`"15.00"` = $15.00)
 
+    **Amount units:** Every amount in a request body is a JSON string. POST /transactions uses
+    minor units of currency (f.ex. 1000 is 10.00 GBP). The back-office endpoints (/moto,
+    /preauthorization, /transactions/{guid}/tip-adjustment, /reversal) use major units of
+    currency (f.ex. 10.00 is 10.00 GBP). Each response field states its own unit.
+
   contact:
     name: Handpoint Developer Support
     url: https://developer.handpoint.com
@@ -202,7 +207,8 @@ paths:
       description: |
         Adjusts the tip on a completed sale before the batch closes.
         `transactionID` in the path is the `transactionID` from the original sale result.
-        `amount` is in major currency units — `8` = $8.00.
+        `amount` is a string in major units of currency (f.ex. 10.00 is 10.00 GBP) — `"8.00"` = $8.00.
+        A JSON number is still accepted for compatibility (deprecated).
         Cannot be called after batch close — issue a Refund instead.
         Not available on EmerchantPay or Paystrax (include tip in sale body for those acquirers).
       parameters:
@@ -221,9 +227,21 @@ paths:
               required: [amount]
               properties:
                 amount:
-                  type: number
-                  description: Tip amount in major currency units (8 = $8.00)
-                  example: 8
+                  type: string
+                  description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Tip amount: at most 12 digits, or 13 characters with a decimal point, no exponent, and no more decimals than the currency of the original transaction has (2 for USD, EUR, GBP), otherwise 400 Bad Request. A JSON number is still accepted for compatibility; deprecated.'
+                  example: "8.00"
+                taxInformation:
+                  type: object
+                  description: Tax information of the tip adjustment. Any field other than taxAmount and taxExempt returns 400.
+                  properties:
+                    taxAmount:
+                      type: string
+                      description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Optional tax amount, with the same rules as amount. "0" corrects the tax to zero. A JSON number is still accepted for compatibility; deprecated.'
+                      example: "0.07"
+                    taxExempt:
+                      type: boolean
+                      description: Optional. Whether the tip adjustment is tax exempt. When true, taxAmount, if sent, must be 0.
+                      example: false
       responses:
         '200':
           description: Tip adjusted successfully
@@ -235,6 +253,19 @@ paths:
                   statusMessage:
                     type: string
                     example: tip adjusted
+                  taxInformation:
+                    type: object
+                    description: Tax information as reported by the gateway. Present only when the gateway returns it.
+                    properties:
+                      taxAmount:
+                        type: number
+                        description: Major units of currency (f.ex. 10.00 is 10.00 GBP).
+                        example: 0.07
+                      taxAmountIdentifier:
+                        type: string
+                        enum: ['1', '2']
+                        description: '"1" local sales tax, "2" tax exempt.'
+                        example: '1'
 
   /reversal:
     post:
@@ -253,7 +284,7 @@ paths:
         **Success:** HTTP 200 with `httpStatus: 200` (integer). Note: `finStatus` is NOT present.
         Verify `issuerResponseCode: "00"` and `issuerResponseText: "Successful"`.
 
-        **Partial reversal (EPI only):** include `amount` (major-unit decimal string) and `currency`.
+        **Partial reversal (EPI only):** include `amount` (string in major units of currency, f.ex. 10.00 is 10.00 GBP) and `currency`.
         `currency` is required when `amount` is present.
       requestBody:
         required: true
@@ -319,7 +350,7 @@ paths:
         Synchronous card-not-present charge against a stored card token.
         No terminal, no card interaction, no polling.
 
-        `amount` is in major-unit decimal string format — `"10.00"` = $10.00.
+        `amount` is a string in major units of currency (f.ex. 10.00 is 10.00 GBP) — `"10.00"` = $10.00.
         Token source: EPI ProCharge/EPI token, EmerchantPay token, Paystrax token.
 
         **Success:** HTTP 200. Note: `finStatus` is NOT in the response.
@@ -388,7 +419,7 @@ paths:
       summary: Remote refund — linked or unlinked
       description: |
         Refund against a prior remote sale. Linked (by originalGuid) or unlinked (by cardToken).
-        `amount` is in major-unit decimal string format.
+        `amount` is a string in major units of currency (f.ex. 10.00 is 10.00 GBP).
       requestBody:
         required: true
         content:
@@ -427,7 +458,8 @@ paths:
       summary: Capture a pre-authorization
       description: |
         Finalise a pre-authorization and charge the cardholder. No terminal required.
-        `capturedAmount` is in major-unit decimal string format — `"15.00"` = $15.00.
+        `capturedAmount` is a string in major units of currency (f.ex. 10.00 is 10.00 GBP) — `"15.00"` = $15.00.
+        Since 2.33.0, major units; 2.32.0 used minor units.
         Field is `capturedAmount`, NOT `amount`.
         Use `preAuthorizationCaptureGuid` from the response as the identifier for this capture
         (for a subsequent capture reversal).
@@ -476,7 +508,7 @@ paths:
       summary: Increase or decrease a pre-authorization hold
       description: |
         Increase the hold amount (`subtract: "0"`) or decrease it (`subtract: "1"`).
-        `increaseAmount` is in major-unit decimal string format.
+        `increaseAmount` is a string in major units of currency (f.ex. 10.00 is 10.00 GBP).
       requestBody:
         required: true
         content:
@@ -740,7 +772,7 @@ components:
         amount:
           type: string
           description: |
-            Minor-unit amount as string — `"1000"` = $10.00.
+            Minor units of currency (f.ex. 1000 is 10.00 GBP). String — `"1000"` = $10.00.
             Required for sale, refund, preAuthorization, moToSale.
           example: "1000"
         currency:
@@ -771,6 +803,16 @@ components:
           description: Optional free-text order reference stored with the transaction
         billing:
           $ref: '#/components/schemas/Billing'
+        fee:
+          $ref: '#/components/schemas/Fee'
+        taxInformation:
+          $ref: '#/components/schemas/TaxInformation'
+        purchaseOrderNumber:
+          type: [string, 'null']
+          pattern: '^[A-Za-z0-9]+$'
+          maxLength: 25
+          description: 'Level 2 purchase order number. Only supported for sale, moToSale, saleAndTokenizeCard and preAuthorizationCapture, where it and taxInformation must be sent together; null counts as absent. Alphanumeric, 25 characters or fewer.'
+          example: PO42
 
     TransactionAccepted:
       type: object
@@ -808,17 +850,21 @@ components:
             Use for reversals, refunds, and pre-auth captures.
             Empty string ("") when finStatus is FAILED or DECLINED — guard against empty string before use.
         requestedAmount:
-          type: integer
-          description: Amount sent in the request (minor units)
+          type: number
+          description: 'Minor units of currency (f.ex. 1000 is 10.00 GBP). The amount requested by the point of sale (POS), as requested by the POS.'
+          example: 100
         totalAmount:
-          type: integer
-          description: Amount actually charged (minor units) — use this for receipts and reversals
+          type: number
+          description: 'Minor units of currency (f.ex. 1000 is 10.00 GBP). The amount actually charged, including the tip, the fee and the tax. Use this for receipts and reversals.'
+          example: 90
         tipAmount:
-          type: integer
-          description: Tip component (minor units)
+          type: number
+          description: 'Minor units of currency (f.ex. 1000 is 10.00 GBP). Tip amount, if any.'
+          example: 1000
         dueAmount:
-          type: integer
-          description: Remaining balance for partial approvals (minor units)
+          type: number
+          description: "Minor units of currency (f.ex. 1000 is 10.00 GBP). If there's still a part of the amount to be paid. The SDK computes requestedAmount as dueAmount + totalAmount - tipAmount, so dueAmount is requestedAmount - totalAmount + tipAmount."
+          example: 5
         currency:
           type: string
         type:
@@ -877,6 +923,10 @@ components:
           type: string
         acquirerMid:
           type: string
+        taxInformation:
+          $ref: '#/components/schemas/TaxInformation'
+        fee:
+          $ref: '#/components/schemas/FeeResult'
 
     ReversalRequest:
       type: object
@@ -888,7 +938,7 @@ components:
           description: transactionID from the original sale result. For MOTO remote sale, use the `guid` field.
         amount:
           type: string
-          description: Partial reversal amount in major units ("50.05" = $50.05). EPI only. Omit for full reversal.
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Partial reversal amount ("50.05" = $50.05), greater than 0, with no more decimals than the currency has. EPI only. Omit for full reversal.'
         currency:
           type: string
           description: Required when amount is present.
@@ -936,7 +986,7 @@ components:
       properties:
         amount:
           type: string
-          description: Major-unit decimal string — "10.00" = $10.00
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). No more decimals than the currency has ("20", "20.5" or "20.50" for USD), otherwise 400 Bad Request.'
           example: "10.00"
         currency:
           type: string
@@ -957,6 +1007,14 @@ components:
           example: ORDER-10042
         billing:
           $ref: '#/components/schemas/Billing'
+        taxInformation:
+          $ref: '#/components/schemas/EcommMotoTaxInformation'
+        purchaseOrderNumber:
+          type: [string, 'null']
+          pattern: '^[A-Za-z0-9]+$'
+          maxLength: 25
+          description: 'Level 2 purchase order number. Must be sent together with taxInformation; null counts as absent. Must contain only alphanumeric characters, 25 characters or fewer.'
+          example: PO4711
 
     MotoSaleResult:
       type: object
@@ -1008,7 +1066,7 @@ components:
       properties:
         amount:
           type: string
-          description: Major-unit decimal string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). No more decimals than the currency has ("20", "20.5" or "20.50" for USD), otherwise 400 Bad Request.'
         currency:
           type: string
         originalGuid:
@@ -1032,11 +1090,20 @@ components:
           description: transactionID from the pre-authorization CREATE result
         capturedAmount:
           type: string
-          description: Major-unit decimal string ("15.00" = $15.00). Field name is capturedAmount, NOT amount.
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Since 2.33.0; 2.32.0 used minor units. Amount to capture ("15.00" = $15.00), no more decimals than the currency of the original transaction has (2 for USD, EUR, GBP), otherwise 400 Bad Request. Can be less than the hold for partial capture. Field name is capturedAmount, NOT amount.'
           example: "15.00"
         tipAmount:
           type: string
-          description: Optional tip in major-unit decimal string. Omit if no tip.
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Optional tip amount, with the same rules as capturedAmount. Omit if no tip.'
+          example: "1.00"
+        taxInformation:
+          $ref: '#/components/schemas/EcommMotoTaxInformation'
+        purchaseOrderNumber:
+          type: [string, 'null']
+          pattern: '^[A-Za-z0-9]+$'
+          maxLength: 25
+          description: 'Level 2 purchase order number. Must be sent together with taxInformation; null counts as absent. Must contain only alphanumeric characters, 25 characters or fewer.'
+          example: PO4711
 
     PreAuthCaptureResult:
       type: object
@@ -1086,7 +1153,7 @@ components:
           format: uuid
         increaseAmount:
           type: string
-          description: Major-unit decimal string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Amount to increase the hold by, no more decimals than the currency of the original transaction has (2 for USD, EUR, GBP), otherwise 400 Bad Request.'
         subtract:
           type: string
           enum: ["0", "1"]
@@ -1206,13 +1273,110 @@ components:
         transactionID:
           type: string
         totalAmount:
-          type: integer
+          type: number
+          description: 'Minor units of currency (f.ex. 1000 is 10.00 GBP). The amount actually charged, including the tip, the fee and the tax.'
+          example: 90
         requestedAmount:
-          type: integer
+          type: number
+          description: 'Minor units of currency (f.ex. 1000 is 10.00 GBP). The amount requested by the point of sale (POS), as requested by the POS.'
+          example: 100
         currency:
           type: string
         type:
           type: string
+        taxInformation:
+          $ref: '#/components/schemas/TaxInformationResult'
+        fee:
+          $ref: '#/components/schemas/FeeResult'
+
+    Fee:
+      type: object
+      description: 'Fee of a fee mitigation program. Only supported for sale, moToSale, saleAndTokenizeCard and preAuthorizationCapture on POST /transactions. The request amount is the base amount: the SDK adds the fee, the tax and the tip to it. Supersedes the deprecated surchargeAmount. Forwarded to the device.'
+      required: [amount, mitigationProgram]
+      properties:
+        amount:
+          type: string
+          pattern: '^[0-9]{1,12}$'
+          description: 'Minor units of currency (f.ex. 1000 is 10.00 GBP). Amount of the fee, without the tax on it.'
+          example: '150'
+        mitigationProgram:
+          type: string
+          enum: [surcharge, adminFee, dualPricing]
+          description: 'Fee mitigation program the fee belongs to (exact match). cashDiscount returns 400, because a card payment under a cash discount carries no fee. dualPricing returns 400 on preAuthorizationCapture.'
+          example: surcharge
+        taxOnFee:
+          type: string
+          pattern: '^[0-9]{1,12}$'
+          description: 'Minor units of currency (f.ex. 1000 is 10.00 GBP). Sales tax charged on the fee. Part of taxInformation.taxAmount, not of the fee amount. Optional.'
+          example: '10'
+
+    FeeResult:
+      type: object
+      description: 'The answer of the gateway about the fee of a payment. A fee that the gateway did not apply is not part of requestedAmount.'
+      required: [amount, taxOnFee, applied, reason]
+      properties:
+        amount:
+          type: string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). The fee, without tax on fee. "0" when the gateway sends no amount.'
+          example: '3.54'
+        mitigationProgram:
+          type: string
+          enum: ['SURCHARGE', 'ADMIN_FEE', 'CASH_DISCOUNT', 'DUAL_PRICING']
+          description: 'The fee mitigation program. Absent when the gateway sends a program that cloudapi does not know.'
+          example: SURCHARGE
+        taxOnFee:
+          type: string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). The tax on fee. It is part of the tax amount, not part of the fee. "0" when the gateway did not apply the fee.'
+          example: '0'
+        applied:
+          type: boolean
+          description: Whether the gateway applied the fee.
+          example: true
+        reason:
+          type: string
+          enum: ['APPLIED', 'NOT_ELIGIBLE_DEBIT', 'NOT_ELIGIBLE_PREPAID', 'FEE_AMOUNT_MISSING', 'PROGRAM_NOT_ENABLED', 'PROGRAM_NOT_SUPPORTED', 'UNKNOWN']
+          description: Why the gateway applied the fee or did not apply it.
+          example: APPLIED
+
+    TaxInformation:
+      type: object
+      description: 'Level 2 tax information of a POST /transactions request. Sent on a request, and echoed by the terminal in its transaction result (GET /transaction-result). Only supported for sale, moToSale, saleAndTokenizeCard and preAuthorizationCapture on POST /transactions.'
+      properties:
+        taxAmount:
+          type: string
+          description: 'Minor units of currency (f.ex. 1000 is 10.00 GBP). Portion of the total transaction amount that corresponds to tax. Required: "0" when taxExempt is true, greater than "0" otherwise, and must not exceed the transaction''s amount. Forwarded to the device.'
+          example: '25'
+        taxExempt:
+          type: boolean
+          description: 'Whether the transaction is exempt from tax. When true, taxAmount must be "0".'
+          example: false
+
+    TaxInformationResult:
+      type: object
+      description: 'Level 2 tax information returned by GET /transactions/{transactionReference}/status, as reported by the gateway.'
+      properties:
+        taxAmount:
+          type: string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Portion of the total amount that corresponds to tax, as recorded by the gateway (e.g. "1.00").'
+          example: '1.00'
+        taxAmountIdentifier:
+          type: string
+          enum: ['1', '2']
+          description: '"1" local sales tax, "2" tax exempt.'
+          example: '1'
+
+    EcommMotoTaxInformation:
+      type: object
+      description: 'Structured tax information for a POST /moto/sale or POST /preauthorization/capture request (Level 2). Not the TaxInformation object of POST /transactions: here taxAmount is in major units of currency, rather than in minor units.'
+      properties:
+        taxAmount:
+          type: string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Portion of the total amount that corresponds to tax (e.g. "20.50"): at most 12 digits, or 13 characters with a decimal point, and no leading zeros except a single 0 before the decimal point, as in 0.50. No more decimals than the currency has (the currency of the request on POST /moto/sale, of the original transaction on POST /preauthorization/capture), otherwise 400 Bad Request; fewer are fine, as in "0". Required: "0" when taxExempt is true, greater than "0" otherwise, and must not exceed the request''s amount (amount on POST /moto/sale, capturedAmount on POST /preauthorization/capture).'
+          example: '1.00'
+        taxExempt:
+          type: boolean
+          description: 'Whether the transaction is exempt from tax. When true, taxAmount must be "0".'
+          example: false
 
     Billing:
       type: object
