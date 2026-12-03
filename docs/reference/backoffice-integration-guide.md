@@ -267,11 +267,11 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 
 {
-  "amount": 8
+  "amount": "8.00"
 }
 ```
 
-`transactionID` is the `transactionID` from the original sale result. `amount` is in **major currency units** (dollars/euros/etc.) — `8` means $8.00, not $0.08.
+`transactionID` is the `transactionID` from the original sale result. `amount` is a **major-unit decimal string** (dollars/euros/etc.) — `"8.00"` means $8.00, not $0.08. A JSON number such as `8` is still accepted for compatibility but is deprecated.
 
 **Response — HTTP 200:**
 ```json
@@ -286,8 +286,8 @@ Call this after the sale completes and before batch close — adjustments are no
 If the original sale used `tipConfiguration` (cardholder selected tip on the terminal), do **not** also post a tip adjustment — it will overwrite the cardholder-selected amount.
 :::
 
-:::caution To undo a tip adjustment, send `amount: 0` — not `/reversal`
-A reversal cancels the **entire sale**. To remove or correct a tip, post another tip adjustment with `"amount": 0`. Last write before batch close wins.
+:::caution To undo a tip adjustment, send `"amount": "0.00"` — not `/reversal`
+A reversal cancels the **entire sale**. To remove or correct a tip, post another tip adjustment with `"amount": "0.00"`. Last write before batch close wins.
 :::
 
 See the [Tipping Guide](/reference/tipping-guide) for a full comparison of tip strategies and acquirer support.

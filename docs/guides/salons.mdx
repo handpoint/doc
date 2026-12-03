@@ -109,10 +109,10 @@ POST https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 
-{ "amount": 17 }
+{ "amount": "17.00" }
 ```
 
-`amount` is in **major currency units** — `17` = $17.00. Must be submitted before the batch closes (typically before 11 PM EST for EPI).
+`amount` is a **major-unit decimal string** — `"17.00"` = $17.00. A JSON number is still accepted for compatibility but is deprecated. Must be submitted before the batch closes (typically before 11 PM EST for EPI).
 
 :::info Acquirer support
 Tip Adjustment is available on **EPI and PAYSAFE** only. Use Sale with Tip for EU acquirers (EmerchantPay, Paystrax).
