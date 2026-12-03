@@ -75,8 +75,16 @@ Use `bypassSurcharge` to decide whether to show a "waive surcharge" option in yo
 | `true` | `false` | `FEE_ON_BASE_TAX` |
 | `false` | `true` | `FEE_ON_BASE_TIP` |
 | `true` | `true` | `FEE_ON_BASE_TIP_TAX` |
+| `false` | `false` | `FEE_ON_BASE_TAXED_FEE` |
+| `false` | `true` | `FEE_ON_BASE_TIP_TAXED_FEE` |
 
-The booleans cannot express a taxed fee (`FEE_ON_BASE_TAXED_FEE`). See the
+When the Console saves a terminal, it writes `feeCalculation` and the booleans from this table, so
+that they always agree (PRODUCT-210). This applies to the surcharge booleans and to
+`adminFeeApplyToTax` and `adminFeeApplyToTip`. Read the table from `feeCalculation` to the booleans.
+The two `_TAXED_FEE` values map to the booleans of their fee base.
+
+The booleans cannot express a taxed fee. An application that reads only the booleans calculates the
+correct fee base, but it does not tax the fee. See the
 [decisions for this release](/reference/fee-mitigation#decisions).
 
 ## Calculating the surcharge
