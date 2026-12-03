@@ -21,11 +21,11 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 
 {
-  "amount": 9.00
+  "amount": "9.00"
 }
 ```
 
-The `transactionID` from the original sale goes in the URL path. To void a tip, send `"amount": 0`.
+The `transactionID` from the original sale goes in the URL path. To void a tip, send `"amount": "0.00"`.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -94,13 +94,13 @@ BOOL sent = tipAdjustment(transaction, 900, ^(TipAdjustmentStatus status) {
 <Tabs groupId="integration-path">
 <TabItem value="backoffice" label="Backoffice">
 
-Amount in **major currency units** — `9.00` = $9.00. Synchronous — result returned immediately.
+Amount is a string in **major units** of currency — `"9.00"` = $9.00. A JSON number is still accepted for compatibility but is deprecated. Synchronous — result returned immediately.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `{transactionID}` | string (path) | Yes | `transactionID` from the original sale result (in the URL path) |
-| `amount` | number | Yes | Tip amount in **major currency units**, e.g. `9.00` for $9.00. Send `0` to void an existing tip |
-| `taxInformation.taxAmount` | number | No | Tax amount in major currency units (e.g. `1.50`). Note: **different format** from `POST /transactions`, where tax is a string in minor units. `0` corrects the tax of the tip adjustment to zero |
+| `amount` | string | Yes | Tip amount in **major units** of currency, e.g. `"9.00"` for $9.00. Send `"0.00"` to void an existing tip. A JSON number is still accepted (deprecated) |
+| `taxInformation.taxAmount` | string | No | Tax amount in **major units** of currency (e.g. `"1.50"`). Note: **different unit** from `POST /transactions`, where tax is a string in minor units. A JSON number is still accepted (deprecated). `"0.00"` corrects the tax of the tip adjustment to zero |
 | `taxInformation.taxExempt` | boolean | No | [Level 2](/reference/level-2-purchasing-data#tip-adjustment) tax-exempt flag. When `true`, `taxAmount`, if sent, must be `0` |
 
 </TabItem>

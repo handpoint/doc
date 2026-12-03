@@ -199,11 +199,11 @@ POST https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 
-{ "amount": 8 }
+{ "amount": "8.00" }
 ```
 
 `transactionID` in the URL is the `transactionID` from the original sale result (not the transactionReference).  
-`amount` is in **major currency units** — `8` = $8.00. Must be called before batch close.  
+`amount` is a **major-unit decimal string** — `"8.00"` = $8.00. A JSON number is still accepted for compatibility but is deprecated. Must be called before batch close.  
 Not supported on EmerchantPay or Paystrax — include tip in the sale body for those acquirers.
 
 ## Batch close (EPI and Paysafe+Interac only)

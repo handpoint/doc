@@ -25,7 +25,7 @@ This applies to `taxInformation` and `purchaseOrderNumber` on `POST /transaction
 | [`POST /transactions`](/reference/cloud-api-operations#sale) | `operation` = `sale`, `moToSale`, `saleAndTokenizeCard`, `preAuthorizationCapture` or `tipAdjustment` | String, minor units (`"100"` is 1.00) |
 | [`POST /moto/sale`](/reference/cloud-api-operations#moto-remote-sale--back-office-no-terminal) | Always | String, decimal major units (`"1.00"`) |
 | [`POST /preauthorization/capture`](/reference/pre-authorization-guide) | Always | String, decimal major units (`"1.00"`) |
-| [`POST /transactions/{guid}/tip-adjustment`](/reference/tipping-guide) | Always | Number, major units (`1.00`) |
+| [`POST /transactions/{guid}/tip-adjustment`](/reference/tipping-guide) | Always | String, decimal major units (`"1.00"`); a JSON number is still accepted (deprecated) |
 
 `taxAmount` always uses the same format as the amount of the request it belongs to.
 
@@ -196,7 +196,7 @@ Every rule below returns `400 Bad Request`. A field with the wrong type, for exa
 
 ```json
 {
-  "amount": 5.25,
-  "taxInformation": { "taxAmount": 0.50 }
+  "amount": "5.25",
+  "taxInformation": { "taxAmount": "0.50" }
 }
 ```

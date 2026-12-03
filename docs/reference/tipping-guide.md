@@ -67,10 +67,10 @@ The sale closes at the base amount. After the guest leaves, staff enters the tip
 curl -X POST "https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment" \
   -H "ApiKeyCloud: YOUR_MERCHANT_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "amount": 8 }'
+  -d '{ "amount": "8.00" }'
 ```
 
-`transactionID` is from the original AUTHORISED sale result. `amount` is in **major currency units** — `8` = $8.00.
+`transactionID` is from the original AUTHORISED sale result. `amount` is a **major-unit decimal string** — `"8.00"` = $8.00. A JSON number is still accepted for compatibility but is deprecated.
 
 **Response — HTTP 200:**
 ```json
@@ -89,13 +89,13 @@ If `tipConfiguration` was used in the original sale request (the cardholder alre
 
 ### To undo a tip adjustment
 
-Send `amount: 0` — do **not** use `/reversal`. A reversal cancels the entire transaction, not just the tip.
+Send `"amount": "0.00"` — do **not** use `/reversal`. A reversal cancels the entire transaction, not just the tip.
 
 ```bash
 curl -X POST "https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment" \
   -H "ApiKeyCloud: YOUR_MERCHANT_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "amount": 0 }'
+  -d '{ "amount": "0.00" }'
 ```
 
 ### Last-write-wins
