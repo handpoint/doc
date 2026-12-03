@@ -12,6 +12,17 @@ Complete request/response examples for every Cloud API operation. Each section s
 For authentication, environments, and callback vs polling delivery, see the [Cloud API Integration Guide](/reference/cloud-api-integration-guide).  
 For error code definitions and error shapes, see [Error codes](/reference/error-codes).
 
+:::info Amount units
+Every amount in a request body is a JSON string. Each response field states its own unit.
+
+| Endpoint family | Endpoints | Unit | Example |
+|---|---|---|---|
+| Terminal | `POST /transactions` | Minor units of currency | `"1000"` is 10.00 GBP |
+| Back-office | `/moto/sale`, `/moto/refund`, `/preauthorization/capture`, `/preauthorization/increase`, `/transactions/{guid}/tip-adjustment`, `/reversal` | Major units of currency | `"10.00"` is 10.00 GBP |
+
+The Unit column in the parameter tables on this page shows `minor` or `major` for each amount field.
+:::
+
 ---
 
 ## Response pattern
@@ -116,27 +127,27 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700677769 \
 
 **Request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `operation` | string | **Yes** | — | `"sale"` |
-| `serial_number` | string | **Yes** | — | Terminal serial number |
-| `terminal_type` | string | **Yes** | — | PAX model — e.g. `"PAXA920PRO"`. [Valid values](#terminal_type-values) |
-| `amount` | string | **Yes** | — | Minor-unit amount as a string — `"1000"` = $10.00. Digits only, max 12 characters. |
-| `currency` | string | **Yes** | — | ISO 4217 alpha-3 — `"USD"`, `"GBP"`, `"EUR"` |
-| `transactionReference` | string | Recommended | auto-UUID | UUID v4. Persist before sending — required for recovery via `GET /transactions/{ref}/status`. Only honoured for `sale`, `refund`, `saleAndTokenizeCard`, `preAuthorization`. |
-| `callbackUrl` | string | No | — | HTTPS endpoint. Result POSTed here when complete. |
-| `token` | string | No | — | Sent as `Authorization` header on the callback POST. Use a unique value per request. |
-| `customerReference` | string | No | — | Free-text order reference stored with the transaction. |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal screen — the merchant must accept or decline. **Accept** → a new authorisation request is sent to the gateway; the final result is delivered normally. **Decline** → `finStatus: CANCELLED` is delivered immediately; no card charge. Set `false` only when you are intentionally replaying a reference (e.g. after recovering an UNDEFINED result and confirming the transaction was not charged). |
-| `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` — see [bypassOptions](#bypassoptions) |
-| `tipConfiguration` | object | No | — | Tip selection screen — see [tipConfiguration](#tipconfiguration) |
-| `fee` | object | No | — | **Coming soon.** Fee mitigation fee — see [fee](#fee). `amount` stays the base amount. Replaces the deprecated `surchargeAmount`. |
-| `taxInformation` | object | No | — | **Coming soon.** Level 2 tax — see [taxInformation](#taxinformation-and-purchaseordernumber). Replaces the deprecated `taxAmount`. |
-| `purchaseOrderNumber` | string | With `taxInformation` | — | **Coming soon.** Level 2 purchase order number. |
-| `merchantAuth` | array | No | — | Multi-MID credential override — see [merchantAuth](#merchantauth) |
-| `metadata` | object | No | — | `{ "metadata1": "…", …, "metadata5": "…" }` — max 250 chars each |
-| `moneyRemittanceOptions` | object | No | — | EmerchantPay only — see [moneyRemittanceOptions](#moneyremittanceoptions) |
-| `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }` |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `operation` | string | — | **Yes** | — | `"sale"` |
+| `serial_number` | string | — | **Yes** | — | Terminal serial number |
+| `terminal_type` | string | — | **Yes** | — | PAX model — e.g. `"PAXA920PRO"`. [Valid values](#terminal_type-values) |
+| `amount` | string | minor | **Yes** | — | Minor-unit amount as a string — `"1000"` = $10.00. Digits only, max 12 characters. |
+| `currency` | string | — | **Yes** | — | ISO 4217 alpha-3 — `"USD"`, `"GBP"`, `"EUR"` |
+| `transactionReference` | string | — | Recommended | auto-UUID | UUID v4. Persist before sending — required for recovery via `GET /transactions/{ref}/status`. Only honoured for `sale`, `refund`, `saleAndTokenizeCard`, `preAuthorization`. |
+| `callbackUrl` | string | — | No | — | HTTPS endpoint. Result POSTed here when complete. |
+| `token` | string | — | No | — | Sent as `Authorization` header on the callback POST. Use a unique value per request. |
+| `customerReference` | string | — | No | — | Free-text order reference stored with the transaction. |
+| `duplicate_check` | boolean | — | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal screen — the merchant must accept or decline. **Accept** → a new authorisation request is sent to the gateway; the final result is delivered normally. **Decline** → `finStatus: CANCELLED` is delivered immediately; no card charge. Set `false` only when you are intentionally replaying a reference (e.g. after recovering an UNDEFINED result and confirming the transaction was not charged). |
+| `bypassOptions` | object | — | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` — see [bypassOptions](#bypassoptions) |
+| `tipConfiguration` | object | — | No | — | Tip selection screen — see [tipConfiguration](#tipconfiguration) |
+| `fee` | object | — | No | — | **Coming soon.** Fee mitigation fee — see [fee](#fee). `amount` stays the base amount. Replaces the deprecated `surchargeAmount`. |
+| `taxInformation` | object | — | No | — | **Coming soon.** Level 2 tax — see [taxInformation](#taxinformation-and-purchaseordernumber). Replaces the deprecated `taxAmount`. |
+| `purchaseOrderNumber` | string | — | With `taxInformation` | — | **Coming soon.** Level 2 purchase order number. |
+| `merchantAuth` | array | — | No | — | Multi-MID credential override — see [merchantAuth](#merchantauth) |
+| `metadata` | object | — | No | — | `{ "metadata1": "…", …, "metadata5": "…" }` — max 250 chars each |
+| `moneyRemittanceOptions` | object | — | No | — | EmerchantPay only — see [moneyRemittanceOptions](#moneyremittanceoptions) |
+| `billing` | object | — | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }` |
 
 ---
 
@@ -260,21 +271,21 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700629963 \
 
 **Pre-Auth create — request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `operation` | string | **Yes** | — | `"preAuthorization"` |
-| `serial_number` | string | **Yes** | — | Terminal serial number |
-| `terminal_type` | string | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
-| `amount` | string | **Yes** | — | Minor-unit string — `"10000"` = $100.00. Digits only. |
-| `currency` | string | **Yes** | — | ISO 4217 |
-| `transactionReference` | string | Recommended | auto-UUID | UUID v4. Links all subsequent operations via `/status/all`. |
-| `callbackUrl` | string | No | — | HTTPS webhook endpoint |
-| `token` | string | No | — | Callback auth token |
-| `customerReference` | string | No | — | Free-text reference |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
-| `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` |
-| `merchantAuth` | array | No | — | Multi-MID override — see [merchantAuth](#merchantauth) |
-| `metadata` | object | No | — | Up to 5 string fields, max 250 chars each |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `operation` | string | — | **Yes** | — | `"preAuthorization"` |
+| `serial_number` | string | — | **Yes** | — | Terminal serial number |
+| `terminal_type` | string | — | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
+| `amount` | string | minor | **Yes** | — | Minor-unit string — `"10000"` = $100.00. Digits only. |
+| `currency` | string | — | **Yes** | — | ISO 4217 |
+| `transactionReference` | string | — | Recommended | auto-UUID | UUID v4. Links all subsequent operations via `/status/all`. |
+| `callbackUrl` | string | — | No | — | HTTPS webhook endpoint |
+| `token` | string | — | No | — | Callback auth token |
+| `customerReference` | string | — | No | — | Free-text reference |
+| `duplicate_check` | boolean | — | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `bypassOptions` | object | — | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` |
+| `merchantAuth` | array | — | No | — | Multi-MID override — see [merchantAuth](#merchantauth) |
+| `metadata` | object | — | No | — | Up to 5 string fields, max 250 chars each |
 
 ```bash
 # Capture — use transactionID from the hold result as originalGuid
@@ -297,25 +308,25 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 
 **`POST /preauthorization/capture` — request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `originalGuid` | string | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
-| `capturedAmount` | string | **Yes** | — | Amount to capture. **Major-unit** decimal string — `"95.00"` = $95.00. No more decimals than the currency of the pre-authorization has. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
-| `tipAmount` | string | No | — | Optional tip to add to the capture. Same unit as `capturedAmount`. Max 32 chars. |
-| `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
-| `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `capturedAmount`, in the format of `capturedAmount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
-| `purchaseOrderNumber` | string | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
-| `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `originalGuid` | string | — | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
+| `capturedAmount` | string | major | **Yes** | — | Amount to capture. **Major-unit** decimal string — `"95.00"` = $95.00. No more decimals than the currency of the pre-authorization has. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. Since 2.33.0, major units; 2.32.0 used minor units. |
+| `tipAmount` | string | major | No | — | Optional tip to add to the capture. Major units, the same as `capturedAmount`. Max 32 chars. |
+| `customerReference` | string | — | No | — | Free-text reference. Max 64 chars. |
+| `taxInformation` | object | major | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `capturedAmount`, in the format of `capturedAmount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
+| `purchaseOrderNumber` | string | — | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
+| `fee` | object | — | No | — | Fee of a fee mitigation program. See the fee table below. |
 
 **`POST /preauthorization/capture` — `fee`**
 
 Unlike [`fee`](#fee) on `POST /transactions`, the amounts are **major-unit** decimal strings, in the format of `capturedAmount`, and they are part of `capturedAmount`. `fee.amount` plus `fee.taxOnFee` above `capturedAmount` returns `400`.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `amount` | string | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency of the pre-authorization has. |
-| `mitigationProgram` | string | **Yes** | `"surcharge"` or `"adminFee"` (exact match). `"dualPricing"` returns `400`, because a pre-authorization has no cash price. `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
-| `taxOnFee` | string | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
+| Field | Type | Unit | Required | Description |
+|---|---| --- |---|---|
+| `amount` | string | major | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency of the pre-authorization has. |
+| `mitigationProgram` | string | — | **Yes** | `"surcharge"` or `"adminFee"` (exact match). `"dualPricing"` returns `400`, because a pre-authorization has no cash price. `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
+| `taxOnFee` | string | major | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
 
 **`POST /preauthorization/capture` — fee result**
 
@@ -331,25 +342,25 @@ With `fee` in the request, the HTTP 200 response holds `fee`, the answer of the 
 }
 ```
 
-| Field | Type | Description |
-|---|---|---|
-| `amount` | string | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
-| `mitigationProgram` | string | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
-| `taxOnFee` | string | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
-| `applied` | boolean | Whether the gateway applied the fee. |
-| `reason` | string | Why the gateway applied the fee or did not: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`, `FEE_AMOUNT_MISSING`, `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED` or `UNKNOWN`. |
+| Field | Type | Unit | Description |
+|---|---| --- |---|
+| `amount` | string | major | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
+| `mitigationProgram` | string | — | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
+| `taxOnFee` | string | major | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
+| `applied` | boolean | — | Whether the gateway applied the fee. |
+| `reason` | string | — | Why the gateway applied the fee or did not: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`, `FEE_AMOUNT_MISSING`, `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED` or `UNKNOWN`. |
 
 See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 
 **`POST /preauthorization/increase` — request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `originalGuid` | string | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
-| `increaseAmount` | string | **Yes** | — | Delta to add (or subtract). Always a positive value. **Major-unit** decimal string, like `capturedAmount`. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
-| `subtract` | string | No | — | Pass `"1"` to decrease the hold instead of increase. `"1"` is the only accepted value. |
-| `tipAmount` | string | No | — | Tip amount adjustment. Same unit as `increaseAmount`. Max 32 chars. |
-| `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `originalGuid` | string | — | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
+| `increaseAmount` | string | major | **Yes** | — | Delta to add (or subtract). Always a positive value. **Major-unit** decimal string, like `capturedAmount`. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
+| `subtract` | string | — | No | — | Pass `"1"` to decrease the hold instead of increase. `"1"` is the only accepted value. |
+| `tipAmount` | string | major | No | — | Tip amount adjustment. Major units, the same as `increaseAmount`. Max 32 chars. |
+| `customerReference` | string | — | No | — | Free-text reference. Max 64 chars. |
 
 ### Error — pre-auth not enabled
 
@@ -375,7 +386,7 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
   -H "Content-Type: application/json" \
   -d '{
   "originalGuid": "4b2c4470-a9f5-11f1-99ee-c974d92ef76f",
-  "capturedAmount": "15000",
+  "capturedAmount": "150.00",
   "currency": "USD"
 }'
 ```
@@ -449,22 +460,22 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700667457 \
 
 **Request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `operation` | string | **Yes** | — | `"refund"` |
-| `serial_number` | string | **Yes** | — | Terminal serial number |
-| `terminal_type` | string | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
-| `amount` | string | **Yes** | — | Minor-unit string — `"5000"` = $50.00. Digits only. |
-| `currency` | string | **Yes** | — | ISO 4217 |
-| `transactionReference` | string | Recommended | auto-UUID | UUID v4. Persist before sending. |
-| `originalTransactionId` | string | No | — | `transactionID` from the original sale. Include to link the refund (same-card enforcement). |
-| `callbackUrl` | string | No | — | HTTPS webhook endpoint |
-| `token` | string | No | — | Callback auth token |
-| `customerReference` | string | No | — | Free-text reference |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
-| `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` |
-| `merchantAuth` | array | No | — | Multi-MID override |
-| `metadata` | object | No | — | Up to 5 string fields, max 250 chars each |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `operation` | string | — | **Yes** | — | `"refund"` |
+| `serial_number` | string | — | **Yes** | — | Terminal serial number |
+| `terminal_type` | string | — | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
+| `amount` | string | minor | **Yes** | — | Minor-unit string — `"5000"` = $50.00. Digits only. |
+| `currency` | string | — | **Yes** | — | ISO 4217 |
+| `transactionReference` | string | — | Recommended | auto-UUID | UUID v4. Persist before sending. |
+| `originalTransactionId` | string | — | No | — | `transactionID` from the original sale. Include to link the refund (same-card enforcement). |
+| `callbackUrl` | string | — | No | — | HTTPS webhook endpoint |
+| `token` | string | — | No | — | Callback auth token |
+| `customerReference` | string | — | No | — | Free-text reference |
+| `duplicate_check` | boolean | — | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `bypassOptions` | object | — | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` |
+| `merchantAuth` | array | — | No | — | Multi-MID override |
+| `metadata` | object | — | No | — | Up to 5 string fields, max 250 chars each |
 
 **Linked refund** — add `originalTransactionId` to refund against a specific sale and require the same card:
 
@@ -557,11 +568,11 @@ Omit `amount` (or pass the full original amount) for a full reversal. For a part
 
 **`POST /reversal` — request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `originalGuid` | string | **Yes** | — | `transactionID` from the original AUTHORISED sale result |
-| `amount` | string | No | Full original amount | Major-unit decimal — `"50.04"` = $50.04. Omit for full reversal. Required for partial reversal. |
-| `currency` | string | No | — | ISO 4217. Required when `amount` is provided. |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `originalGuid` | string | — | **Yes** | — | `transactionID` from the original AUTHORISED sale result |
+| `amount` | string | major | No | Full original amount | Major-unit decimal — `"50.04"` = $50.04. Omit for full reversal. Required for partial reversal. |
+| `currency` | string | — | No | — | ISO 4217. Required when `amount` is provided. |
 
 ### Error — partial reversal not enabled
 
@@ -684,22 +695,22 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700645247 \
 
 **`POST /transactions` — moToSale — request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `operation` | string | **Yes** | — | `"moToSale"` |
-| `serial_number` | string | **Yes** | — | Terminal serial number |
-| `terminal_type` | string | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
-| `amount` | string | **Yes** | — | Minor-unit string — `"2000"` = $20.00. Digits only. |
-| `currency` | string | **Yes** | — | ISO 4217 |
-| `cardToken` | string | No | — | Stored card token. If omitted, terminal shows manual card-entry screen. |
-| `channel` | string | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
-| `callbackUrl` | string | No | — | HTTPS webhook endpoint |
-| `token` | string | No | — | Callback auth token |
-| `customerReference` | string | No | — | Free-text reference |
-| `merchantAuth` | array | No | — | Multi-MID override |
-| `metadata` | object | No | — | Up to 5 string fields, max 250 chars each |
-| `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }` |
-| `fee` | object | No | — | **Coming soon.** Fee mitigation fee — see [fee](#fee) |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `operation` | string | — | **Yes** | — | `"moToSale"` |
+| `serial_number` | string | — | **Yes** | — | Terminal serial number |
+| `terminal_type` | string | — | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
+| `amount` | string | minor | **Yes** | — | Minor-unit string — `"2000"` = $20.00. Digits only. |
+| `currency` | string | — | **Yes** | — | ISO 4217 |
+| `cardToken` | string | — | No | — | Stored card token. If omitted, terminal shows manual card-entry screen. |
+| `channel` | string | — | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
+| `callbackUrl` | string | — | No | — | HTTPS webhook endpoint |
+| `token` | string | — | No | — | Callback auth token |
+| `customerReference` | string | — | No | — | Free-text reference |
+| `merchantAuth` | array | — | No | — | Multi-MID override |
+| `metadata` | object | — | No | — | Up to 5 string fields, max 250 chars each |
+| `billing` | object | — | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }` |
+| `fee` | object | — | No | — | **Coming soon.** Fee mitigation fee — see [fee](#fee) |
 
 :::warning `transactionReference` bug on moToSale (CUS-837)
 The `transactionReference` you send is ignored by the Cloud API for `moToSale` — the returned result contains a system-generated reference that does not match your value. Recovery via `GET /transactions/{ref}/status` will not work for keyed-entry MOTO. Use `transactionResultId` to poll instead, and store `transactionID` from the result for recovery. Status: open as of 2026-09-06.
@@ -734,29 +745,29 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
 
 **`POST /moto/sale` — request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `amount` | string | **Yes** | — | **Major-unit** decimal string — `"20.00"` = $20.00. Pattern: `^\d+(\.\d+)?$`. This endpoint uses major units, unlike `POST /transactions` which uses minor units. |
-| `currency` | string | **Yes** | — | ISO 4217. Exactly 3 characters. |
-| `cardToken` | string | **Yes** | — | Stored card token from a prior `saleAndTokenizeCard`. Max 64 chars. |
-| `transactionReference` | string | No | — | UUID v4 recommended. Max 50 chars. |
-| `customerReference` | string | No | — | Free-text reference. Max 50 chars. |
-| `channel` | string | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
-| `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }`. Postal code and optional street address forwarded to the acquirer for address verification. Requires `avsForMoto` enabled for the merchant. See [AVS](/reference/avs). |
-| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
-| `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `amount`, in the format of `amount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
-| `purchaseOrderNumber` | string | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
-| `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `amount` | string | major | **Yes** | — | **Major-unit** decimal string — `"20.00"` = $20.00. Pattern: `^\d+(\.\d+)?$`. This endpoint uses major units, unlike `POST /transactions` which uses minor units. |
+| `currency` | string | — | **Yes** | — | ISO 4217. Exactly 3 characters. |
+| `cardToken` | string | — | **Yes** | — | Stored card token from a prior `saleAndTokenizeCard`. Max 64 chars. |
+| `transactionReference` | string | — | No | — | UUID v4 recommended. Max 50 chars. |
+| `customerReference` | string | — | No | — | Free-text reference. Max 50 chars. |
+| `channel` | string | — | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
+| `billing` | object | — | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }`. Postal code and optional street address forwarded to the acquirer for address verification. Requires `avsForMoto` enabled for the merchant. See [AVS](/reference/avs). |
+| `duplicationCheck` | boolean | — | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `taxInformation` | object | major | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `amount`, in the format of `amount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
+| `purchaseOrderNumber` | string | — | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
+| `fee` | object | — | No | — | Fee of a fee mitigation program. See the fee table below. |
 
 **`POST /moto/sale` — `fee`**
 
 Unlike [`fee`](#fee) on `POST /transactions`, the amounts are **major-unit** decimal strings, in the format of `amount`, and they are part of `amount`. `fee.amount` plus `fee.taxOnFee` above `amount` returns `400`.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `amount` | string | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency has. |
-| `mitigationProgram` | string | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
-| `taxOnFee` | string | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
+| Field | Type | Unit | Required | Description |
+|---|---| --- |---|---|
+| `amount` | string | major | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency has. |
+| `mitigationProgram` | string | — | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
+| `taxOnFee` | string | major | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
 
 **`POST /moto/sale` — fee result**
 
@@ -772,27 +783,27 @@ With `fee` in the request, the HTTP 200 response holds `fee`, the answer of the 
 }
 ```
 
-| Field | Type | Description |
-|---|---|---|
-| `amount` | string | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
-| `mitigationProgram` | string | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
-| `taxOnFee` | string | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
-| `applied` | boolean | Whether the gateway applied the fee. |
-| `reason` | string | Why the gateway applied the fee or did not: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`, `FEE_AMOUNT_MISSING`, `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED` or `UNKNOWN`. |
+| Field | Type | Unit | Description |
+|---|---| --- |---|
+| `amount` | string | major | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
+| `mitigationProgram` | string | — | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
+| `taxOnFee` | string | major | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
+| `applied` | boolean | — | Whether the gateway applied the fee. |
+| `reason` | string | — | Why the gateway applied the fee or did not: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`, `FEE_AMOUNT_MISSING`, `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED` or `UNKNOWN`. |
 
 See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 
 **`POST /moto/refund` — request parameters**
 
-| Parameter | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `originalGuid` | string | **Yes** | — | `transactionID` from the original MOTO sale |
-| `amount` | string | **Yes** | — | **Major-unit** decimal string. Pattern: `^\d+(\.\d+)?$`. |
-| `currency` | string | **Yes** | — | ISO 4217. Exactly 3 characters. |
-| `transactionReference` | string | No | — | UUID v4 recommended. Max 50 chars. |
-| `customerReference` | string | No | — | Free-text reference. Max 50 chars. |
-| `channel` | string | No | — | `"MO"` or `"TO"` |
-| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| Parameter | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `originalGuid` | string | — | **Yes** | — | `transactionID` from the original MOTO sale |
+| `amount` | string | major | **Yes** | — | **Major-unit** decimal string. Pattern: `^\d+(\.\d+)?$`. |
+| `currency` | string | — | **Yes** | — | ISO 4217. Exactly 3 characters. |
+| `transactionReference` | string | — | No | — | UUID v4 recommended. Max 50 chars. |
+| `customerReference` | string | — | No | — | Free-text reference. Max 50 chars. |
+| `channel` | string | — | No | — | `"MO"` or `"TO"` |
+| `duplicationCheck` | boolean | — | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
 
 ### Error — MOTO not enabled (keyed entry path)
 
@@ -957,14 +968,14 @@ When a card's EMV configuration requires PIN verification, the terminal enforces
 
 Valid for `sale` only (not `saleAndTokenizeCard`, `moToSale`, etc.).
 
-| Field | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `baseAmount` | string | No | Transaction `amount` | Amount used to calculate percentage buttons. Minor units, digits only. |
-| `headerName` | string | No | `"Tip"` | Header text on the tip screen. |
-| `tipPercentages` | integer[] | **Yes** | — | Percentage buttons to display — e.g. `[15, 18, 20]`. Must be non-empty when `tipConfiguration` is included. |
-| `enterAmountEnabled` | boolean | No | `true` | Show a "custom amount" entry option. |
-| `skipEnabled` | boolean | No | `true` | Show a "no tip / skip" button. |
-| `footer` | string | No | `""` | Footer text on the tip screen. |
+| Field | Type | Unit | Required | Default | Description |
+|---|---| --- |---|---|---|
+| `baseAmount` | string | minor | No | Transaction `amount` | Amount used to calculate percentage buttons. Minor units, digits only. |
+| `headerName` | string | — | No | `"Tip"` | Header text on the tip screen. |
+| `tipPercentages` | integer[] | — | **Yes** | — | Percentage buttons to display — e.g. `[15, 18, 20]`. Must be non-empty when `tipConfiguration` is included. |
+| `enterAmountEnabled` | boolean | — | No | `true` | Show a "custom amount" entry option. |
+| `skipEnabled` | boolean | — | No | `true` | Show a "no tip / skip" button. |
+| `footer` | string | — | No | `""` | Footer text on the tip screen. |
 
 `tipAmount` appears in the **result** (not the request) with the amount the cardholder selected, in minor units.
 
@@ -978,11 +989,11 @@ Valid for `sale` only (not `saleAndTokenizeCard`, `moToSale`, etc.).
 
 Valid for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`. Any other operation returns `400`. The request `amount` is the base amount: the terminal adds the tip, the fee and the tax amount to it. `surchargeAmount` is deprecated; use `fee`.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `amount` | string | **Yes** | Fee without the tax on it. Minor units, digits only, max 12 characters. |
-| `mitigationProgram` | string | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"`, `"dualPricing"` on `preAuthorizationCapture`, and any other value return `400`. |
-| `taxOnFee` | string | No | Tax on the fee. Minor units, digits only. Part of `taxInformation.taxAmount`. |
+| Field | Type | Unit | Required | Description |
+|---|---| --- |---|---|
+| `amount` | string | minor | **Yes** | Fee without the tax on it. Minor units, digits only, max 12 characters. |
+| `mitigationProgram` | string | — | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"`, `"dualPricing"` on `preAuthorizationCapture`, and any other value return `400`. |
+| `taxOnFee` | string | minor | No | Tax on the fee. Minor units, digits only. Part of `taxInformation.taxAmount`. |
 
 See [Fee mitigation](/reference/fee-mitigation) for the rules that the terminal applies.
 
@@ -996,11 +1007,11 @@ Needs Android SDK 7.1015.0 or later on the terminal. A terminal on 7.1014.x igno
 
 Valid for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`. Any other operation returns `400`. Send both fields together: a request with only one returns `400`. Both come back in the [transaction result](/reference/transaction-result-object#amounts).
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `taxInformation.taxAmount` | string | **Yes** | Tax. Minor units, digits only. The terminal adds it to the base `amount`. |
-| `taxInformation.taxExempt` | boolean | **Yes** | `true` for a tax-exempt sale. The terminal adds `0`. |
-| `purchaseOrderNumber` | string | **Yes** | Purchase order number. |
+| Field | Type | Unit | Required | Description |
+|---|---| --- |---|---|
+| `taxInformation.taxAmount` | string | minor | **Yes** | Tax. Minor units, digits only. The terminal adds it to the base `amount`. |
+| `taxInformation.taxExempt` | boolean | — | **Yes** | `true` for a tax-exempt sale. The terminal adds `0`. |
+| `purchaseOrderNumber` | string | — | **Yes** | Purchase order number. |
 
 :::warning Tax-exempt sale
 The gateway declines a sale with `taxExempt: true` when the merchant has Level 2 validation (error `4265`). Do not send one until Handpoint announces a fix.
