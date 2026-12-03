@@ -954,6 +954,7 @@ components:
           example: 200
         amount:
           type: string
+          description: 'Unit as returned by the gateway; not normalised by the Cloud API.'
         currency:
           type: string
         approvalCode:
@@ -1033,6 +1034,8 @@ components:
             Use this as originalGuid for reversal — NOT transactionID (absent in this response).
         amount:
           type: string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Echo of the request amount.'
+          example: "10.00"
         currency:
           type: string
         approvalCode:
@@ -1113,13 +1116,16 @@ components:
           example: 200
         capturedAmount:
           type: string
+          description: 'Unit as returned by the gateway; not normalised by the Cloud API.'
         tipAmount:
           type: string
-          description: Absent when no tip was applied — not guaranteed to be "0.00"
+          description: 'Absent when no tip was applied — not guaranteed to be "0.00". Unit as returned by the gateway; not normalised by the Cloud API.'
         holdAmount:
           type: string
+          description: 'Unit as returned by the gateway; not normalised by the Cloud API.'
         originalAmount:
           type: string
+          description: 'Unit as returned by the gateway; not normalised by the Cloud API.'
         preAuthorizationGuid:
           type: string
           format: uuid
@@ -1191,6 +1197,7 @@ components:
           type: string
         netAmount:
           type: string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Decimal string, f.ex. "6443.97".'
         closeBatchGuid:
           type: string
         closedAt:
@@ -1217,6 +1224,7 @@ components:
           type: string
         netAmount:
           type: string
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Decimal string, f.ex. "6443.97".'
         batchSummaryGuid:
           type: string
         batchStatus:
@@ -1238,6 +1246,7 @@ components:
                 type: string
               amount:
                 type: string
+                description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Decimal string, f.ex. "100.00".'
               retrievalReferenceNumber:
                 type: string
               batchDetailElementGuid:
