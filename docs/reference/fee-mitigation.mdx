@@ -304,7 +304,8 @@ nothing, not a zero.
 | `reasonDetail` | string | No | The raw text from the gateway. Set when `reason` is `UNKNOWN` |
 
 **The amount you send and the amount you read use different units.** You send minor units. You read
-major units, the same as every other amount on the result.
+major units. This is true for `fee` on the result and for `fee` and `taxInformation` on the status.
+The other amounts on the result (`requestedAmount`, `totalAmount` and `tipAmount`) are minor units.
 
 ### Why the fee was applied or dropped {#reasons}
 

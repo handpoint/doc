@@ -19,11 +19,6 @@ info:
       - HTTP 200 = result ready (JSON body with finStatus)
     - `POST /reversal`, `POST /moto/sale`, `POST /batch/close`, `POST /preauthorization/capture` → synchronous HTTP 200
 
-    **Amount formats:**
-    - On-terminal operations (`POST /transactions`): `amount` is minor-unit string (`"1000"` = $10.00)
-    - Back-office operations (`POST /reversal`, `POST /moto/sale`): `amount` is major-unit decimal string (`"10.00"` = $10.00)
-    - Pre-auth capture (`capturedAmount`): major-unit decimal string (`"15.00"` = $15.00)
-
     **Amount units:** Every amount in a request body is a JSON string. POST /transactions uses
     minor units of currency (f.ex. 1000 is 10.00 GBP). The back-office endpoints (/moto,
     /preauthorization, /transactions/{guid}/tip-adjustment, /reversal) use major units of

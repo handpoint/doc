@@ -22,7 +22,7 @@ Every amount in a request body is a JSON string. Each response field states its 
 | Endpoint family | Endpoints | Unit | Example |
 |---|---|---|---|
 | Terminal | `POST /transactions` | Minor units of currency | `"1000"` is 10.00 GBP |
-| Back-office | `/moto/sale`, `/moto/refund`, `/preauthorization/capture`, `/preauthorization/increase`, `/transactions/{guid}/tip-adjustment`, `/reversal` | Major units of currency | `"10.00"` is 10.00 GBP |
+| Back-office | `/moto/sale`, `/moto/refund`, `/moto/reversal`, `/preauthorization/capture`, `/preauthorization/increase`, `/transactions/{guid}/tip-adjustment`, `/reversal` | Major units of currency | `"10.00"` is 10.00 GBP |
 
 The Unit column in the parameter tables on this page shows `minor` or `major` for each amount field.
 :::
@@ -387,7 +387,7 @@ To correlate a follow-up result with your own records, use `originalEFTTransacti
 | `customerReference` | string | — | No | — | Free-text reference. Max 64 chars. |
 
 :::note Amount units on back-office endpoints
-`capturedAmount`, `tipAmount`, `increaseAmount`, and the MOTO `amount` field all use **major-unit decimal strings** — e.g. `"100.00"` for $100.00. Only the terminal-facing `POST /transactions` endpoint uses integer minor units.
+`capturedAmount`, `tipAmount`, `increaseAmount`, and the MOTO `amount` field all use **major-unit decimal strings** — e.g. `"100.00"` for $100.00. The terminal-facing `POST /transactions` endpoint uses minor-unit strings — e.g. `"10000"` for $100.00. See the endpoint family table at the top of this page.
 :::
 
 **`POST /preauthorization/increase` — request parameters**
