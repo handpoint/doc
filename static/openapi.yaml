@@ -1034,7 +1034,7 @@ components:
             Use this as originalGuid for reversal — NOT transactionID (absent in this response).
         amount:
           type: string
-          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP). Echo of the request amount.'
+          description: 'Major units of currency (f.ex. 10.00 is 10.00 GBP).'
           example: "10.00"
         currency:
           type: string
