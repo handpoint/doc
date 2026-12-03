@@ -37,7 +37,7 @@ PAYSAFE supports tip adjustment for Visa, Mastercard, Amex, and Discover. **Not 
 
 Same restriction as EPI: tip adjustment is rejected if the original sale included an on-screen tip prompt. Only use for tip-at-table flows where no tip was collected during the sale.
 
-Cloud API: `POST https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment` with `{"amount": 8}`  
+Cloud API: `POST https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment` with `{"amount": "8.00"}` (`amount` is a major-unit decimal string)  
 Android SDK: `hapi.tipAdjustment(BigInteger("200"), "transactionID", options)`
 
 ## Interac — critical: VOID only (linked refund), not a reversal

@@ -145,9 +145,9 @@ for _ in range(30):
 
 **Amount fields — no bare `amount`:**
 - `requestedAmount` — what was sent in the request (minor units)
-- `totalAmount` — final amount charged, may include tip
-- `tipAmount` — tip if added
-- `dueAmount` — remaining if partial approval (US only)
+- `totalAmount` — final amount charged, may include tip (minor units)
+- `tipAmount` — tip if added (minor units)
+- `dueAmount` — remaining if partial approval (US only) (minor units)
 - `holdAmount`, `increaseAmount`, `capturedAmount` — pre-auth flow fields
 
 **Receipts — handle both formats:** `merchantReceipt` and `customerReceipt` are normally hosted HTML URLs (fetch to display/print). If the terminal cannot upload to Handpoint's receipt servers, the raw HTML string is delivered directly instead. Your code must handle both: check whether the value starts with `http` and fetch it, or render the HTML directly if not a URL. Same applies to `signatureUrl` — normally a URL; falls back to base64-encoded image binary if upload fails.
@@ -426,11 +426,11 @@ POST https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 
-{ "amount": 8 }
+{ "amount": "8.00" }
 ```
 
 `transactionID` in the URL is the `transactionID` from the original sale result.  
-`amount` is in **major currency units** — `8` = $8.00, `2.50` = $2.50.
+`amount` is a **major-unit decimal string** — `"8.00"` = $8.00, `"2.50"` = $2.50. A JSON number is still accepted for compatibility but is deprecated.
 
 **Batch cut-off:** tip-adjustment must be called before the batch closes. Cut-off time is set by the acquirer during merchant onboarding and is typically specified in the merchant's onboarding documents — Handpoint does not control it. Call tip-adjustment close to the original transaction (not end-of-day) to stay safely within the window. The batch close response will confirm whether the adjustment was included or return an error if the batch had already closed.
 
