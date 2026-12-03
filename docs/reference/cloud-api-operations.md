@@ -18,7 +18,7 @@ Every amount in a request body is a JSON string. Each response field states its 
 | Endpoint family | Endpoints | Unit | Example |
 |---|---|---|---|
 | Terminal | `POST /transactions` | Minor units of currency | `"1000"` is 10.00 GBP |
-| Back-office | `/moto/sale`, `/moto/refund`, `/preauthorization/capture`, `/preauthorization/increase`, `/transactions/{guid}/tip-adjustment`, `/reversal` | Major units of currency | `"10.00"` is 10.00 GBP |
+| Back-office | `/moto/sale`, `/moto/refund`, `/moto/reversal`, `/preauthorization/capture`, `/preauthorization/increase`, `/transactions/{guid}/tip-adjustment`, `/reversal` | Major units of currency | `"10.00"` is 10.00 GBP |
 
 The Unit column in the parameter tables on this page shows `minor` or `major` for each amount field.
 :::
@@ -128,7 +128,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700677769 \
 **Request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `operation` | string | — | **Yes** | — | `"sale"` |
 | `serial_number` | string | — | **Yes** | — | Terminal serial number |
 | `terminal_type` | string | — | **Yes** | — | PAX model — e.g. `"PAXA920PRO"`. [Valid values](#terminal_type-values) |
@@ -272,7 +272,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700629963 \
 **Pre-Auth create — request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `operation` | string | — | **Yes** | — | `"preAuthorization"` |
 | `serial_number` | string | — | **Yes** | — | Terminal serial number |
 | `terminal_type` | string | — | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
@@ -309,7 +309,7 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 **`POST /preauthorization/capture` — request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `originalGuid` | string | — | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
 | `capturedAmount` | string | major | **Yes** | — | Amount to capture. **Major-unit** decimal string — `"95.00"` = $95.00. No more decimals than the currency of the pre-authorization has. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. Since 2.33.0, major units; 2.32.0 used minor units. |
 | `tipAmount` | string | major | No | — | Optional tip to add to the capture. Major units, the same as `capturedAmount`. Max 32 chars. |
@@ -323,7 +323,7 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 Unlike [`fee`](#fee) on `POST /transactions`, the amounts are **major-unit** decimal strings, in the format of `capturedAmount`, and they are part of `capturedAmount`. `fee.amount` plus `fee.taxOnFee` above `capturedAmount` returns `400`.
 
 | Field | Type | Unit | Required | Description |
-|---|---| --- |---|---|
+|---|---|---|---|---|
 | `amount` | string | major | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency of the pre-authorization has. |
 | `mitigationProgram` | string | — | **Yes** | `"surcharge"` or `"adminFee"` (exact match). `"dualPricing"` returns `400`, because a pre-authorization has no cash price. `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
 | `taxOnFee` | string | major | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
@@ -343,7 +343,7 @@ With `fee` in the request, the HTTP 200 response holds `fee`, the answer of the 
 ```
 
 | Field | Type | Unit | Description |
-|---|---| --- |---|
+|---|---|---|---|
 | `amount` | string | major | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
 | `mitigationProgram` | string | — | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
 | `taxOnFee` | string | major | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
@@ -355,7 +355,7 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 **`POST /preauthorization/increase` — request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `originalGuid` | string | — | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
 | `increaseAmount` | string | major | **Yes** | — | Delta to add (or subtract). Always a positive value. **Major-unit** decimal string, like `capturedAmount`. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
 | `subtract` | string | — | No | — | Pass `"1"` to decrease the hold instead of increase. `"1"` is the only accepted value. |
@@ -461,7 +461,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700667457 \
 **Request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `operation` | string | — | **Yes** | — | `"refund"` |
 | `serial_number` | string | — | **Yes** | — | Terminal serial number |
 | `terminal_type` | string | — | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
@@ -569,7 +569,7 @@ Omit `amount` (or pass the full original amount) for a full reversal. For a part
 **`POST /reversal` — request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `originalGuid` | string | — | **Yes** | — | `transactionID` from the original AUTHORISED sale result |
 | `amount` | string | major | No | Full original amount | Major-unit decimal — `"50.04"` = $50.04. Omit for full reversal. Required for partial reversal. |
 | `currency` | string | — | No | — | ISO 4217. Required when `amount` is provided. |
@@ -696,7 +696,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700645247 \
 **`POST /transactions` — moToSale — request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `operation` | string | — | **Yes** | — | `"moToSale"` |
 | `serial_number` | string | — | **Yes** | — | Terminal serial number |
 | `terminal_type` | string | — | **Yes** | — | PAX model — [valid values](#terminal_type-values) |
@@ -746,7 +746,7 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
 **`POST /moto/sale` — request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `amount` | string | major | **Yes** | — | **Major-unit** decimal string — `"20.00"` = $20.00. Pattern: `^\d+(\.\d+)?$`. This endpoint uses major units, unlike `POST /transactions` which uses minor units. |
 | `currency` | string | — | **Yes** | — | ISO 4217. Exactly 3 characters. |
 | `cardToken` | string | — | **Yes** | — | Stored card token from a prior `saleAndTokenizeCard`. Max 64 chars. |
@@ -764,7 +764,7 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
 Unlike [`fee`](#fee) on `POST /transactions`, the amounts are **major-unit** decimal strings, in the format of `amount`, and they are part of `amount`. `fee.amount` plus `fee.taxOnFee` above `amount` returns `400`.
 
 | Field | Type | Unit | Required | Description |
-|---|---| --- |---|---|
+|---|---|---|---|---|
 | `amount` | string | major | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency has. |
 | `mitigationProgram` | string | — | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
 | `taxOnFee` | string | major | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
@@ -784,7 +784,7 @@ With `fee` in the request, the HTTP 200 response holds `fee`, the answer of the 
 ```
 
 | Field | Type | Unit | Description |
-|---|---| --- |---|
+|---|---|---|---|
 | `amount` | string | major | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
 | `mitigationProgram` | string | — | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
 | `taxOnFee` | string | major | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
@@ -796,7 +796,7 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 **`POST /moto/refund` — request parameters**
 
 | Parameter | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `originalGuid` | string | — | **Yes** | — | `transactionID` from the original MOTO sale |
 | `amount` | string | major | **Yes** | — | **Major-unit** decimal string. Pattern: `^\d+(\.\d+)?$`. |
 | `currency` | string | — | **Yes** | — | ISO 4217. Exactly 3 characters. |
@@ -969,7 +969,7 @@ When a card's EMV configuration requires PIN verification, the terminal enforces
 Valid for `sale` only (not `saleAndTokenizeCard`, `moToSale`, etc.).
 
 | Field | Type | Unit | Required | Default | Description |
-|---|---| --- |---|---|---|
+|---|---|---|---|---|---|
 | `baseAmount` | string | minor | No | Transaction `amount` | Amount used to calculate percentage buttons. Minor units, digits only. |
 | `headerName` | string | — | No | `"Tip"` | Header text on the tip screen. |
 | `tipPercentages` | integer[] | — | **Yes** | — | Percentage buttons to display — e.g. `[15, 18, 20]`. Must be non-empty when `tipConfiguration` is included. |
@@ -990,7 +990,7 @@ Valid for `sale` only (not `saleAndTokenizeCard`, `moToSale`, etc.).
 Valid for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`. Any other operation returns `400`. The request `amount` is the base amount: the terminal adds the tip, the fee and the tax amount to it. `surchargeAmount` is deprecated; use `fee`.
 
 | Field | Type | Unit | Required | Description |
-|---|---| --- |---|---|
+|---|---|---|---|---|
 | `amount` | string | minor | **Yes** | Fee without the tax on it. Minor units, digits only, max 12 characters. |
 | `mitigationProgram` | string | — | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"`, `"dualPricing"` on `preAuthorizationCapture`, and any other value return `400`. |
 | `taxOnFee` | string | minor | No | Tax on the fee. Minor units, digits only. Part of `taxInformation.taxAmount`. |
@@ -1008,7 +1008,7 @@ Needs Android SDK 7.1015.0 or later on the terminal. A terminal on 7.1014.x igno
 Valid for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`. Any other operation returns `400`. Send both fields together: a request with only one returns `400`. Both come back in the [transaction result](/reference/transaction-result-object#amounts).
 
 | Field | Type | Unit | Required | Description |
-|---|---| --- |---|---|
+|---|---|---|---|---|
 | `taxInformation.taxAmount` | string | minor | **Yes** | Tax. Minor units, digits only. The terminal adds it to the base `amount`. |
 | `taxInformation.taxExempt` | boolean | — | **Yes** | `true` for a tax-exempt sale. The terminal adds `0`. |
 | `purchaseOrderNumber` | string | — | **Yes** | Purchase order number. |
