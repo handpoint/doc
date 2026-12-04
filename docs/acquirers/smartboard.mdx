@@ -395,7 +395,7 @@ There are two ways to offer the wallets. Both use the same merchant account and 
 |---|---|---|
 | Who shows the buttons | The gateway's payment page | You, with Apple's and Google's JavaScript |
 | Apple Pay merchant validation | Done by the gateway | Your server calls the gateway ([below](#apple-pay-merchant-validation)) |
-| Apple Pay domain registration | Not needed | Each checkout domain must be registered |
+| Apple Pay domain registration | Full page: not needed. Modal / iframe: your page's domain ([below](#apple-pay-in-the-modal)) | Each checkout domain must be registered |
 | Wallet token handling | None | Send the token in `paymentToken` with `paymentMethod` |
 | Code needed | None beyond your HPP integration | Button, validation call, token forwarding |
 
@@ -407,14 +407,29 @@ There are two ways to offer the wallets. Both use the same merchant account and 
 
 ### On the Hosted Payment Page
 
-Nothing to build. When the merchant account has the wallets enabled, the payment page shows the Apple Pay button (Safari, on a device with a card in Wallet) and the Google Pay button (supported browsers) next to the card form, in both the full-page and [modal](#embed-modes) versions. The gateway handles merchant validation, decryption, and 3-D Secure.
+Nothing to build for the full-page version; the modal needs one extra step for Apple Pay ([below](#apple-pay-in-the-modal)). When the merchant account has the wallets enabled, the payment page shows the Apple Pay button (Safari, on a device with a card in Wallet) and the Google Pay button (supported browsers) next to the card form, in both the full-page and [modal](#embed-modes) versions. The gateway handles merchant validation, decryption, and 3-D Secure.
 
 The result reaches your `redirectURL` / `callbackURL` like any card payment, with `paymentMethod` set to `applepay` or `googlepay` and the masked card number in `cardNumberMask`.
 
 - **Google Pay approval:** Google must approve your integration before the button works in its `PRODUCTION` environment; until then Google shows error `OR_BIBED_11`. In the Google Pay & Wallet Console, register the domain the payment runs on — for the HPP that is the gateway domain, `commerce-api.handpoint.com`. Because `PRODUCTION` only works after approval, capture the Google Pay screens on a test merchant account (Google `TEST`, see [Testing](#testing-wallets)), and ask support to give that test account your real business name so the page doesn't show a test name.
-- **Apple Pay in the modal** needs Safari 17 / iOS 17 / macOS Sonoma or later — older versions block Apple Pay inside cross-origin iframes, and third-party browsers on iOS (Chrome, Firefox) may not show it in the modal either. In those cases the Apple Pay button doesn't appear and card payment is unaffected. The full-page version avoids the iframe restriction.
 - **Load `hostedforms.min.js` from the gateway** (`/sdk/web/v1/js/hostedforms.min.js`), not a saved copy — older versions don't set `allow="payment"` on the overlay iframe, which blocks both wallets in the modal.
 - **Book orders from `callbackURL`, not `redirectURL`.** `redirectURL` is delivered by the cardholder's browser — if they close it before the redirect (or the modal's iframe fails to post), you never see an approved payment. `callbackURL` is posted server-to-server by the gateway. Use it as the source of truth and `redirectURL` only for the confirmation page. Verify the signature on both, and process each `xref` only once — the same result can arrive more than once.
+
+#### Apple Pay in the modal
+
+When the payment page runs inside an iframe — the [modal](#embed-modes) or your own `<iframe>` — Apple validates the merchant against the domain of **your** page (the one in the browser's address bar), not the gateway's. Without the steps below, the Apple Pay sheet opens and closes immediately.
+
+1. **Register your page's domain** on the merchant account: ask support for the Apple Pay domain verification file, host it unchanged and with no file extension at `https://<your-domain>/.well-known/apple-developer-merchantid-domain-association`, keep it there permanently, and send support the exact hostname(s). Registration fails if Apple can't fetch the file at that moment. Do this for your test merchant account and test domain too.
+2. **Pass that domain in the signed request** with `applePayCheckoutOptions`, a JSON object with the same hostname (no `https://`):
+
+   ```html
+   <input type="hidden" name="applePayCheckoutOptions" value='{"domainName":"shop.example.com"}'>
+   ```
+
+   Sign it like every other field.
+3. **Allow payments in the iframe.** `hostedforms.min.js` (loaded from the gateway) adds `allow="payment *"` to the overlay; on your own `<iframe>` add `allow="payment"`.
+
+Apple Pay inside a cross-origin iframe needs Safari 17 / iOS 17 / macOS Sonoma or later, and third-party browsers on iOS (Chrome, Firefox) may not show it there. In those cases the Apple Pay button doesn't appear and card payment and Google Pay are unaffected. The full-page version has none of these requirements.
 
 ### On Direct and HPF (your own buttons)
 
@@ -626,6 +641,7 @@ On a live account every approved SALE is a real charge; use VERIFY (zero amount)
 | Validation returns HTTP 500 with an empty body | The merchant account isn't registered with Apple Pay | Contact support |
 | Your code reports "incorrectly signed response" on validation | You ran the gateway signature check on Apple's session object | Pass the validation response through unchanged |
 | Apple Pay sheet opens and closes immediately | Domain verification file missing, renamed (e.g. `.txt` added) or changed | Re-host the file exactly as provided |
+| Apple Pay sheet opens and closes in the **HPP modal** | Your page's domain isn't registered on the merchant account, or `applePayCheckoutOptions` is missing | Follow [Apple Pay in the modal](#apple-pay-in-the-modal) |
 | `66479` Missing or invalid `token.version`, must be `EC_v1` | Whole Apple Pay token sent | Send `event.payment.token.paymentData` |
 | `66479` Missing or invalid `token.protocolVersion`, must be `ECv2` | Whole Google Pay `paymentData` sent | Send `paymentMethodData.tokenizationData.token` |
 | `66479` Token must be an array, JSON formatted array or Base64 encoded JSON formatted array | `paymentToken` isn't JSON | Send the token as JSON (or Base64 JSON) |
