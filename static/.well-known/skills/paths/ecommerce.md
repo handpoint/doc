@@ -575,7 +575,8 @@ if ((int)$response['responseCode'] === 0) {
 
 Prerequisites (all paths):
 - Wallets are enabled per merchant account by Handpoint support — including test accounts.
-- Google Pay: the merchant's Google Merchant ID is configured by Handpoint support; the integrator cannot set it.
+- Google Pay: the merchant's Google Merchant ID is configured by Handpoint support; the integrator cannot set it. On HPP it is required on every merchant account offering Google Pay, test accounts included — without it Google returns `OR_BIBED_06` even in TEST (the HPP sends `merchantId: null`).
+- Apple Pay on a test account: the device must be signed in with an Apple sandbox tester; with a normal Apple ID the sheet opens and closes (merchant validation fails, test accounts are only registered in Apple's sandbox).
 - Apple Pay: runs on Handpoint's platform credentials. No Apple Developer account, Apple merchant ID, CSR or certificate is needed from the merchant. Ignore any legacy docs that describe a CSR/certificate exchange.
 
 ### HPP notes

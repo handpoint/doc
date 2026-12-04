@@ -402,7 +402,7 @@ There are two ways to offer the wallets. Both use the same merchant account and 
 ### Before you start
 
 - **Wallets are enabled per merchant account** by Handpoint (or your partner). Ask support to enable Apple Pay and/or Google Pay on each merchant account you'll use, including test accounts.
-- **Google Pay needs your Google Merchant ID**, from the [Google Pay & Wallet Console](https://pay.google.com/business/console/). Send it to support — it is configured on the merchant account by us, you can't set it yourself.
+- **Google Pay needs your Google Merchant ID**, from the [Google Pay & Wallet Console](https://pay.google.com/business/console/). Send it to support — it is configured on the merchant account by us, you can't set it yourself. On the Hosted Payment Page it must be set on **every** merchant account that offers Google Pay, test accounts included: without it Google rejects the request with `OR_BIBED_06`, even in `TEST`.
 - **Apple Pay needs no Apple certificates or Apple merchant ID from you.** Apple Pay on the web runs on Handpoint's platform credentials. You don't need an Apple Developer account for production, and there is no CSR or certificate exchange.
 
 ### On the Hosted Payment Page
@@ -633,6 +633,9 @@ On a live account every approved SALE is a real charge; use VERIFY (zero amount)
 | `66479` Unable to decode token | Token altered or truncated in transit | Make sure the token isn't trimmed or re-encoded; ask the customer to retry |
 | `65796` 3-D Secure is not supported for this request | Google Pay `PAN_ONLY` card on a 3DS-enabled account without 3DS fields | Send your 3DS fields as for a card payment |
 | Google Pay error `OR_BIBED_11` | Google hasn't approved your integration for `PRODUCTION` | Complete Google's integration review using a test account |
+| Google Pay error `OR_BIBED_06` on the Hosted Payment Page | No Google Merchant ID configured on that merchant account (applies to test accounts too) | Ask support to add your Google Merchant ID to the account |
+| Apple Pay sheet opens and closes on a **test** account | The device isn't signed in with an Apple sandbox tester account — test accounts only validate against Apple's sandbox | Sign the device in with a sandbox tester and add an Apple test card |
+| A wallet button doesn't appear at all | Wallet not offered on that merchant account, or the browser can't use it (Apple Pay needs Safari; in the modal, Safari 17+) | Ask support to check the account; test Apple Pay in Safari |
 
 ---
 
