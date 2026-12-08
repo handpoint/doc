@@ -71,7 +71,13 @@ Content-Type: application/json
 | `brightness` | boolean | No | `true` dims the screen to minimum when the terminal is idle and restores brightness when a transaction starts. `false` disables automatic dimming. |
 | `passwordToExit` | boolean | No | `true` requires a PIN before any active restrictions can be lifted. `false` removes the PIN requirement. |
 
-Changes take effect immediately and survive app restarts and device reboots. When the command is received, the app automatically navigates to the payment screen.
+Changes take effect immediately. When the command is received, the app automatically navigates to the payment screen. The policy is stored on the terminal and survives app restarts and device reboots, with the exception below.
+
+{/* APP-103: hideTabBar is not re-applied after a reboot on App 4.14.1. Remove this caution once the fix ships. */}
+
+:::caution Known issue: `hideTabBar` after a reboot (App 4.14.1)
+After the terminal reboots, the bottom tab bar is shown again even though `hideTabBar` is still stored as `true`. `blockSystemUI`, `brightness` and `passwordToExit` stay in force. PAX terminals reboot at least once a day, so until a fix is released, send `set-security-policy` again after each restart, for example a few minutes after the terminal's [scheduled reboot time](#set-reboot-time).
+:::
 
 :::tip Partial updates
 Send only the fields you want to change. An empty body `{}` is accepted and changes nothing.
@@ -104,6 +110,8 @@ Content-Type: application/json
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `status` | boolean | Yes | `true` to enable unattended mode, `false` to disable |
+
+The mode is stored on the terminal and survives app restarts and device reboots (App 4.11.0 or later).
 
 ---
 
