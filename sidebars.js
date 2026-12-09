@@ -165,6 +165,8 @@ const sidebars = {
           items: [
             'reference/validate-integration',
             'reference/validate-integration-android-sdk',
+            'reference/self-validation-android-pax',
+            'reference/self-validation-cloud-api',
             'reference/testing-edge-cases',
           ],
         },

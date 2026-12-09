@@ -9,7 +9,7 @@ description: Full certification checklist for Cloud API (REST) integrations. Cov
 This page covers the requirements specific to Cloud API (REST) integrations before Handpoint issues production credentials. General scenarios shared across all integration paths (partial approvals, per-operation test cases, receipt fields, logging, and reconciliation) are documented in [Validate your integration](/reference/validate-integration) — complete those alongside the items here.
 
 :::info Certification process
-Run all required scenarios against a staging/DEMO merchant. Document the outcomes (HTTP status, response bodies, `finStatus` values). Contact your integration engineer to schedule a certification call and share request/response log samples.
+Run all required scenarios on the Handpoint test merchant you were given (demo acquirer: no money moves, and the amount decides the outcome). Document the outcomes (HTTP status, response bodies, `finStatus` values) with the `transactionReference` and the `transactionID` (full GUID) of each test. Contact your integration engineer to schedule a certification call and share request/response log samples.
 :::
 
 ---
@@ -49,7 +49,7 @@ Your application must implement a per-operation timeout. The terminal can legiti
 1. Do **not** silently cancel the POS-side UI. The terminal may still complete the transaction.
 2. Call `GET /transactions/{transactionReference}/status` to determine the outcome.
 3. Wait at least **31 seconds** after receiving the `/status` response before timing out definitively. A status of `IN_PROGRESS` means the terminal is still processing — re-query after the wait.
-4. If the final `finStatus` is `UNDEFINED` after all retries: send a reversal to avoid a double-charge risk.
+4. If `/status` still returns `UNDEFINED` with no `transactionID` on two reads 31 seconds apart, after the 6-minute wait, nothing reached the gateway: close the payment as not charged and allow a retry with a **new** `transactionReference`. There is nothing to reverse.
 
 ```javascript
 const POLL_INTERVAL_MS = 4000;
@@ -72,7 +72,7 @@ async function awaitTransactionResult(transactionResultId) {
 }
 ```
 
-**Test:** Trigger a timeout with amount `3768` (minor units). Confirm your timeout fires no earlier than 6 minutes from the 202 response.
+**Test:** Start a sale and present the card only after about 4 minutes (for example, insert the chip the wrong way a few times first). Confirm your POS is still waiting and records the outcome, and that its timeout fires no earlier than 6 minutes from the 202 response. Don't use amount `3768` for this: it's a host timeout at the acquirer and returns `FAILED` within seconds.
 
 ---
 
@@ -119,7 +119,11 @@ async function cancelTransaction(terminalType, serialNumber, transactionResultId
 
 ### 2.3 Transaction recovery
 
-Persist the `transactionReference` to durable storage (database or equivalent) **before** sending the `POST /transactions` request. If your application crashes or the connection drops after the request is sent but before a result arrives, this reference is the only way to recover.
+Persist the `transactionReference` and the time you send it to durable storage (database or equivalent) **before** sending the `POST /transactions` request. If your application crashes or the connection drops after the request is sent but before a result arrives, this reference is the only way to recover.
+
+:::caution Recovery, not a shortcut
+A payment is final only when its transaction result (polling or `callbackURL`) carries a final `finStatus`. Use `/status` only when that result is missing after your full wait. Before then the terminal may still be showing the cardholder a screen: while a partial-approval prompt is up, `/status` reads `AUTHORISED`; during a duplicate-payment prompt it reads `IN_PROGRESS` for about 2 minutes. Both change to `CANCELLED` if the cardholder refuses. If a transaction result arrives after you recovered, it wins: correct the booking if it differs.
+:::
 
 **Two recovery scenarios your integration must handle:**
 
@@ -135,44 +139,59 @@ If you persisted the `transactionResultId` (from the 202 response body) before t
 #### Scenario B — Unknown outcome (no `transactionResultId`, or poll timed out)
 
 1. Call `GET /transactions/{transactionReference}/status`.
-2. Wait **31 seconds** after receiving the response before acting if `finStatus` is `IN_PROGRESS` — the terminal may still be processing.
-3. `AUTHORISED`: store and display the result. Build a receipt from the `/status` response fields (no receipt URL is included — see §2.4).
-4. `UNDEFINED`: send a reversal using `originalGuid = status.transactionID` (or the `transactionReference` if no `transactionID` is present) to avoid a double-charge risk.
-5. `DECLINED`, `CANCELLED`, `FAILED`: no charge — clear the pending state.
+2. `IN_PROGRESS`: wait **31 seconds** and query again. The terminal is still processing (a duplicate-payment prompt holds for about 2 minutes).
+3. `AUTHORISED` (with a `transactionID`): the card was charged. Store and display the result, and build a receipt from the `/status` response fields (no receipt URL is included — see §2.4). If the order can't be completed, reverse it with `originalGuid = status.transactionID`.
+4. `DECLINED`, `CANCELLED`, `FAILED`: no charge — clear the pending state. `/status` reports issuer declines as `FAILED`; treat both the same.
+5. `UNDEFINED` with no `transactionID`: query again after 31 seconds. If it's still `UNDEFINED` and at least 6 minutes have passed since you sent the sale, nothing reached the gateway: close it as not charged and allow a retry with a **new** `transactionReference`. Don't send a reversal: there is no transaction to reverse. Before the 6 minutes are up, keep the order locked: the card may simply not have been presented yet.
 
 ```javascript
-async function recoverTransaction(pending) {
+const FULL_WAIT_MS = 6 * 60 * 1000;
+
+async function recoverTransaction(pending, undefinedReads = 0) {
   // Scenario A: resume polling if we have a resultId
   if (pending.transactionResultId) {
     const result = await awaitTransactionResult(pending.transactionResultId);
-    if (result) { handleFinalResult(result); return; }
+    if (result && result.finStatus !== 'UNDEFINED') { handleFinalResult(result); return; }
   }
 
-  // Scenario B: query /status
+  // Scenario B: query /status (transactions.handpoint.com, not cloud.handpoint.com)
   const resp = await fetch(
     `${STATUS_URL}/transactions/${pending.transactionReference}/status`,
     { headers: { ApiKeyCloud: API_KEY } }
   );
   const status = await resp.json();
+  const next = { ...pending, transactionResultId: null };
 
   if (status.finStatus === 'IN_PROGRESS') {
-    // Wait 31 seconds, then re-query
     await sleep(31000);
-    return recoverTransaction({ ...pending, transactionResultId: null });
+    return recoverTransaction(next);
+  }
+
+  if (status.finStatus === 'UNDEFINED' || !status.finStatus) {
+    const fullWaitDone = Date.now() - pending.sentAt >= FULL_WAIT_MS;
+    if (fullWaitDone && undefinedReads >= 1) {
+      markNotCharged(pending);   // two UNDEFINED reads after the full wait: nothing reached the gateway
+      return;
+    }
+    await sleep(31000);
+    return recoverTransaction(next, fullWaitDone ? undefinedReads + 1 : 0);
   }
 
   if (status.finStatus === 'AUTHORISED') {
     handleFinalResult(status);  // Build DIY receipt — no receipt URL in /status
-  } else if (status.finStatus === 'UNDEFINED' || !status.finStatus) {
-    await sendReversal(status.transactionID || pending.transactionReference);
+    return;
   }
-  // DECLINED / CANCELLED / FAILED — no action needed
+
+  markNotCharged(pending, status);  // DECLINED / CANCELLED / FAILED
 }
 ```
 
 **Test:**
-1. Send a sale. Kill the browser tab immediately after the 202 response. Reopen — verify `recoverOnStartup` detects the pending state and resolves correctly.
-2. Send a sale with trigger `3768` (timeout). Verify the UNDEFINED path triggers a reversal.
+1. **Restart mid-payment.** Start a sale, then reload the page (or restart your POS) while the terminal waits for the card. Present the card about 60 seconds later. Verify that on restart the pending payment is found and recorded once, and no second sale is sent.
+2. **Nothing reached the gateway.** Start a sale. While the terminal asks for the card, turn the terminal's Wi-Fi off, then present the card. Turn Wi-Fi back on only after your POS has closed the payment. Verify: after your wait, two `UNDEFINED` reads close it as not charged, the terminal isn't left blocked, and the late result the terminal sends when Wi-Fi returns doesn't reopen it.
+3. **Result lost after approval.** Right after the 202, stop your server (or block its outbound traffic to `cloud.handpoint.com`, or make your `callbackURL` return errors). Present the card and wait for "Approved" on the terminal, then restore your server. Verify it finds the approval through `/status` and records it once, with no duplicate when the late result arrives.
+
+Don't use amount `3768` for recovery tests: it's a host timeout at the acquirer and returns a final `FAILED` within seconds. A lost result needs a real loss of connection, as in tests 2 and 3.
 
 ---
 
@@ -262,7 +281,7 @@ Poll the `transactionResultId` returned in the 202 body. Handle `204` (still pro
 - The pending `transactionReference` is persisted before the POST request is sent.
 - Your application can recover from a restart mid-transaction using the reference.
 
-**Test (callback URL):** Verify your endpoint receives the POST and returns 200 within 5 seconds for a standard approved sale. Test with a declined transaction (`3784`) and a timed-out transaction (`3768`).
+**Test (callback URL):** Verify your endpoint receives the POST and returns 200 within 5 seconds for a standard approved sale. Test with a declined transaction (`3784` → `DECLINED`) and a host timeout (`3768` → `FAILED`).
 
 ---
 
@@ -273,7 +292,7 @@ Poll the `transactionResultId` returned in the 202 body. Handle `204` (still pro
 | Sale | `POST /transactions` | `operation: "sale"`, `amount`, `currency`, `terminal_type`, `serial_number`, `transactionReference` | `transactionReference` must be UUID v4; generate before the call |
 | Refund (unlinked) | `POST /refund` | `amount`, `currency` | No `originalTransactionId` |
 | Refund (linked) | `POST /refund` | `amount`, `currency`, `originalTransactionId` | Must be `eftTransactionId` from original — see §2.5 |
-| Sale reversal (no-reader) | `POST /reversal` | `originalGuid` | Batch must still be open; use the gateway transaction GUID |
+| Sale reversal (no-reader) | `POST /reversal` | `originalGuid` | Batch must still be open; use the gateway transaction GUID. Synchronous: allow 60 s for the answer. If it's lost, `/status` on the **sale's** `transactionReference` shows `CANCELLED` with type `REVERSAL` once the sale is reversed. Reverse each card of a split payment separately |
 | Tip adjustment | `POST /tip-adjustment` | `transactionId`, `amount` | `transactionId` = `eftTransactionId`; batch must be open |
 | Pre-auth create | `POST /transactions` | `operation: "preAuthorization"`, `amount`, `currency`, `terminal_type`, `serial_number`, `transactionReference` | |
 | Pre-auth increase | `POST /pre-auth-increase` | `originalGuid`, `increaseAmount` | `originalGuid` = `eftTransactionId` from pre-auth |
@@ -320,11 +339,13 @@ Complete all items before requesting production credentials.
 - [ ] 31-second wait implemented after an `IN_PROGRESS` `/status` response before re-querying
 
 **Transaction recovery:**
-- [ ] `transactionReference` (UUID v4) persisted to durable storage **before** the `POST /transactions` call
+- [ ] `transactionReference` (UUID v4) and the send time persisted to durable storage **before** the `POST /transactions` call
+- [ ] A payment is closed only on a final transaction result; `/status` is used only when the result is missing after the full wait
 - [ ] On startup: check for pending references and resolve before enabling the payment UI
 - [ ] Scenario A (have `transactionResultId`): resume polling correctly after restart
-- [ ] Scenario B (no `transactionResultId` or poll timed out): `/status` query, 31s wait, UNDEFINED → reversal
-- [ ] Recovery flow tested end-to-end: kill browser tab mid-transaction, reopen, verify correct resolution
+- [ ] Scenario B (no `transactionResultId` or poll timed out): `/status` query; `IN_PROGRESS` → re-query after 31 s; `AUTHORISED` → paid; `DECLINED`/`FAILED`/`CANCELLED` → not charged; `UNDEFINED` twice after the 6-minute wait → not charged, retry with a new `transactionReference` (no reversal)
+- [ ] Recovery tested end-to-end (§2.3 tests 1–3): restart mid-payment, nothing reached the gateway, result lost after approval
+- [ ] A late transaction result for a reference already closed never creates a second booking
 
 **Receipts:**
 - [ ] `transactionID` (`eftTransactionId`) stored for every `AUTHORISED` result — used for linked refunds and support
@@ -332,6 +353,10 @@ Complete all items before requesting production credentials.
 - [ ] Receipt includes all required EMV fields: `applicationIdentifier` (AID), `tvr`, `iad`, `arc` (when non-empty), `authorisationCode`, `retrievalReferenceNumber`, merchant name / address / MID / TID
 - [ ] `totalAmount` (not `requestedAmount`) used as the displayed and settled amount
 - [ ] `issuerResponseText` included alongside `issuerResponseCode`
+
+**Messages:**
+- [ ] The cashier sees the outcome from `finStatus`; on `DECLINED`, `FAILED` and `CANCELLED` the screen also shows the result's `statusMessage` as the reason (it's already translated into the card's language; don't build the reason from `issuerResponseCode`)
+- [ ] "Card declined" is never shown for a cancellation (`CANCELLED`) or an unreachable terminal (`1002`)
 
 **Refunds and reversals:**
 - [ ] Linked refund uses `eftTransactionId` as `originalTransactionId` — not `transactionReference`
@@ -344,7 +369,7 @@ Complete all items before requesting production credentials.
 - [ ] `transactionReference` logged before the POST request is sent
 
 **Certification:**
-- [ ] All per-operation scenarios pass on staging DEMO merchant (see [Validate your integration — Per-operation scenarios](/reference/validate-integration#per-operation-validation-scenarios))
+- [ ] All per-operation scenarios pass on your Handpoint test merchant (see [Validate your integration — Per-operation scenarios](/reference/validate-integration#per-operation-validation-scenarios))
 - [ ] Partial approval (`3757`) tested — accept or reverse path implemented
 - [ ] Request/response log samples available for review by Handpoint
 - [ ] Certification call scheduled with Handpoint Integration Support
