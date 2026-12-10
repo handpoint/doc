@@ -487,13 +487,20 @@ function buildAcquirersData(acquirers) {
   ].join('\n');
 }
 
-function main() {
+// Loads the capability metadata from data/capabilities.yaml into the module-scope variables.
+// Called by main(); also exported so tests can call the builders without running main().
+function loadCapabilities() {
   const capsRaw = yaml.load(fs.readFileSync(CAPABILITIES_FILE, 'utf8'));
   const CAPS_DEF = capsRaw.capabilities;
   CAPABILITY_ORDER = Object.keys(CAPS_DEF);
   CAPABILITY_PARTIALS = Object.fromEntries(Object.entries(CAPS_DEF).map(([k, v]) => [k, v.partials || []]));
   CAPABILITY_HEADINGS = Object.fromEntries(Object.entries(CAPS_DEF).map(([k, v]) => [k, v.heading || k]));
   FLAVOR_DESCRIPTIONS = Object.fromEntries(Object.entries(CAPS_DEF).map(([k, v]) => [k, v.flavors || {}]));
+  return CAPS_DEF;
+}
+
+function main() {
+  const CAPS_DEF = loadCapabilities();
 
   const raw = yaml.load(fs.readFileSync(ACQUIRERS_FILE, 'utf8'));
   const acquirers = raw.acquirers || raw;
@@ -547,4 +554,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { isVisible, isFlavorVisible, aggregate, buildFrontmatter, buildSummaryTable, buildPage, buildLlmsTxt };
+module.exports = { isVisible, isFlavorVisible, aggregate, buildFrontmatter, buildSummaryTable, buildPage, buildLlmsTxt, loadCapabilities };

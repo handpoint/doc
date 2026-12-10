@@ -36,7 +36,7 @@ Choose this path when your POS UI, checkout logic, and payment terminal are all 
 | You're targeting PAX A920, A920 Pro, A77, or similar SmartPOS devices | You need iOS support — use the [iOS HiLite path](/reference/ios-hilite-integration-guide) |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, Remote Sale charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## How it works
@@ -71,7 +71,9 @@ Your app never handles raw card data — Handpoint keeps you out of PCI scope.
 | `sharedSecret` | Authenticates your app to the Payments App on the terminal | Handpoint Integration Support |
 | `cloudApiKey` | Optional. Required for keyed entry operations, SDK-initiated transaction recovery (`getTransactionStatus()`), and cloud channel (integrated mode). Not required for card-present operations. | Handpoint Integration Support |
 
-The `sharedSecret` is a 64-character hex string unique to the merchant. The `cloudApiKey` is not required for standard card-present integrations.
+The `sharedSecret` is a 64-character hex string unique to the merchant; the SDK converts it to uppercase (SDK 7.1015.0+). The `cloudApiKey` is not required for standard card-present integrations.
+
+Since SDK 7.1015.0 you can also initialise without credentials: the SDK then loads the shared secret and the Cloud API key from the terminal's remote configuration once it connects. See [step 4](#4-implement-the-events-interface-and-initialise).
 
 ## Environments & credentials
 
@@ -97,7 +99,7 @@ Contact your Handpoint Integration Support engineer for:
 ```groovy
 // build.gradle (app module)
 dependencies {
-    implementation 'com.handpoint.api:sdk:7.x.x'  // latest: see release notes
+    implementation 'com.handpoint.api:sdk:7.1015.0'  // latest: see release notes
 }
 
 // Top-level build.gradle
@@ -161,7 +163,13 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
             sharedSecret = "0102030405060708091011121314151617181920212223242526272829303132",
             cloudApiKey  = "YOUR_CLOUD_API_KEY"   // omit if not using recovery
         )
-        hapi = HapiFactory.getAsyncInterface(this, this, credentials, Settings())
+        hapi = HapiFactory.getAsyncInterface(this, this, credentials, Settings())  // com.handpoint.api.Settings
+        // SDK 7.1015.0+ alternative — no credentials in the app; the terminal's remote
+        // configuration supplies them:
+        // hapi = HapiFactory.getAsyncInterface(this, this, Settings())
+
+        hapi.registerEventsDelegate(this)   // required before connect(), or no callbacks arrive
+        hapi.connect(Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT))
     }
 
     // Fires when any operation completes
@@ -183,6 +191,10 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
 
 :::warning Wait for InitialisationComplete
 Do not call `hapi.sale()` or any financial operation until `currentTransactionStatus` fires with `InitialisationComplete`. Calling before initialisation results in `CommandNotAllowed` or `NotInitialised`.
+:::
+
+:::note Terminal moved to another merchant (SDK 7.1015.0+)
+If the terminal is reassigned to another merchant, the transaction in flight ends `FAILED` with *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* and `currentTransactionStatus` receives `StatusInfo.Status.MerchantChanged`. If you initialised with a shared secret, later operations are refused until you re-initialise with the new merchant's credentials. If you initialised without credentials, the SDK follows the new merchant.
 :::
 
 ## Your first transaction
@@ -214,26 +226,48 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 }
 ```
 
-## Transaction recovery
+### Fees, tax and Level II data (SDK 7.1015.0+)
 
-Always persist the `transactionReference` to your database **before** calling any financial operation. If the result does not arrive in `endOfTransaction` within your timeout (typically 90 s), poll in the background:
+Pass the **base amount** to `sale`, `saleAndTokenizeCard` (a `sale` with `SaleAndTokenizeOptions`) and `motoSale`. The SDK charges *base + tip + fee + tax*: the fee is `options.fee` (or the deprecated `surchargeAmount`), and the tax is `taxInformation.taxAmount` (zero when tax exempt, or the deprecated `taxAmount` when `taxInformation` is not set). `fee.taxOnFee` is part of the tax and is not added twice.
 
 ```kotlin
-// Save ref before the call
-val ref = UUID.randomUUID().toString()
-db.savePendingTransaction(ref)
+@OptIn(HapiExperimental::class)   // taxInformation and purchaseOrderNumber are experimental
+fun saleWithFeeAndTax() {
+    val options = SaleOptions().apply {
+        fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE)
+        taxInformation = TaxInformation(BigInteger("80"), taxExempt = false)
+        purchaseOrderNumber = "PO12345"
+    }
+    hapi.sale(BigInteger("1000"), Currency.USD, options)   // charges 10.00 + 3.00 + 0.80
+}
+```
 
-val options = SaleOptions().apply { transactionReference = ref }
-hapi.sale(BigInteger("1000"), Currency.GBP, options)
+- Level II data (`taxInformation`, `purchaseOrderNumber`) goes on `SaleOptions`, `MoToSaleOptions` or `PreAuthorizationCaptureOptions`. `TipAdjustmentOptions` has `taxInformation` only.
+- The SDK refuses, before the operation starts, `taxInformation` without a `purchaseOrderNumber`, and a `purchaseOrderNumber` that is longer than 25 characters or has characters other than `A-Z a-z 0-9`.
+- The result reports the outcome in **major units**: `result.fee` (`FeeResult`, with `amount`, `applied` and `reason`), the deprecated `result.surcharge`, `result.taxAmount`, `result.taxInformation` and `result.purchaseOrderNumber`.
 
-// If endOfTransaction doesn't fire within 90 s:
+See [Fee Mitigation](/reference/fee-mitigation) and [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
+
+## Transaction recovery
+
+Always persist the `transactionReference` returned in `OperationStartResult` to your database as soon as the operation starts, **before** waiting for the result. If the result does not arrive in `endOfTransaction` within your timeout (typically 90 s), poll in the background:
+
+```kotlin
+// The SDK generates the reference and returns it when the operation starts
+val op = hapi.sale(BigInteger("1000"), Currency.GBP)
+val ref = op.transactionReference
+if (op.operationStarted && ref.isNotEmpty()) {
+    db.savePendingTransaction(ref)   // persist before waiting for the result
+}
+
+// If endOfTransaction doesn't fire within 90 s, or it ends UNDEFINED:
 // → poll every 10 s; result arrives in transactionResultReady
 hapi.getTransactionStatus(ref)
 ```
 
 | `finStatus` | Action |
 |---|---|
-| `IN_PROGRESS` / `UNDEFINED` | Keep polling |
+| `IN_PROGRESS` / `UNDEFINED` | Keep polling. Since SDK 7.1015.0, a forced reversal that fails without a response also ends `UNDEFINED` (with `TRANSACTION_STATUS_SERVICE_NOT_AVAILABLE`): the original transaction may still be approved. |
 | `AUTHORISED` (no prior record) | Send automatic reversal via Cloud API |
 | `DECLINED` / `FAILED` / `CANCELLED` | Clear pending record — card not charged |
 | `PARTIAL_APPROVAL` | Wait 60 s, then collect split tender or reverse |
@@ -259,6 +293,8 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 ```
 
 Check `result.finStatus == AUTHORISED`. A linked refund fails if the refund amount exceeds the original `totalAmount`.
+
+Pass the refund total as the amount. Since SDK 7.1015.0, `refund`, `motoRefund` and `automaticRefund` do not start when the options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation` (even zero): `operationStarted` is `false` and `endOfTransaction` delivers a `FAILED` result with *"Refunds do not accept surcharge or tax amounts: send the refund total as the amount"*.
 
 ### Reversal {#reversal}
 
@@ -310,11 +346,22 @@ hapi.preAuthorizationReversal(preAuthID)
 
 Both Capture and Reversal results arrive in `endOfTransaction`. Always reverse unused pre-auths — unreleased holds affect cardholder available credit and expire after 7–30 days.
 
-To pass a `customerReference` on capture, use [`PreAuthorizationCaptureOptions`](android-objects-reference.md#preauthorizationcaptureoptions): `hapi.preAuthorizationCapture(amount, currency, preAuthID, PreAuthorizationCaptureOptions().apply { customerReference = "..." })`. The `preAuthorizationCapture(amount, currency, originalTransactionID, options: Options)` overload is deprecated in favor of this one.
+Since SDK 7.1015.0, a pre-authorization holds the base amount (plus tip) only: no surcharge, fee, tax or Level II data is sent with it. Set them on the capture instead. The capture amount is sent as given, so it must already include the fee and the tax:
 
-### MOTO Sale (Key Entry)
+```kotlin
+// Hold 100.00, capture 103.00 including a 3.00 surcharge
+val capture = PreAuthorizationCaptureOptions().apply {
+    fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE)
+    customerReference = "booking-1234"
+}
+hapi.preAuthorizationCapture(BigInteger("10300"), Currency.USD, preAuthID, capture)
+```
 
-Use when a cardholder reads their card details over the phone and an operator keys them directly on the PAX terminal's touchscreen. Despite using the physical terminal, this is processed as a MOTO (card-not-present) transaction and incurs higher interchange rates — confirm the fee structure with your acquirer.
+[`PreAuthorizationCaptureOptions`](/reference/android-objects-reference#preauthorizationcaptureoptions) also carries `taxInformation` and `purchaseOrderNumber` (`@HapiExperimental`). The `preAuthorizationCapture(amount, currency, originalTransactionID, options: Options)` overload is deprecated in favor of this one.
+
+### Remote Sale (Keyed Entry) {#moto-sale-key-entry}
+
+Use when a cardholder reads their card details over the phone and an operator keys them directly on the PAX terminal's touchscreen. Despite using the physical terminal, this is processed as a card-not-present transaction and incurs higher interchange rates — confirm the fee structure with your acquirer.
 
 ```kotlin
 // Terminal shows manual card entry screen; operator types card number, expiry, CVV
@@ -328,7 +375,9 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 }
 ```
 
-Requires `cloudApiKey` in `HandpointCredentials` and MOTO enabled for the merchant by Handpoint. Check `result.finStatus` — `CANCELLED` means the operator exited the entry screen.
+Requires a Cloud API key (in `HandpointCredentials`, or from the terminal's remote configuration when you initialise without credentials) and Remote Sale enabled for the merchant by Handpoint. Check `result.finStatus` — `CANCELLED` means the operator exited the entry screen.
+
+To pass a fee, Level II data or a card token, use `motoSale(amount, currency, MoToSaleOptions())`; the `MoToOptions` overload is deprecated (SDK 7.1015.0+). Since SDK 7.1015.0, Remote Sale, Remote Refund and Remote Pre-Authorization results include `rrn`, `tid` and `mid`, `Events.ReceiptEvent.receiptIsReady` fires for them, and a gateway decline ends `DECLINED` with the issuer response code and text instead of `FAILED`.
 
 ### Tokenization
 
@@ -345,12 +394,11 @@ hapi.sale(BigInteger("1000"), Currency.USD, options)
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     if (result.finStatus == FinancialStatus.AUTHORISED) {
         val token = result.cardToken          // store securely for future motoSale()
-        // result.cardTokenProvider           // "EPI" / "PROCHARGE" — identifies the vault
     }
 }
 ```
 
-`result.cardToken` is non-null only when tokenization succeeded. Use the token in `hapi.motoSale()` with `MoToOptions(cardToken = token)` for future card-not-present charges.
+`result.cardToken` is non-null only when tokenization succeeded. Use the token in `hapi.motoSale()` with `MoToSaleOptions().apply { cardToken = token }` for future card-not-present charges.
 
 ### Tip Adjustment
 
@@ -363,8 +411,10 @@ val accepted: Boolean = hapi.tipAdjustment(
     Currency.USD,
     "01236fc0-8192-11eb-9aca-ad4b0e95f241"           // transactionID from original sale
 )
-// To zero out an existing tip: pass BigInteger("0")
+// To zero out an existing tip: pass BigInteger("0") (SDK 7.1015.0+; earlier versions failed with "Invalid amount")
 ```
+
+To send Level II tax data with the adjustment, use `tipAdjustment(tipAmount, currency, originalTransactionID, TipAdjustmentOptions().apply { taxInformation = ... })` (`@HapiExperimental`). The overload that takes plain `Options` is deprecated (SDK 7.1015.0+).
 
 `true` means the SDK sent the adjustment to the gateway. Must be called before batch close — see the [Utility methods table](#utility-methods--verified-return-values-pax-a920) for confirmed PAX return values.
 
@@ -410,15 +460,15 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 
 Only possible within the same business day, before batch close. After settlement, the refund cannot be reversed.
 
-### MOTO Refund
+### Remote Refund {#moto-refund}
 
 Use for card-not-present refunds processed over the phone or through a back-office operator. No card presentation is required.
 
 ```kotlin
-// Unlinked MOTO refund — not tied to a previous transaction
-hapi.motoRefund(BigInteger("1000"), Currency.USD)
+// Unlinked Remote Refund — not tied to a previous transaction
+hapi.motoRefund(BigInteger("1000"), Currency.USD, null)
 
-// Linked MOTO refund — capped to the original transaction amount
+// Linked Remote Refund — capped to the original transaction amount
 hapi.motoRefund(
     BigInteger("500"),
     Currency.USD,
@@ -426,29 +476,29 @@ hapi.motoRefund(
 )
 
 override fun endOfTransaction(result: TransactionResult, device: Device) {
-    if (result.finStatus == FinancialStatus.AUTHORISED) { /* MOTO refund accepted */ }
+    if (result.finStatus == FinancialStatus.AUTHORISED) { /* Remote Refund accepted */ }
 }
 ```
 
-Requires `cloudApiKey` in `HandpointCredentials` and MOTO enabled for the merchant. The linked variant limits the refund amount to that of the original transaction.
+Requires a Cloud API key and Remote Refund enabled for the merchant. The linked variant limits the refund amount to that of the original transaction. Pass the refund total; a surcharge, fee or tax in the options is rejected (SDK 7.1015.0+).
 
-### MOTO Reversal
+### Remote Reversal {#moto-reversal}
 
-Use to void a MOTO sale or MOTO refund before the batch closes. No card is required.
+Use to void a Remote Sale or Remote Refund before the batch closes. No card is required.
 
 ```kotlin
-hapi.motoReversal("01236fc0-8192-11eb-9aca-ad4b0e95f241")  // transactionID of the MOTO operation
+hapi.motoReversal("01236fc0-8192-11eb-9aca-ad4b0e95f241")  // transactionID of the Remote operation
 
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     if (result.finStatus == FinancialStatus.AUTHORISED) {
-        // MOTO operation voided
+        // Remote operation voided
     }
 }
 ```
 
-Must be called before batch close. After settlement, use a MOTO Refund instead.
+Must be called before batch close. After settlement, use a Remote Refund instead.
 
-### MOTO Pre-Authorization
+### Remote Pre-Authorization {#moto-pre-authorization}
 
 Use to place a card-not-present pre-authorization hold — for example, when taking a booking by phone. The cardholder's card details are keyed in by the operator on the terminal.
 
@@ -465,7 +515,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 }
 ```
 
-Capture or reverse the hold using `hapi.preAuthorizationCapture()` or `hapi.preAuthorizationReversal()` as with a card-present pre-auth. Requires MOTO to be enabled for the merchant.
+Capture or reverse the hold using `hapi.preAuthorizationCapture()` or `hapi.preAuthorizationReversal()` as with a card-present pre-auth. As with a card-present pre-auth, the hold is the base amount (plus tip) only; put any fee and tax on the capture (SDK 7.1015.0+). Requires Remote Pre-Authorization to be enabled for the merchant.
 
 ### Card PAN
 
@@ -476,7 +526,7 @@ hapi.cardPan()
 
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     if (result.finStatus == FinancialStatus.AUTHORISED) {
-        val pan = result.panEntryMode   // full PAN for whitelisted ranges
+        val pan = result.unMaskedPan    // full PAN for whitelisted ranges
         val cardBrand = result.cardSchemeName
     }
 }
@@ -514,23 +564,23 @@ Pass an amount smaller than the original pre-auth to decrease the hold. The resu
 
 ### Tokenized Sale
 
-Use when you want to tokenize the card and then immediately complete a sale in a single card-tap flow. The SDK fires `Events.CardTokenized` after tokenization — your app decides whether to proceed with the sale or cancel.
+Use when you want to tokenize the card and then immediately complete a sale in a single card-tap flow. The SDK fires `Events.CardTokenization.cardTokenized` after tokenization — your app decides whether to proceed with the sale or cancel.
 
 ```kotlin
 // Initiate the tokenized sale flow
 hapi.tokenizedOperation(BigInteger("1000"), Currency.USD)
 
-// Implement Events.CardTokenized in your Activity
-override fun onCardTokenized(
-    cardTokenizationData: CardTokenizationData,
-    resumeCallback: ResumeCallback
+// Implement Events.CardTokenization in your Activity
+override fun cardTokenized(
+    resumeCallback: ResumeCallback,
+    cardTokenizationData: CardTokenizationData
 ) {
     val token = cardTokenizationData.token          // store for future card-not-present charges
     val cardBrand = cardTokenizationData.cardBrand
 
     // Proceed with the sale
     resumeCallback.resume(
-        OperationDto.Sale(BigInteger("1000"), Currency.USD)
+        OperationDto.Sale(BigInteger("1000"), Currency.USD, SaleOptions())
     )
 
     // Or cancel without charging
@@ -545,6 +595,31 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 ```
 
 Only `OperationDto.Sale` is valid when calling `resumeCallback.resume()` — passing any other operation type returns `FEATURE_NOT_SUPPORTED`. Calling any `ResumeCallback` method after timeout or cancellation throws an exception.
+
+### Batch operations (experimental)
+
+SDK 7.1015.0 adds `batchClose`, `batchSummary` and `batchDetails`. They are `@HapiExperimental`: opt in with `@OptIn(HapiExperimental::class)`, and expect the API to change. Each call returns `true` when the request was accepted; the outcome arrives on an event interface.
+
+```kotlin
+@OptIn(HapiExperimental::class)
+fun showBatch() {
+    hapi.registerEventsDelegate(object : Events.BatchSummaryEvent {
+        override fun batchSummaryRetrievedSuccessfully(batchSummary: BatchSummary) =
+            show("${batchSummary.transactionsCount} transactions, net ${batchSummary.netAmount}")
+        override fun errorRetrievingBatchSummary(batchNumber: String, error: BatchRetrievalError) =
+            show("Batch $batchNumber: $error")
+    })
+    hapi.batchSummary(BatchNumber("42"))
+}
+```
+
+| Call | Event interface | Callbacks |
+|---|---|---|
+| `batchClose(BatchNumber)` | `Events.CloseBatchEvent` | `batchClosedSuccessfully()` / `errorClosingBatch(batchNumber, BatchError)` |
+| `batchSummary(BatchNumber)` | `Events.BatchSummaryEvent` | `batchSummaryRetrievedSuccessfully(BatchSummary)` / `errorRetrievingBatchSummary(batchNumber, BatchRetrievalError)` |
+| `batchDetails(BatchNumber)` | `Events.BatchDetailsEvent` | `batchDetailsRetrievedSuccessfully(BatchDetails)` / `errorRetrievingBatchDetails(batchNumber, BatchRetrievalError)` |
+
+A batch that does not exist is reported as `BATCH_DOES_NOT_EXIST`.
 
 ## Device management
 
@@ -567,7 +642,7 @@ Brief reference for terminal management methods available on the `Hapi` instance
 | **Refund** | |
 | **Reversal / Void** | |
 | **Pre-Authorization** (create, capture, increase, reverse) | |
-| **MOTO Sale** | EPI, EmerchantPay |
+| **Remote Sale** | EPI, EmerchantPay |
 | **Tokenization** | EPI (Cygma), Paysafe, TokenEx |
 | **Tip Adjustment** | EPI, PAYSAFE (non-Interac cards only) |
 | **Get Transaction Status** | All (PAX only) |
@@ -578,9 +653,10 @@ Brief reference for terminal management methods available on the `Hapi` instance
 |---|---|---|
 | `stopCurrentTransaction()` | `false` when idle | Returns `false` when no transaction is in progress — only returns `true` when it successfully interrupts an active transaction. Do not interpret `false` as an error; check `OperationStartResult.operationStarted` instead. |
 | `getDeviceLogs()` | `false` on PAX | Returns `false` even when the call was accepted. Device log delivery goes through the `PrinterEvents` channel — implement `Events.PrinterEvents` and handle `onPrintFailure(PrintError.CantConnectToPrinter)` when no host printer is reachable. |
-| `update()` | `true` | Returns `true` immediately; update check runs asynchronously. |
+| `update()` | `true` | Returns `true` immediately; the card reader configuration is downloaded asynchronously. The SDK does not download or install terminal software or firmware — PAX device software is managed through PAX Store. |
 | `tipAdjustment()` | `true` | Also fires `endOfTransaction` with the result (`TipAdjustmentResponseCallback`), same as other financial operations — not fire-and-forget. |
 | `getTransactionStatus()` | `true` | Result delivered via `transactionResultReady()`. |
+| `setLogLevel()` | `true` | SDK 7.1015.0+: sets the SDK log level on PAX (earlier versions failed with `DeviceIsBusyVerification`). Debug lines appear only at `LogLevel.Debug`. |
 
 ## Test amounts
 

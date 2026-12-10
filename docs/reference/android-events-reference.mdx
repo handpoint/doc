@@ -63,6 +63,19 @@ api.registerEventsDelegate(myEventHandler)
 | `endOfTransaction` | `(result: TransactionResult, device: Device)` | Final result of every financial operation. At most once per transaction. |
 | `transactionResultReady` | `(result: TransactionResult, device: Device)` | Result from `getTransactionStatus()` polling or `autoRecoverTransactionResult` reconnect. |
 
+#### Statuses sent outside a transaction
+
+`currentTransactionStatus` also reports events that are not tied to an operation you started:
+
+| Status | When it is sent |
+|---|---|
+| `UpdateStarted`, then `UpdateConfigFinished` or `UpdateConfigFailed` | The SDK downloads a new card reader configuration. Since 7.1015.0, when a new configuration is published for the terminal the SDK downloads it right away (if no operation is running) instead of at the next sale. The `supportedCardBrands` callback of `Events.CardBrandDisplay` follows. This sequence can arrive more than once for one publication. |
+| `MerchantChanged` <span class="badge badge--success">New in 7.1015.0</span> | A configuration update moved the terminal to another merchant. The transaction in flight ends FAILED with *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* If you initialised the SDK with a shared secret, later operations are refused with the same message until you re-initialise it with the new merchant's credentials. If you initialised it without credentials, later operations use the new merchant and no action is needed. |
+
+:::caution Do not rely on the order of these events
+`MerchantChanged`, `UpdateConfigFinished` and the failed `endOfTransaction` can reach your delegate in any order. See [Threading](#threading).
+:::
+
 ---
 
 ### `Events.MposRequired`
@@ -196,7 +209,9 @@ class MyEventHandler : Events.SmartposRequired, Events.MessageHandling {
 
 ### `Events.ReceiptEvent`
 
-Receive receipt content as inline HTML approximately 1.5 seconds after `endOfTransaction`. This is the lowest-latency receipt delivery path.
+Receive receipt content as inline HTML as soon as the receipts are generated, without waiting for an upload. This is the lowest-latency receipt delivery path.
+
+Since 7.1015.0, `receiptIsReady` also fires for Remote Sale, Remote Refund and Remote Pre-Authorization (`motoSale`, `motoRefund`, `motoPreauthorization`). For these operations it is sent together with `endOfTransaction`, so it can arrive before or after it.
 
 ```kotlin
 class MyEventHandler : Events.SmartposRequired, Events.ReceiptEvent {
@@ -221,7 +236,7 @@ Fires even when `settings.receiptsAsURLs = true`. In URL mode the inline HTML ma
 
 ### `Events.ReceiptUploadingEvent`
 
-Fires when both receipts finish uploading to cloud storage (4–8 seconds after `endOfTransaction`). The URLs returned are immediately accessible (HTTP 200 guaranteed). Use this when you need the hosted URL.
+Fires when both receipts finish uploading to cloud storage (4–8 seconds after `endOfTransaction`). The URLs returned are immediately accessible (HTTP 200 guaranteed). Use this when you need the hosted URL. It fires for card-present transactions only: Remote operations do not send `receiptsUploaded`.
 
 ```kotlin
 class MyEventHandler : Events.SmartposRequired, Events.ReceiptUploadingEvent {
@@ -246,7 +261,7 @@ The URL exists in the result immediately but the content returns HTTP 404 for 4�
 
 ---
 
-### `Events.CardRead` <span class="badge badge--success">New in 7.1014.5</span>
+### `Events.CardRead` <span class="badge badge--success">New in 7.1015.0</span> {#eventscardread}
 
 Fires as soon as the SDK reads a card — chip, contactless, or magstripe — **before** the transaction is sent to Handpoint. The SDK does not wait for this callback: the transaction continues while your handler runs. Use it to show card info (masked PAN, card brand) in your POS UI immediately after tap/insert.
 
@@ -268,7 +283,9 @@ class MyEventHandler : Events.SmartposRequired, Events.CardRead {
 
 `CardReadData` fields and the `CardEntryMode` enum are described in the [Android Objects Reference](/reference/android-objects-reference).
 
-`Events.CardBrandDisplay.readCard(usedCard: CardBrands)` is **deprecated** — it only delivers the card brand, with no BIN or masked PAN. Migrate to `Events.CardRead`.
+`cardReadData` never contains the full card number.
+
+`Events.CardBrandDisplay.readCard(usedCard: CardBrands)` is **deprecated** since 7.1015.0 — it only delivers the card brand, with no BIN or masked PAN, and is not sent for swiped cards. It is still sent for chip and contactless cards. Migrate to `Events.CardRead`.
 
 ---
 
@@ -276,12 +293,13 @@ class MyEventHandler : Events.SmartposRequired, Events.CardRead {
 
 Receive notifications about supported card brands and the brand of the card being used during a transaction. Used to update card brand logos in your UI.
 
-**`readCard` is deprecated** — use [`Events.CardRead`](#eventsCardRead) instead, which also provides the BIN, masked PAN, entry mode, and EMV data.
+**`readCard` is deprecated** (7.1015.0) — use [`Events.CardRead`](#eventscardread) instead, which also provides the BIN, masked PAN, entry mode, and EMV data.
 
 ```kotlin
 class MyEventHandler : Events.SmartposRequired, Events.CardBrandDisplay {
 
-    // Fires at the start of a transaction with the brands the terminal supports.
+    // Fires with the brands the terminal supports: at the start of a transaction,
+    // and after a card reader configuration update.
     override fun supportedCardBrands(cardBrandsList: List<CardBrands>) {
         // Show card brand logos for: cardBrandsList
     }
@@ -307,14 +325,19 @@ class MyEventHandler : Events.SmartposRequired, Events.CardTokenization {
     override fun cardTokenized(callback: ResumeCallback, cardTokenizationData: CardTokenizationData) {
         // cardTokenizationData.token — the card token
         // cardTokenizationData.expiryDate — token expiry
-        // cardTokenizationData.tenderType — CREDIT / DEBIT
+        // cardTokenizationData.tenderType — CREDIT / DEBIT / NOT_SET
         // cardTokenizationData.issuerCountryCode — ISO 3166-1
+        // cardTokenizationData.cardBrand, .languagePref, .tipAmount
 
-        // Store the token, then resume the operation:
-        callback.continueWithValue(true)  // true = proceed; false = abort
+        // Store the token, then call exactly one of:
+        callback.resume(OperationDto.Sale(BigInteger("1000"), Currency.USD, SaleOptions()))
+        // callback.finishWithoutCardOperation()  — finish after the tokenization, no payment
+        // callback.cancel()                      — abort the operation
     }
 }
 ```
+
+`ResumeCallback` and `OperationDto` are described in the [Android Objects Reference](/reference/android-objects-reference#resumecallback-interface).
 
 ---
 
@@ -349,7 +372,7 @@ Receive the result of `api.getTransactionsReport()` or `api.getEMVConfiguration(
 ```kotlin
 class MyEventHandler : Events.SmartposRequired, Events.ReportResult {
 
-    override fun reportResult(type: TypeOfResult, report: String, status: Boolean, device: Device) {
+    override fun reportResult(type: TypeOfResult, report: String, status: DeviceStatus, device: Device) {
         when (type) {
             TypeOfResult.REPORT -> { /* handle transaction report */ }
             TypeOfResult.EMVCONFIGURATION -> { /* handle EMV config */ }
@@ -364,24 +387,22 @@ class MyEventHandler : Events.SmartposRequired, Events.ReportResult {
 |---|---|---|
 | `type` | `TypeOfResult` | Identifies which operation produced this result. |
 | `report` | `String` | Report content (text, CSV, or JSON depending on type). |
-| `status` | `Boolean` | `true` if the operation completed successfully. |
+| `status` | `DeviceStatus` | Status information of the terminal. |
 | `device` | `Device` | The terminal that produced the report. |
 
 ---
 
 ### `Events.TransactionStarted`
 
-Fires when a transaction is initiated through the Cloud API channel. Use this to update your UI immediately when a cloud-initiated transaction begins on the terminal.
+Fires when a transaction requested through the Cloud API starts on the terminal. Use this to update your UI when a Cloud-initiated transaction begins. Operations you start yourself with `Hapi` do not fire it. See [Cloud API Integrated Mode](/reference/android-cloud-api-integration-guide).
 
-:::note
-This interface is **only** available for cloud-enabled devices. Check `DeviceCapabilities.cloudApi` from `Events.DeviceCapabilitiesReady`.
-:::
+Since 7.1015.0, `transactionStarted` is sent only when the operation really starts. A Cloud request that is refused before it starts (for example, card reader not connected, device busy, or Remote Sale disabled) sends no `transactionStarted`. If the refusal has a result (for example, invalid options), you get a FAILED `endOfTransaction` without a `transactionStarted`. A started request sends `transactionStarted` first, then the status events and `endOfTransaction`.
 
 ```kotlin
 class MyEventHandler : Events.SmartposRequired, Events.TransactionStarted {
 
     override fun transactionStarted(
-        transactionType: TransactionType,
+        type: TransactionType,
         amount: BigInteger,
         currency: Currency,
         transactionReference: String
@@ -394,9 +415,9 @@ class MyEventHandler : Events.SmartposRequired, Events.TransactionStarted {
 
 | Parameter | Type | Description |
 |---|---|---|
-| `transactionType` | `TransactionType` | Type of transaction started (e.g. `SALE`, `REFUND`). |
-| `amount` | `BigInteger` | Amount in minor units (e.g. `1000` = £10.00). |
-| `currency` | `Currency` | Transaction currency. |
+| `type` | `TransactionType` | Type of transaction started (e.g. `SALE`, `REFUND`). |
+| `amount` | `BigInteger` | Amount in minor units (e.g. `1000` = £10.00). `0` for operations without an amount, such as card tokenization. |
+| `currency` | `Currency` | Transaction currency. `Currency.Unknown` for operations without an amount. |
 | `transactionReference` | `String` | Transaction reference from the cloud request, or empty string if not provided. |
 
 ---
@@ -421,60 +442,46 @@ class MyEventHandler : Events.SmartposRequired, Events.NetworkStatusChanged {
 
 ---
 
-### `Events.DependantRefundReceived`
+### `Events.DependantOperationEvent`
 
-Fires during a cloud tokenized refund flow. The terminal has tokenized the card and is waiting for the host app to authorize and execute the dependant refund operation.
+Fires during a Cloud tokenized refund, refund reversal or sale reversal. The SDK has received the Cloud request and waits for your app to decide how to continue the dependant operation.
 
 ```kotlin
-class MyEventHandler : Events.SmartposRequired, Events.DependantRefundReceived {
+class MyEventHandler : Events.SmartposRequired, Events.DependantOperationEvent {
 
-    override fun dependantRefundReceived(executor: ResumeDependantOperationExecutor) {
-        // Call executeDependantOperation() to proceed, or cancel()
-        executor.executeDependantOperation(
-            BigInteger.valueOf(1000),
-            Currency.USD,
-            "original-transaction-id"
+    override fun dependantRefundReceived(
+        amount: BigInteger,
+        currency: Currency,
+        originalTransactionId: String,
+        resumeDependantOperation: ResumeDependantOperation
+    ) {
+        // Call exactly one of: executeDependantOperation(...), finishWithoutCardOperation(), cancel()
+        resumeDependantOperation.executeDependantOperation(
+            DependantOperationDTO.Refund(DependantOperationAmount(amount), currency, originalTransactionId)
+        )
+    }
+
+    override fun dependantReversalReceived(
+        originalTransactionId: String,
+        resumeDependantOperation: ResumeDependantOperation,
+        cardPresent: Boolean
+    ) {
+        resumeDependantOperation.executeDependantOperation(
+            DependantOperationDTO.Reversal(
+                DependantOperationAmount(BigInteger("1000")), Currency.USD, originalTransactionId, cardPresent
+            )
         )
     }
 }
 ```
 
-The `executor` parameter implements [`ResumeDependantOperationExecutor`](/reference/android-objects-reference#resumedependantoperationexecutor-interface).
+| `ResumeDependantOperation` method | Description |
+|---|---|
+| `executeDependantOperation(dto: DependantOperationDTO)` | Run the refund (`DependantOperationDTO.Refund`) or the reversal (`DependantOperationDTO.Reversal`). `DependantOperationAmount` must be greater than zero. |
+| `finishWithoutCardOperation()` | Finish the flow without a card operation. |
+| `cancel()` | Cancel the dependant operation. |
 
----
-
-### `Events.DependantReversalReceived`
-
-Fires during a cloud tokenized reversal flow. The terminal has tokenized the card and is waiting for the host app to execute the dependant reversal.
-
-```kotlin
-class MyEventHandler : Events.SmartposRequired, Events.DependantReversalReceived {
-
-    override fun dependantReversalReceived(executor: ResumeDependantOperationExecutor) {
-        executor.executeDependantOperation(
-            BigInteger.valueOf(1000),
-            Currency.USD,
-            "original-transaction-id"
-        )
-    }
-}
-```
-
----
-
-### `Events.DeviceCapabilitiesReady`
-
-Fires when the terminal reports its capabilities to the SDK.
-
-```kotlin
-class MyEventHandler : Events.SmartposRequired, Events.DeviceCapabilitiesReady {
-
-    override fun deviceCapabilities(capabilities: DeviceCapabilities, device: Device) {
-        val hasPrinter = capabilities.printer    // Boolean
-        val hasCloudApi = capabilities.cloudApi  // Boolean
-    }
-}
-```
+Since 7.1015.0, when the SDK refuses a resumed request or it fails, your app gets one FAILED `endOfTransaction`, the Cloud caller gets one FAILED result, and the device no longer stays busy for later Cloud requests.
 
 ---
 
@@ -529,21 +536,64 @@ class MyEventHandler : Events.SmartposRequired, Events.Status {
 
 ---
 
-### `Events.PaymentProvider` (composite)
+### Batch events <span class="badge badge--success">New in 7.1015.0</span> {#batch-events}
 
-Composite interface covering all payment-related events. Extends `SignatureRequired`, `EndOfTransaction`, `OnMessageLogged`, and `CurrentTransactionStatus`.
+Receive the outcome of the experimental batch operations `batchClose(BatchNumber)`, `batchSummary(BatchNumber)` and `batchDetails(BatchNumber)`. These `Hapi` methods are annotated `@HapiExperimental`: opt in with `@OptIn(HapiExperimental::class)`, and expect the API to change. The call returns `true` when the request was accepted. The outcome always arrives later, on exactly one of the two methods of the matching interface.
+
+| Interface | Methods |
+|---|---|
+| `Events.CloseBatchEvent` | `batchClosedSuccessfully()` / `errorClosingBatch(batchNumber: String, error: BatchError)` |
+| `Events.BatchSummaryEvent` | `batchSummaryRetrievedSuccessfully(batchSummary: BatchSummary)` / `errorRetrievingBatchSummary(batchNumber: String, error: BatchRetrievalError)` |
+| `Events.BatchDetailsEvent` | `batchDetailsRetrievedSuccessfully(batchDetails: BatchDetails)` / `errorRetrievingBatchDetails(batchNumber: String, error: BatchRetrievalError)` |
 
 ```kotlin
-class MyEventHandler : Events.SmartposRequired, Events.PaymentProvider {
+@OptIn(HapiExperimental::class)
+class BatchHandler(private val api: Hapi) : Events.CloseBatchEvent, Events.BatchSummaryEvent, Events.BatchDetailsEvent {
 
-    override fun signatureRequired(signatureRequest: SignatureRequest, device: Device) { }
-    override fun endOfTransaction(result: TransactionResult, device: Device) { }
-    override fun onMessageLogged(level: LogLevel, message: String) { }
-    override fun currentTransactionStatus(statusInfo: StatusInfo, device: Device) { }
+    fun closeBatch(number: String) {
+        api.registerEventsDelegate(this)
+        api.batchClose(BatchNumber(number))
+    }
+
+    override fun batchClosedSuccessfully() { /* batch closed */ }
+    override fun errorClosingBatch(batchNumber: String, error: BatchError) { /* show error */ }
+
+    override fun batchSummaryRetrievedSuccessfully(batchSummary: BatchSummary) {
+        // batchSummary.transactionsCount, batchSummary.netAmount (BigDecimal)
+    }
+    override fun errorRetrievingBatchSummary(batchNumber: String, error: BatchRetrievalError) { }
+
+    override fun batchDetailsRetrievedSuccessfully(batchDetails: BatchDetails) {
+        // batchDetails.batchStatus (OPEN / CLOSED), batchDetails.transactions
+    }
+    override fun errorRetrievingBatchDetails(batchNumber: String, error: BatchRetrievalError) { }
 }
 ```
 
-**Extends:** `SignatureRequired` · `EndOfTransaction` · `OnMessageLogged` · `CurrentTransactionStatus`
+| Type | Values / fields |
+|---|---|
+| `BatchError` | `BATCH_DOES_NOT_EXIST`, `CLOSE_BATCH_FAILED`, `CLOSE_BATCH_UNDEFINED_STATUS` |
+| `BatchRetrievalError` | `BATCH_DOES_NOT_EXIST`, `UNKNOWN_ERROR` |
+| `BatchSummary` | `batchNumber: String`, `transactionsCount: Int`, `netAmount: BigDecimal` |
+| `BatchDetails` | `batchNumber: String`, `batchStatus: BatchStatus` (`OPEN`, `CLOSED`), `transactions: List<BatchTransactionInfo>` |
+| `BatchTransactionInfo` | `transactionType: TransactionType`, `retrievalReferenceNumber: String`, `amount: BigDecimal`, `batchDetailElementGuid: String` |
+
+`BatchNumber` is a Kotlin value class, so the batch methods are meant to be called from Kotlin.
+
+---
+
+### Other interfaces
+
+| Interface | Methods | Description |
+|---|---|---|
+| `Events.CardLanguage` | `cardLanguage(locale: SupportedLocales)` | The language preferred by the card. |
+| `Events.PrinterEventsWithOptions` | `printSuccess(options: Options)` / `printError(error: PrintError, options: Options)` | Same as `Events.PrinterEvents`, with the options of the print request. |
+| `Events.AuthStatus` | `authStatus(authStatus: AuthenticationResponse)` | Authentication status. |
+| `Events.ConfigurationUpdatesEvent` | `newConfigurations(items: List<ConfigurationKeyValuePair<*>>)` | Configuration values that were updated. |
+| `Events.TransactionResultEnricher` | `enrich(transactionResult: TransactionResult, customDataCallback: CustomDataCallback)` | Add custom data to a result. Passed to `HapiFactory.getAsyncInterface(...)` as `transactionResultEnricher`. |
+| `Events.AppEvents` (composite) | `unattendedModeStatusUpdate(status: Boolean)`, `securityPolicyUpdate(policy: SecurityPolicyUpdatePayload)`, `localeStatusUpdate(locale: String)`, `passwordProtectionStatusUpdate(status: Boolean)`, `screenBrightnessChanged(maximum: Int, minimum: Int)` | Extends `UnattendedModeEvent`, `SecurityPolicyEvent`, `LocaleEvent`, `PasswordProtectionEvent` and `ScreenBrightnessEvent`. |
+| `Events.StoredTransactionsForwardingStatus`, `Events.StoredTransactionsEvent`, `Events.DeleteStoredTransactionEvent`, `Events.GetSafTransactionStatusEvent` | — | Store and Forward events. See the [Store and Forward guide](/reference/android-store-and-forward-guide). |
+| `Events.Misc` | `webViewUpdate(success: Boolean)` | **Deprecated** and never sent. Firmware and software updates are managed through the PAX Store. |
 
 ---
 
@@ -556,9 +606,11 @@ The SDK also exposes granular single-event interfaces for cases where you want t
 | `Events.ConnectionStatusChanged` | `connectionStatusChanged(status, device)` | Connection state changes only. |
 | `Events.CurrentTransactionStatus` | `currentTransactionStatus(statusInfo, device)` | Mid-transaction status only. |
 | `Events.EndOfTransaction` | `endOfTransaction(result, device)` | Transaction result only. |
-| `Events.PendingResults` | `transactionResultReady(result, device)` | Recovery results only. |
+| `Events.TransactionResultReady` | `transactionResultReady(transactionResult, device)` | Recovery results only. `Events.PendingResults` extends it. |
 | `Events.DeviceDiscoveryFinished` | `deviceDiscoveryFinished(devices)` | Device list from `searchDevices()`. |
+| `Events.SignatureRequired` | `signatureRequired(request, device)` | Signature verification request. |
 | `Events.OnMessageLogged` | `onMessageLogged(level, message)` | SDK log entries. |
+| `Events.DeviceLogsReady` | `deviceLogsReady(logs, device)` | Terminal log dump. |
 | `Events.NetworkStatusChanged` | `networkStatusChanged(networkStatus, device)` | Terminal network state changes. |
 | `Events.PrinterEvents` | `printSuccess()` / `printError(error)` | Printer operation result. |
 | `Events.ReportResult` | `reportResult(type, report, status, device)` | Transaction report or EMV config result. |
@@ -589,12 +641,10 @@ In SDK 7.1014.0+ RC builds, `HapiFactory.getAsyncInterface()` no longer auto-reg
 
 ## Threading
 
-| Terminal type | SDK callback thread |
-|---|---|
-| `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS) | Main thread — safe to update UI directly. |
-| `ConnectionMethod.BLUETOOTH` (HiLite) | Background thread — wrap all UI and listener calls in `Handler(Looper.getMainLooper()).post {}`. |
+The SDK delivers every event on a background thread pool, for every connection method (`ANDROID_PAYMENT` and `BLUETOOTH`). Each event is posted separately to that pool, so:
 
-If you build a shared wrapper for both PAX and HiLite, always use `mainHandler.post` on listener calls to be safe on both paths.
+- Never update the UI directly from a callback. Switch to the main thread first, for example with `Handler(Looper.getMainLooper()).post {}` or `runOnUiThread {}`.
+- The order in which your delegate receives events is not guaranteed. Two events the SDK sends one after the other can reach your app in the opposite order (for example `MerchantChanged`, `UpdateConfigFinished` and `endOfTransaction`, or `receiptIsReady` and `endOfTransaction` on a Remote operation). Do not build logic that depends on their order, and make your handlers safe to run concurrently.
 
 ---
 
