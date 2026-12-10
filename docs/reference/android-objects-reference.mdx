@@ -52,6 +52,8 @@ api = HapiFactory.getAsyncInterface(
 api.registerEventsDelegate(eventsDelegate)
 ```
 
+On PAX with SDK 7.1015.0 or later, you can leave out the credentials: `HapiFactory.getAsyncInterface(eventsDelegate, context, settings)`. The SDK then takes the shared secret and Cloud API key from the terminal's configuration. See [Start without credentials](/reference/android-sdk-setup#start-without-credentials).
+
 `HapiFactory` is a Java class — use positional arguments, not named arguments.
 
 ---
@@ -374,6 +376,7 @@ Delivered as `statusInfo.status` in `currentTransactionStatus()`. Key values:
 | `UpdateStarted` | Terminal software update started. | — |
 | `UpdateFinished` | Terminal software update complete. | — |
 | `UpdateFailed` | Terminal software update failed. | — |
+| `MerchantChanged` | 7.1015.0+. A configuration update moved the terminal to another merchant. The transaction in progress fails with `MERCHANT_CHANGED`. | See [Handle a merchant change](/reference/android-sdk-setup#handle-a-merchant-change). |
 
 The full `Status` enum contains many values covering every step of the card interaction. Use the `else` branch in your `when` block to handle mid-transaction updates generically (update a status message in your UI with `info.message`).
 
@@ -774,6 +777,73 @@ Balance returned by the issuer (e.g. for prepaid or debit cards).
 | `sign` | `BalanceSign` | `POSITIVE_SIGN` (credit, `C`) or `NEGATIVE_SIGN` (debit, `D`). |
 
 Use `balance.isPositive()` or `balance.isNegative()` for sign checks.
+
+---
+
+## Batch objects <span class="badge badge--warning">Experimental · 7.1015.0</span> {#batch-objects}
+
+Used by the experimental `batchClose`, `batchSummary` and `batchDetails` methods and their [batch events](/reference/android-events-reference#batch-events). Package `com.handpoint.api.shared.batching`. These types may change in a later release.
+
+### `BatchNumber`
+
+Wraps the batch number you pass to the batch methods: `BatchNumber("132")`. Take the number from `TransactionResult.batchNumber`, which is filled when the acquirer returns one. `value()` returns the string.
+
+### `BatchSummary`
+
+Delivered by `Events.BatchSummaryEvent.batchSummaryRetrievedSuccessfully()`.
+
+| Field | Type | Description |
+|---|---|---|
+| `batchNumber` | `String` | The batch number. |
+| `transactionsCount` | `Int` | Number of transactions in the batch, all types. |
+| `netAmount` | `BigDecimal` | Net amount of the batch, in **major units** (e.g. `6443.97`). |
+
+### `BatchDetails`
+
+Delivered by `Events.BatchDetailsEvent.batchDetailsRetrievedSuccessfully()`.
+
+| Field | Type | Description |
+|---|---|---|
+| `batchNumber` | `String` | The batch number. |
+| `batchStatus` | `BatchStatus` | `OPEN` or `CLOSED`. |
+| `transactions` | `List<BatchTransactionInfo>` | Transactions in the batch, most recent first. In 7.1015.0 the SDK returns only the first page the gateway sends (up to 5 transactions); there is no paging parameter yet. Use `BatchSummary` for totals. |
+
+### `BatchTransactionInfo`
+
+| Field | Type | Description |
+|---|---|---|
+| `transactionType` | `TransactionType` | e.g. `SALE`, `REFUND`. |
+| `retrievalReferenceNumber` | `String` | Retrieval reference number of the transaction. |
+| `amount` | `BigDecimal` | Amount in **minor units**, as the gateway returns it (e.g. `1200` = 12.00). For a closed batch it is the settled amount; for an open batch, the authorized amount. |
+| `batchDetailElementGuid` | `String` | Identifier of this entry in the gateway's batch detail response. |
+
+### `BatchStatus`
+
+| Value | Description |
+|---|---|
+| `OPEN` | The batch is still open. |
+| `CLOSED` | The batch is closed. |
+
+### `BatchError`
+
+Passed to `Events.CloseBatchEvent.errorClosingBatch()`.
+
+| Value | Meaning |
+|---|---|
+| `BATCH_DOES_NOT_EXIST` | No batch with that number was found (HTTP 404 from the gateway). |
+| `CLOSE_BATCH_FAILED` | The gateway answered with an error: any 4xx other than 404, or 503. For example, the batch was already closed. A 408 (the acquirer did not answer in time) is also reported here. |
+| `CLOSE_BATCH_UNDEFINED_STATUS` | No usable answer: a network error, or an unexpected response from the gateway. |
+
+After either error, the batch may still have closed. Check `batchStatus` with `batchDetails` before you try again.
+
+### `BatchRetrievalError`
+
+Passed to `errorRetrievingBatchSummary()` and `errorRetrievingBatchDetails()`.
+
+| Value | Meaning |
+|---|---|
+| `BATCH_DOES_NOT_EXIST` | No batch with that number was found. |
+| `UNKNOWN_ERROR` | Any other failure, such as a network error or an unexpected response. |
 
 ---
 

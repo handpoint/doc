@@ -56,7 +56,6 @@ class MainActivity : AppCompatActivity(), Events.Required {
         val txId   = result.transactionID
     }
 
-    override fun endOfDayResult(result: String, device: Device) {}
 }
 ```
 
@@ -98,11 +97,9 @@ hapi.reversal("transactionID", BigInteger("500"), Currency.USD, ReversalOptions(
 hapi.tipAdjustment(BigInteger("200"), "transactionID", TipOptions())
 ```
 
-## Batch close (EPI only)
+## Batch close
 
-```kotlin
-hapi.endOfDay()
-```
+There is no `endOfDay()` method in the Android SDK. Batches close automatically at the acquirer's cut-off time.
 
 ## Tokenization
 

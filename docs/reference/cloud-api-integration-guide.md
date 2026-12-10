@@ -621,6 +621,8 @@ POST /devices/PAXA920/{serial}/set-security-policy
 { "hideTabBar": true, "blockSystemUI": true, "passwordToExit": true }
 ```
 
+On App 4.14.1 and 4.15.0 the tab bar reappears after a reboot, so send the policy again after each restart. See the [known issue](/reference/cloud-api-device-commands#set-security-policy).
+
 **Idle-screen brightness**
 
 Dim the terminal automatically between transactions to save energy. The screen restores to full brightness when a transaction starts.

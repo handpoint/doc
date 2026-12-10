@@ -13,20 +13,74 @@ Don’t miss any updates on our latest releases. Contact your Handpoint relation
 
 ## 7.1015.0
 
+Includes every fix in [7.1014.1](#710141).
+
+:::caution Breaking change: `ConverterUtil` JSON and XML helpers removed
+`ConverterUtil.getModelObjectFromJSON`, `convertToJSON`, `getModelObjFromXml` and `convertToXml` are no longer in the SDK. They were never documented, but they were public, so code that calls them no longer compiles. From Kotlin, use `ConverterUtil.fromJson<T>()` and `ConverterUtil.toJson()` instead.
+
+SDK objects are now serialized with kotlinx.serialization, and some JSON keys differ from the Kotlin property names (for example `TipConfiguration.isSkipEnabled` is `skipEnabled` in JSON). If you build SDK options from JSON with a reflection-based library such as Gson, those fields are silently dropped and keep their default values. Set them through the setters instead.
+:::
+
+**Features**
+
+- **Level II data.** Send `taxInformation` (`taxAmount`, `taxExempt`) and `purchaseOrderNumber` on sale, MOTO sale, pre-auth capture and tip adjustment. Both come back on `TransactionResult`. The SDK adds `taxInformation.taxAmount` to the amount, so send the amount before tax. See [Level 2 purchasing data](/reference/level-2-purchasing-data).
+- **Fee mitigation.** Set `options.fee` (`Fee`) to apply a surcharge, and read the outcome from `TransactionResult.fee` (`FeeResult`), with amounts in major units. Receipts print a fee line for each program, except for dual pricing. See [Fee mitigation](/reference/fee-mitigation).
+- **Card read event.** `Events.CardRead.cardRead(CardReadData)` fires as soon as a card is read (chip, contactless or swipe), before the transaction goes to Handpoint. It gives the BIN, last four digits, masked PAN, card brand, entry mode and application label. See [Events](/reference/android-events-reference).
+- **Gateway error code.** `TransactionResult.errorCode` carries the gateway's own error code when the gateway refuses a request, for example `"4066"` for a reversal above the original amount. Use it instead of `statusMessage` to handle a refusal in code.
+- **Start without credentials (PAX).** `HapiFactory.getAsyncInterface(delegate, context, settings)` starts the SDK without `HandpointCredentials`. The SDK then loads the shared secret and the Cloud API key from the terminal's remote configuration.
+- **Batch operations (experimental).** `batchClose`, `batchSummary` and `batchDetails` take a `BatchNumber`. Results arrive on `Events.CloseBatchEvent`, `Events.BatchSummaryEvent` and `Events.BatchDetailsEvent`. These methods are marked `@HapiExperimental` and may change. Availability depends on the acquirer.
+- **Tip adjustment options.** A new `tipAdjustment(tipAmount, currency, originalTransactionID, TipAdjustmentOptions)` overload accepts Level II data. The result now includes the batch number.
+- **TSYS receipts** show the currency symbol and the card brand, and can print the transaction counter (required for American Express).
+
 **Improvements**
 
-- `WRITE_EXTERNAL_STORAGE` and `READ_EXTERNAL_STORAGE` permissions are no longer required, as the firmware/software update flow has been removed. Updates for PAX devices are now handled via PAX Store; Datecs devices are updated automatically by the SDK.
-- [`Hapi.update()`](androiddevicemanagement.md#update-device) now only checks for configuration updates.
+- **Cloud API (integrated mode):**
+  - While an operation started on the terminal is in progress (a card prompt or keyed entry), Cloud requests are refused with error `1001` (device busy). Before, they were accepted.
+  - A Cloud request delivered twice now runs only once. For example, a re-delivered pre-auth capture no longer captures twice.
+  - The POS always receives a result, also when the terminal reports it is out of service while acknowledging the request.
+  - When the Cloud connection can't start, the SDK keeps retrying and integrated mode recovers on its own. Before, the terminal could stay unreachable (Cloud API error `1002`) until the app was restarted.
+- **Configuration updates:** a change published in TMS downloads as soon as the terminal is notified, also on terminals without a parameter template. When two downloads overlap, the newer configuration is kept.
+- **Language:** card-less follow-up operations, such as a reversal, use the card language of the original transaction, or the merchant language if it had none.
+- **Store and Forward:** declines have clear, translated messages that state the limit. Swiped cards are declined in Store and Forward mode. See the [Store and Forward guide](/reference/android-store-and-forward-guide).
+- **Updates:** [`Hapi.update()`](androiddevicemanagement.md#update-device) now only checks for configuration updates. Firmware and software updates for PAX terminals go through PAX Store.
+- **Logging:** `setLogLevel()` now takes effect on PAX terminals. The shared secret, the cardholder name and magstripe track data are no longer written to the log.
+- **Other improvements:** general stability and reliability improvements.
+
+**Bug fixes**
+
+- **Store and Forward:**
+  - Stored production sales were sent to the test service (7.1014.0 to 7.1014.2).
+  - Stored transactions now carry the store-and-forward flag and are sent with duplicate check off.
+  - Sales are accepted in the currency set in TMS. Before, only GBP was accepted.
+- **Surcharge and tax:**
+  - Surcharge is now applied on pre-auth completion and MOTO pre-auth completion.
+  - `getTransactionStatus` now returns the surcharge.
+  - Swipe sales and EMV tag 9F02 include the surcharge and tax.
+  - Refunds handle surcharge and tax consistently.
+  - `TransactionResult.surcharge` is `null` when no surcharge applies.
+  - `TransactionResult.surcharge.amount` and `TransactionResult.taxAmount` are in major units (for example `3.00`). Before, they were in minor units.
+- **Tips:** adjusting a tip to zero works, and `tipPercentage` no longer resets to `0` in the final result.
+- **MOTO:**
+  - A MOTO sale on a merchant with MOTO disabled now returns an error. Before, it stayed on "Processing".
+  - The result includes the retrieval reference number and the acquirer TID.
+  - An HTTP 403 response no longer causes a parsing error.
+  - MOTO refund receipts no longer print placeholder tags.
+- **Chip with signature:** the POS data code sent to the acquirer now reports signature verification.
+- **Diners Club:** Strong Customer Authentication now prompts for the PIN.
+- **CardPan:** no crash when the operation is resent after a configuration update.
 
 **Deprecated**
 
-- `UpdateEventsListener.softwareUpdateRequired` and `firmwareUpdateRequired` are deprecated.
-- `CommonSdkFactory.softwareUpdateRequired` and `firmwareUpdateRequired` are deprecated.
-- `Events.Misc.webViewUpdate` is deprecated.
+- `TransactionResult.surcharge`: use `TransactionResult.fee`.
+- `TransactionResult.taxAmount`: use `TransactionResult.taxInformation.taxAmount`.
+- `tipAdjustment(…, options: Options)`: use the `TipAdjustmentOptions` overload.
+- `UpdateEventsListener.softwareUpdateRequired` and `firmwareUpdateRequired`, `CommonSdkFactory.softwareUpdateRequired` and `firmwareUpdateRequired`, and `Events.Misc.webViewUpdate`. Firmware and software updates are handled through PAX Store.
 
-**Removed**
-
-- Unused string resources related to the removed software/firmware update flow have been removed.
+:::caution Known issues
+- **Linked refund, `saleReversal` and `refundReversal` may report `FAILED` after a lost response.** This happens when the gateway approves the operation but the response never reaches the terminal: the SDK returns `FAILED` (`TIMEOUT`) with no `transactionID` and does not check the status. This has been the case since 7.1004.0. Check the outcome before retrying. A fix is planned for 7.1016.0.
+- **MOTO refund over the remaining amount.** After a partial refund, a second refund larger than what's left is correctly refused, but it leaves an automatic cancellation that keeps retrying. A fix is planned for 7.1016.0.
+- **Pre-auth increase and capture** don't send `metadata` or `customerReference` to the gateway.
+:::
 
 ## 7.1014.1
 

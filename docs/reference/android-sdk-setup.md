@@ -700,12 +700,54 @@ Calling a financial operation (e.g. `api.sale()`) before `InitialisationComplete
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. |
+| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. On PAX with SDK 7.1015.0+, you can [start without credentials](#start-without-credentials) instead. |
 | `cloudApiKey` | `String?` | Optional | Required only for: **keyed entry operations** (`motoSale`, `motoRefund`, etc.), **SDK-initiated transaction recovery** (`getTransactionStatus()`), and **cloud channel** (receiving Pusher-initiated transactions in integrated mode). Not required for card-present operations. |
 
 `HandpointCredentials` can be constructed with one or two arguments:
 - `HandpointCredentials(sharedSecret)` — card-present only; keyed entry and cloud channel are disabled.
 - `HandpointCredentials(sharedSecret, cloudApiKey)` — enables keyed entry operations, SDK transaction recovery, and cloud channel.
+
+On PAX terminals with SDK 7.1015.0 or later, you can also [start without credentials](#start-without-credentials).
+
+## Start without credentials {#start-without-credentials}
+
+<span class="badge badge--success">New in 7.1015.0</span> PAX SmartPOS only. HiLite (Bluetooth) still needs `HandpointCredentials`.
+
+The SDK can start without `HandpointCredentials`. It downloads the terminal's configuration from Handpoint and uses the shared secret and Cloud API key of the merchant the terminal is assigned to in TMS. Your app doesn't need to store or ship a shared secret, so one build can run on terminals of different merchants.
+
+```kotlin
+val settings = com.handpoint.api.shared.Settings().apply {
+    automaticReconnection = true
+}
+
+// No HandpointCredentials: the SDK uses the merchant the terminal is assigned to in TMS.
+api = HapiFactory.getAsyncInterface(
+    this,      // delegate (the Events.SmartposRequired implementor)
+    this,      // context
+    settings
+)
+api.registerEventsDelegate(this)
+api.connect(Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT))
+// Wait for StatusInfo.Status.InitialisationComplete as usual.
+```
+
+From Java, pass all four arguments: `HapiFactory.getAsyncInterface(this, this, new Settings(), null)`. The last one is the optional `TransactionResultEnricher`.
+
+| | With `HandpointCredentials` | Without credentials |
+|---|---|---|
+| Shared secret | Your app supplies it. If it doesn't match the terminal's configuration, operations fail with `INVALID_SHARED_SECRET`. | Taken from the terminal's configuration. |
+| Cloud API key (keyed entry / MOTO) | Your app supplies it. | Taken from the terminal's configuration, when the merchant has one. Keyed-entry operations are available once the configuration has loaded. |
+| Terminal moved to another merchant in TMS | The transaction that detects the move fails with `MERCHANT_CHANGED`. Every later operation is refused with `MERCHANT_CHANGED` until your app starts the SDK again with the new merchant's credentials. | The transaction that detects the move fails with `MERCHANT_CHANGED`. Later operations run for the new merchant, without a restart. |
+
+### Handle a merchant change
+
+Without credentials, the merchant is decided in TMS, not by your app: if the terminal is reassigned in TMS, its payments go to the new merchant. Watch for the change:
+
+- `currentTransactionStatus()` delivers `StatusInfo.Status.MerchantChanged` when a configuration update moves the terminal to another merchant.
+- The transaction that was in progress ends with `finStatus` `FAILED` and the `MERCHANT_CHANGED` message. It was not sent for authorization, so nothing was charged. Start it again if the new merchant is the right one.
+- `MerchantChanged` can arrive before or after `UpdateConfigFinished` and the failed transaction's `endOfTransaction`. Don't rely on their order.
+
+Keep `HandpointCredentials` if your app must guarantee which merchant it processes for.
 
 ## Common SDK types
 

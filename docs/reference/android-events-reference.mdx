@@ -547,6 +547,75 @@ class MyEventHandler : Events.SmartposRequired, Events.PaymentProvider {
 
 ---
 
+## Batch events <span class="badge badge--warning">Experimental · 7.1015.0</span> {#batch-events}
+
+`api.batchClose()`, `api.batchSummary()` and `api.batchDetails()` take a [`BatchNumber`](/reference/android-objects-reference#batch-objects) and run asynchronously. Each returns `true` when the request was queued, or `false` when it could not be sent at all. The outcome arrives later on one of the interfaces below: exactly one of its two methods fires per request, never from inside the call. Take the batch number from `TransactionResult.batchNumber`, which is filled when the acquirer returns one.
+
+:::caution Experimental
+These methods are marked `@HapiExperimental` and may change in a later release. In Kotlin, opt in with `@OptIn(HapiExperimental::class)` to remove the compiler warning. Batch operations work only for acquirers that offer them. Check the **Batch Operations** section of your acquirer's page under Functionalities. For the other acquirers, settlement is automatic.
+:::
+
+```kotlin
+@OptIn(HapiExperimental::class)
+fun requestBatchClose(batchNumber: String) {
+    api.batchClose(BatchNumber(batchNumber))
+}
+
+class MyEventHandler : Events.SmartposRequired,
+    Events.CloseBatchEvent, Events.BatchSummaryEvent, Events.BatchDetailsEvent {
+
+    override fun batchClosedSuccessfully() {
+        // The batch is closed. The callback doesn't name the batch: run one close at a time.
+    }
+
+    override fun errorClosingBatch(batchNumber: String, error: BatchError) {
+        // The batch may still have closed: check batchStatus with batchDetails before retrying.
+    }
+
+    override fun batchSummaryRetrievedSuccessfully(batchSummary: BatchSummary) {
+        // batchSummary.transactionsCount, batchSummary.netAmount (major units)
+    }
+
+    override fun errorRetrievingBatchSummary(batchNumber: String, error: BatchRetrievalError) { }
+
+    override fun batchDetailsRetrievedSuccessfully(batchDetails: BatchDetails) {
+        // batchDetails.batchStatus: OPEN or CLOSED
+        // batchDetails.transactions: most recent first, first page only (up to 5) in 7.1015.0
+    }
+
+    override fun errorRetrievingBatchDetails(batchNumber: String, error: BatchRetrievalError) { }
+}
+```
+
+### `Events.CloseBatchEvent`
+
+Result of `api.batchClose(batchNumber)`.
+
+| Method | When it fires |
+|---|---|
+| `batchClosedSuccessfully()` | The gateway closed the batch. |
+| `errorClosingBatch(batchNumber, error)` | The close failed or its outcome is unknown. `error` is a [`BatchError`](/reference/android-objects-reference#batcherror). |
+
+### `Events.BatchSummaryEvent`
+
+Result of `api.batchSummary(batchNumber)`: the transaction count and net amount.
+
+| Method | When it fires |
+|---|---|
+| `batchSummaryRetrievedSuccessfully(batchSummary)` | Delivers a [`BatchSummary`](/reference/android-objects-reference#batchsummary). |
+| `errorRetrievingBatchSummary(batchNumber, error)` | `error` is a [`BatchRetrievalError`](/reference/android-objects-reference#batchretrievalerror). |
+
+### `Events.BatchDetailsEvent`
+
+Result of `api.batchDetails(batchNumber)`: the batch status and its transactions.
+
+| Method | When it fires |
+|---|---|
+| `batchDetailsRetrievedSuccessfully(batchDetails)` | Delivers a [`BatchDetails`](/reference/android-objects-reference#batchdetails). In 7.1015.0 it holds only the gateway's first page (up to 5 most recent transactions). |
+| `errorRetrievingBatchDetails(batchNumber, error)` | `error` is a [`BatchRetrievalError`](/reference/android-objects-reference#batchretrievalerror). |
+
+---
+
 ## Individual event interfaces
 
 The SDK also exposes granular single-event interfaces for cases where you want to compose specific callbacks without implementing a full required interface. Register any combination with `api.registerEventsDelegate(this)`.
@@ -563,6 +632,9 @@ The SDK also exposes granular single-event interfaces for cases where you want t
 | `Events.PrinterEvents` | `printSuccess()` / `printError(error)` | Printer operation result. |
 | `Events.ReportResult` | `reportResult(type, report, status, device)` | Transaction report or EMV config result. |
 | `Events.TransactionStarted` | `transactionStarted(type, amount, currency, reference)` | Cloud-initiated transaction started (cloud-enabled devices only). |
+| `Events.CloseBatchEvent` | `batchClosedSuccessfully()` / `errorClosingBatch(batchNumber, error)` | Batch close result. Experimental, 7.1015.0+. See [Batch events](#batch-events). |
+| `Events.BatchSummaryEvent` | `batchSummaryRetrievedSuccessfully(summary)` / `errorRetrievingBatchSummary(batchNumber, error)` | Batch totals. Experimental, 7.1015.0+. |
+| `Events.BatchDetailsEvent` | `batchDetailsRetrievedSuccessfully(details)` / `errorRetrievingBatchDetails(batchNumber, error)` | Batch status and transactions. Experimental, 7.1015.0+. |
 
 ---
 
