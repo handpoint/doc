@@ -742,6 +742,41 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
 | `channel` | string | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
 | `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }`. Postal code and optional street address forwarded to the acquirer for address verification. Requires `avsForMoto` enabled for the merchant. See [AVS](/reference/avs). |
 | `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
+
+**`POST /moto/sale` — `fee`**
+
+Unlike [`fee`](#fee) on `POST /transactions`, the amounts are **major-unit** decimal strings, in the format of `amount`, and they are part of `amount`. `fee.amount` plus `fee.taxOnFee` above `amount` returns `400`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `amount` | string | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency has. |
+| `mitigationProgram` | string | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"` and any other value return `400`. |
+| `taxOnFee` | string | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
+
+**`POST /moto/sale` — fee result**
+
+With `fee` in the request, the HTTP 200 response holds `fee`, the answer of the gateway about the fee. Without `fee` in the request, the response has no `fee`.
+
+```json
+"fee": {
+  "amount": "1.50",
+  "mitigationProgram": "SURCHARGE",
+  "taxOnFee": "0.1",
+  "applied": true,
+  "reason": "APPLIED"
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `amount` | string | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
+| `mitigationProgram` | string | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
+| `taxOnFee` | string | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
+| `applied` | boolean | Whether the gateway applied the fee. |
+| `reason` | string | Why the gateway applied the fee or did not: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`, `FEE_AMOUNT_MISSING`, `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED` or `UNKNOWN`. |
+
+See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 
 **`POST /moto/refund` — request parameters**
 
