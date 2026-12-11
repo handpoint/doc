@@ -270,9 +270,42 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 | Parameter | Type | Required | Max length | Description |
 |---|---|---|---|---|
 | `originalGuid` | string | Yes | 64 chars | `transactionID` from the pre-auth Create result |
-| `capturedAmount` | string | Yes | 32 chars | Amount to capture — see caution below |
+| `capturedAmount` | string | Yes | 12 digits, 13 chars with `.` | Amount to capture — see caution below |
 | `tipAmount` | string | No | 32 chars | Tip to add on top of `capturedAmount` |
 | `customerReference` | string | No | 64 chars | Integrator-defined reference, forwarded as-is |
+| `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `capturedAmount`, in the format of `capturedAmount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise |
+| `purchaseOrderNumber` | string | With `taxInformation` | 25 chars | Level 2 purchase order number. Letters and digits only |
+| `fee` | object | No | — | Fee of a fee mitigation program — see the `fee` table below |
+
+`fee` holds **major-unit** decimal strings, in the format of `capturedAmount`, and they are part of `capturedAmount`. `fee.amount` plus `fee.taxOnFee` above `capturedAmount` returns `400`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `amount` | string | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency of the pre-authorization has. |
+| `mitigationProgram` | string | **Yes** | `"surcharge"` or `"adminFee"` (exact match). `"dualPricing"` returns `400`, because a pre-authorization has no cash price. `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
+| `taxOnFee` | string | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
+
+With `fee` in the request, the HTTP 200 response holds `fee`, the answer of the gateway about the fee. Without `fee` in the request, the response has no `fee`.
+
+```json
+"fee": {
+  "amount": "1.50",
+  "mitigationProgram": "SURCHARGE",
+  "taxOnFee": "0.1",
+  "applied": true,
+  "reason": "APPLIED"
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `amount` | string | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
+| `mitigationProgram` | string | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
+| `taxOnFee` | string | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
+| `applied` | boolean | Whether the gateway applied the fee. |
+| `reason` | string | Why the gateway applied the fee or did not: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`, `FEE_AMOUNT_MISSING`, `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED` or `UNKNOWN`. |
+
+See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 
 :::note capturedAmount uses major-unit decimal
 `capturedAmount` and `tipAmount` are **major-unit decimal strings** — consistent with all Cloud API back-office (no-reader) calls. `"95.00"` captures $95.00. This differs from on-device operations (Android SDK `preAuthorizationCapture`), which take minor-unit integers (`BigInteger("9500")`).
