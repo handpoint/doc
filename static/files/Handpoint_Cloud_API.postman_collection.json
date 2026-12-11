@@ -2,7 +2,7 @@
   "info": {
     "name": "Handpoint Cloud API",
     "_postman_id": "handpoint-cloud-api-v2-2026",
-    "description": "# Handpoint Cloud API — Integration Collection\n\nComplete request set for the Handpoint Cloud REST API. Covers card-present transactions, back-office operations, MOTO, and reporting.\n\n## Quick start\n\n1. **Import an environment** — use `Handpoint_Staging.postman_environment.json` (`.io`, no real funds) or `Handpoint_Production.postman_environment.json` (`.com`, live or DEMO merchant).\n2. **Set your credentials** — fill `api_key`, `serial_number`, `terminal_type`, and `currency` in the active environment.\n3. **Run `List Devices`** — confirms your API key is valid and shows assigned terminals.\n4. **Run `Sale — Polling`** — sends a transaction to the terminal. The `TXN_RESULT_ID` variable is auto-populated from the 202 response. Run `Poll Result` until `finStatus` resolves.\n\n## Variable chaining\n\nRequests that produce a result automatically set collection variables for downstream requests:\n\n| Set by | Variable | Used by |\n|---|---|---|\n| Sale, Refund, Pre-Auth | `TXN_RESULT_ID` | Poll Result |\n| Poll Result | `GUID` (`transactionID`) | Tip Adjustment, Reversal, Tokenize, Pre-Auth steps |\n| Poll Result | `TXN_REF_ID` (echoed) | Status by Reference |\n| Sale and Tokenize, Poll Result | `CARD_TOKEN` | MOTO Sale Back-Office |\n\n## Amount units — critical inconsistency\n\n| Endpoint | Amount format | Example |\n|---|---|---|\n| `POST /transactions` (all card-present) | **Minor units** as integer string | `\"1000\"` = €10.00 |\n| `POST /moto/sale`, `/moto/refund`, `/moto/reversal` | **Major units** as decimal string | `\"10.00\"` = €10.00 |\n| `POST /preauthorization/capture` — `capturedAmount` | **Major units** as decimal string | `\"10.00\"` = €10.00 |\n| `POST /preauthorization/increase` — `increaseAmount` | **Major units** as decimal string | `\"5.00\"` = €5.00 |\n| `POST /transactions/{id}/tip-adjustment` — `amount` | **Major units** as number | `5` = $5.00 |\n\n## Docs\n\nhttps://developer.handpoint.com",
+    "description": "# Handpoint Cloud API — Integration Collection\n\nComplete request set for the Handpoint Cloud REST API. Covers card-present transactions, back-office operations, MOTO, and reporting.\n\n## Quick start\n\n1. **Import an environment** — use `Handpoint_Staging.postman_environment.json` (`.io`, no real funds) or `Handpoint_Production.postman_environment.json` (`.com`, live or DEMO merchant).\n2. **Set your credentials** — fill `api_key`, `serial_number`, `terminal_type`, and `currency` in the active environment.\n3. **Run `List Devices`** — confirms your API key is valid and shows assigned terminals.\n4. **Run `Sale — Polling`** — sends a transaction to the terminal. The `TXN_RESULT_ID` variable is auto-populated from the 202 response. Run `Poll Result` until `finStatus` resolves.\n\n## Variable chaining\n\nRequests that produce a result automatically set collection variables for downstream requests:\n\n| Set by | Variable | Used by |\n|---|---|---|\n| Sale, Refund, Pre-Auth | `TXN_RESULT_ID` | Poll Result |\n| Poll Result | `GUID` (`transactionID`) | Tip Adjustment, Reversal, Tokenize, Pre-Auth steps |\n| Poll Result | `TXN_REF_ID` (echoed) | Status by Reference |\n| Sale and Tokenize, Poll Result | `CARD_TOKEN` | MOTO Sale Back-Office |\n\n## Amount units — critical inconsistency\n\n| Endpoint | Amount format | Example |\n|---|---|---|\n| `POST /transactions` (all card-present) | **Minor units** as integer string | `\"1000\"` = €10.00 |\n| `POST /moto/sale`, `/moto/refund`, `/moto/reversal`, `/reversal` | **Major units** as decimal string | `\"10.00\"` = €10.00 |\n| `POST /preauthorization/capture` — `capturedAmount` | **Major units** as decimal string | `\"10.00\"` = €10.00 |\n| `POST /preauthorization/increase` — `increaseAmount` | **Major units** as decimal string | `\"5.00\"` = €5.00 |\n| `POST /transactions/{id}/tip-adjustment` — `amount` | **Major units** as decimal string | `\"5.00\"` = $5.00 |\n\n## Docs\n\nhttps://developer.handpoint.com",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -151,7 +151,7 @@
     },
     {
       "name": "Sale",
-      "description": "All sale operations: card-present (EMV), keyed entry (MOTO), and remote (back-office token).",
+      "description": "All sale operations: card-present (EMV), keyed entry (MOTO), and remote (back-office token).\n\n**Amount units:** Every amount is a JSON string.\n\n- `POST /transactions`: Minor units of currency (f.ex. 1000 is 10.00 GBP).\n- `POST /moto/sale` and `POST /transactions/{guid}/tip-adjustment`: Major units of currency (f.ex. 10.00 is 10.00 GBP).",
       "item": [
         {
           "name": "Sale — Polling",
@@ -718,7 +718,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": 8\n}",
+              "raw": "{\n  \"amount\": \"8.00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -736,7 +736,7 @@
                 "tip-adjustment"
               ]
             },
-            "description": "Adjusts (or sets) the tip amount on a completed transaction. Typically used in restaurant workflows where the tip is added after the card is returned.\n\n**`amount`** — the tip value in **major units** as a number (e.g. `5` = $5.00). This is the tip-only amount, not the total.\n\n**`{{GUID}}`** — the `transactionID` from the original sale poll result.\n\n**Constraints:** The batch must still be open. Tip adjustment is not possible after `POST /batch/close`.\n\n**`finStatus` in response:** Returns a simple JSON object — not the full `TransactionResult` schema. `statusMessage: \"tip adjusted\"` indicates success."
+            "description": "Adjusts (or sets) the tip amount on a completed transaction. Typically used in restaurant workflows where the tip is added after the card is returned.\n\n**`amount`** — the tip value in **major units** as a decimal string (e.g. `\"5.00\"` = $5.00). A JSON number is still accepted but deprecated. This is the tip-only amount, not the total.\n\n**`{{GUID}}`** — the `transactionID` from the original sale poll result.\n\n**Constraints:** The batch must still be open. Tip adjustment is not possible after `POST /batch/close`.\n\n**`finStatus` in response:** Returns a simple JSON object — not the full `TransactionResult` schema. `statusMessage: \"tip adjusted\"` indicates success."
           },
           "response": [
             {
@@ -1420,7 +1420,7 @@
     },
     {
       "name": "Money Remittance",
-      "description": "Money remittance sale operations (EMP-only — requires acquirer support).",
+      "description": "Money remittance sale operations (EMP-only — requires acquirer support).\n\n**Amount units:** Every amount is a JSON string. Minor units of currency (f.ex. 1000 is 10.00 GBP).",
       "item": [
         {
           "name": "Money Remittance Sale",
@@ -1562,7 +1562,7 @@
     },
     {
       "name": "Pre-Authorization",
-      "description": "Pre-authorization lifecycle: create hold, increase/decrease, capture, and reversal.",
+      "description": "Pre-authorization lifecycle: create hold, increase/decrease, capture, and reversal.\n\n**Amount units:** Every amount is a JSON string.\n\n- `POST /transactions` (create and release hold): Minor units of currency (f.ex. 1000 is 10.00 GBP).\n- `POST /preauthorization/increase` and `POST /preauthorization/capture`: Major units of currency (f.ex. 10.00 is 10.00 GBP).",
       "item": [
         {
           "name": "Pre-Authorization Create",
@@ -2096,7 +2096,7 @@
     },
     {
       "name": "Refund",
-      "description": "EMV card-present refunds (linked and unlinked), keyed entry (MOTO) refunds, and remote back-office refunds.",
+      "description": "EMV card-present refunds (linked and unlinked), keyed entry (MOTO) refunds, and remote back-office refunds.\n\n**Amount units:** Every amount is a JSON string.\n\n- `POST /transactions`: Minor units of currency (f.ex. 1000 is 10.00 GBP).\n- `POST /moto/refund`: Major units of currency (f.ex. 10.00 is 10.00 GBP).",
       "item": [
         {
           "name": "Refund — EMV Linked",
@@ -2578,7 +2578,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": \"{{amount}}\",\n  \"currency\": \"{{currency}}\",\n  \"originalGuid\": \"{{GUID}}\",\n  \"transactionReference\": \"{{TXN_REF_ID}}\"\n}",
+              "raw": "{\n  \"amount\": \"10.00\",\n  \"currency\": \"{{currency}}\",\n  \"originalGuid\": \"{{GUID}}\",\n  \"transactionReference\": \"{{TXN_REF_ID}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2691,7 +2691,7 @@
     },
     {
       "name": "Reversal",
-      "description": "Void / reverse a transaction. Use the `originalGuid` from the transaction you want to reverse.",
+      "description": "Void / reverse a transaction. Use the `originalGuid` from the transaction you want to reverse.\n\n**Amount units:** Every amount is a JSON string.\n\n- `POST /transactions` (refund and MOTO reversals on the terminal): Minor units of currency (f.ex. 1000 is 10.00 GBP).\n- `POST /reversal` and `POST /moto/reversal`: Major units of currency (f.ex. 10.00 is 10.00 GBP).",
       "item": [
         {
           "name": "Sale Reversal — Back-Office",

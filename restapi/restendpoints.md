@@ -1248,7 +1248,7 @@ Note: If two tip adjustments are sent for the same original transaction, only th
 | ----------- | ----------- |
 | `Header: ApiKeyCloud` <span class="badge badge--primary">Required</span>   <br />*String*     | Api key used to authenticate the merchant. (UNIQUE per Merchant) |
 | `Path parameter: guid` <span class="badge badge--primary">Required</span>   <br />*String*    | The guid of the transaction to be adjusted. |
-| `Request Body: Tip Adjustment` <span class="badge badge--primary">Required</span>  <br />[TipAdjustment](restobjects.md#tip-adjustment)    | Object containing the tip amount (as a *Number* in MAJOR units, e.g. `5.25`) and, optionally, Level 2 `taxInformation` (`taxAmount`, `taxExempt`). See [Level 2 Purchasing Data](restleveliidata.md#tip-adjustment).  |
+| `Request Body: Tip Adjustment` <span class="badge badge--primary">Required</span>  <br />[TipAdjustment](restobjects.md#tip-adjustment)    | Object containing the tip amount (as a *String* in MAJOR units, e.g. `"5.25"`; a JSON number is still accepted for compatibility but is deprecated) and, optionally, Level 2 `taxInformation` (`taxAmount`, `taxExempt`). See [Level 2 Purchasing Data](restleveliidata.md#tip-adjustment).  |
 
 **Returns**
 
@@ -1271,7 +1271,7 @@ curl --location --request POST 'https://cloud.handpoint.com/transactions/ff6da78
 --header 'ApiKeyCloud: MeRcHaNt-ApI-KeY' \
 --header 'Content-Type: application/json' \
 --data-raw '{
-    "amount": 5.25  //5 => 5.00
+    "amount": "5.25"
 }'
 ```
 
@@ -1283,9 +1283,9 @@ curl --location --request POST 'https://cloud.handpoint.com/transactions/ff6da78
 --header 'ApiKeyCloud: MeRcHaNt-ApI-KeY' \
 --header 'Content-Type: application/json' \
 --data-raw '{
-    "amount": 5.25,
+    "amount": "5.25",
     "taxInformation": {
-        "taxAmount": 0.50,
+        "taxAmount": "0.50",
         "taxExempt": false
     }
 }'

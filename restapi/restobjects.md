@@ -600,24 +600,24 @@ Possible values
 
 | Property      | Description |
 | ----------- | ----------- |
-| `amount`  <br />*Number*   | Exact amount of the tip, including decimal digits. Currency will be extracted from the original transaction.      |
-| `taxInformation` <br />*Object* | Optional Level 2 tax data: `taxAmount` (*Number*, major units, for example `0.50`) and `taxExempt` (*Boolean*). `taxAmount` is optional; when `taxExempt` is `true` it must be `0`. `0` with `taxExempt` `false` corrects the tax of the tip adjustment to zero. No other field is accepted. See [Level 2 Purchasing Data](restleveliidata.md#tip-adjustment). |
+| `amount`  <br />*String*   | Major units of currency (f.ex. 10.00 is 10.00 GBP). Exact amount of the tip, including decimal digits. Currency will be extracted from the original transaction. A JSON number is still accepted for compatibility but is deprecated.      |
+| `taxInformation` <br />*Object* | Optional Level 2 tax data: `taxAmount` (*String*, major units, for example `"0.50"`; a JSON number is still accepted but is deprecated) and `taxExempt` (*Boolean*). `taxAmount` is optional; when `taxExempt` is `true` it must be `0`. `0` with `taxExempt` `false` corrects the tax of the tip adjustment to zero. No other field is accepted. See [Level 2 Purchasing Data](restleveliidata.md#tip-adjustment). |
 
 **Code example**
 
 ````json
 {
-    "amount": 10.25
+    "amount": "10.25"
 }
 
 {
-    "amount": 20
+    "amount": "20.00"
 }
 
 {
-    "amount": 5.25,
+    "amount": "5.25",
     "taxInformation": {
-        "taxAmount": 0.50,
+        "taxAmount": "0.50",
         "taxExempt": false
     }
 }

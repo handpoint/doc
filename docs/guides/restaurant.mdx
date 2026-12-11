@@ -62,12 +62,12 @@ Content-Type: application/json
 
 {
   "originalGuid": "01236fc0-8192-11eb-9aca-ad4b0e95f241",
-  "capturedAmount": "4700",
-  "tipAmount": "800"
+  "capturedAmount": "47.00",
+  "tipAmount": "8.00"
 }
 ```
 
-`originalGuid` is the `transactionID` from the pre-auth result. Always capture or reverse before the hold expires — card networks release holds in **7–30 days** depending on the issuer.
+`originalGuid` is the `transactionID` from the pre-auth result. The pre-auth `amount` in step 1 is in minor units (`"5000"` is $50.00). `capturedAmount` and `tipAmount` in step 2 are in major units (`"47.00"` is $47.00). Always capture or reverse before the hold expires — card networks release holds in **7–30 days** depending on the issuer.
 
 :::info Acquirer support
 Pre-auth is available on **EPI**, **EmerchantPay**, and **Paystrax**. See [Pre-Authorization Guide](/reference/pre-authorization-guide) for the full lifecycle including increase/decrease and capture reversal.
@@ -112,8 +112,7 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 
 {
-  "tipAmount": 800,
-  "currency": "USD"
+  "amount": "8.00"
 }
 ```
 

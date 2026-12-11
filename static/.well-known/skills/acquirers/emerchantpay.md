@@ -74,7 +74,7 @@ Token source: `cardToken` field in `TransactionResult` from a prior tokenization
 Remote refund (back-office):
 ```json
 POST https://cloud.handpoint.com/moto/refund
-{ "amount": 1000, "currency": "EUR", "originalGuid": "transactionID-from-original-remote-sale" }
+{ "amount": "10.00", "currency": "EUR", "originalGuid": "transactionID-from-original-remote-sale" }
 ```
 
 Load optional skill `optional/back-office.md` for full remote sale and remote refund flows.
@@ -86,7 +86,7 @@ Pre-auth supported on Cloud API, Android PAX, and Cordova. **Not supported on Hi
 Pre-auth via back-office (remote pre-auth) requires separate merchant remote sale onboarding.
 
 1. Create: `POST /transactions` with `action: "PREAUTH"`
-2. Capture: `POST /preauthorization/capture` with `{"originalGuid": "...", "amount": 1000}`
+2. Capture: `POST /preauthorization/capture` with `{"originalGuid": "...", "capturedAmount": "10.00"}` (`capturedAmount` is a major-unit decimal string)
 3. Increase/decrease: `POST /preauthorization/increase` with `{"originalGuid": "...", "increaseAmount": "20.00"}`
 4. Reversal: `POST /reversal` with `{"originalGuid": "..."}`
 
