@@ -300,9 +300,11 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `originalGuid` | string | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
-| `capturedAmount` | string | **Yes** | — | Amount to capture. **Major-unit** decimal string — `"95.00"` = $95.00. No more decimals than the currency of the pre-authorization has. Max 32 chars. |
+| `capturedAmount` | string | **Yes** | — | Amount to capture. **Major-unit** decimal string — `"95.00"` = $95.00. No more decimals than the currency of the pre-authorization has. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
 | `tipAmount` | string | No | — | Optional tip to add to the capture. Same unit as `capturedAmount`. Max 32 chars. |
 | `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
+| `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `capturedAmount`, in the format of `capturedAmount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
+| `purchaseOrderNumber` | string | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
 | `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
 
 **`POST /preauthorization/capture` — `fee`**
@@ -312,7 +314,7 @@ Unlike [`fee`](#fee) on `POST /transactions`, the amounts are **major-unit** dec
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `amount` | string | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency of the pre-authorization has. |
-| `mitigationProgram` | string | **Yes** | `"surcharge"` or `"adminFee"` (exact match). `"dualPricing"` returns `400`, because a pre-authorization has no cash price. `"cashDiscount"` and any other value return `400`. |
+| `mitigationProgram` | string | **Yes** | `"surcharge"` or `"adminFee"` (exact match). `"dualPricing"` returns `400`, because a pre-authorization has no cash price. `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
 | `taxOnFee` | string | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
 
 **`POST /preauthorization/capture` — fee result**
@@ -344,7 +346,7 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `originalGuid` | string | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
-| `increaseAmount` | string | **Yes** | — | Delta to add (or subtract). Always a positive value. **Major-unit** decimal string, like `capturedAmount`. Max 32 chars. |
+| `increaseAmount` | string | **Yes** | — | Delta to add (or subtract). Always a positive value. **Major-unit** decimal string, like `capturedAmount`. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
 | `subtract` | string | No | — | Pass `"1"` to decrease the hold instead of increase. `"1"` is the only accepted value. |
 | `tipAmount` | string | No | — | Tip amount adjustment. Same unit as `increaseAmount`. Max 32 chars. |
 | `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
@@ -742,6 +744,8 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
 | `channel` | string | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
 | `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }`. Postal code and optional street address forwarded to the acquirer for address verification. Requires `avsForMoto` enabled for the merchant. See [AVS](/reference/avs). |
 | `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `amount`, in the format of `amount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
+| `purchaseOrderNumber` | string | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
 | `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
 
 **`POST /moto/sale` — `fee`**
@@ -751,7 +755,7 @@ Unlike [`fee`](#fee) on `POST /transactions`, the amounts are **major-unit** dec
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `amount` | string | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency has. |
-| `mitigationProgram` | string | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"` and any other value return `400`. |
+| `mitigationProgram` | string | **Yes** | `"surcharge"`, `"adminFee"` or `"dualPricing"` (exact match). `"cashDiscount"` and any other value return `400`. The gateway can still reject a program the merchant does not have: `400` `fee.mitigationProgram [<program>] is not supported`. |
 | `taxOnFee` | string | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
 
 **`POST /moto/sale` — fee result**
