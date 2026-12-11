@@ -145,7 +145,7 @@ Requires remote sale enablement. Load `optional/back-office.md` for back-office 
 hapi.moneyRemittance(BigInteger("1000"), Currency.EUR, MoneyRemittanceOptions())
 ```
 
-## Fee mitigation (EPI only — under development)
+## Fee mitigation (EPI only — SDK 7.1015.0+)
 
 Surcharge, admin fee and dual pricing travel in one `Fee` object. Set it on `SaleOptions` or
 `MoToOptions`. Today (7.1016.0) the SDK drops a fee set on a pre-authorization, so set it on the capture. After SDKS-519 (wave 3 of PRODUCT-26), the pre-authorization carries the fee.
@@ -173,10 +173,12 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 - Dual pricing only: `fee.paymentPath` is `ANY_CARD` (default), `DEBIT_AS_CASH` (send the cash price, no fee) or `CREDIT`. A card of the wrong type is declined with `FEE_CARD_TYPE_MISMATCH`.
 - A request that carries a fee goes to the acquirer with partial approval not allowed.
 - Today (7.1016.0) the SDK drops the fee on a pre-authorization. After SDKS-519 (wave 3 of PRODUCT-26), a pre-authorization and its capture carry the fee for a surcharge and an admin fee. The capture total never exceeds the authorized amount; increase the hold first if it would. Increase, decrease, tip adjustment, refund and card verification carry no fee.
-- A `fee` with no `amount` is refused with error `4273` `FEE_AMOUNT_MISSING` (coming soon, GW-877: today the gateway drops the fee and the transaction continues). Send no `fee` object when no fee applies. A cash discount `fee` on a card is refused with error `4272`.
+- A `fee` with no `amount` is refused with error `4273` `FEE_AMOUNT_MISSING` (coming soon, GW-877: today the gateway drops the fee and the transaction continues). Send no `fee` object when no fee applies. A cash discount `fee` on a card, or a dual pricing `fee` on a pre-authorization capture, is refused with error `4272`.
 - A tip is allowed with every program, including dual pricing. When `feeCalculation` is built, a `_TIP` value will put it in the base of the fee. Until then, your application decides the base.
 - Request amounts are minor units (`BigInteger`). `result.fee` amounts are major units
-  (`BigDecimal`), like `result.taxAmount`.
+  (`BigDecimal`). The other result amounts (`totalAmount`, `tipAmount`, `taxInformation.taxAmount`)
+  are minor units. Only the deprecated `result.taxAmount` and `result.surcharge.amount` are major
+  units too (from 7.1015.0; minor units in 7.1014.x).
 - Wire values of `mitigationProgram`: `surcharge`, `adminFee`, `cashDiscount`, `dualPricing`.
 - `FeeResult.reason`: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`,
   `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED`, `UNKNOWN`. Only the first two occur today.
