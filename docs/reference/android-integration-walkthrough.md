@@ -539,8 +539,8 @@ private fun recoverIfPending() {
 // This walkthrough defines a named `startRecovery(ref: String)` helper called from
 // `endOfTransaction`. The demo app (HpSdk.kt) inlines the same logic directly inside
 // `endOfTransaction` — both approaches produce identical runtime behavior. The walkthrough
-// wraps listener callbacks in `mainHandler.post {}` for HiLite/PAX compatibility; HpSdk.kt
-// calls them directly because PAX delivers on the main thread (see Section 3 note).
+// wraps listener callbacks in `mainHandler.post {}` because the SDK delivers events on a
+// background thread pool on both PAX and HiLite. Switch to the main thread before touching the UI.
 
 // ── Called by endOfTransaction when finStatus == UNDEFINED ────────────────────
 

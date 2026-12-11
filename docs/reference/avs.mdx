@@ -95,7 +95,7 @@ val options = MoToSaleOptions().apply {
 }
 hapi.motoSale(BigInteger("1000"), Currency.USD, options)
 
-// Option B — the card entry screen asks the cardholder for the billing fields
+// Option B — the card entry screen asks for the billing fields
 val options = MoToSaleOptions().apply { enableAvsFields = true }
 hapi.motoSale(BigInteger("1000"), Currency.USD, options)
 ```
@@ -124,7 +124,7 @@ val options = MoToOptions().apply {
 }
 hapi.motoPreauthorization(BigInteger("1000"), Currency.USD, options)
 
-// Option B — the card entry screen asks the cardholder for the billing fields
+// Option B — the card entry screen asks for the billing fields
 val options = MoToOptions().apply { enableAvsFields = true }
 hapi.motoPreauthorization(BigInteger("1000"), Currency.USD, options)
 ```

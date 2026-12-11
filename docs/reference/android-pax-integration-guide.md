@@ -619,7 +619,7 @@ fun showBatch() {
 | `batchSummary(BatchNumber)` | `Events.BatchSummaryEvent` | `batchSummaryRetrievedSuccessfully(BatchSummary)` / `errorRetrievingBatchSummary(batchNumber, BatchRetrievalError)` |
 | `batchDetails(BatchNumber)` | `Events.BatchDetailsEvent` | `batchDetailsRetrievedSuccessfully(BatchDetails)` / `errorRetrievingBatchDetails(batchNumber, BatchRetrievalError)` |
 
-A batch that does not exist is reported as `BATCH_DOES_NOT_EXIST`.
+A batch that does not exist is reported as `BATCH_DOES_NOT_EXIST`. Batch operations work only for acquirers that offer them. In 7.1015.0, `batchDetails` returns at most the 5 most recent transactions, and a failed close may still have closed the batch: see [Batch events](/reference/android-events-reference#batch-events) before you use them.
 
 ## Device management
 

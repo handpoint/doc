@@ -258,7 +258,7 @@ fun level2Sale(api: Hapi) {
         taxInformation = TaxInformation(taxAmount = BigInteger("500"), taxExempt = false)
         purchaseOrderNumber = "PO4711"
     }
-    api.sale(BigInteger("10000"), Currency.EUR, options)   // charges 105.00
+    api.sale(BigInteger("10000"), Currency.USD, options)   // charges 105.00
 }
 
 @OptIn(HapiExperimental::class)
@@ -267,7 +267,7 @@ fun level2Capture(api: Hapi, preAuthId: String) {
         taxInformation = TaxInformation(taxAmount = BigInteger("1000"), taxExempt = false)
         purchaseOrderNumber = "PO4711"
     }
-    api.preAuthorizationCapture(BigInteger("12000"), Currency.EUR, preAuthId, options)   // 120.00, tax included
+    api.preAuthorizationCapture(BigInteger("12000"), Currency.USD, preAuthId, options)   // 120.00, tax included
 }
 
 @OptIn(HapiExperimental::class)
@@ -275,6 +275,6 @@ fun taxExemptTipAdjustment(api: Hapi, originalId: String) {
     val options = TipAdjustmentOptions().apply {
         taxInformation = TaxInformation(taxAmount = BigInteger.ZERO, taxExempt = true)
     }
-    api.tipAdjustment(BigInteger("525"), Currency.EUR, originalId, options)
+    api.tipAdjustment(BigInteger("525"), Currency.USD, originalId, options)
 }
 ```
