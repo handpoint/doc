@@ -283,8 +283,7 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
   -H "Content-Type: application/json" \
   -d '{
   "originalGuid": "4b2c4470-a9f5-11f1-99ee-c974d92ef76f",
-  "capturedAmount": "10000",
-  "currency": "USD"
+  "capturedAmount": "100.00"
 }'
 ```
 
@@ -301,20 +300,51 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `originalGuid` | string | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
-| `capturedAmount` | string | **Yes** | — | Amount to capture. Max 32 chars. ⚠️ See unit note below. |
+| `capturedAmount` | string | **Yes** | — | Amount to capture. **Major-unit** decimal string — `"95.00"` = $95.00. No more decimals than the currency of the pre-authorization has. Max 32 chars. |
 | `tipAmount` | string | No | — | Optional tip to add to the capture. Same unit as `capturedAmount`. Max 32 chars. |
 | `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
+| `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
 
-:::caution `capturedAmount` unit — confirm before using
-The cloudapi-dev LoopBack model describes `capturedAmount` as **minor units** (e.g. `"9500"` = $95.00). The existing pre-auth guide documents it as a **major-unit decimal string** (e.g. `"95.00"` = $95.00). Verify against a test transaction with a known amount before shipping — this discrepancy needs confirmation from Handpoint engineering.
-:::
+**`POST /preauthorization/capture` — `fee`**
+
+Unlike [`fee`](#fee) on `POST /transactions`, the amounts are **major-unit** decimal strings, in the format of `capturedAmount`, and they are part of `capturedAmount`. `fee.amount` plus `fee.taxOnFee` above `capturedAmount` returns `400`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `amount` | string | **Yes** | Fee without the tax on it. **Major-unit** decimal string — `"1.50"` = $1.50. No more decimals than the currency of the pre-authorization has. |
+| `mitigationProgram` | string | **Yes** | `"surcharge"` or `"adminFee"` (exact match). `"dualPricing"` returns `400`, because a pre-authorization has no cash price. `"cashDiscount"` and any other value return `400`. |
+| `taxOnFee` | string | No | Tax on the fee. **Major-unit** decimal string. Part of `taxInformation.taxAmount`. |
+
+**`POST /preauthorization/capture` — fee result**
+
+With `fee` in the request, the HTTP 200 response holds `fee`, the answer of the gateway about the fee. Without `fee` in the request, the response has no `fee`.
+
+```json
+"fee": {
+  "amount": "1.50",
+  "mitigationProgram": "SURCHARGE",
+  "taxOnFee": "0.1",
+  "applied": true,
+  "reason": "APPLIED"
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `amount` | string | Fee without the tax on it. **Major units**. `"0"` when the gateway sends no amount. |
+| `mitigationProgram` | string | `SURCHARGE`, `ADMIN_FEE`, `CASH_DISCOUNT` or `DUAL_PRICING`. Absent when the gateway sends a program Cloud API does not know. |
+| `taxOnFee` | string | Tax on the fee. **Major units**. `"0"` when the gateway did not apply the fee. |
+| `applied` | boolean | Whether the gateway applied the fee. |
+| `reason` | string | Why the gateway applied the fee or did not: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`, `FEE_AMOUNT_MISSING`, `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED` or `UNKNOWN`. |
+
+See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 
 **`POST /preauthorization/increase` — request parameters**
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `originalGuid` | string | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
-| `increaseAmount` | string | **Yes** | — | Delta to add (or subtract). Always a positive value. Same unit ambiguity as `capturedAmount` above. Max 32 chars. |
+| `increaseAmount` | string | **Yes** | — | Delta to add (or subtract). Always a positive value. **Major-unit** decimal string, like `capturedAmount`. Max 32 chars. |
 | `subtract` | string | No | — | Pass `"1"` to decrease the hold instead of increase. `"1"` is the only accepted value. |
 | `tipAmount` | string | No | — | Tip amount adjustment. Same unit as `increaseAmount`. Max 32 chars. |
 | `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
