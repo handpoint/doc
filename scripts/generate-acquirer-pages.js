@@ -460,6 +460,7 @@ function buildLlmsTxt(acquirers) {
     '/reference/transaction-result-object',
     '/reference/error-codes',
     '/reference/fee-mitigation',
+    '/reference/fee-mitigation-use-cases',
   );
   return lines.join('\n');
 }

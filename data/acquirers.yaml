@@ -161,6 +161,12 @@ acquirers:
         # Full detail: docs/reference/fee-mitigation.mdx
         cloud-api: coming-soon
         android-pax: public
+      level-2:
+        # Level 2 purchasing data (taxInformation, purchaseOrderNumber). Only the TSYS
+        # connection (EPI) sends it to the acquirer. Android SDK 7.1015.0+.
+        # A modifier like fee-mitigation: no partial and no CAPABILITY_LABELS entry.
+        cloud-api: coming-soon
+        android-pax: public
   tsys-tns:
     name: "PAYSAFE + Interac"
     geography: "Canada"
