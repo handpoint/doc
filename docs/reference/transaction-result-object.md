@@ -39,7 +39,6 @@ The result is delivered as a JSON POST to your `callbackUrl`, or retrieved via `
   "tipAmount": 0,
   "tipPercentage": 0,
   "dueAmount": 0,
-  "taxAmount": null,
   "fee": {
     "amount": "0.30",
     "mitigationProgram": "SURCHARGE",
@@ -133,34 +132,38 @@ The result is delivered as a JSON POST to your `callbackUrl`, or retrieved via `
 
 ### Amounts
 
-All amounts are in the **smallest currency unit** (cents for USD/EUR/GBP, etc.).
+The integer amounts are in **minor units** (cents for USD/EUR/GBP, etc.). The amounts in `fee`, and the
+deprecated `taxAmount` and `surcharge.amount` from a terminal on Android SDK 7.1015.0, are strings in
+**major units**. Each row states its unit.
+
+The Cloud API passes the terminal result without change, so `taxAmount` and `surcharge` take the form
+that the SDK on the terminal sends.
 
 | Field | Type | Description |
 |---|---|---|
-| `requestedAmount` | integer | Amount originally requested. May differ from `totalAmount` on partial approvals or tip adjustments. |
-| `totalAmount` | integer | Total amount charged, including tip. |
-| `tipAmount` | integer | Tip amount. `0` if no tip. |
+| `requestedAmount` | integer | Amount originally requested, in minor units. May differ from `totalAmount` on partial approvals or tip adjustments. |
+| `totalAmount` | integer | Total amount charged, including tip, in minor units. |
+| `tipAmount` | integer | Tip amount, in minor units. `0` if no tip. |
 | `tipPercentage` | number | Tip as a percentage of the base amount. |
-| `dueAmount` | integer | Outstanding amount after partial payment (if applicable). |
-| `taxAmount` | integer | Tax amount included in the total (App 4.14.0 / REST API 2.28.0+). `0` if not applicable or not yet available. |
-| `taxInformation` | object | Level 2 tax of the request: `taxAmount` (string, minor units) and `taxExempt` (boolean). Sale, sale with tokenization and MOTO sale only (Android SDK 7.1015.0+). |
-| `purchaseOrderNumber` | string | Purchase order number of the request. Same operations as `taxInformation`. |
-| `surcharge` | object | **Deprecated, use `fee`.** Surcharge applied by the acquirer (App 4.14.0 / REST API 2.28.0+), with `amount`, `applied` and `reason`. |
+| `dueAmount` | integer | Outstanding amount after partial payment (if applicable), in minor units. |
+| `taxAmount` | string or integer | **Deprecated, use `taxInformation`.** Tax amount from the gateway response (App 4.14.0 / REST API 2.28.0+). From a terminal on Android SDK 7.1015.0 (App 4.15.0): a string in **major units** (`"8.00"`), absent when there is no tax. From a terminal on 7.1014.x (App 4.14.x): an integer in **minor units** (`800`), `null` when there is no tax. It is never `0` for "no tax". |
+| `taxInformation` | object | Level 2 tax of the request: `taxAmount` (string, **minor units**) and `taxExempt` (boolean). Absent when the request carried no Level 2 data (Android SDK 7.1015.0+). |
+| `purchaseOrderNumber` | string | Purchase order number of the request. Absent when the request carried none. Same versions as `taxInformation`. |
+| `surcharge` | object | **Deprecated, use `fee`.** The surcharge result from the gateway (App 4.14.0 / REST API 2.28.0+), with `amount`, `applied` and `reason`. You calculate the surcharge and send it; the gateway decides whether to apply it. See [Fee Mitigation](fee-mitigation.mdx). `amount` has the same form as `taxAmount`: a string in major units from Android SDK 7.1015.0 (the same value as `fee.amount`), an integer in minor units from 7.1014.x. |
 | `fee` | object | The fee result: what the gateway answered about the fee of the payment. Absent when the transaction has no fee. See [`fee`](#fee) below. |
 | `currency` | string | ISO 4217 currency code: `"USD"` `"GBP"` `"EUR"` etc. |
 
 #### `fee`
 
-:::caution Under development
-Fee mitigation is not available yet. It is not in a released SDK or API version. The fields and
-amounts on this page can still change. Confirm availability with your Handpoint contact before you
-build against it.
+:::note Coming soon
+The Cloud API does not send a `fee` on `POST /transactions` yet. Fee mitigation is available in
+Android SDK 7.1015.0 on a PAX terminal.
 :::
 
 
 `GET /transactions/{transactionReference}/status` returns the fee result with the same JSON shape as `TransactionResult.fee` in the Android SDK. Read [Fee Mitigation](fee-mitigation.mdx) for the programs and the rules.
 
-**The amounts in `fee` are strings in major units** (`"3.54"` is 3.54 USD). They are not integers in minor units like the amount fields above.
+**The amounts in `fee` are strings in major units** (`"3.54"` is 3.54 USD). They are not integers in minor units like `requestedAmount`, `totalAmount`, `tipAmount` and `dueAmount`.
 
 | Field | Type | Description |
 |---|---|---|
@@ -427,14 +430,14 @@ result.totalAmount              // BigInteger("100")
 result.tipAmount                // BigInteger("0")
 result.tipPercentage            // 0.0
 result.dueAmount                // BigInteger("0")
-result.taxAmount                // DEPRECATED
+result.taxAmount                // DEPRECATED, BigDecimal major units (7.1015.0+)
 result.surcharge                // DEPRECATED, use result.fee
 result.currency                 // Currency.USD
 
 // --- Fee mitigation ---
 result.fee?.amount              // BigDecimal("3.60")   major units, not minor
 result.fee?.mitigationProgram   // FeeMitigationProgram.SURCHARGE
-result.fee?.taxOnFee            // BigDecimal("0.60")   inside amount
+result.fee?.taxOnFee            // BigDecimal("0.60")   part of taxInformation.taxAmount, not of fee.amount
 result.fee?.applied             // true
 result.fee?.reason              // FeeReason.APPLIED
 result.fee?.reasonDetail        // null
@@ -521,35 +524,31 @@ result.deviceStatus.serialNumber        // "1850025030"
 
 ### Amounts
 
-All amounts are `BigInteger` in the **smallest currency unit** (cents, pence, etc.).
+The `BigInteger` amounts are in **minor units** (cents, pence, etc.). The `BigDecimal` amounts
+(`fee`, and the deprecated `taxAmount` and `surcharge.amount`) are in **major units** from SDK 7.1015.0.
+Each row states its unit.
 
 | Field | Type | Description |
 |---|---|---|
-| `requestedAmount` | BigInteger | Amount originally requested. |
-| `totalAmount` | BigInteger | Total charged, including tip. |
-| `tipAmount` | BigInteger | Tip amount. `BigInteger.ZERO` if none. |
+| `requestedAmount` | BigInteger | Amount originally requested, in minor units. |
+| `totalAmount` | BigInteger | Total charged, including tip, in minor units. |
+| `tipAmount` | BigInteger | Tip amount, in minor units. `BigInteger.ZERO` if none. |
 | `tipPercentage` | Double | Computed tip percentage. |
-| `dueAmount` | BigInteger | Outstanding amount after partial payment. |
-| `taxAmount` | BigDecimal? | **Deprecated.** Tax amount (App 4.14.0 / SDK 7.1014.0+). `null` when not applicable. |
-| `taxInformation` | TaxInformation? | Level 2 tax of the request (SDK 7.1015.0+). `null` on a refund or when not sent. |
+| `dueAmount` | BigInteger | Outstanding amount after partial payment, in minor units. |
+| `taxAmount` | BigDecimal? | **Deprecated.** Use `taxInformation.taxAmount`. Tax amount from the gateway response (App 4.14.0 / SDK 7.1014.0+). In **major units** (`8.00`) from SDK 7.1015.0. In 7.1014.x it is in **minor units** (`800`). `null` when the response has no tax. |
+| `taxInformation` | TaxInformation? | Level 2 tax of the request (SDK 7.1015.0+): `taxAmount` (`BigInteger`, **minor units**) and `taxExempt`. `null` on a refund or when not sent. |
 | `purchaseOrderNumber` | String? | Purchase order number of the request (SDK 7.1015.0+). `null` on a refund or when not sent. |
-| `surcharge` | Surcharge? | **Deprecated.** Use `fee`. Acquirer surcharge detail (App 4.14.0 / SDK 7.1014.0+), with `amount` in major units. `null` when not applicable. |
+| `surcharge` | Surcharge? | **Deprecated.** Use `fee`. The surcharge result from the gateway (App 4.14.0 / SDK 7.1014.0+), with `amount`, `applied` and `reason`. You calculate the surcharge and send it; the gateway decides whether to apply it. See [Fee Mitigation](fee-mitigation.mdx). `amount` is in **major units** from SDK 7.1015.0 (the same value as `fee.amount`), and in **minor units** in 7.1014.x. `0` when the gateway sent no amount. `reason` is the gateway text, empty when it gave none. `null` when the gateway response has no surcharge. |
 | `fee` | FeeResult? | Outcome of a fee mitigation input. `null` when the request carried no fee. See below. |
 | `currency` | Currency | Currency enum. |
 
 ### `FeeResult`
 
-:::caution Under development
-Fee mitigation is not available yet. It is not in a released SDK or API version. The fields and
-amounts on this page can still change. Confirm availability with your Handpoint contact before you
-build against it.
-:::
-
-
-Populated on `result.fee` when the request carried a `Fee`. Read
+Populated on `result.fee` (SDK 7.1015.0+) when the request carried a `Fee`. Read
 [Fee Mitigation](fee-mitigation.mdx) for the programs and the rules.
 
-**These amounts are `BigDecimal` in major units**, like `taxAmount` — not `BigInteger` minor units.
+**These amounts are `BigDecimal` in major units**, like the deprecated `taxAmount` and
+`surcharge.amount` — not `BigInteger` minor units like `totalAmount` and `taxInformation.taxAmount`.
 The `Fee` you send uses minor units, so the units change between the request and the result.
 
 | Field | Type | Description |

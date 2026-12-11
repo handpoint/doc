@@ -170,6 +170,10 @@ export const ACQUIRER_DETAILS = [
       "fee-mitigation": {
         "cloud-api": "coming-soon",
         "android-pax": "public"
+      },
+      "level-2": {
+        "cloud-api": "coming-soon",
+        "android-pax": "public"
       }
     }
   },

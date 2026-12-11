@@ -10,10 +10,9 @@ import TabItem from '@theme/TabItem';
 import NotSupported from '@site/src/components/NotSupported';
 import ComingSoon from '@site/src/components/ComingSoon';
 
-:::caution Under development
-This page describes a feature we are building. It is not available in a released SDK or API version.
-Read it to plan an integration, and confirm availability with your Handpoint contact before you
-build against it.
+:::info Availability
+Fee mitigation is available in Android SDK 7.1015.0 on a PAX terminal. Cloud API support is coming
+soon. The rules that are not built yet say so where they appear.
 :::
 
 # Fee Mitigation
@@ -535,8 +534,11 @@ nothing, not a zero.
 | `reason` | enum | Yes | Why the gateway applied or dropped the fee |
 | `reasonDetail` | string | No | The raw text from the gateway. Set when `reason` is `UNKNOWN` |
 
-**The amount you send and the amount you read use different units.** You send minor units. You read
-major units, the same as every other amount on the result.
+**The amount you send and the amount you read use different units.** The fee that you send is in
+minor units. The fee that you read is in major units. The other amounts on the terminal result, such
+as `totalAmount`, `tipAmount` and `taxInformation.taxAmount`, are in minor units. Only the deprecated
+`taxAmount` and `surcharge.amount` are in major units too. See the
+[transaction result object](/reference/transaction-result-object).
 
 ### Why the fee was applied or dropped {#reasons}
 

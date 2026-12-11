@@ -1,9 +1,9 @@
 # Handpoint Developer Documentation
 # Fetch the acquirer URL for full implementation detail.
-# Generated: 2026-09-11T16:03:37.794Z
+# Generated: 2026-12-11T15:00:05.658Z
 
 ## Acquirers
-EPI | geography: US, Canada | sale(emv-sale+key-entry-sale+moto-sale+sale-and-tip+sale-and-tokenize), refund(card-present+moto-refund), reversal(reversal+remote-reversal), tip-adjustment, pre-auth, moto, tokenization(procharge), batching, pre-auth-capture-reversal, avs-for-moto, fee-mitigation | cards: VISA, MC, Discover | url: /acquirers/epi
+EPI | geography: US, Canada | sale(emv-sale+key-entry-sale+moto-sale+sale-and-tip+sale-and-tokenize), refund(card-present+moto-refund), reversal(reversal+remote-reversal), tip-adjustment, pre-auth, moto, tokenization(procharge), batching, pre-auth-capture-reversal, avs-for-moto, fee-mitigation, level-2 | cards: VISA, MC, Discover | url: /acquirers/epi
 PAYSAFE + Interac | geography: Canada | sale(emv-sale+key-entry-sale+moto-sale+sale-and-tip+sale-and-tokenize), refund(card-present+moto-refund), reversal(reversal+remote-reversal), tip-adjustment, pre-auth, moto, tokenization(paysafe-token+tokenex), batching, void, interac | cards: VISA, MC, Discover, Interac | interac: true | url: /acquirers/tsys-tns
 PAYSAFE | geography: US | sale(emv-sale+sale-and-tokenize+sale-and-tip), refund(card-present), reversal(reversal+remote-reversal), tip-adjustment, tokenization(paysafe-token+tokenex) | cards: VISA, MC, AMEX, Discover, Interac | interac: true | url: /acquirers/paysafe-tsys
 EmerchantPay | geography: EU | pre-auth-capture-reversal, sale(emv-sale+key-entry-sale+moto-sale+sale-and-tokenize+sale-and-tip), refund(card-present+moto-refund), reversal(reversal+remote-reversal), pre-auth, moto, tokenization(tokenex), money-remittance | cards: VISA, MC, AMEX, UnionPay | url: /acquirers/omnipay-emp
