@@ -165,6 +165,8 @@ Your Android application and the Handpoint SDK run directly on the PAX SmartPOS 
 
 ### 7.1015.0
 
+Includes every fix in [7.1014.1](#710141).
+
 :::danger Breaking changes — read before you upgrade
 This release changes how the SDK builds the amount of sales, pre-authorizations and refunds, and how the result reports surcharge and tax amounts. Integrations that set a surcharge, a fee, a tax or Level II data must be updated. Rebuild your whole app against 7.1015.0: some signatures changed at the binary level. Each change below has a before/after example.
 :::
@@ -260,6 +262,8 @@ Cloud API requests are also refused when they carry Level II data on an operatio
 | `MerchantCategoryCode.getMcCode()` | Removed. Use `mccode` (`getMccode()` in Java). |
 | `Acquirer.getAcquirerTag()` | Removed. Use `tag` (`getTag()` in Java). |
 
+**9. `ConverterUtil` JSON and XML helpers removed.** `ConverterUtil.getModelObjectFromJSON`, `convertToJSON`, `getModelObjFromXml` and `convertToXml` are no longer in the SDK. They were never documented, but they were public, so code that calls them no longer compiles. From Kotlin, use `ConverterUtil.fromJson<T>()` and `ConverterUtil.toJson()` instead. SDK objects are now serialized with kotlinx.serialization, and some JSON keys differ from the Kotlin property names (for example `TipConfiguration.isSkipEnabled` is `skipEnabled` in JSON). If you build SDK options from JSON with a reflection-based library such as Gson, those fields are silently dropped and keep their default values. Set them through the setters instead.
+
 SDK classes that are not part of this documentation were never supported API. Some of them changed or were removed in this release.
 
 **New Features**
@@ -278,7 +282,7 @@ SDK classes that are not part of this documentation were never supported API. So
   api.sale(BigInteger("10000"), Currency.USD, options)   // charges 100.00 + 3.00 + 1.04
   ```
 
-- **Level II data in the result and on tip adjustment**: `TransactionResult.taxInformation` and `TransactionResult.purchaseOrderNumber` return the Level II data the gateway recorded. `tipAdjustment` accepts `TipAdjustmentOptions.taxInformation`.
+- **Level II data in the result and on tip adjustment**: `TransactionResult.taxInformation` and `TransactionResult.purchaseOrderNumber` return the Level II data the gateway recorded. `tipAdjustment` accepts `TipAdjustmentOptions.taxInformation`, and its result now includes the batch number.
 - **Batch operations** (`@HapiExperimental`): `batchClose(BatchNumber)`, `batchSummary(BatchNumber)` and `batchDetails(BatchNumber)`. The call returns `true` when the request was accepted, and the outcome arrives on:
   - `Events.CloseBatchEvent`: `batchClosedSuccessfully()` / `errorClosingBatch(batchNumber, BatchError)`.
   - `Events.BatchSummaryEvent`: `BatchSummary` with `transactionsCount` and `netAmount`, or a `BatchRetrievalError`.
@@ -318,28 +322,22 @@ SDK classes that are not part of this documentation were never supported API. So
   - If you initialised with a shared secret, later operations are refused with the same message until you re-initialise.
   - If you initialised without credentials, the SDK follows the new merchant.
   - The invalid shared secret message now reads *"Merchant credentials don't match the terminal configuration. Re-initialise the SDK."*
-- **Store and Forward decline codes**: offline sales declined by the SDK carry a stable code in `_statusMessage` (`get_statusMessage()` in Java). `statusMessage` and `errorMessage` hold the translated text, which states the limit as an amount. See the [Store and Forward guide](/reference/android-store-and-forward-guide).
-
-  | Code | Meaning |
-  |---|---|
-  | `SAF_TRANSACTION_LIMIT_EXCEEDED` | The sale is over the offline per-sale limit. |
-  | `SAF_CARD_LIMIT_EXCEEDED` | The card has reached its offline limit. |
-  | `SAF_BATCH_LIMIT_EXCEEDED` | The terminal has reached its offline limit. Forward the stored sales, then retry. |
-  | `SAF_CURRENCY_NOT_ACCEPTED` | The terminal takes offline sales in another currency only. |
-  | `SAF_SWIPE_NOT_ALLOWED` | Offline sales do not accept swiped cards. Insert or tap the card. |
+- **Store and Forward declines**: offline sales declined by the SDK have a translated `statusMessage` and `errorMessage` that states the limit as an amount. See the [Store and Forward guide](/reference/android-store-and-forward-guide).
 
 **Improvements**
 
-- **Configuration updates apply right away**: when a new card reader configuration is published for the terminal, the SDK downloads it immediately instead of at the next sale. You receive `UpdateStarted`, then `UpdateConfigFinished` (or `UpdateConfigFailed`), and the `supportedCardBrands` callback. This can happen more than once for one publication. A terminal with no configuration template assigned now completes initialisation.
+- **Configuration updates apply right away**: when a new card reader configuration is published for the terminal, the SDK downloads it immediately instead of at the next sale. You receive `UpdateStarted`, then `UpdateConfigFinished` (or `UpdateConfigFailed`), and the `supportedCardBrands` callback. This can happen more than once for one publication. When two downloads overlap, the newer configuration is kept. A terminal with no configuration template assigned now completes initialisation.
 - **Store and Forward**:
-  - Every swiped card, including a fallback swipe, ends FAILED with `SAF_SWIPE_NOT_ALLOWED`. The card data is not stored.
+  - Every swiped card, including a fallback swipe, ends FAILED and the cardholder is asked to insert or tap the card. The card data is not stored.
   - Stored sales are forwarded without the duplicate check.
 - **Cloud API on the terminal**:
   - `transactionStarted` is sent only when the operation really starts. A refused request (reader not connected, device busy, Remote Sale disabled) no longer leaves the app on "Processing".
   - While an operation started on the terminal is running, Cloud requests are refused as device busy (`1001`) before they are acknowledged.
-  - A request delivered twice with the same identifier runs once.
+  - A request delivered twice with the same identifier runs once. For example, a re-delivered pre-authorization capture no longer captures twice.
+  - The POS always receives a result, also when the terminal reports it is out of service while acknowledging the request.
+  - When the Cloud connection can't start, the SDK keeps retrying and integrated mode recovers on its own. Before, the terminal could stay unreachable (Cloud API error `1002`) until the app was restarted.
   - Cloud `sale`, `motoSale` and `preAuthorizationCapture` requests now pass `fee`, `taxInformation` and `purchaseOrderNumber` to the SDK, and `bypassOptions.bypassAll` is honoured.
-- **Card language on follow-up operations**: reversals without a card, pre-authorization capture, increase and reversal, and tip adjustment now return their messages and customer receipt in the language of the original card.
+- **Card language on follow-up operations**: reversals without a card, pre-authorization capture, increase and reversal, and tip adjustment now return their messages and customer receipt in the language of the original card, or the merchant language if it had none.
 - **Translated status messages**: approved pre-authorization capture, increase and reversal results show a translated `statusMessage` (e.g. "Approved or completed successfully") instead of the raw gateway text. The decline of a reversal on a tip-adjusted transaction now explains the workaround: adjust the tip to zero, reverse, then adjust the tip again.
 - **Forced reversal outcome**: when a forced reversal (after a declined partial approval, a card decline at the second generate AC, or a cancelled signature) fails without a response, the transaction ends `UNDEFINED` with `TRANSACTION_STATUS_SERVICE_NOT_AVAILABLE`. Keep it pending and query its status with `getTransactionStatus()`: the original transaction may still be approved.
 - **Remote Sale, Remote Refund and Remote Pre-Authorization**:
@@ -351,6 +349,7 @@ SDK classes that are not part of this documentation were never supported API. So
   - Only an applied surcharge prints its own fee line. An admin fee or a dual pricing fee is included in the Amount line.
   - Lines whose placeholder has no value are removed instead of printing the raw tag.
   - Remote Sale receipts now show the card brand, the currency symbol and the RRN.
+  - Receipts can print the transaction counter (required for American Express).
 - **Logging**:
   - The SDK log honours the level set with `setLogLevel` in every build. Set `LogLevel.Debug` to see debug lines.
   - `setLogLevel` now works on PAX.
@@ -367,6 +366,8 @@ SDK classes that are not part of this documentation were never supported API. So
 - A successful tip adjustment response without a body now ends FAILED instead of crashing.
 - `TransactionResult.eFTTimestamp` was about 13 hours late on card-present transactions. It and the receipt date and time now match the terminal time.
 - `TransactionResult.tipPercentage` is correct when read by reflection-based JSON libraries.
+- `getTransactionStatus` now returns the surcharge.
+- A Remote Sale that gets an HTTP 403 response no longer fails with a parsing error.
 - Chip transactions verified by signature now report signature as the cardholder verification method to the gateway.
 - Card number reads, card tokenization, tokenized operations and voids are resent correctly after a configuration update or a duplicate-check approval.
 - Store and Forward:
@@ -376,6 +377,22 @@ SDK classes that are not part of this documentation were never supported API. So
 - A Cloud request refused before it starts always delivers one FAILED result with its transaction reference.
 - Cloud-driven tokenized refunds, refund reversals and sale reversals no longer leave the device busy when they fail or are resumed late.
 - Stopping the Cloud service now sends `ConnectionStatus.CloudDisconnected`.
+
+**Deprecated**
+
+- `Options.surchargeAmount`: use `Options.fee`.
+- `TransactionResult.surcharge`: use `TransactionResult.fee`.
+- `TransactionResult.taxAmount`: use `TransactionResult.taxInformation.taxAmount`.
+- `TransactionResult.eFTTimestamp`: use `eFTTimestampInstant`.
+- `Events.CardBrandDisplay.readCard`: use `Events.CardRead`.
+- `motoSale(…, MoToOptions)`, `preAuthorizationCapture(…, Options)` and `tipAdjustment(…, Options)`: use the `MoToSaleOptions`, `PreAuthorizationCaptureOptions` and `TipAdjustmentOptions` overloads.
+- `UpdateEventsListener.softwareUpdateRequired`, `UpdateEventsListener.firmwareUpdateRequired` and `Events.Misc.webViewUpdate`. Firmware and software updates are handled through PAX Store.
+
+:::caution Known issues
+- **Linked refund, `saleReversal` and `refundReversal` may report `FAILED` after a lost response.** This happens when the gateway approves the operation but the response never reaches the terminal: the SDK returns `FAILED` (`TIMEOUT`) with no `transactionID` and does not check the status. This has been the case since 7.1004.0. Check the outcome before retrying. A fix is planned for 7.1016.0.
+- **MOTO refund over the remaining amount.** After a partial refund, a second refund larger than what's left is correctly refused, but it leaves an automatic cancellation that keeps retrying. A fix is planned for 7.1016.0.
+- **Pre-auth increase and capture** don't send `metadata` or `customerReference` to the gateway.
+:::
 
 ### 7.1014.1
 

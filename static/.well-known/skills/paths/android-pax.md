@@ -245,7 +245,12 @@ fun closeBatch(hapi: Hapi) {
 // BatchRetrievalError: BATCH_DOES_NOT_EXIST, UNKNOWN_ERROR
 ```
 
-Check your acquirer skill before relying on batch operations.
+- Only for acquirers whose Functionalities page lists Batch Operations (check your acquirer skill). EmerchantPay and Paystrax settle automatically: do not call.
+- `BatchNumber` comes from `TransactionResult.batchNumber`.
+- `BatchSummary.netAmount` is in major units; `BatchTransactionInfo.amount` is in minor units.
+- `batchDetails` returns only the first page (up to 5 most recent transactions) in 7.1015.0.
+- After `errorClosingBatch`, the batch may still have closed: check `batchStatus` with `batchDetails` before retrying.
+- Full reference: https://developer.handpoint.com/reference/android-events-reference#batch-events
 
 ## Remote sale / MOTO (EPI, EmerchantPay, Paystrax — on-terminal)
 
@@ -335,13 +340,12 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 - SDK receipts: only an applied surcharge prints its own fee line; an admin fee or a dual pricing fee is included in the Amount line.
 - Fee and Level II are not available on the HiLite Bluetooth path.
 
-## Store and Forward decline codes (SDK 7.1015.0+)
+## Store and Forward declines (SDK 7.1015.0+)
 
 Offline sales declined by the SDK (Store and Forward API from `HapiFactory.getStoreAndForwardPaymentsApi(...)`)
-carry a stable code in the raw `statusMessage` and a translated `errorMessage` stating the limit as an amount:
-`SAF_TRANSACTION_LIMIT_EXCEEDED`, `SAF_CARD_LIMIT_EXCEEDED`, `SAF_BATCH_LIMIT_EXCEEDED` (forward the stored
-sales, then retry), `SAF_CURRENCY_NOT_ACCEPTED`, `SAF_SWIPE_NOT_ALLOWED` (every swipe, incl. fallback, ends
-FAILED; insert or tap). Branch on the code, never on the text. Guide: https://developer.handpoint.com/reference/android-store-and-forward-guide
+end FAILED with a translated `errorMessage` that states the limit as an amount: over the per-sale limit, card
+limit reached, terminal limit reached (forward the stored sales, then retry), wrong currency, or a swiped card
+(every swipe, incl. fallback, ends FAILED; insert or tap). Show `errorMessage` to the merchant. Guide: https://developer.handpoint.com/reference/android-store-and-forward-guide
 
 ## finStatus values
 

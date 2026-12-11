@@ -76,8 +76,8 @@ Use the checklist below as your reference throughout. If anything is unclear, as
 - [ ] **RC SDK version** — use the RC version provided by Handpoint (not a stable release). RC builds target staging infrastructure.
 - [ ] **Nexus credentials** — required to resolve the RC dependency. Store as `nexusUsername` / `nexusPassword` in `local.properties` (never in source files).
 - [ ] **Merchant credentials**:
-  - **SSK** (required for all card-present operations, unless you [initialise without credentials](#initialise-without-credentials-sdk-710150) and let the terminal's remote configuration supply it)
-  - **Cloud API Key** (only needed for Keyed Entry / Remote Sale or Cloud REST API calls through the SDK; not needed when you [initialise without credentials](#initialise-without-credentials-sdk-710150))
+  - **SSK** (required for all card-present operations, unless you [initialise without credentials](#start-without-credentials) and let the terminal's remote configuration supply it)
+  - **Cloud API Key** (only needed for Keyed Entry / Remote Sale or Cloud REST API calls through the SDK; not needed when you [initialise without credentials](#start-without-credentials))
 
 ### Production (go-live)
 
@@ -615,24 +615,7 @@ public class HandpointDelegate implements Events.SmartposRequired {
 
 ### Initialise without credentials (SDK 7.1015.0+)
 
-`HapiFactory.getAsyncInterface(...)` and `HapiFactory.getStoreAndForwardPaymentsApi(...)` have overloads without `HandpointCredentials`. The shared secret and the Cloud API key are then loaded from the terminal's remote configuration once it connects, so your app does not need to store them.
-
-```kotlin
-val api = HapiFactory.getAsyncInterface(this, applicationContext, com.handpoint.api.Settings())
-api.registerEventsDelegate(this)   // still required before connect()
-api.connect(Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT))
-```
-
-From Java, the credential-less overloads have no default arguments: pass the delegate, the context and a `Settings` instance.
-
-### When the terminal is moved to another merchant (SDK 7.1015.0+)
-
-If the terminal is reassigned to another merchant in TMS, the transaction in flight ends `FAILED` with *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* and `currentTransactionStatus` receives `StatusInfo.Status.MerchantChanged`. The transaction is not resent under the new merchant.
-
-- **Initialised with a shared secret:** later operations are refused with the same message until you call `HapiFactory.getAsyncInterface(...)` again with the new merchant's credentials.
-- **Initialised without credentials:** later operations follow the new merchant without re-initialising.
-
-A shared secret that does not match the terminal for any other reason fails with *"Merchant credentials don't match the terminal configuration. Re-initialise the SDK."*
+On PAX SmartPOS you can leave out `HandpointCredentials` and let the terminal's configuration supply the shared secret and the Cloud API key. See [Start without credentials](#start-without-credentials), which also covers what happens when the terminal is moved to another merchant.
 
 :::info Optional event interfaces
 Beyond the required interface, the SDK exposes additional event interfaces you can implement on the same delegate class for additional callbacks:
@@ -728,14 +711,56 @@ Calling a financial operation (e.g. `api.sale()`) before `InitialisationComplete
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. The SDK converts it to uppercase (SDK 7.1015.0+), so a lowercase secret works. |
+| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. The SDK converts it to uppercase (SDK 7.1015.0+), so a lowercase secret works. On PAX with SDK 7.1015.0+, you can [start without credentials](#start-without-credentials) instead. |
 | `cloudApiKey` | `String?` | Optional | Required only for: **keyed entry operations** (`motoSale`, `motoRefund`, etc.), **SDK-initiated transaction recovery** (`getTransactionStatus()`), and **cloud channel** (receiving Pusher-initiated transactions in integrated mode). Not required for card-present operations. |
 
 `HandpointCredentials` can be constructed with one or two arguments:
 - `HandpointCredentials(sharedSecret)` — card-present only; keyed entry and cloud channel are disabled.
 - `HandpointCredentials(sharedSecret, cloudApiKey)` — enables keyed entry operations, SDK transaction recovery, and cloud channel.
 
-You can also skip `HandpointCredentials` entirely and let the terminal's remote configuration supply both values (SDK 7.1015.0+) — see [Initialise without credentials](#initialise-without-credentials-sdk-710150).
+On PAX terminals with SDK 7.1015.0 or later, you can also [start without credentials](#start-without-credentials).
+
+## Start without credentials {#start-without-credentials}
+
+<span class="badge badge--success">New in 7.1015.0</span> PAX SmartPOS only. HiLite (Bluetooth) still needs `HandpointCredentials`.
+
+The SDK can start without `HandpointCredentials`. It downloads the terminal's configuration from Handpoint and uses the shared secret and Cloud API key of the merchant the terminal is assigned to in TMS. Your app doesn't need to store or ship a shared secret, so one build can run on terminals of different merchants.
+
+```kotlin
+val settings = com.handpoint.api.shared.Settings().apply {
+    automaticReconnection = true
+}
+
+// No HandpointCredentials: the SDK uses the merchant the terminal is assigned to in TMS.
+api = HapiFactory.getAsyncInterface(
+    this,      // delegate (the Events.SmartposRequired implementor)
+    this,      // context
+    settings
+)
+api.registerEventsDelegate(this)
+api.connect(Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT))
+// Wait for StatusInfo.Status.InitialisationComplete as usual.
+```
+
+From Java, pass all four arguments: `HapiFactory.getAsyncInterface(this, this, new Settings(), null)`. The last one is the optional `TransactionResultEnricher`.
+
+| | With `HandpointCredentials` | Without credentials |
+|---|---|---|
+| Shared secret | Your app supplies it. If it doesn't match the terminal's configuration, operations fail with `INVALID_SHARED_SECRET`. | Taken from the terminal's configuration. |
+| Cloud API key (keyed entry / MOTO) | Your app supplies it. | Taken from the terminal's configuration, when the merchant has one. Keyed-entry operations are available once the configuration has loaded. |
+| Terminal moved to another merchant in TMS | The transaction that detects the move fails with `MERCHANT_CHANGED`. Every later operation is refused with `MERCHANT_CHANGED` until your app starts the SDK again with the new merchant's credentials. | The transaction that detects the move fails with `MERCHANT_CHANGED`. Later operations run for the new merchant, without a restart. |
+
+### Handle a merchant change
+
+Without credentials, the merchant is decided in TMS, not by your app: if the terminal is reassigned in TMS, its payments go to the new merchant. Watch for the change:
+
+- `currentTransactionStatus()` delivers `StatusInfo.Status.MerchantChanged` when a configuration update moves the terminal to another merchant.
+- The transaction that was in progress ends with `finStatus` `FAILED` and the message *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* It was not resent under the new merchant, so nothing was charged. Start it again if the new merchant is the right one.
+- `MerchantChanged` can arrive before or after `UpdateConfigFinished` and the failed transaction's `endOfTransaction`. Don't rely on their order.
+
+With a shared secret, call `HapiFactory.getAsyncInterface(...)` again with the new merchant's credentials. A shared secret that doesn't match the terminal for any other reason fails with *"Merchant credentials don't match the terminal configuration. Re-initialise the SDK."*
+
+Keep `HandpointCredentials` if your app must guarantee which merchant it processes for.
 
 ## Common SDK types
 
@@ -1198,7 +1223,7 @@ val credentials = HandpointCredentials(SHARED_SECRET)
 val credentials = HandpointCredentials(SHARED_SECRET, CLOUD_API_KEY)
 ```
 
-For card-not-present operations to work, the Cloud API Key **must** be passed as the second argument to `HandpointCredentials` (or loaded from the terminal's remote configuration when you [initialise without credentials](#initialise-without-credentials-sdk-710150), SDK 7.1015.0+). Without it, the SDK cannot authenticate to `cloud.handpoint.io` even when the RC authentication bug is fixed in a stable build.
+For card-not-present operations to work, the Cloud API Key **must** be passed as the second argument to `HandpointCredentials` (or loaded from the terminal's remote configuration when you [initialise without credentials](#start-without-credentials), SDK 7.1015.0+). Without it, the SDK cannot authenticate to `cloud.handpoint.io` even when the RC authentication bug is fixed in a stable build.
 
 **Diagnostic steps for other 400 causes:**
 

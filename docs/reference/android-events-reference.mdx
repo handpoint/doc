@@ -536,52 +536,6 @@ class MyEventHandler : Events.SmartposRequired, Events.Status {
 
 ---
 
-### Batch events <span class="badge badge--success">New in 7.1015.0</span> {#batch-events}
-
-Receive the outcome of the experimental batch operations `batchClose(BatchNumber)`, `batchSummary(BatchNumber)` and `batchDetails(BatchNumber)`. These `Hapi` methods are annotated `@HapiExperimental`: opt in with `@OptIn(HapiExperimental::class)`, and expect the API to change. The call returns `true` when the request was accepted. The outcome always arrives later, on exactly one of the two methods of the matching interface.
-
-| Interface | Methods |
-|---|---|
-| `Events.CloseBatchEvent` | `batchClosedSuccessfully()` / `errorClosingBatch(batchNumber: String, error: BatchError)` |
-| `Events.BatchSummaryEvent` | `batchSummaryRetrievedSuccessfully(batchSummary: BatchSummary)` / `errorRetrievingBatchSummary(batchNumber: String, error: BatchRetrievalError)` |
-| `Events.BatchDetailsEvent` | `batchDetailsRetrievedSuccessfully(batchDetails: BatchDetails)` / `errorRetrievingBatchDetails(batchNumber: String, error: BatchRetrievalError)` |
-
-```kotlin
-@OptIn(HapiExperimental::class)
-class BatchHandler(private val api: Hapi) : Events.CloseBatchEvent, Events.BatchSummaryEvent, Events.BatchDetailsEvent {
-
-    fun closeBatch(number: String) {
-        api.registerEventsDelegate(this)
-        api.batchClose(BatchNumber(number))
-    }
-
-    override fun batchClosedSuccessfully() { /* batch closed */ }
-    override fun errorClosingBatch(batchNumber: String, error: BatchError) { /* show error */ }
-
-    override fun batchSummaryRetrievedSuccessfully(batchSummary: BatchSummary) {
-        // batchSummary.transactionsCount, batchSummary.netAmount (BigDecimal)
-    }
-    override fun errorRetrievingBatchSummary(batchNumber: String, error: BatchRetrievalError) { }
-
-    override fun batchDetailsRetrievedSuccessfully(batchDetails: BatchDetails) {
-        // batchDetails.batchStatus (OPEN / CLOSED), batchDetails.transactions
-    }
-    override fun errorRetrievingBatchDetails(batchNumber: String, error: BatchRetrievalError) { }
-}
-```
-
-| Type | Values / fields |
-|---|---|
-| `BatchError` | `BATCH_DOES_NOT_EXIST`, `CLOSE_BATCH_FAILED`, `CLOSE_BATCH_UNDEFINED_STATUS` |
-| `BatchRetrievalError` | `BATCH_DOES_NOT_EXIST`, `UNKNOWN_ERROR` |
-| `BatchSummary` | `batchNumber: String`, `transactionsCount: Int`, `netAmount: BigDecimal` |
-| `BatchDetails` | `batchNumber: String`, `batchStatus: BatchStatus` (`OPEN`, `CLOSED`), `transactions: List<BatchTransactionInfo>` |
-| `BatchTransactionInfo` | `transactionType: TransactionType`, `retrievalReferenceNumber: String`, `amount: BigDecimal`, `batchDetailElementGuid: String` |
-
-`BatchNumber` is a Kotlin value class, so the batch methods are meant to be called from Kotlin.
-
----
-
 ### Other interfaces
 
 | Interface | Methods | Description |
@@ -636,6 +590,8 @@ class MyEventHandler : Events.SmartposRequired,
     override fun errorRetrievingBatchDetails(batchNumber: String, error: BatchRetrievalError) { }
 }
 ```
+
+`BatchNumber` is a Kotlin value class, so call the batch methods from Kotlin. Object details: [Batch objects](/reference/android-objects-reference#batch-objects).
 
 ### `Events.CloseBatchEvent`
 

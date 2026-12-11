@@ -54,7 +54,7 @@ api = HapiFactory.getAsyncInterface(
 api.registerEventsDelegate(eventsDelegate)
 ```
 
-**Initialisation without credentials** <span class="badge badge--success">New in 7.1015.0</span> — overloads without `HandpointCredentials` load the shared secret and the Cloud API key from the terminal's remote configuration once it connects:
+**Initialisation without credentials** <span class="badge badge--success">New in 7.1015.0</span> — PAX SmartPOS only. Overloads without `HandpointCredentials` load the shared secret and the Cloud API key from the terminal's remote configuration once it connects. See [Start without credentials](/reference/android-sdk-setup#start-without-credentials):
 
 ```kotlin
 val api = HapiFactory.getAsyncInterface(eventsDelegate, context, Settings())
@@ -1232,73 +1232,6 @@ val feeAmount = result.fee?.amount ?: result.surcharge?.amount   // e.g. 3.54
 | `UNKNOWN` — missing or not recognised by the SDK; see `reasonDetail`. |
 
 See [Fee Mitigation](/reference/fee-mitigation#reasons) for what each reason means.
-
----
-
-## Batch objects <span class="badge badge--success">New in 7.1015.0</span> {#batch-objects}
-
-Used by `batchClose(BatchNumber)`, `batchSummary(BatchNumber)` and `batchDetails(BatchNumber)`. These methods are **experimental** and need `@OptIn(HapiExperimental::class)`. Each returns `true` when the request was accepted; the outcome arrives on `Events.CloseBatchEvent`, `Events.BatchSummaryEvent` or `Events.BatchDetailsEvent` (see the [Events Reference](/reference/android-events-reference)).
-
-### `BatchNumber`
-
-Wraps the batch number string: `BatchNumber("42")`. Read it back with `value()`.
-
-### `BatchSummary`
-
-Delivered by `Events.BatchSummaryEvent.batchSummaryRetrievedSuccessfully()`.
-
-| Property | Type | Description |
-|---|---|---|
-| `batchNumber` | `String` | The batch number. |
-| `transactionsCount` | `Int` | Number of transactions in the batch. |
-| `netAmount` | `BigDecimal` | Net amount of the batch, as reported by the gateway. |
-
-### `BatchDetails`
-
-Delivered by `Events.BatchDetailsEvent.batchDetailsRetrievedSuccessfully()`. Totals are not included — use `BatchSummary`.
-
-| Property | Type | Description |
-|---|---|---|
-| `batchNumber` | `String` | The batch number. |
-| `batchStatus` | `BatchStatus` | `OPEN` or `CLOSED`. |
-| `transactions` | `List<BatchTransactionInfo>` | The transactions in the batch. |
-
-### `BatchTransactionInfo`
-
-| Property | Type | Description |
-|---|---|---|
-| `transactionType` | `TransactionType` | Type of the transaction. |
-| `retrievalReferenceNumber` | `String` | Retrieval reference number (RRN). |
-| `amount` | `BigDecimal` | Transaction amount, as reported by the gateway. |
-| `batchDetailElementGuid` | `String` | Identifier of the transaction in the batch. |
-
-### `BatchStatus`
-
-| Value |
-|---|
-| `OPEN` |
-| `CLOSED` |
-
-### `BatchError`
-
-Delivered by `Events.CloseBatchEvent.errorClosingBatch(batchNumber, error)`.
-
-| Value | Meaning |
-|---|---|
-| `BATCH_DOES_NOT_EXIST` | The batch does not exist. |
-| `CLOSE_BATCH_FAILED` | The batch could not be closed. |
-| `CLOSE_BATCH_UNDEFINED_STATUS` | The outcome of the close is unknown. |
-
-### `BatchRetrievalError`
-
-Delivered by `errorRetrievingBatchSummary(batchNumber, error)` and `errorRetrievingBatchDetails(batchNumber, error)`.
-
-| Value | Meaning |
-|---|---|
-| `BATCH_DOES_NOT_EXIST` | The batch does not exist. |
-| `UNKNOWN_ERROR` | Any other failure. |
-
----
 
 ## See also
 
