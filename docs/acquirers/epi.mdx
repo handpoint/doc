@@ -1810,11 +1810,11 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 
 {
-  "amount": 9.00
+  "amount": "9.00"
 }
 ```
 
-The `transactionID` from the original sale goes in the URL path. To void a tip, send `"amount": 0`.
+The `transactionID` from the original sale goes in the URL path. To void a tip, send `"amount": "0.00"`.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -1877,7 +1877,7 @@ hapiRemoteService.tipAdjustment(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `{transactionID}` | string (path) | Yes | `transactionID` from the original sale result |
-| `amount` | number | Yes | Tip amount in major currency units (e.g. `9.00` for $9.00). `0` to void an existing tip |
+| `amount` | string | Yes | Tip amount in **major units** of currency, e.g. `"9.00"` for $9.00. Send `"0.00"` to void an existing tip. A JSON number is still accepted (deprecated) |
 
 **Android SDK** — `tipAdjustment(tipAmount, currency, originalTransactionID)`:
 

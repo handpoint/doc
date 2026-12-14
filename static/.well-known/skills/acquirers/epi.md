@@ -40,7 +40,7 @@ Batch close timing: end of business hours. Do not batch close mid-day unless spe
 
 EPI tip is added **after** the sale completes, not in the sale request body. Never include `tipAmount` in the sale body for EPI.
 
-- Cloud API: `POST https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment` with `{"amount": 8}` — `amount` is in major currency units (8 = $8.00), `transactionID` in URL is from the original sale result
+- Cloud API: `POST https://cloud.handpoint.com/transactions/{transactionID}/tip-adjustment` with `{"amount": "8.00"}` — `amount` is a major-unit decimal string ("8.00" = $8.00), `transactionID` in URL is from the original sale result
 - Android SDK: `hapi.tipAdjustment(BigInteger("200"), "transactionID", options)`
 
 ## Partial reversal

@@ -73,7 +73,7 @@ Load optional skill `optional/back-office.md` for full remote sale and remote re
 Supported on Cloud API, Android PAX, and Cordova. **Not supported on HiLite paths.**
 
 1. Create: `POST /transactions` with `action: "PREAUTH"`
-2. Capture: `POST /preauthorization/capture` with `{"originalGuid": "...", "amount": 1000}`
+2. Capture: `POST /preauthorization/capture` with `{"originalGuid": "...", "capturedAmount": "10.00"}` (`capturedAmount` is a major-unit decimal string)
 3. Increase/decrease: `POST /preauthorization/increase` with `{"originalGuid": "...", "increaseAmount": "20.00"}`
 4. Reversal: `POST /reversal`
 
