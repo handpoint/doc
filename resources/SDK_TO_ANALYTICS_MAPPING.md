@@ -4,6 +4,8 @@ End-to-end developer reference: for every Handpoint SDK operation, this document
 
 For the internal pipeline detail (V2T → TxnType → logstash name logic), see `TRANSACTION_MAPPING.md`.
 
+> **Verified 2026-12-15** against queen-api 2.12.0 (prod) and production data: §3 (fields), §4 (lookups), §5 (status), §8 (names) and the TXN Feed results in §2. The SDK method names and the analytics (Keen.IO) sections were not re-checked. The public reference is `docs/back-office/transaction-feed-api.md`.
+
 ---
 
 ## 1. Pipeline Overview
@@ -41,7 +43,9 @@ Method names for each transaction operation across all device SDKs.
 | **JS Cloud** | `handpoint.sale(amount, currency, options, statusCb)` | `Number amount`, `String currency`, returns `Promise<TransactionResult>` |
 | **Cordova** | `cordova.plugins.Handpoint.sale(config, success, error)` | `config.amount`, `config.currency` |
 
-**V2T action:** `PAYMENT_REQUEST` (MSR) or `AUTHORIZATION_REQUEST` + `PAYMENT_COMPLETION_REQUEST` (EMV chip)
+**V2T action:** `PAYMENT_REQUEST` (MSR) or `AUTHORIZATION_REQUEST` (EMV chip)
+
+In the TXN Feed an approved sale is **one record** (`action` `AUTHORIZATION_REQUEST`, `isSingleEmvMessage` `true`). Production had no two-leg sale records (`isSingleEmvMessage` `false` on an `AUTHORIZATION_REQUEST`, or `Authorization Granted`) between 2026-11-15 and 2026-12-14 on any acquirer.
 
 **TXN Feed result:**
 
@@ -50,8 +54,10 @@ Method names for each transaction operation across all device SDKs.
 | `CHIP` (approved) | `"EMV Sale"` | `"Sale"` | 200 |
 | `CHIPCONTACTLESS` (approved) | `"EMV Sale"` | `"Sale"` | 200 |
 | `MAGSTRIPE` (approved) | `"MSR Sale"` | `"Sale"` | 200 |
-| `CHIP` (declined) | `"Declined EMV Sale"` | `"Sale"` | 4xx |
-| `MAGSTRIPE` (declined) | `"Declined MSR Sale"` | `"Sale"` | 4xx |
+| `CHIP` (declined) | `"Declined EMV Sale"` | `"Sale"` | 403 (issuer decline), 400 / 408 / 500 (not completed) |
+| `MAGSTRIPE` (declined) | `"Declined MSR Sale"` | `"Sale"` | as above |
+
+`status` is a JSON **string** (`"200"`). A `Declined …` name with `408` is a timeout, not an issuer decline: use `status` for the outcome.
 
 ---
 
@@ -90,8 +96,10 @@ Method names for each transaction operation across all device SDKs.
 |---|---|---|---|
 | `CHIP` / `CHIPCONTACTLESS` (approved) | `"EMV Refund"` | `"Refund"` | 200 |
 | `MAGSTRIPE` (approved) | `"MSR Refund"` | `"Refund"` | 200 |
-| `CHIP` (declined) | `"Declined EMV Refund"` | `"Refund"` | 4xx |
-| `MAGSTRIPE` (declined) | `"Declined MSR Refund"` | `"Refund"` | 4xx |
+| `CHIP` (declined) | `"Declined EMV Refund"` | `"Refund"` | 403 / 400 / 408 / 500 |
+| `MAGSTRIPE` (declined) | `"Declined MSR Refund"` | `"Refund"` | 403 / 400 / 408 / 500 |
+
+A linked refund has `referenceObject.guid` = the sale's `guid`. An unlinked refund has `referenceObject` `{}`. On OMNIPAY a refund gets its own RRN.
 
 > **TNS protocol exception:** On TNS terminals, refunds appear as `"Sale Reversal"` with `type: "Reversal"`. See `TRANSACTION_MAPPING.md §Special Cases`.
 
@@ -120,7 +128,7 @@ Behaves identically to a linked refund in the TXN Feed.
 
 **V2T action:** `REVERSAL_REQUEST`
 
-**TXN Feed result:** `name: "Sale Reversal"`, `type: "Reversal"`, `status: 200`
+**TXN Feed result:** `name: "Sale Reversal"`, `type: "Reversal"`, `status: "200"`, `referenceObject.guid` = the sale's `guid`. On OMNIPAY the reversal carries the sale's RRN and `acquirerTid`.
 
 ---
 
@@ -349,62 +357,58 @@ $response = Gateway::directRequest([
 
 ## 3. SDK TransactionResult Fields → TXN Feed API Fields
 
-When the SDK returns a `TransactionResult`, many of its fields correspond to filterable/returnable fields in the TXN Feed API. This table maps between them.
+The SDK `TransactionResult` and a TXN Feed record describe the same transaction, but the field names, units and
+formats differ. TXN Feed field names are the exact names returned by `POST /transactions` and used in `filters`.
 
-| SDK field (`TransactionResult`) | TXN Feed API field | Notes |
+| SDK field (`TransactionResult`) | TXN Feed field | Notes |
 |---|---|---|
-| `efttransactionID` | Use as lookup key in `/transactions/{idAlpha}` with GUID filter | The primary Handpoint transaction identifier |
-| `transactionReference` | `transactionReference` | Use for `getTransactionStatus()` — MUST be saved before the result arrives |
-| `type` (TransactionType enum) | `type` (string) | See §2 for each mapping |
-| `finStatus` | `status` (HTTP code: 200 / 4xx) | AUTHORISED/REFUNDED/CAPTURED → 200; DECLINED/CANCELLED/FAILED → 4xx |
-| `amount` | `requestedAmount` | Original requested amount in minor units |
-| `totalAmount` | `totalAmount` | Final charged amount including tip |
-| `tipAmount` | `tipAmount` | Tip in minor units |
-| `currency` | `currency` (ISO 4217 alpha, e.g. `"EUR"`) | SDK uses enum; TXN Feed uses string |
-| `cardSchemeName` | `cardSchemeName` | e.g. `"Visa"`, `"MasterCard"`, `"Maestro"` |
-| `maskedCardNumber` | `maskedPan` | Last 4 digits visible |
-| `cardToken` | `cardToken` | Set when tokenization was requested |
-| `cardEntryType` | `paymentScenario` | ICC → `CHIP`, Contactless → `CHIPCONTACTLESS`, MSR → `MAGSTRIPE`, CNP → `MOTO` |
-| `mid` | `mid` | Merchant ID assigned by acquirer |
-| `tid` | `tid` | Terminal ID |
-| `authorisationCode` | `authCode` | Acquirer approval code |
-| `rrn` | `rrn` | Retrieval Reference Number |
-| `efttimestamp` | `createdAt` | UTC timestamp |
-| `merchantName` | `merchantName` | |
-| `originalEFTTransactionID` | — | Used to link reversal to original; not a direct TXN Feed field |
-| `paymentScenario` | `paymentScenario` | Direct mapping |
-| `aid` | `emvAid` | EMV tag 9F06 |
-| `tvr` | `emvTvr` | EMV tag 95 |
-| `tsi` | `emvTsi` | EMV tag 9B |
-| `iad` | `emvIad` | EMV tag 9F10 |
-| `arc` | `emvArc` | EMV tag 8A |
-| `verificationMethod` | `verificationMethod` | PIN, SIGNATURE, etc. |
-| `deviceStatus.serialNumber` | `terminalSerialNumber` | Physical device serial |
-| `metadata.metadata1..5` | `metadata1..5` | Custom fields passed through |
-| `customerReceipt` | `customerReceipt` | URL or HTML |
-| `merchantReceipt` | `merchantReceipt` | URL or HTML |
+| `eFTTransactionID` | `guid` | The Handpoint transaction ID. Unique. `GET /transactions/{guid}` |
+| `transactionReference` | `transactionReference` | Not unique: can repeat, and is empty on some acquirers' follow-ups |
+| `originalEFTTransactionID` | `referenceObject.guid` | `referenceObject` = `{ guid, action, status }` of the original; `{}` on originals and unlinked refunds |
+| `type` | `type`, `name`, `action` | e.g. `Sale` / `EMV Sale` / `AUTHORIZATION_REQUEST` (see §8) |
+| `finStatus` | `status` | String: `"200"` approved, `"403"` declined, `"400"` / `"404"` / `"408"` / `"500"` not completed. There is no `finStatus` in the feed |
+| `issuerResponseCode` | `issuerResponseCode` | |
+| `statusMessage` | `responseText` | Acquirer text, e.g. `Approved or completed successfully` (not the SDK's display text) |
+| `totalAmount` | `amount` | **Major units**, decimal string (`"3.50000"`), **tip included**. SDK amounts are minor units |
+| `requestedAmount` | — | Not in the feed |
+| `tipAmount` | `tipAmount` | Major units, string. Can be `null` |
+| `taxAmount`, `surcharge` | `taxAmount`, `surchargeAmount` | Only on fee-mitigation merchants, with a `fee` object |
+| `currency` | `currCode` | ISO 4217 alpha (`"EUR"`). A `currency` filter is ignored: filter on `currCode` |
+| `cardSchemeName` | `cardTypeId` | `Visa`, `MasterCard`, `American Express`, `Maestro`… |
+| `maskedCardNumber` | `maskedCardNumber` | First 6 + last 4 |
+| `expiryDateMMYY` | `expiryDateMMYY` | |
+| `cardToken` | `cardToken`, `maskedCardToken`, `cardTokenProvider` | Set when tokenization was used; provider for wallets |
+| `cardEntryType` / `paymentScenario` | `paymentScenario` | `CHIP`, `CHIPCONTACTLESS`, `MAGSTRIPE`, `MOTO` |
+| `mid` | `acquirerMid` (and `agreementNumber`) | Same value on OMNIPAY. DEMO merchants: a placeholder |
+| `tid` | `acquirerTid` | DEMO merchants: the text `ACQUIRER_TID` |
+| `authorisationCode` | `approvalCode` | DEMO merchants: always `123456` |
+| `rrn` | `issuerRetrievalReferenceNumber` | Not unique across merchants: match on `acquirerMid` + RRN. DEMO: empty on refunds and reversals |
+| `batchNumber` | `batchNum` | Depends on the acquirer (absent on OMNIPAY) |
+| `efttimestamp` | `serverDateTime` | `yyyyMMddHHmmss`, UTC. `@timestamp` = when the record was stored in the feed |
+| `merchantName` | `merchantName` | `merchantId` = Handpoint merchant ID |
+| `customerReference` | `customerReference` | |
+| `metadata` / `customFields` | `customFields.entry[]` | `[{ key, value }]`, e.g. key `metadata2` |
+| `deviceStatus.serialNumber` | `terminalSerialNumber` | `deviceType` = terminal model, e.g. `PAXA920PRO` |
+| `deviceStatus.applicationVersion` | `softwareVersion` | `sdkVersion` = SDK version |
+| — | `storeAndForward` | Boolean |
+| `aid`, `tvr`, `tsi`, `iad`, `arc`, `applicationLabel`, `verificationMethod`, `cardHolderName` | — | **Not in the feed** (no EMV data) |
+| `merchantReceipt`, `customerReceipt`, `signatureUrl` | — | **Not in the feed** |
 
 ---
 
 ## 4. How to Look Up an SDK Transaction in TXN Feed
 
-### By `efttransactionID` (GUID)
+All requests use the header `AnalyticsApiKey: <merchant key>` (the merchant's Cloud API key). Base URL
+`https://txnfeed.handpoint.com` (staging `https://txnfeed.handpoint.io`). There is no `Authorization: Bearer` header.
 
-The `efttransactionID` returned in `TransactionResult` is the Handpoint-assigned GUID. To retrieve the transaction from TXN Feed:
+### By `eFTTransactionID` (GUID)
 
-```json
-POST https://txnfeed.handpoint.com/transactions/{idAlpha}
-Authorization: Bearer <api_key>
-Content-Type: application/json
-
-{
-  "dateFrom": "2024-01-01T00:00:00Z",
-  "dateTo":   "2024-12-31T23:59:59Z",
-  "filters": {
-    "efttransactionID": "<efttransactionID>"
-  }
-}
+```http
+GET https://txnfeed.handpoint.com/transactions/{guid}
+AnalyticsApiKey: <merchant key>
 ```
+
+No dates needed. Several at once: `GET /transactions/guids?listOfGuids=a,b`.
 
 ### By `transactionReference` (real-time status check)
 
@@ -420,20 +424,31 @@ const status = await handpoint.getTransactionStatus(transactionReference);
 var result = hapi.GetTransactionStatus(transactionReference);
 ```
 
-This calls the Cloud API's status endpoint, which queries viscus directly — not the TXN Feed index.
+This calls the Cloud API's status endpoint, which queries viscus directly — not the TXN Feed index. To find it in the
+feed, filter on it: `{ "field": "transactionReference", "value": "<uuid>" }` (see below).
 
 ### By date range and terminal
 
 ```json
+POST https://txnfeed.handpoint.com/transactions
 {
-  "dateFrom": "2024-06-01T00:00:00Z",
-  "dateTo":   "2024-06-30T23:59:59Z",
-  "filters": {
-    "terminalSerialNumber": "1234567890"
-  },
-  "orderBy": [{ "field": "createdAt", "order": "DESC" }]
+  "startDate": "20240601000000",
+  "endDate":   "20240630235959",
+  "dummy": "NO",
+  "terminalSerialNumbers": ["1234567890"],
+  "filters": [{ "field": "name", "value": "EMV Sale" }],
+  "orderBy": [{ "value": "serverDateTime", "order": "asc" }],
+  "limit": 1000
 }
 ```
+
+- `startDate` / `endDate`: exactly 14 characters, `yyyyMMddHHmmss`, UTC, both inclusive.
+- `filters`: `[{ "field", "value" }]`, `value` one string, plain field name (no `.keyword`), exact and
+  case-sensitive, combined with AND.
+- `orderBy`: `[{ "value", "order" }]`, not `field`.
+- `dummy`: always send it (`"NO"`, `"INCLUDE"`, `"ONLY"`). When omitted, DEMO transactions are included (API-242).
+- More than `limit` matches: page with `searchAfter` + `searchAfterGuid` (= the response's `lastSortGuid`).
+  `initPosition` past 10,000 returns an empty 200.
 
 ### ECOM transactions
 
@@ -441,13 +456,13 @@ ECOM data is in a separate index. Must explicitly include `"ecommerce"` stream:
 
 ```json
 {
-  "dateFrom": "2024-06-01T00:00:00Z",
-  "dateTo":   "2024-06-30T23:59:59Z",
+  "startDate": "20240601000000",
+  "endDate":   "20240630235959",
   "transactionStreams": ["ecommerce"]
 }
 ```
 
-Or to query both card-present and ECOM together:
+Or to query both card-present and ECOM together (card present in `results`, ECOM in `ecommerceResults`):
 
 ```json
 { "transactionStreams": ["handpoint", "ecommerce"] }
@@ -466,14 +481,16 @@ The SDK `FinancialStatus` does not directly appear in the TXN Feed. It maps to a
 | `CAPTURED` | `Completed` | 200 | Pre-auth capture approved |
 | `PARTIAL_APPROVAL` | `Pending` | 200 | Partial amount approved |
 | `AUTHORISED_DEFERRED` | `Completed` | 200 | Pre-auth hold placed |
-| `DECLINED` | `Decline` | 403 | Acquirer declined |
+| `DECLINED` | `Decline` | 403 | Issuer declined |
 | `FAILED` | `Error` | 408 / 500 | Comms or processing failure |
 | `CANCELLED` | `Completed` (cancellation) or `Error` | 200 / 4xx | Operator cancelled or timeout |
 | `PROCESSED` | `Completed` | 200 | Generic non-financial operation |
 | `IN_PROGRESS` | *(not yet in DB)* | — | Transaction still processing |
 | `UNDEFINED` | *(not yet in DB)* | — | Unresolved initial state |
 
-> **Note on Authorization Granted:** When viscus internal status is `"Authorization Granted"` the TXN Feed `status` is `200` but the transaction is NOT yet complete — the second leg (`PAYMENT_COMPLETION_REQUEST`) has not arrived. The SDK `finStatus` at this point is `AUTHORISED` (first leg approved). Display as informational, not as an error.
+> `status` is a JSON string in responses (`"200"`) and is filtered as a number (`"200"` in `filters`). Use `status`, not `name`: `Declined EMV Sale` also appears with `408`, `500` and `400`.
+>
+> **Authorization Granted:** a viscus status for the first leg of a two-message EMV flow. No such records were in the production feed between 2026-11-15 and 2026-12-14 (all acquirers), so a reporting client sees one record per sale.
 
 ---
 
@@ -518,10 +535,9 @@ Full lookup from operation + outcome → TXN Feed `name` and `type`:
 |---|---|---|---|---|
 | Sale | AUTHORISED | CHIP / CHIPCONTACTLESS | `"EMV Sale"` | `"Sale"` |
 | Sale | AUTHORISED | MAGSTRIPE | `"MSR Sale"` | `"Sale"` |
-| Sale | DECLINED | CHIP | `"Declined EMV Sale"` | `"Sale"` |
+| Sale | DECLINED / FAILED | CHIP | `"Declined EMV Sale"` (`status` 403, or 400 / 408 / 500) | `"Sale"` |
 | Sale | DECLINED | MAGSTRIPE | `"Declined MSR Sale"` | `"Sale"` |
 | Sale | PARTIAL_APPROVAL | any | `"MSR Sale"` / `"EMV Sale"` | `"Sale"` |
-| Sale (first leg only) | AUTHORISED | CHIP | `"EMV Sale"` (Authorization Granted) | `"Sale"` |
 | Refund | AUTHORISED / REFUNDED | CHIP | `"EMV Refund"` | `"Refund"` |
 | Refund | AUTHORISED / REFUNDED | MAGSTRIPE | `"MSR Refund"` | `"Refund"` |
 | Refund | DECLINED | CHIP | `"Declined EMV Refund"` | `"Refund"` |
