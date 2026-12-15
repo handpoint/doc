@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "generate": "node scripts/generate-acquirer-pages.js",
+    "generate": "node scripts/generate-acquirer-pages.js && node scripts/generate-reference-index.js",
     "generate:index": "node scripts/generate-reference-index.js",
     "start": "cross-env DOCS_ENV=staging docusaurus start",
     "build": "docusaurus build",
