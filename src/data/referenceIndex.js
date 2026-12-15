@@ -2,15 +2,15 @@
 // Re-run: node scripts/generate-reference-index.js
 export const referenceIndex = [
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "What is integrated mode?",
     "anchor": "what-is-integrated-mode",
     "level": 2,
-    "content": "In integrated mode, a PAX SmartPOS terminal accepts transactions from two sources at the same time: Card-present — your on-terminal POS app calls / / … as usual Cloud API — your back-office server (or a separate POS system) sends a transaction request via the Handpoint Cloud REST API and the terminal prompts the cardholder Both flows deliver their result through the same callback. From the SDK's perspective, they are identical once the transaction starts. You do not need separate code paths for each. Distinguishing the source in If you need to know which path triggered a given result, check : — initiated from the on-terminal app ( / / …) — triggered by the Cloud REST API This is useful for analytics, logging, or suppressing UI prompts that only apply to one path (for example, asking for a "
+    "content": "In integrated mode, a PAX SmartPOS terminal accepts transactions from two sources at the same time: Card-present — your on-terminal POS app calls / / … as usual\nCloud API — your back-office server (or a separate POS system) sends a transaction request via the Handpoint Cloud REST API and the terminal prompts the cardholder Both flows deliver their result through the same callback. From the SDK's perspective, they are identical once the transaction starts. You do not need separate code paths for each. Distinguishing the source in If you need to know which path triggered a given result, check : — initiated from the on-terminal app ( / / …)\n— triggered by the Cloud REST API This is useful for analytics, logging, or suppressing UI prompts that only apply to one path (for example, asking for a "
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
@@ -18,7 +18,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "Architecture",
     "anchor": "architecture",
@@ -26,7 +26,7 @@ export const referenceIndex = [
     "content": "There is one SDK session. The cloud channel (Pusher) is established automatically once the SDK is initialized with a valid . Transactions from either path converge at ."
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "Additional credentials required",
     "anchor": "additional-credentials-required",
@@ -34,7 +34,7 @@ export const referenceIndex = [
     "content": "The is what opens the cloud channel. Without it, the terminal will reach (card-present is ready) but will never receive — Cloud API transactions cannot reach it. Obtain your from Handpoint Integration Support or, if you manage your own TMS enrollment, via on the Cloud API after device enrollment."
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "SDK wiring — what changes vs standalone",
     "anchor": "sdk-wiring-what-changes-vs-standalone",
@@ -42,7 +42,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "1. Pass `cloudApiKey` to `HandpointCredentials`",
     "anchor": "1-pass-cloudapikey-to-handpointcredentials",
@@ -50,15 +50,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "2. Use an empty string for the device address",
     "anchor": "2-use-an-empty-string-for-the-device-address",
     "level": 3,
-    "content": "For , the SDK connects to the Handpoint Payments App on the same physical device via IPC — there is no remote address. Pass (empty string) as the address: Common mistake Passing the device's serial number as the address does not work for . The SDK ignores this field for IPC connections, but some SDK versions may fail to route correctly if it is non-empty. Always use ."
+    "content": "For , the SDK connects to the Handpoint Payments App on the same physical device via IPC — there is no remote address. Pass (empty string) as the address: Common mistake\nPassing the device's serial number as the address does not work for . The SDK ignores this field for IPC connections, but some SDK versions may fail to route correctly if it is non-empty. Always use ."
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "3. Implement `Events.TransactionStarted`",
     "anchor": "3-implement-events-transactionstarted",
@@ -66,15 +66,15 @@ export const referenceIndex = [
     "content": "Cloud API–initiated transactions fire before the first . Implement this interface to know the moment a server-triggered transaction arrives: Then register the delegate with the SDK:"
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "4. Handle two separate readiness events",
     "anchor": "4-handle-two-separate-readiness-events",
     "level": 3,
-    "content": "Standalone and cloud initialization complete at different times and fire through different callbacks: Both must fire before the terminal is fully operational in integrated mode. How to tell them apart in (standalone IPC established) arrives with . arrives with (empty string). Filter on — do not rely on the address alone. Timeout pattern If does not fire within ~15 seconds of , the cloud channel has likely failed (credential mismatch, connectivity issue, or enrollment problem). Surface an error to the operator rather than waiting indefinitely."
+    "content": "Standalone and cloud initialization complete at different times and fire through different callbacks: Both must fire before the terminal is fully operational in integrated mode. How to tell them apart in (standalone IPC established) arrives with . arrives with (empty string). Filter on — do not rely on the address alone. Timeout pattern\nIf does not fire within ~15 seconds of , the cloud channel has likely failed (credential mismatch, connectivity issue, or enrollment problem). Surface an error to the operator rather than waiting indefinitely."
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "Full initialization sequence",
     "anchor": "full-initialization-sequence",
@@ -82,7 +82,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "Diagnosing cloud channel failures",
     "anchor": "diagnosing-cloud-channel-failures",
@@ -90,15 +90,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "The SSK is the linking credential",
     "anchor": "the-ssk-is-the-linking-credential",
     "level": 3,
-    "content": "The you pass to is used in two ways: Authenticates the IPC session with the on-device Payments App (standalone path) Derives the header sent to — a server-side HMAC that the cloud validates Both use the exact same SSK value. If the SSK is even one character different from what was loaded on the device during enrollment, returns 400 and never fires. The canonical source of truth is — the SSK in the response is what the cloud expects."
+    "content": "The you pass to is used in two ways: Authenticates the IPC session with the on-device Payments App (standalone path)\nDerives the header sent to — a server-side HMAC that the cloud validates Both use the exact same SSK value. If the SSK is even one character different from what was loaded on the device during enrollment, returns 400 and never fires. The canonical source of truth is — the SSK in the response is what the cloud expects."
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "Verifying terminal enrollment",
     "anchor": "verifying-terminal-enrollment",
@@ -106,7 +106,7 @@ export const referenceIndex = [
     "content": "Check whether the terminal's serial is enrolled and the is valid for it: If the response lists your terminal's serial number, the key is valid and the terminal is enrolled. If the terminal is absent, contact Integration Support — the device may not be enrolled or the key may belong to a different merchant."
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "Transaction recovery in integrated mode",
     "anchor": "transaction-recovery-in-integrated-mode",
@@ -114,23 +114,23 @@ export const referenceIndex = [
     "content": "Transaction recovery works identically to standalone. Persist the before calling any operation; if does not arrive within your timeout, call : For Cloud API–initiated transactions, the is assigned by the server and included in the callback — save it there. → Full recovery guide: Transaction Recovery — Android SDK"
   },
   {
-    "pageTitle": "android-cloud-api-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Cloud API Integrated Mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
     "heading": "Certification checklist",
     "anchor": "certification-checklist",
     "level": 2,
-    "content": "In addition to the standard PAX validation checklist: [ ] provided in [ ] Device address is (empty string) for [ ] implemented — fires for Cloud API–initiated transactions [ ] tracked separately from — app does not signal \"fully ready\" until both fire [ ] 15 s timeout implemented after — surface an error if does not arrive [ ] Both card-present and Cloud API–initiated transactions tested end-to-end [ ] from persisted for recovery [ ] checked in where source-specific behaviour is needed ( vs )"
+    "content": "In addition to the standard PAX validation checklist: [ ] provided in [ ] Device address is (empty string) for [ ] implemented — fires for Cloud API–initiated transactions\n[ ] tracked separately from — app does not signal \"fully ready\" until both fire\n[ ] 15 s timeout implemented after — surface an error if does not arrive\n[ ] Both card-present and Cloud API–initiated transactions tested end-to-end\n[ ] from persisted for recovery\n[ ] checked in where source-specific behaviour is needed ( vs )"
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Credential setup",
     "anchor": "credential-setup",
     "level": 2,
-    "content": "Never commit real credentials Treat your SSK and Cloud API Key as passwords. Do not hardcode them in source files. The demo app ships with placeholder values — replace them with your own. The recommended approach is to load credentials from at build time. This file is ignored by so it is never committed."
+    "content": "Never commit real credentials\nTreat your SSK and Cloud API Key as passwords. Do not hardcode them in source files. The demo app ships with placeholder values — replace them with your own. The recommended approach is to load credentials from at build time. This file is ignored by so it is never committed."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "1. Add to `local.properties`",
     "anchor": "1-add-to-local-properties",
@@ -138,7 +138,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "2. Expose through `BuildConfig` in `build.gradle.kts`",
     "anchor": "2-expose-through-buildconfig-in-build-gradle-kts",
@@ -146,7 +146,7 @@ export const referenceIndex = [
     "content": "Import at the top of the file — inside the identifier resolves to the Gradle Java extension, not ."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "3. Read in the SDK wrapper",
     "anchor": "3-read-in-the-sdk-wrapper",
@@ -154,7 +154,7 @@ export const referenceIndex = [
     "content": "If you prefer to keep the demo simpler and just swap the placeholders directly in the source, that is fine for local use — the important rule is that real credentials never land in a shared repository."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Acquirer configuration",
     "anchor": "acquirer-configuration",
@@ -162,7 +162,7 @@ export const referenceIndex = [
     "content": "All SDK operations are acquirer-agnostic. What changes between acquirers is which operations the acquirer supports, not how you call them. The demo models this with an data class: The demo includes ready-made configs for each active Handpoint acquirer:"
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Wiring config to the UI",
     "anchor": "wiring-config-to-the-ui",
@@ -170,7 +170,7 @@ export const referenceIndex = [
     "content": "Set the active config in : On startup, hides buttons for operations the acquirer does not support: The currency flows automatically from to every SDK call — no manual entry needed."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Interac VOID",
     "anchor": "interac-void",
@@ -178,7 +178,7 @@ export const referenceIndex = [
     "content": "Applies to acquirers with PAYSAFE merchants with Interac enabled route Interac debit transactions through a separate network (TNS) that has different reversal rules from Visa/Mastercard/Amex/Discover. Full protocol details: Interac VOID — implementation guide Interac debit does not support traditional card-present refunds or partial reversals. The only available corrective operation is a VOID: a full-amount linked refund that must be submitted before the batch is closed, while the card is still present at the terminal. In the SDK, an Interac VOID is implemented as a standard call with the original passed as the link:"
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Detecting Interac cards",
     "anchor": "detecting-interac-cards",
@@ -186,7 +186,7 @@ export const referenceIndex = [
     "content": "returns the card network name as emitted by the terminal (e.g. , ). After every result, the demo checks the scheme name and swaps the VOID button in or out accordingly: The VOID button remains visible until the next transaction runs — at that point the result re-evaluates the card scheme and updates the UI again."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
@@ -194,15 +194,15 @@ export const referenceIndex = [
     "content": "The demo implements the full recovery pattern documented in Transaction Recovery — Android SDK. Key implementation notes:"
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Record the reference *before* the result arrives",
     "anchor": "record-the-reference-before-the-result-arrives",
     "level": 3,
-    "content": "(and all card-present operations) returns an synchronously. Save the to persistent storage before you let the user do anything else. If the app crashes or the connection drops, this is all you need to recover. Check before recording Only record a pending reference when . If the SDK returned , the operation never started and there is nothing to recover."
+    "content": "(and all card-present operations) returns an synchronously. Save the to persistent storage before you let the user do anything else. If the app crashes or the connection drops, this is all you need to recover. Check before recording\nOnly record a pending reference when . If the SDK returned , the operation never started and there is nothing to recover."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Recover on `InitialisationComplete`",
     "anchor": "recover-on-initialisationcomplete",
@@ -210,7 +210,7 @@ export const referenceIndex = [
     "content": "On app restart (or reconnect after a drop), query any saved pending reference as soon as fires:"
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Handle `UNDEFINED` finStatus",
     "anchor": "handle-undefined-finstatus",
@@ -218,7 +218,7 @@ export const referenceIndex = [
     "content": "means the Handpoint Cloud could not yet resolve the outcome — the transaction may still be in flight. Treat it the same as : keep polling with exponential backoff until a terminal status is returned or the recovery window closes."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Recovery window",
     "anchor": "recovery-window",
@@ -226,7 +226,7 @@ export const referenceIndex = [
     "content": "The demo polls for up to 90 seconds with exponential backoff starting at 5 seconds and capped at 30 seconds. After the window closes without a terminal status, the outcome is unknown. In production, escalate to the acquirer to confirm settlement before showing any outcome to the merchant."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "ISV integration: multi-merchant credential management",
     "anchor": "isv-integration-multi-merchant-credential-management",
@@ -234,7 +234,7 @@ export const referenceIndex = [
     "content": "This section is specifically for ISVs (Independent Software Vendors) who distribute one app to many merchants. If you are building a single-merchant app, the credential setup section above is sufficient."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Credentials are per-merchant, not per-ISV",
     "anchor": "credentials-are-per-merchant-not-per-isv",
@@ -242,7 +242,7 @@ export const referenceIndex = [
     "content": "Each merchant enrolled with Handpoint receives a unique pair of credentials: Two different merchants always have different SSKs. There is no ISV-level SSK."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "TMS as the credential source of truth",
     "anchor": "tms-as-the-credential-source-of-truth",
@@ -250,23 +250,23 @@ export const referenceIndex = [
     "content": "When Handpoint provisions a new merchant for you, that merchant is created in the TMS Partner Portal under your partner account. The SSK and Cloud API Key are stored on the merchant object and can be retrieved at any time: The response includes a field. This is the SSK your app must pass to for that merchant's terminal."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Backend mapping pattern",
     "anchor": "backend-mapping-pattern",
     "level": 3,
-    "content": "ISVs need a backend service that maps each of your merchants to their Handpoint credentials. A typical pattern: At runtime, the Android app calls your backend to fetch the active merchant's credentials and passes them to the SDK: This means a single APK can serve any merchant — you do not need to recompile per merchant or hardcode any credentials. Re-initialize the SDK when switching merchants If your app switches between merchants at runtime, you must call the SDK initialization sequence again with the new credentials. The SDK binds to the terminal's enrolled SSK at connection time — presenting the wrong SSK produces a error."
+    "content": "ISVs need a backend service that maps each of your merchants to their Handpoint credentials. A typical pattern: At runtime, the Android app calls your backend to fetch the active merchant's credentials and passes them to the SDK: This means a single APK can serve any merchant — you do not need to recompile per merchant or hardcode any credentials. Re-initialize the SDK when switching merchants\nIf your app switches between merchants at runtime, you must call the SDK initialization sequence again with the new credentials. The SDK binds to the terminal's enrolled SSK at connection time — presenting the wrong SSK produces a error."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Staging vs production",
     "anchor": "staging-vs-production",
     "level": 3,
-    "content": "Staging credentials only work against staging infrastructure. Presenting a staging SSK or Cloud API Key on a production-gateway-connected device will fail, and vice versa. Debug devices always stay in staging Debug devices are intended for development and RC validation only. Never enroll a debug device in production TMS or route live transactions through it."
+    "content": "Staging credentials only work against staging infrastructure. Presenting a staging SSK or Cloud API Key on a production-gateway-connected device will fail, and vice versa. Debug devices always stay in staging\nDebug devices are intended for development and RC validation only. Never enroll a debug device in production TMS or route live transactions through it."
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Diagnosing \"Configuration update failed\"",
     "anchor": "diagnosing-configuration-update-failed",
@@ -274,7 +274,7 @@ export const referenceIndex = [
     "content": "This error means the Payments App on the terminal could not sync its configuration from Handpoint Cloud. Likely causes:"
   },
   {
-    "pageTitle": "android-demo-app",
+    "pageTitle": "Android Demo App",
     "pagePath": "/reference/android-demo-app",
     "heading": "Best practices summary",
     "anchor": "best-practices-summary",
@@ -282,7 +282,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "Required interfaces",
     "anchor": "required-interfaces",
@@ -290,7 +290,7 @@ export const referenceIndex = [
     "content": "Implement exactly one of the following depending on your terminal type. Your delegate class must implement every method of the chosen interface — the SDK will not compile or will throw at runtime if any method is missing."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.SmartposRequired`",
     "anchor": "events-smartposrequired",
@@ -298,7 +298,7 @@ export const referenceIndex = [
     "content": "For PAX / Telpo SmartPOS terminals (). Implement this when your app runs directly on the terminal."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.MposRequired`",
     "anchor": "events-mposrequired",
@@ -306,7 +306,7 @@ export const referenceIndex = [
     "content": "For HiLite / Bluetooth card readers (). Extends with two additional methods for device discovery and signature."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.PosRequired`",
     "anchor": "events-posrequired",
@@ -314,7 +314,7 @@ export const referenceIndex = [
     "content": "For integrations supporting both PAX SmartPOS and HiLite Bluetooth terminals from a single delegate class. Combines all methods from and . Use this when building a universal POS app that connects to different terminal types based on merchant configuration."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "Optional interfaces",
     "anchor": "optional-interfaces",
@@ -322,7 +322,7 @@ export const referenceIndex = [
     "content": "Add any of these to your delegate class and register with the same call. The SDK routes events to your delegate based on which interfaces it implements at runtime."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.Log`",
     "anchor": "events-log",
@@ -330,7 +330,7 @@ export const referenceIndex = [
     "content": "Receive diagnostic output from the SDK and terminal."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.SignatureRequired`",
     "anchor": "events-signaturerequired",
@@ -338,7 +338,7 @@ export const referenceIndex = [
     "content": "Handle signature verification in your app UI. Required for HiLite/Bluetooth. Optional but safe for PAX SmartPOS (SDK ignores calls on PAX). Recommendation: Implement this even in a PAX-only integration if you plan to add HiLite support later. Call unconditionally — the SDK ignores it on PAX."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.MessageHandling`",
     "anchor": "events-messagehandling",
@@ -346,7 +346,7 @@ export const referenceIndex = [
     "content": "Receive show/hide messages that the SDK wants displayed on the Android host screen. Use this to integrate SDK prompts into your own UI instead of relying on ."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.ReceiptEvent`",
     "anchor": "events-receiptevent",
@@ -354,7 +354,7 @@ export const referenceIndex = [
     "content": "Receive receipt content as inline HTML approximately 1.5 seconds after . This is the lowest-latency receipt delivery path. Fires even when . In URL mode the inline HTML may differ slightly from the hosted version — if you need the exact hosted receipt (e.g. for email delivery), use instead."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.ReceiptUploadingEvent`",
     "anchor": "events-receiptuploadingevent",
@@ -362,15 +362,23 @@ export const referenceIndex = [
     "content": "Fires when both receipts finish uploading to cloud storage (4–8 seconds after ). The URLs returned are immediately accessible (HTTP 200 guaranteed). Use this when you need the hosted URL. Do not use from when The URL exists in the result immediately but the content returns HTTP 404 for 4–8 seconds while S3 upload completes. Always wait for before using the URL."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
+    "pagePath": "/reference/android-events-reference",
+    "heading": "`Events.CardRead` New in 7.1014.5",
+    "anchor": "events-cardread-new-in-7-1014-5",
+    "level": 3,
+    "content": "Fires as soon as the SDK reads a card — chip, contactless, or magstripe — before the transaction is sent to Handpoint. The SDK does not wait for this callback: the transaction continues while your handler runs. Use it to show card info (masked PAN, card brand) in your POS UI immediately after tap/insert. fields and the enum are described in the Android Objects Reference. is deprecated — it only delivers the card brand, with no BIN or masked PAN. Migrate to ."
+  },
+  {
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.CardBrandDisplay`",
     "anchor": "events-cardbranddisplay",
     "level": 3,
-    "content": "Receive notifications about supported card brands and the brand of the card being used during a transaction. Used to update card brand logos in your UI. enum values: , , , , , , , , ."
+    "content": "Receive notifications about supported card brands and the brand of the card being used during a transaction. Used to update card brand logos in your UI. is deprecated — use instead, which also provides the BIN, masked PAN, entry mode, and EMV data. enum values: , , , , , , , , ."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.CardTokenization`",
     "anchor": "events-cardtokenization",
@@ -378,7 +386,7 @@ export const referenceIndex = [
     "content": "Receive an intermediate callback during a tokenization operation, before the transaction proceeds. Allows your app to inspect or store the token before the payment completes."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.PrinterEvents`",
     "anchor": "events-printerevents",
@@ -386,7 +394,7 @@ export const referenceIndex = [
     "content": "Receive success and error notifications from the terminal printer."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.ReportResult`",
     "anchor": "events-reportresult",
@@ -394,7 +402,7 @@ export const referenceIndex = [
     "content": "Receive the result of or ."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.TransactionStarted`",
     "anchor": "events-transactionstarted",
@@ -402,7 +410,7 @@ export const referenceIndex = [
     "content": "Fires when a transaction is initiated through the Cloud API channel. Use this to update your UI immediately when a cloud-initiated transaction begins on the terminal. This interface is only available for cloud-enabled devices. Check from ."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.NetworkStatusChanged`",
     "anchor": "events-networkstatuschanged",
@@ -410,7 +418,7 @@ export const referenceIndex = [
     "content": "Fires when the terminal's network connectivity changes."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.DependantRefundReceived`",
     "anchor": "events-dependantrefundreceived",
@@ -418,7 +426,7 @@ export const referenceIndex = [
     "content": "Fires during a cloud tokenized refund flow. The terminal has tokenized the card and is waiting for the host app to authorize and execute the dependant refund operation. The parameter implements ."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.DependantReversalReceived`",
     "anchor": "events-dependantreversalreceived",
@@ -426,7 +434,7 @@ export const referenceIndex = [
     "content": "Fires during a cloud tokenized reversal flow. The terminal has tokenized the card and is waiting for the host app to execute the dependant reversal."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.DeviceCapabilitiesReady`",
     "anchor": "events-devicecapabilitiesready",
@@ -434,7 +442,7 @@ export const referenceIndex = [
     "content": "Fires when the terminal reports its capabilities to the SDK."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.HardwareStatusChanged`",
     "anchor": "events-hardwarestatuschanged",
@@ -442,7 +450,7 @@ export const referenceIndex = [
     "content": "Fires when hardware connected to the terminal changes state (e.g. a scanner or peripheral attached to the device)."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.PhysicalKeyboardEvent`",
     "anchor": "events-physicalkeyboardevent",
@@ -450,7 +458,7 @@ export const referenceIndex = [
     "content": "Receive key press events from the PAX A80's physical keyboard. string values: , , , , , , , , , , , , , ."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.Status` (composite)",
     "anchor": "events-status-composite",
@@ -458,7 +466,7 @@ export const referenceIndex = [
     "content": "Convenience composite interface extending , , , and . Use when you want a single delegate to cover all connection and status events. Extends: · · ·"
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "`Events.PaymentProvider` (composite)",
     "anchor": "events-paymentprovider-composite",
@@ -466,7 +474,39 @@ export const referenceIndex = [
     "content": "Composite interface covering all payment-related events. Extends , , , and . Extends: · · ·"
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
+    "pagePath": "/reference/android-events-reference",
+    "heading": "Batch events Experimental · 7.1015.0",
+    "anchor": "batch-events",
+    "level": 2,
+    "content": ", and take a and run asynchronously. Each returns when the request was queued, or when it could not be sent at all. The outcome arrives later on one of the interfaces below: exactly one of its two methods fires per request, never from inside the call. Take the batch number from , which is filled when the acquirer returns one. Experimental\nThese methods are marked and may change in a later release. In Kotlin, opt in with to remove the compiler warning. Batch operations work only for acquirers that offer them. Check the Batch Operations section of your acquirer's page under Functionalities. For the other acquirers, settlement is automatic."
+  },
+  {
+    "pageTitle": "Android SDK — Events Reference",
+    "pagePath": "/reference/android-events-reference",
+    "heading": "`Events.CloseBatchEvent`",
+    "anchor": "events-closebatchevent",
+    "level": 3,
+    "content": "Result of ."
+  },
+  {
+    "pageTitle": "Android SDK — Events Reference",
+    "pagePath": "/reference/android-events-reference",
+    "heading": "`Events.BatchSummaryEvent`",
+    "anchor": "events-batchsummaryevent",
+    "level": 3,
+    "content": "Result of : the transaction count and net amount."
+  },
+  {
+    "pageTitle": "Android SDK — Events Reference",
+    "pagePath": "/reference/android-events-reference",
+    "heading": "`Events.BatchDetailsEvent`",
+    "anchor": "events-batchdetailsevent",
+    "level": 3,
+    "content": "Result of : the batch status and its transactions."
+  },
+  {
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "Individual event interfaces",
     "anchor": "individual-event-interfaces",
@@ -474,7 +514,7 @@ export const referenceIndex = [
     "content": "The SDK also exposes granular single-event interfaces for cases where you want to compose specific callbacks without implementing a full required interface. Register any combination with ."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "Registration pattern",
     "anchor": "registration-pattern",
@@ -482,7 +522,7 @@ export const referenceIndex = [
     "content": "Multiple delegates can be registered with . Each receives all events for the interfaces it implements. Register before calling In SDK 7.1014.0+ RC builds, no longer auto-registers the delegate. You must call explicitly after creating the instance and before calling . Without this call, all callbacks are silently dropped."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "Threading",
     "anchor": "threading",
@@ -490,15 +530,15 @@ export const referenceIndex = [
     "content": "If you build a shared wrapper for both PAX and HiLite, always use on listener calls to be safe on both paths."
   },
   {
-    "pageTitle": "android-events-reference",
+    "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
     "heading": "See also",
     "anchor": "see-also",
     "level": 2,
-    "content": "Android SDK — Objects Reference — all objects, enums, and options classes Android SDK — Setup & Initialization — initialization pattern with Android SDK — Integration Walkthrough — full recovery state machine and logging patterns Transaction Result Object — field reference"
+    "content": "Android SDK — Objects Reference — all objects, enums, and options classes\nAndroid SDK — Setup & Initialization — initialization pattern with Android SDK — Integration Walkthrough — full recovery state machine and logging patterns\nTransaction Result Object — field reference"
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "What is this integration path?",
     "anchor": "what-is-this-integration-path",
@@ -506,23 +546,23 @@ export const referenceIndex = [
     "content": "The Android HiLite path runs your Android application on a phone or tablet and communicates with a HiLite Bluetooth card reader. Your POS app lives on the mobile device; the HiLite handles card reading, chip/tap/swipe, and P2PE encryption. Choose this path when merchants need to accept payments away from a fixed counter — table-side, market stalls, field sales, or any mobile payment scenario."
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
     "level": 2,
-    "content": "Back-office operations are always available Backoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
+    "content": "Back-office operations are always available\nBackoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Capabilities not available on HiLite",
     "anchor": "capabilities-not-available-on-hilite",
     "level": 2,
-    "content": "Pre-authorization — no on-device pre-auth flow on HiLite Remote sale on-terminal — HiLite has no manual card entry keypad polling — currently PAX only"
+    "content": "Pre-authorization — no on-device pre-auth flow on HiLite\nRemote sale on-terminal — HiLite has no manual card entry keypad\npolling — currently PAX only"
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -530,7 +570,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Authentication",
     "anchor": "authentication",
@@ -538,7 +578,7 @@ export const referenceIndex = [
     "content": "The HiLite Bluetooth path does not use a — the reader connects directly over Bluetooth, not through the Handpoint Cloud."
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Setup",
     "anchor": "setup",
@@ -546,15 +586,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "1. Request credentials and hardware",
     "anchor": "1-request-credentials-and-hardware",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for: A merchant A HiLite Bluetooth reader"
+    "content": "Contact your Handpoint Integration Support engineer for:\nA merchant A HiLite Bluetooth reader"
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "2. Add the SDK dependency",
     "anchor": "2-add-the-sdk-dependency",
@@ -562,7 +602,7 @@ export const referenceIndex = [
     "content": "Required settings:"
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "3. Update AndroidManifest.xml",
     "anchor": "3-update-androidmanifest-xml",
@@ -570,7 +610,7 @@ export const referenceIndex = [
     "content": "Add Bluetooth permissions (Android 12+):"
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "4. Implement the Events interface and initialise",
     "anchor": "4-implement-the-events-interface-and-initialise",
@@ -578,7 +618,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Connecting to the HiLite",
     "anchor": "connecting-to-the-hilite",
@@ -586,7 +626,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Option A — Discovery",
     "anchor": "option-a-discovery",
@@ -594,7 +634,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Option B — Direct connect by MAC address",
     "anchor": "option-b-direct-connect-by-mac-address",
@@ -602,7 +642,7 @@ export const referenceIndex = [
     "content": "By default, the SDK reconnects automatically if the connection is lost. To disable:"
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Your first transaction",
     "anchor": "your-first-transaction",
@@ -610,7 +650,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Reading the result",
     "anchor": "reading-the-result",
@@ -618,15 +658,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
     "level": 2,
-    "content": "HiLite does not support . If the result is not delivered: Mark the transaction as pending in your database. If a Cloud API key is available, poll from your server. On with no prior record, send a remote reversal via the Cloud API. Always persist before starting a transaction."
+    "content": "HiLite does not support . If the result is not delivered: Mark the transaction as pending in your database.\nIf a Cloud API key is available, poll from your server.\nOn with no prior record, send a remote reversal via the Cloud API. Always persist before starting a transaction."
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Operations available",
     "anchor": "operations-available",
@@ -634,7 +674,7 @@ export const referenceIndex = [
     "content": "\\* Available server-side via Remote Sale & Refund guide — no reader required. Acquirer-specific availability: see your acquirer's page for supported features: EPI · PAYSAFE · EmerchantPay · Paystrax."
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Device management",
     "anchor": "device-management",
@@ -642,23 +682,23 @@ export const referenceIndex = [
     "content": "Methods available on the instance for managing the HiLite connection and terminal state. HiLite limitations always returns on HiLite (BluetoothConnection is not an AndroidPaymentConnection). is PAX-only and is not available on HiLite."
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Required for every integration: [ ] Bluetooth discovery and direct connect both tested [ ] callback handled — always call and display merchant receipt for actual signature verification [ ] persisted before each operation [ ] Automatic reconnection behaviour verified (or disabled intentionally) → Full scenario checklist: Validate your integration → Error codes: Error codes"
+    "content": "Required for every integration: [ ] Bluetooth discovery and direct connect both tested\n[ ] callback handled — always call and display merchant receipt for actual signature verification\n[ ] persisted before each operation\n[ ] Automatic reconnection behaviour verified (or disabled intentionally) → Full scenario checklist: Validate your integration → Error codes: Error codes"
   },
   {
-    "pageTitle": "android-hilite-integration-guide",
+    "pageTitle": "Android SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/android-hilite-integration-guide",
     "heading": "See Also",
     "anchor": "see-also",
     "level": 2,
-    "content": "Android Objects Reference — full type definitions for transaction results, options, and enums Android Events Reference — all SDK callback events and their payloads"
+    "content": "Android Objects Reference — full type definitions for transaction results, options, and enums\nAndroid Events Reference — all SDK callback events and their payloads"
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Overview",
     "anchor": "overview",
@@ -666,23 +706,23 @@ export const referenceIndex = [
     "content": "The HILITE (Datecs) is an external Bluetooth card terminal that pairs with your Android POS device. Unlike PAX SmartPOS terminals — where your app runs directly on the terminal hardware — the HILITE communicates with your Android app over Bluetooth and handles its own EMV kernel and display. This external device model changes the integration in several important ways: The SDK itself is identical — the same Gradle dependency, same interface, same financial operation methods. Only the connection path and delegate interface differ."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Prerequisites",
     "anchor": "prerequisites",
     "level": 2,
-    "content": "Before writing any code: HILITE terminal powered on and paired via the Android Bluetooth settings (one-time physical setup). The terminal must appear in the device's paired devices list before the SDK can connect to it. Shared secret key (SSK) from Handpoint — unique per merchant, obtained from your Handpoint integration team. Cloud API key from Handpoint — required for recovery polling via . Gradle build configuration — exactly the same as for PAX SmartPOS. See the Android SDK Setup guide for the full dependency, Maven repository, and packaging configuration. No additional dependencies are needed for Bluetooth terminals. Bluetooth permissions declared in (shown below). HILITE terminal setup Unlike PAX SmartPOS, HILITE terminals do not use the hiKeyLoader app for key injection. The shared "
+    "content": "Before writing any code: HILITE terminal powered on and paired via the Android Bluetooth settings (one-time physical setup). The terminal must appear in the device's paired devices list before the SDK can connect to it.\nShared secret key (SSK) from Handpoint — unique per merchant, obtained from your Handpoint integration team.\nCloud API key from Handpoint — required for recovery polling via .\nGradle build configuration — exactly the same as for PAX SmartPOS. See the Android SDK Setup guide for the full dependency, Maven repository, and packaging configuration. No additional dependencies are needed for Bluetooth terminals.\nBluetooth permissions declared in (shown below). HILITE terminal setup\nUnlike PAX SmartPOS, HILITE terminals do not use the hiKeyLoader app for key injection. The shared "
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "AndroidManifest.xml — Bluetooth permissions",
     "anchor": "androidmanifest-xml-bluetooth-permissions",
     "level": 2,
-    "content": "Add these permissions to your in addition to the standard permissions listed in the setup guide: Runtime permissions on API 31+ and are runtime permissions on Android 12 (API 31) and above — declaring them in the manifest is not enough. You must request them at runtime before calling or . If is not granted when is called, will never fire and the connection will fail silently. and discovery on API &lt; 31 On Android 11 and below, (active BT scan) requires — this is an Android platform requirement. If you only use , which reads the already-bonded list without scanning, is not needed."
+    "content": "Add these permissions to your in addition to the standard permissions listed in the setup guide: Runtime permissions on API 31+ and are runtime permissions on Android 12 (API 31) and above — declaring them in the manifest is not enough. You must request them at runtime before calling or . If is not granted when is called, will never fire and the connection will fail silently. and discovery on API &lt; 31\nOn Android 11 and below, (active BT scan) requires — this is an Android platform requirement. If you only use , which reads the already-bonded list without scanning, is not needed."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Building the HpSdk singleton",
     "anchor": "building-the-hpsdk-singleton",
@@ -690,7 +730,7 @@ export const referenceIndex = [
     "content": "The samples below use as a Kotlin singleton — an ISV-created wrapper that encapsulates the interface, connection state, recovery state, and persistence in one place. HpSdk is an ISV-created wrapper, not an SDK class is not part of the Handpoint SDK library — it is a pattern you create and own. You may name it or structure it differently in your own project. The full reference implementation is available in the demo app."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Define the listener interface",
     "anchor": "define-the-listener-interface",
@@ -698,7 +738,7 @@ export const referenceIndex = [
     "content": "notifies the rest of your app through a listener interface you define. Declare it once and implement it in your Activity or ViewModel: Your Activity implements and sets itself as the listener before calling . fires only for transactions where the acquirer configuration requires a manual signature instead of PIN. Many modern acquirer configurations use PIN for all chip transactions — whether ever fires depends on your acquirer setup. Always implement it; in practice it may fire rarely."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Wire the listener before calling `init()`",
     "anchor": "wire-the-listener-before-calling-init",
@@ -706,7 +746,7 @@ export const referenceIndex = [
     "content": "SDK callbacks can arrive before returns. Set your listener first:"
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "State variables",
     "anchor": "state-variables",
@@ -714,7 +754,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "`init()` — create the SDK instance",
     "anchor": "init-create-the-sdk-instance",
@@ -722,7 +762,7 @@ export const referenceIndex = [
     "content": "creates the interface. For Bluetooth terminals it does not auto-connect — connection requires an explicit call after the user selects a terminal."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "`connect()` and `disconnect()`",
     "anchor": "connect-and-disconnect",
@@ -730,7 +770,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Device discovery — `searchDevices()` and `getPairedDevices()`",
     "anchor": "device-discovery-searchdevices-and-getpaireddevices",
@@ -738,7 +778,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Financial operations",
     "anchor": "financial-operations",
@@ -746,7 +786,7 @@ export const referenceIndex = [
     "content": "All financial operations share the same guard pattern: verify initialization, verify no active recovery, call the SDK method, check , and persist the reference before waiting for the result."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "`Events.MposRequired` — all six implementations",
     "anchor": "events-mposrequired-all-six-implementations",
@@ -754,7 +794,7 @@ export const referenceIndex = [
     "content": "is the primary result delivery path. It is always authoritative. is the recovery delivery path — it fires when resolves a result. Guard against duplicate delivery: may have already resolved the result while a request was in-flight."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Recovery implementation",
     "anchor": "recovery-implementation",
@@ -762,7 +802,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Logging helpers",
     "anchor": "logging-helpers",
@@ -770,15 +810,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Device selection flow",
     "anchor": "device-selection-flow",
     "level": 2,
-    "content": "The HILITE requires the user to select a terminal before the first connection. The recommended pattern is: On app launch, call . If a device was saved from a previous session, offer to reconnect immediately — no picker required. A \"Select Device\" button opens a picker. Call first: - Non-empty list — show the paired devices in an . The user taps a device to connect. - Empty list — the HILITE must be paired via Android Settings → Bluetooth before the SDK can connect. Show instructions, not an error. Optionally, offer a \"Scan for devices\" path via . This requires at runtime on API 31+ and triggers when the scan completes. On device selection, call . Monitor progress via and . Enable transaction buttons only after fires."
+    "content": "The HILITE requires the user to select a terminal before the first connection. The recommended pattern is: On app launch, call . If a device was saved from a previous session, offer to reconnect immediately — no picker required.\nA \"Select Device\" button opens a picker. Call first: - Non-empty list — show the paired devices in an . The user taps a device to connect. - Empty list — the HILITE must be paired via Android Settings → Bluetooth before the SDK can connect. Show instructions, not an error.\nOptionally, offer a \"Scan for devices\" path via . This requires at runtime on API 31+ and triggers when the scan completes.\nOn device selection, call .\nMonitor progress via and .\nEnable transaction buttons only after fires."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Auto-reconnect on app launch",
     "anchor": "auto-reconnect-on-app-launch",
@@ -786,7 +826,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Device picker — paired devices",
     "anchor": "device-picker-paired-devices",
@@ -794,23 +834,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Handling discovery results",
     "anchor": "handling-discovery-results",
     "level": 3,
-    "content": "fires on the main thread (via in ): Already-paired devices may not appear in active scans On some Android versions, devices that are already bonded do not appear in the results of an active Bluetooth scan (). If the HILITE is already paired, use to find it instead of relying on ."
+    "content": "fires on the main thread (via in ): Already-paired devices may not appear in active scans\nOn some Android versions, devices that are already bonded do not appear in the results of an active Bluetooth scan (). If the HILITE is already paired, use to find it instead of relying on ."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Signature handling",
     "anchor": "signature-handling",
     "level": 2,
-    "content": "fires when the EMV kernel or acquirer configuration determines that the cardholder's identity should be verified by a manual signature rather than PIN. This typically occurs for: Chip cards where the Cardholder Verification Method (CVM) list specifies signature Mag-stripe fallback transactions on some acquirer configurations Some legacy card programs When fires, the HILITE terminal displays the transaction amount and waits. The merchant checks the cardholder's signature and indicates acceptance. You must call in response — the terminal waits indefinitely without it. Never implement as an empty method."
+    "content": "fires when the EMV kernel or acquirer configuration determines that the cardholder's identity should be verified by a manual signature rather than PIN. This typically occurs for: Chip cards where the Cardholder Verification Method (CVM) list specifies signature\nMag-stripe fallback transactions on some acquirer configurations\nSome legacy card programs When fires, the HILITE terminal displays the transaction amount and waits. The merchant checks the cardholder's signature and indicates acceptance. You must call in response — the terminal waits indefinitely without it. Never implement as an empty method."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Production implementation — show signature UI",
     "anchor": "production-implementation-show-signature-ui",
@@ -818,7 +858,7 @@ export const referenceIndex = [
     "content": "In your Activity:"
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Demo / development — auto-accept",
     "anchor": "demo-development-auto-accept",
@@ -826,7 +866,7 @@ export const referenceIndex = [
     "content": "For demos and early testing where you do not have a signature UI yet: Auto-accepting signatures bypasses CVM verification. Never ship auto-accept to production — always show a signature UI and let the merchant confirm."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Transaction result handling",
     "anchor": "transaction-result-handling",
@@ -834,7 +874,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "The three-step operation",
     "anchor": "the-three-step-operation",
@@ -842,7 +882,7 @@ export const referenceIndex = [
     "content": "must be persisted to durable storage writes the reference to automatically inside every financial operation wrapper. If your app maintains additional records (a local database, an order management system), also write the reference there — before the result arrives. The recovery flow depends on reading this value after a process restart."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "`finStatus` reference",
     "anchor": "finstatus-reference",
@@ -850,7 +890,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "UNDEFINED — what to show the merchant",
     "anchor": "undefined-what-to-show-the-merchant",
@@ -858,7 +898,7 @@ export const referenceIndex = [
     "content": "Never display or when is . The outcome is genuinely unknown until recovery resolves it."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "`endOfTransaction` vs `transactionResultReady`",
     "anchor": "endoftransaction-vs-transactionresultready",
@@ -866,7 +906,7 @@ export const referenceIndex = [
     "content": "is always authoritative. It does not need an idempotency guard. When it fires with a terminal , it calls , which removes all pending callbacks before any further poll can be scheduled. is the complementary recovery delivery path. It carries an idempotency guard () to handle the case where delivered the terminal result while a request was already in-flight."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Receipt printing",
     "anchor": "receipt-printing",
@@ -874,7 +914,7 @@ export const referenceIndex = [
     "content": "in contains inline HTML or a hosted URL (depending on the setting in ). Pass it to — the SDK sends it to the HILITE terminal's printer: Print only after or . Never print for or ."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Recovery",
     "anchor": "recovery",
@@ -882,7 +922,7 @@ export const referenceIndex = [
     "content": "Recovery is mandatory. Every integration must implement it. Missing recovery means a transaction that was processed by the acquirer can be silently lost if the app crashes or the Bluetooth connection drops before fires."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -890,23 +930,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "`getTransactionStatus` is complementary, not a replacement",
     "anchor": "gettransactionstatus-is-complementary-not-a-replacement",
     "level": 3,
-    "content": "runs alongside the SDK's own result delivery via — it does not replace it. Both paths are active simultaneously: Normal path: fires with a terminal (AUTHORISED, DECLINED, etc.) — this is the primary delivery. When it arrives, cancel any in-flight recovery polling. Recovery path: fires with — start polling . The result arrives via . Whichever path delivers a terminal result first is the result. Both paths must be implemented, and the app must handle both without processing the same result twice. Field data — how fast does the cloud resolve? In a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud 15 seconds later. The ISV's app failed to receive it, retried on a second terminal, and reversed the or"
+    "content": "runs alongside the SDK's own result delivery via — it does not replace it. Both paths are active simultaneously: Normal path: fires with a terminal (AUTHORISED, DECLINED, etc.) — this is the primary delivery. When it arrives, cancel any in-flight recovery polling.\nRecovery path: fires with — start polling . The result arrives via . Whichever path delivers a terminal result first is the result. Both paths must be implemented, and the app must handle both without processing the same result twice. Field data — how fast does the cloud resolve?\nIn a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud 15 seconds later. The ISV's app failed to receive it, retried on a second terminal, and reversed the or"
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "The 90-second rule",
     "anchor": "the-90-second-rule",
     "level": 3,
-    "content": "Poll for at least 90 seconds from when is first received in — not from when the operation was started. Why the distinction matters: a slow card-present flow (slow PIN entry, chip fallback retries, sluggish acquirer) can take 45–60 seconds before even fires. If the window started at operation start, it could be nearly exhausted by the time you begin recovery polling. Starting it at first-UNDEFINED gives the full 90 seconds for the gateway to resolve its internal state. Confirm the window with Handpoint The 90-second value is a conservative buffer. Under normal conditions, results appear in the cloud within 15–30 seconds. The window covers the tail case where the gateway itself is still processing. Confirm the recommended value with your Handpoint integration team before go-live."
+    "content": "Poll for at least 90 seconds from when is first received in — not from when the operation was started. Why the distinction matters: a slow card-present flow (slow PIN entry, chip fallback retries, sluggish acquirer) can take 45–60 seconds before even fires. If the window started at operation start, it could be nearly exhausted by the time you begin recovery polling. Starting it at first-UNDEFINED gives the full 90 seconds for the gateway to resolve its internal state. Confirm the window with Handpoint\nThe 90-second value is a conservative buffer. Under normal conditions, results appear in the cloud within 15–30 seconds. The window covers the tail case where the gateway itself is still processing. Confirm the recommended value with your Handpoint integration team before go-live."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Exponential backoff",
     "anchor": "exponential-backoff",
@@ -914,15 +954,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "`isRecoveredTransaction`",
     "anchor": "isrecoveredtransaction",
     "level": 3,
-    "content": "When fires with a terminal , check : Storage migration If you are adding recovery to an existing integration, existing queued transactions will not have . Set when first loading from storage — this grants up to 90 additional seconds of polling for already-queued items rather than prematurely stopping retries."
+    "content": "When fires with a terminal , check : Storage migration\nIf you are adding recovery to an existing integration, existing queued transactions will not have . Set when first loading from storage — this grants up to 90 additional seconds of polling for already-queued items rather than prematurely stopping retries."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Disconnection handling",
     "anchor": "disconnection-handling",
@@ -930,7 +970,7 @@ export const referenceIndex = [
     "content": "The HILITE connects over Bluetooth. Drops are more likely than on a wired ANDROID_PAYMENT terminal — the user may walk out of range, the terminal may power off, or the Android OS may terminate the BT connection."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "`automaticReconnection = true` (default)",
     "anchor": "automaticreconnection-true-default",
@@ -938,7 +978,7 @@ export const referenceIndex = [
     "content": "When , the SDK automatically attempts to re-establish the Bluetooth connection after a drop. You do not need to call again manually after a disconnect. After reconnection succeeds, fires, followed by . Your implementation must call on every — including after reconnects — to resume any interrupted recovery polling."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Resetting the `initialized` gate",
     "anchor": "resetting-the-initialized-gate",
@@ -946,7 +986,7 @@ export const referenceIndex = [
     "content": "When fires, must be reset to . This ensures that any operation call that arrives in the gap between a BT drop and the next is correctly rejected instead of being forwarded to an unresponsive SDK:"
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "What to show during a disconnect",
     "anchor": "what-to-show-during-a-disconnect",
@@ -954,7 +994,7 @@ export const referenceIndex = [
     "content": "Do not enable transaction buttons on — wait for means the Bluetooth transport is up, not that the SDK is ready for transactions. (surfaced as ) is the safe gate. The gap between and is typically a few seconds as the SDK syncs configuration with the terminal."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Connection status reference",
     "anchor": "connection-status-reference",
@@ -962,7 +1002,7 @@ export const referenceIndex = [
     "content": "does not apply to Bluetooth is only used by (PAX SmartPOS) in cloud-relay mode. The Bluetooth connection path uses only the five statuses listed above."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Logging",
     "anchor": "logging",
@@ -970,7 +1010,7 @@ export const referenceIndex = [
     "content": "Logging is a support requirement, not a debugging convenience. When an issue reaches the support team, logs are the primary diagnostic tool. Capture everything."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "SDK callbacks — log all of them",
     "anchor": "sdk-callbacks-log-all-of-them",
@@ -978,7 +1018,7 @@ export const referenceIndex = [
     "content": "Every SDK listener method should produce a log entry. Do not filter at the callback level."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "App-level events to log",
     "anchor": "app-level-events-to-log",
@@ -986,7 +1026,7 @@ export const referenceIndex = [
     "content": "Log your own application's decisions alongside the SDK events. Support needs to understand the full picture, not just what the SDK did."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Logcat tags for support",
     "anchor": "logcat-tags-for-support",
@@ -994,7 +1034,7 @@ export const referenceIndex = [
     "content": "When sending logs to Handpoint support, include output from all of these tags: Include the Android device model, HILITE terminal serial number, SDK version (), and the approximate time of the issue when filing a support request."
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Common issues",
     "anchor": "common-issues",
@@ -1002,23 +1042,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-hilite-integration-walkthrough",
+    "pageTitle": "Android SDK — HILITE Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
     "heading": "Production readiness checklist",
     "anchor": "production-readiness-checklist",
     "level": 2,
-    "content": "Complete this before go-live. Every item is required. Initialization [ ] set before is called [ ] called with (not Activity context) [ ] called inside before [ ] All transaction buttons disabled until fires [ ] called inside on every — including after reconnects Bluetooth permissions [ ] All Bluetooth permissions declared in [ ] requested at runtime before on API 31+ [ ] requested at runtime before on API 31+ (if used) Device management [ ] Selected device persisted to inside [ ] called on app launch; auto-reconnect if a saved device exists [ ] reset in for both and Signature handling [ ] implemented — never left as an empty stub [ ] always called — or — and never left unanswered [ ] Production signature UI shown to merchant using content [ ] Auto-accept removed before go-live Transaction "
+    "content": "Complete this before go-live. Every item is required. Initialization\n[ ] set before is called\n[ ] called with (not Activity context)\n[ ] called inside before [ ] All transaction buttons disabled until fires\n[ ] called inside on every — including after reconnects Bluetooth permissions\n[ ] All Bluetooth permissions declared in [ ] requested at runtime before on API 31+\n[ ] requested at runtime before on API 31+ (if used) Device management\n[ ] Selected device persisted to inside [ ] called on app launch; auto-reconnect if a saved device exists\n[ ] reset in for both and Signature handling\n[ ] implemented — never left as an empty stub\n[ ] always called — or — and never left unanswered\n[ ] Production signature UI shown to merchant using content\n[ ] Auto-accept removed before go-live Transaction "
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "1. Initialization",
     "anchor": "1-initialization",
     "level": 2,
-    "content": "HpSdk is an ISV-created wrapper, not an SDK class The code samples in this guide use as a singleton wrapper that the ISV creates and maintains. is not part of the Handpoint SDK library — it is a pattern for encapsulating the SDK's interface, recovery state, and persistence in one place. You may name it differently or structure it differently in your own project. The full reference implementation is in the demo app."
+    "content": "HpSdk is an ISV-created wrapper, not an SDK class\nThe code samples in this guide use as a singleton wrapper that the ISV creates and maintains. is not part of the Handpoint SDK library — it is a pattern for encapsulating the SDK's interface, recovery state, and persistence in one place. You may name it differently or structure it differently in your own project. The full reference implementation is in the demo app."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "Define your listener interface",
     "anchor": "define-your-listener-interface",
@@ -1026,7 +1066,7 @@ export const referenceIndex = [
     "content": "notifies the rest of your app through a listener interface you define. Declare it once and implement it in your Activity or ViewModel. If you declare it inside your singleton object (as in the demo app), reference it as from your Activity: Your Activity implements and sets itself as the listener before calling . The demo app uses this exact interface shape."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "Wire listeners before calling `init()`",
     "anchor": "wire-listeners-before-calling-init",
@@ -1034,7 +1074,7 @@ export const referenceIndex = [
     "content": "SDK callbacks arrive before returns. Set your listener first:"
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "Wait for `InitialisationComplete` — not just `Connected`",
     "anchor": "wait-for-initialisationcomplete-not-just-connected",
@@ -1042,7 +1082,7 @@ export const referenceIndex = [
     "content": "Connection goes through two stages: Disable all transaction buttons until fires. If you call before it, the SDK returns and the operation is silently rejected."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "Run recovery on every `InitialisationComplete`",
     "anchor": "run-recovery-on-every-initialisationcomplete",
@@ -1050,31 +1090,31 @@ export const referenceIndex = [
     "content": "Every time initialization completes — including after a reconnect — check for any pending transaction reference from a previous session and start recovery polling immediately. Load stored state before connecting so the reference is ready when the callback fires: See Recovery below for the full implementation."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "2. Transaction lifecycle",
     "anchor": "2-transaction-lifecycle",
     "level": 2,
-    "content": "Disable transaction buttons while recovery is active While , a pending transaction has an unknown outcome. Starting a new transaction before the previous one resolves creates a double-charge risk — the first transaction may have already been authorized. Keep all transaction buttons disabled until recovery resolves (either by calling or ). The reference implementation enforces this with a guard at the top of every operation call. Reversal and refund are also blocked during recovery. If the merchant wants to reverse a possibly-authorized transaction, they must wait for recovery to resolve. Once fires with a confirmed result, the reversal can be submitted. If fires (unknown outcome), the merchant must verify with the acquirer before deciding whether to reverse."
+    "content": "Disable transaction buttons while recovery is active\nWhile , a pending transaction has an unknown outcome. Starting a new transaction before the previous one resolves creates a double-charge risk — the first transaction may have already been authorized. Keep all transaction buttons disabled until recovery resolves (either by calling or ). The reference implementation enforces this with a guard at the top of every operation call. Reversal and refund are also blocked during recovery. If the merchant wants to reverse a possibly-authorized transaction, they must wait for recovery to resolve. Once fires with a confirmed result, the reversal can be submitted. If fires (unknown outcome), the merchant must verify with the acquirer before deciding whether to reverse."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "The three-step sale",
     "anchor": "the-three-step-sale",
     "level": 3,
-    "content": "must be persisted to durable storage , a local database, or any storage that survives process death. Do not keep it only in memory. The recovery flow depends on reading this value after an app restart."
+    "content": "must be persisted to durable storage\n, a local database, or any storage that survives process death. Do not keep it only in memory. The recovery flow depends on reading this value after an app restart."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "3. Result handling",
     "anchor": "3-result-handling",
     "level": 2,
-    "content": "Results arrive in . For (PAX SmartPOS), the SDK fires callbacks on the main thread — no handler is needed. For (HILITE/Datecs), callbacks arrive on a background thread; use in your singleton wrapper since is Activity-only API. If you want a single implementation that works for both, using a is always safe: vs direct listener calls The code examples in this guide wrap all calls — including inside — in . This is safe for both PAX and HiLite. The demo app () calls the listener directly without because it is PAX-only and the SDK guarantees main-thread delivery for . If you are building a shared PAX+HiLite wrapper, keep on all listener calls including — on HiLite, callbacks arrive on a background thread and calling UI APIs directly from them will crash. and are complementary delivery paths. is "
+    "content": "Results arrive in . For (PAX SmartPOS), the SDK fires callbacks on the main thread — no handler is needed. For (HILITE/Datecs), callbacks arrive on a background thread; use in your singleton wrapper since is Activity-only API. If you want a single implementation that works for both, using a is always safe: vs direct listener calls\nThe code examples in this guide wrap all calls — including inside — in . This is safe for both PAX and HiLite. The demo app () calls the listener directly without because it is PAX-only and the SDK guarantees main-thread delivery for . If you are building a shared PAX+HiLite wrapper, keep on all listener calls including — on HiLite, callbacks arrive on a background thread and calling UI APIs directly from them will crash. and are complementary delivery paths. is "
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "`finStatus` reference",
     "anchor": "finstatus-reference",
@@ -1082,7 +1122,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "UNDEFINED — what to show the merchant",
     "anchor": "undefined-what-to-show-the-merchant",
@@ -1090,7 +1130,7 @@ export const referenceIndex = [
     "content": "Never display or when is . The outcome is genuinely unknown until recovery resolves it."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "Receipt printing",
     "anchor": "receipt-printing",
@@ -1098,7 +1138,7 @@ export const referenceIndex = [
     "content": "Overview The SDK provides two receipt formats and three delivery mechanisms. Choosing the right combination determines whether printing is fast, whether it requires a network fetch, and whether it works when is enabled. When to print: print for terminal statuses only. Never print for or . Option 1 — (recommended, ~1.5 s, inline HTML) fires approximately 1.5 seconds after and delivers the full receipt HTML directly — no URL fetch, no S3 wait. This is the lowest-latency path and works regardless of the setting. fires even when . In that case, the HTML strings it delivers may differ slightly from the hosted versions — use this path only if you do not need the hosted URL itself (e.g. for email delivery or a web receipt link). Option 2 — (URL confirmed, ~4–8 s) fires once both receipts finish u"
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "4. Recovery",
     "anchor": "4-recovery",
@@ -1106,7 +1146,7 @@ export const referenceIndex = [
     "content": "Recovery is mandatory. Every integration must implement it. Missing recovery means a transaction that was processed by the acquirer can be silently lost if the app crashes or the connection drops before fires."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -1114,31 +1154,31 @@ export const referenceIndex = [
     "content": "interaction (the default) causes the SDK to deliver stored results via automatically on reconnect — without your app calling . This can fire before has a chance to run. If delivers in , the implementation below: (a) initializes from that timestamp (the 90-second window starts here), and (b) sets . When subsequently fires , it sees and takes the \"re-schedule only\" branch — it does not reset . The 90-second window is therefore measured from 's timestamp, not from 's. This is correct: the window starts when uncertainty is first observed, regardless of which callback delivers it."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "`getTransactionStatus` is complementary, not a replacement",
     "anchor": "gettransactionstatus-is-complementary-not-a-replacement",
     "level": 3,
-    "content": "runs alongside the SDK's own result delivery via — it does not replace it. Both paths are active simultaneously: Normal path: fires with a terminal (AUTHORISED, DECLINED, etc.) — this is the primary delivery. When it arrives, cancel any in-flight recovery polling. Recovery path: fires with — start polling . The result arrives via . Whichever path delivers a terminal result first is the result. The app must handle both paths and avoid processing the same result twice (see the implementation section below for how to guard against this). Field data — how fast does the cloud resolve? In a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud 15 seconds later. The ISV's app failed to receive it, retried "
+    "content": "runs alongside the SDK's own result delivery via — it does not replace it. Both paths are active simultaneously: Normal path: fires with a terminal (AUTHORISED, DECLINED, etc.) — this is the primary delivery. When it arrives, cancel any in-flight recovery polling.\nRecovery path: fires with — start polling . The result arrives via . Whichever path delivers a terminal result first is the result. The app must handle both paths and avoid processing the same result twice (see the implementation section below for how to guard against this). Field data — how fast does the cloud resolve?\nIn a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud 15 seconds later. The ISV's app failed to receive it, retried "
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "The 90-second rule",
     "anchor": "the-90-second-rule",
     "level": 3,
-    "content": "Poll for at least 90 seconds from when is first received — in either (when delivers it on reconnect) or , whichever fires first — not from when the operation was started. Why the distinction matters: a slow card-present flow (slow PIN entry, chip fallback retries, sluggish acquirer) can take 45–60 seconds before even fires. If the window started at operation start, it could be nearly exhausted by the time you begin recovery polling. Starting it at first-UNDEFINED gives the full 90 seconds for the gateway to resolve its internal state. Confirm the window with Handpoint The 90-second value is a conservative buffer. Under normal conditions, results appear in the cloud within 15–30 seconds. The window covers the tail case where the gateway itself is still processing. Confirm the recommended va"
+    "content": "Poll for at least 90 seconds from when is first received — in either (when delivers it on reconnect) or , whichever fires first — not from when the operation was started. Why the distinction matters: a slow card-present flow (slow PIN entry, chip fallback retries, sluggish acquirer) can take 45–60 seconds before even fires. If the window started at operation start, it could be nearly exhausted by the time you begin recovery polling. Starting it at first-UNDEFINED gives the full 90 seconds for the gateway to resolve its internal state. Confirm the window with Handpoint\nThe 90-second value is a conservative buffer. Under normal conditions, results appear in the cloud within 15–30 seconds. The window covers the tail case where the gateway itself is still processing. Confirm the recommended va"
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "Implementation",
     "anchor": "implementation",
     "level": 3,
-    "content": "All code below belongs inside your singleton object The declarations and methods shown below must live inside a Kotlin (or class) that implements . They cannot be top-level file declarations — at file scope is a compile error. See the demo app's for the full wrapper. Cross-section dependencies The recovery functions in this section (, , , ) call and , which are both defined in Section 5. Add the Section 5 helpers before adding these recovery functions, or add all sections together — otherwise you get \"Unresolved reference: log\" and \"Unresolved reference: logTransactionResult\". The implementation in Section 5 calls (defined in this section). Both sections must be present together in the same singleton object. must be called before and fires inside , which arrives during or immediately after"
+    "content": "All code below belongs inside your singleton object\nThe declarations and methods shown below must live inside a Kotlin (or class) that implements . They cannot be top-level file declarations — at file scope is a compile error. See the demo app's for the full wrapper. Cross-section dependencies\nThe recovery functions in this section (, , , ) call and , which are both defined in Section 5. Add the Section 5 helpers before adding these recovery functions, or add all sections together — otherwise you get \"Unresolved reference: log\" and \"Unresolved reference: logTransactionResult\".\nThe implementation in Section 5 calls (defined in this section). Both sections must be present together in the same singleton object. must be called before and fires inside , which arrives during or immediately after"
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "5. Logging",
     "anchor": "5-logging",
@@ -1146,7 +1186,7 @@ export const referenceIndex = [
     "content": "Logging is a support requirement, not a debugging convenience. When an issue reaches the support team, logs are the primary diagnostic tool. Capture everything."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "`log()` helper",
     "anchor": "log-helper",
@@ -1154,7 +1194,7 @@ export const referenceIndex = [
     "content": "All logging flows through a single helper that timestamps the entry and forwards it to the listener (for in-app display) and to Logcat:"
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "SDK callbacks — log all of them",
     "anchor": "sdk-callbacks-log-all-of-them",
@@ -1162,7 +1202,7 @@ export const referenceIndex = [
     "content": "Every SDK listener method should produce a log entry. Do not filter at the callback level. Log the full on every result — not just . The fields that matter most for support:"
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "App-level events to log",
     "anchor": "app-level-events-to-log",
@@ -1170,15 +1210,15 @@ export const referenceIndex = [
     "content": "Log your own application's decisions alongside the SDK events. Support needs to understand the full picture, not just what the SDK did."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "Logcat tags",
     "anchor": "logcat-tags",
     "level": 3,
-    "content": "When sending logs to Handpoint support, include output from all of these tags: Include the device serial number, SDK version (), and the approximate time of the issue when filing a support request. Activity-side handling This walkthrough covers the singleton side. Your Activity's implementation needs to: Branch on (or the corresponding enum) for each status in the finStatus table above Extract from and results Show + on and Surface as \"outcome unknown — verify with acquirer before retrying\" Print the receipt via for terminal statuses (see Section 3) The demo app's is the reference for this side of the integration."
+    "content": "When sending logs to Handpoint support, include output from all of these tags: Include the device serial number, SDK version (), and the approximate time of the issue when filing a support request. Activity-side handling\nThis walkthrough covers the singleton side. Your Activity's implementation needs to:\nBranch on (or the corresponding enum) for each status in the finStatus table above\nExtract from and results\nShow + on and Surface as \"outcome unknown — verify with acquirer before retrying\"\nPrint the receipt via for terminal statuses (see Section 3) The demo app's is the reference for this side of the integration."
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "6. Error handling reference",
     "anchor": "6-error-handling-reference",
@@ -1186,15 +1226,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-integration-walkthrough",
+    "pageTitle": "Android SDK — Integration Walkthrough",
     "pagePath": "/reference/android-integration-walkthrough",
     "heading": "Production readiness checklist",
     "anchor": "production-readiness-checklist",
     "level": 2,
-    "content": "Complete this before go-live. Every item is required. Initialization [ ] Listener set before is called [ ] called before and — required on every cold start so crash-before-UNDEFINED references survive process death [ ] All transaction buttons disabled until fires [ ] called from inside on every event — this is a private method on your SDK wrapper, not on the interface your Activity implements Transaction lifecycle [ ] checked before any further action [ ] persisted to durable storage when (before result arrives) [ ] (or equivalent) guard at the start of every financial operation — blocks new operations while recovery is pending to prevent double-charge. Exception: do not apply this guard to — it adjusts a prior settled transaction and cannot cause a double-charge. [ ] written when is first"
+    "content": "Complete this before go-live. Every item is required. Initialization\n[ ] Listener set before is called\n[ ] called before and — required on every cold start so crash-before-UNDEFINED references survive process death\n[ ] All transaction buttons disabled until fires\n[ ] called from inside on every event — this is a private method on your SDK wrapper, not on the interface your Activity implements Transaction lifecycle\n[ ] checked before any further action\n[ ] persisted to durable storage when (before result arrives)\n[ ] (or equivalent) guard at the start of every financial operation — blocks new operations while recovery is pending to prevent double-charge. Exception: do not apply this guard to — it adjusts a prior settled transaction and cannot cause a double-charge.\n[ ] written when is first"
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "Core SDK classes",
     "anchor": "core-sdk-classes",
@@ -1202,7 +1242,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`HandpointCredentials`",
     "anchor": "handpointcredentials",
@@ -1210,23 +1250,23 @@ export const referenceIndex = [
     "content": "A class holding the credentials used to authenticate with the payment terminal."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`HapiFactory`",
     "anchor": "hapifactory",
     "level": 3,
-    "content": "A factory that creates the interface instance. Use the static method: is a Java class — use positional arguments, not named arguments."
+    "content": "A factory that creates the interface instance. Use the static method: On PAX with SDK 7.1015.0 or later, you can leave out the credentials: . The SDK then takes the shared secret and Cloud API key from the terminal's configuration. See Start without credentials. is a Java class — use positional arguments, not named arguments."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Settings`",
     "anchor": "settings",
     "level": 3,
-    "content": "Controls SDK behavior at initialization time. Settings class package In SDK 7.1014.0+ RC builds, moved from to . If you get , change the import to ."
+    "content": "Controls SDK behavior at initialization time. Settings class package\nIn SDK 7.1014.0+ RC builds, moved from to . If you get , change the import to ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Device`",
     "anchor": "device",
@@ -1234,7 +1274,7 @@ export const referenceIndex = [
     "content": "Represents a payment terminal connection target. The property (or ) identifies the terminal in logs and support requests."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`OperationStartResult`",
     "anchor": "operationstartresult",
@@ -1242,7 +1282,7 @@ export const referenceIndex = [
     "content": "Returned synchronously by every financial operation (, , etc.)."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`StatusInfo`",
     "anchor": "statusinfo",
@@ -1250,7 +1290,7 @@ export const referenceIndex = [
     "content": "Delivered via for every mid-transaction update."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`DeviceStatus`",
     "anchor": "devicestatus",
@@ -1258,7 +1298,7 @@ export const referenceIndex = [
     "content": "A snapshot of the payment terminal's state at the time of a callback. appears as in , and as in ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`SignatureRequest`",
     "anchor": "signaturerequest",
@@ -1266,7 +1306,7 @@ export const referenceIndex = [
     "content": "Delivered via . Relevant only for HiLite/Bluetooth — PAX SmartPOS handles signature capture internally. Respond with ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "Enums",
     "anchor": "enums",
@@ -1274,7 +1314,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`ConnectionMethod`",
     "anchor": "connectionmethod",
@@ -1282,7 +1322,7 @@ export const referenceIndex = [
     "content": "How the app connects to the payment terminal."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`ConnectionStatus`",
     "anchor": "connectionstatus",
@@ -1290,7 +1330,7 @@ export const referenceIndex = [
     "content": "Terminal connection state — delivered via . and should both be treated as \"connected\" for the purposes of your initialization gate. Card-present operations work when either status is active. The statuses are only relevant when a Cloud API Key is provided and cloud/integrated mode is configured. They can be safely ignored for standard card-present integrations."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`FinancialStatus`",
     "anchor": "financialstatus",
@@ -1298,7 +1338,7 @@ export const referenceIndex = [
     "content": "The primary result indicator for every financial operation. See Transaction Result Object for the full description of each value."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`CardEntryType`",
     "anchor": "cardentrytype",
@@ -1306,7 +1346,23 @@ export const referenceIndex = [
     "content": "How the card was physically read by the terminal."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`CardReadData` New in 7.1014.5",
+    "anchor": "cardreaddata-new-in-7-1014-5",
+    "level": 3,
+    "content": "Delivered by as soon as the SDK reads a card, before the transaction is sent to Handpoint. Never contains the full PAN (PCI DSS 3.4.1)."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`CardEntryMode` New in 7.1014.5",
+    "anchor": "cardentrymode-new-in-7-1014-5",
+    "level": 3,
+    "content": "How the card was read, as reported in . Distinct from (which appears in the transaction result)."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`PaymentScenario`",
     "anchor": "paymentscenario",
@@ -1314,7 +1370,7 @@ export const referenceIndex = [
     "content": "Detailed card entry path."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`VerificationMethod`",
     "anchor": "verificationmethod",
@@ -1322,7 +1378,7 @@ export const referenceIndex = [
     "content": "How the cardholder was verified."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`TenderType`",
     "anchor": "tendertype",
@@ -1330,7 +1386,7 @@ export const referenceIndex = [
     "content": "The card funding type."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Currency`",
     "anchor": "currency",
@@ -1338,7 +1394,7 @@ export const referenceIndex = [
     "content": "ISO 4217 currency enum. Pass to all financial operations. Your acquirer determines which currencies are active for your merchant."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Status` enum (`StatusInfo.Status`)",
     "anchor": "status-enum",
@@ -1346,7 +1402,7 @@ export const referenceIndex = [
     "content": "Delivered as in . Key values: The full enum contains many values covering every step of the card interaction. Use the branch in your block to handle mid-transaction updates generically (update a status message in your UI with )."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`LogLevel`",
     "anchor": "loglevel",
@@ -1354,7 +1410,7 @@ export const referenceIndex = [
     "content": "Controls SDK and terminal log verbosity. Set via after ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`CardSchemeName`",
     "anchor": "cardschemename",
@@ -1362,7 +1418,7 @@ export const referenceIndex = [
     "content": "Card network string as emitted by the terminal firmware (always uppercase). Confirmed from live terminal captures: , , , . Other brands follow the same pattern."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`TransactionType`",
     "anchor": "transactiontype",
@@ -1370,7 +1426,7 @@ export const referenceIndex = [
     "content": "The type of transaction represented by ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Manufacturer`",
     "anchor": "manufacturer",
@@ -1378,7 +1434,7 @@ export const referenceIndex = [
     "content": "Terminal manufacturer. Returned by ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`DeviceParameter`",
     "anchor": "deviceparameter",
@@ -1386,7 +1442,7 @@ export const referenceIndex = [
     "content": "Admin parameter names for . Controls terminal Bluetooth settings and timeouts."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`PrintError`",
     "anchor": "printerror",
@@ -1394,7 +1450,7 @@ export const referenceIndex = [
     "content": "Error codes delivered via ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`TypeOfResult`",
     "anchor": "typeofresult",
@@ -1402,7 +1458,7 @@ export const referenceIndex = [
     "content": "Distinguishes the result type in . Produced by and ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`SupportedLocales`",
     "anchor": "supportedlocales",
@@ -1410,7 +1466,7 @@ export const referenceIndex = [
     "content": "SDK-supported UI locales. Pass to and read from ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "Options objects",
     "anchor": "options-objects",
@@ -1418,7 +1474,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Options` (base class)",
     "anchor": "options-base-class",
@@ -1426,7 +1482,7 @@ export const referenceIndex = [
     "content": "Available on every options object — the root of the options inheritance chain."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`SaleOptions`",
     "anchor": "saleoptions",
@@ -1434,7 +1490,7 @@ export const referenceIndex = [
     "content": "Options for and . Inherits from → → ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`TipConfiguration`",
     "anchor": "tipconfiguration",
@@ -1442,15 +1498,15 @@ export const referenceIndex = [
     "content": "Configures the tipping prompt shown on the terminal screen."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`RefundOptions`",
     "anchor": "refundoptions",
     "level": 3,
-    "content": "Options for . Inherits , , , , from parent classes. Additional field: — same as . — Mastercard remittance."
+    "content": "Options for . Inherits , , , , from parent classes. Additional field:\n— same as .\n— Mastercard remittance."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`MoToOptions`",
     "anchor": "motooptions",
@@ -1458,7 +1514,7 @@ export const referenceIndex = [
     "content": "Options for all MOTO/keyed-entry operations."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`MoToSaleOptions`",
     "anchor": "motosaleoptions",
@@ -1466,7 +1522,7 @@ export const referenceIndex = [
     "content": "Options for the overload. Extends . All fields (, , , , , , , ) are inherited from . The older overload is deprecated in favor of the one above."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`MoToChannel`",
     "anchor": "motochannel",
@@ -1474,7 +1530,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`PreAuthorizationCaptureOptions`",
     "anchor": "preauthorizationcaptureoptions",
@@ -1482,7 +1538,7 @@ export const referenceIndex = [
     "content": "Options for the overload. Extends directly. The older overload is deprecated in favor of the one above."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`TipAdjustmentOptions`",
     "anchor": "tipadjustmentoptions",
@@ -1490,7 +1546,7 @@ export const referenceIndex = [
     "content": "Options for the overload. Extends directly. The older overload is deprecated in favor of the one above."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`MerchantAuth` and `Credential`",
     "anchor": "merchantauth-and-credential",
@@ -1498,7 +1554,7 @@ export const referenceIndex = [
     "content": "Used for multi-MID (sub-merchant) scenarios — overrides the terminal's default MID/TID for a single transaction. holds one or more objects: fields:"
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Metadata`",
     "anchor": "metadata",
@@ -1506,7 +1562,7 @@ export const referenceIndex = [
     "content": "Custom key-value data echoed in the transaction result and in transaction reporting."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`MoneyRemittanceOptions`",
     "anchor": "moneyremittanceoptions",
@@ -1514,7 +1570,7 @@ export const referenceIndex = [
     "content": "Required for Mastercard money remittance transactions (MCC 4829 and 6540). VISA transactions do not require money remittance options."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Billing`",
     "anchor": "billing",
@@ -1522,7 +1578,7 @@ export const referenceIndex = [
     "content": "Billing address for Address Verification Service (AVS) checks on MOTO transactions."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Balance`",
     "anchor": "balance",
@@ -1530,7 +1586,71 @@ export const referenceIndex = [
     "content": "Balance returned by the issuer (e.g. for prepaid or debit cards). Use or for sign checks."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "Batch objects Experimental · 7.1015.0",
+    "anchor": "batch-objects",
+    "level": 2,
+    "content": "Used by the experimental , and methods and their batch events. Package . These types may change in a later release."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`BatchNumber`",
+    "anchor": "batchnumber",
+    "level": 3,
+    "content": "Wraps the batch number you pass to the batch methods: . Take the number from , which is filled when the acquirer returns one. returns the string."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`BatchSummary`",
+    "anchor": "batchsummary",
+    "level": 3,
+    "content": "Delivered by ."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`BatchDetails`",
+    "anchor": "batchdetails",
+    "level": 3,
+    "content": "Delivered by ."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`BatchTransactionInfo`",
+    "anchor": "batchtransactioninfo",
+    "level": 3,
+    "content": ""
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`BatchStatus`",
+    "anchor": "batchstatus",
+    "level": 3,
+    "content": ""
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`BatchError`",
+    "anchor": "batcherror",
+    "level": 3,
+    "content": "Passed to . After either error, the batch may still have closed. Check with before you try again."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`BatchRetrievalError`",
+    "anchor": "batchretrievalerror",
+    "level": 3,
+    "content": "Passed to and ."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`HapiManager` static class",
     "anchor": "hapimanager-static-class",
@@ -1538,7 +1658,7 @@ export const referenceIndex = [
     "content": "Provides static access to current SDK state."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`DeviceCapabilities`",
     "anchor": "devicecapabilities",
@@ -1546,7 +1666,7 @@ export const referenceIndex = [
     "content": "Returned via ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`AddressVerification`",
     "anchor": "addressverification",
@@ -1554,7 +1674,7 @@ export const referenceIndex = [
     "content": "AVS result — present on for MOTO transactions that performed an AVS check. enum values: , , , , , , , , , , ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`ReportConfiguration`",
     "anchor": "reportconfiguration",
@@ -1562,7 +1682,7 @@ export const referenceIndex = [
     "content": "Parameter for ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`CardTokenizationData`",
     "anchor": "cardtokenizationdata",
@@ -1570,7 +1690,7 @@ export const referenceIndex = [
     "content": "Delivered as in ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`OperationDto` sealed class",
     "anchor": "operationdto-sealed-class",
@@ -1578,7 +1698,7 @@ export const referenceIndex = [
     "content": "Specifies the financial operation to execute after card tokenization. Passed to ."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "Subclasses",
     "anchor": "subclasses",
@@ -1586,7 +1706,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`ResumeCallback` interface",
     "anchor": "resumecallback-interface",
@@ -1594,7 +1714,7 @@ export const referenceIndex = [
     "content": "Returned in . Call one method to continue or abort the tokenized operation."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`ResumeDependantOperationExecutor` interface",
     "anchor": "resumedependantoperationexecutor-interface",
@@ -1602,7 +1722,7 @@ export const referenceIndex = [
     "content": "Returned in and for cloud tokenized flow operations."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Acquirer` enum",
     "anchor": "acquirer-enum",
@@ -1610,7 +1730,7 @@ export const referenceIndex = [
     "content": "Supported acquirers for merchant authentication."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`TransactionOrigin` enum",
     "anchor": "transactionorigin-enum",
@@ -1618,23 +1738,23 @@ export const referenceIndex = [
     "content": "Indicates how a transaction was initiated. Returned as . This field is useful for differentiating card-present SDK transactions from cloud-triggered ones in reporting and audit logic."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "`Surcharge` object",
     "anchor": "surcharge-object",
     "level": 2,
-    "content": "Fee mitigation surcharge detail. Returned as (as a of the surcharge amount — see Transaction Result Object for the flat field). The structured object fields below are available when the SDK exposes surcharge as a composite: Only present when fee mitigation is enabled for the merchant. See Fee Mitigation for merchant configuration details."
+    "content": "Fee mitigation surcharge detail. returns a object (not a ) since SDK 7.1014.5. Deprecated — use () instead. See Transaction Result Object. Only present when fee mitigation is enabled for the merchant. See Fee Mitigation for merchant configuration details."
   },
   {
-    "pageTitle": "android-objects-reference",
+    "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
     "heading": "See also",
     "anchor": "see-also",
     "level": 2,
-    "content": "Transaction Result Object — full field reference with types and per-operation population Android SDK — Events Reference — all Events interfaces, when each fires, code examples Android SDK — Setup & Initialization — Gradle, AndroidManifest, initialization pattern Android SDK — Integration Walkthrough — transaction lifecycle, recovery state machine, logging"
+    "content": "Transaction Result Object — full field reference with types and per-operation population\nAndroid SDK — Events Reference — all Events interfaces, when each fires, code examples\nAndroid SDK — Setup & Initialization — Gradle, AndroidManifest, initialization pattern\nAndroid SDK — Integration Walkthrough — transaction lifecycle, recovery state machine, logging"
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "What is this integration path?",
     "anchor": "what-is-this-integration-path",
@@ -1642,23 +1762,23 @@ export const referenceIndex = [
     "content": "The Android SDK (PAX) path runs your application directly on the PAX SmartPOS terminal. The Handpoint Android SDK communicates with the Handpoint Payments App on the same device via IPC — no external server or network hop is required for the payment flow. Choose this path when your POS UI, checkout logic, and payment terminal are all the same device. It gives you complete control of the on-terminal experience with the simplest possible integration surface."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
     "level": 2,
-    "content": "Back-office operations are always available Backoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
+    "content": "Back-office operations are always available\nBackoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "How it works",
     "anchor": "how-it-works",
     "level": 2,
-    "content": "Your app calls an SDK method (e.g. ). The SDK passes the command to the Handpoint Payments App on the same device via IPC. The Payments App reads the card, encrypts, and processes with the acquirer. The result is delivered to your callback. Your app never handles raw card data — Handpoint keeps you out of PCI scope."
+    "content": "Your app calls an SDK method (e.g. ).\nThe SDK passes the command to the Handpoint Payments App on the same device via IPC.\nThe Payments App reads the card, encrypts, and processes with the acquirer.\nThe result is delivered to your callback. Your app never handles raw card data — Handpoint keeps you out of PCI scope."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Authentication",
     "anchor": "authentication",
@@ -1666,7 +1786,7 @@ export const referenceIndex = [
     "content": "The is a 64-character hex string unique to the merchant. The is not required for standard card-present integrations."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Environments & credentials",
     "anchor": "environments-credentials",
@@ -1674,7 +1794,7 @@ export const referenceIndex = [
     "content": "See Development hardware to identify your terminal type. Debug and production credentials are not interchangeable."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Setup",
     "anchor": "setup",
@@ -1682,15 +1802,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "1. Request credentials",
     "anchor": "1-request-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for: Merchant DEMO merchant A PAX DEMO or debug terminal"
+    "content": "Contact your Handpoint Integration Support engineer for:\nMerchant DEMO merchant A PAX DEMO or debug terminal"
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "2. Add the SDK dependency",
     "anchor": "2-add-the-sdk-dependency",
@@ -1698,7 +1818,7 @@ export const referenceIndex = [
     "content": "RC (debug terminal) builds require the Handpoint Nexus server — contact Integration Support for credentials. Required settings: If using AndroidX, add to :"
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "3. Update AndroidManifest.xml",
     "anchor": "3-update-androidmanifest-xml",
@@ -1706,15 +1826,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "4. Implement the Events interface and initialise",
     "anchor": "4-implement-the-events-interface-and-initialise",
     "level": 3,
-    "content": "Wait for InitialisationComplete Do not call or any financial operation until fires with . Calling before initialisation results in or ."
+    "content": "Wait for InitialisationComplete\nDo not call or any financial operation until fires with . Calling before initialisation results in or ."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Your first transaction",
     "anchor": "your-first-transaction",
@@ -1722,7 +1842,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Sale",
     "anchor": "sale",
@@ -1730,7 +1850,7 @@ export const referenceIndex = [
     "content": "means the SDK accepted the command, not that the transaction was approved. The outcome is always in ."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Reading the result",
     "anchor": "reading-the-result",
@@ -1738,7 +1858,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
@@ -1746,7 +1866,7 @@ export const referenceIndex = [
     "content": "Always persist the to your database before calling any financial operation. If the result does not arrive in within your timeout (typically 90 s), poll in the background: → Full implementation with code examples: Transaction Recovery — Android SDK"
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Additional operations",
     "anchor": "additional-operations",
@@ -1754,7 +1874,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Refund",
     "anchor": "refund",
@@ -1762,7 +1882,7 @@ export const referenceIndex = [
     "content": "Use for post-settlement returns where the cardholder presents their card at the terminal. For same-day cancellations of unsettled transactions, use Reversal instead — it is faster and incurs no interchange fees. Check . A linked refund fails if the refund amount exceeds the original ."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Reversal",
     "anchor": "reversal",
@@ -1770,7 +1890,7 @@ export const referenceIndex = [
     "content": "Use to cancel an unsettled same-day transaction before batch close. No card presentation is required. After settlement, send a Refund instead. Check . means the transaction was not found in the open batch — the batch may have already closed."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Pre-Authorization",
     "anchor": "pre-authorization",
@@ -1778,7 +1898,7 @@ export const referenceIndex = [
     "content": "Use for hotel check-ins, car rentals, or any flow where the final amount is unknown at card presentation. Supporting pre-auth means implementing the full lifecycle: Create → (optional Increase / Decrease) → Capture → or Reversal to release unused holds. Both Capture and Reversal results arrive in . Always reverse unused pre-auths — unreleased holds affect cardholder available credit and expire after 7–30 days. To pass a on capture, use : . The overload is deprecated in favor of this one."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "MOTO Sale (Key Entry)",
     "anchor": "moto-sale-key-entry",
@@ -1786,7 +1906,7 @@ export const referenceIndex = [
     "content": "Use when a cardholder reads their card details over the phone and an operator keys them directly on the PAX terminal's touchscreen. Despite using the physical terminal, this is processed as a MOTO (card-not-present) transaction and incurs higher interchange rates — confirm the fee structure with your acquirer. Requires in and MOTO enabled for the merchant by Handpoint. Check — means the operator exited the entry screen."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Tokenization",
     "anchor": "tokenization",
@@ -1794,7 +1914,7 @@ export const referenceIndex = [
     "content": "Use to store a reusable card token for future card-not-present charges without charging the card now. Pass to charge and tokenize in one step. is non-null only when tokenization succeeded. Use the token in with for future card-not-present charges."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Tip Adjustment",
     "anchor": "tip-adjustment",
@@ -1802,7 +1922,7 @@ export const referenceIndex = [
     "content": "Use in tip-at-table flows — the cardholder signs a paper receipt after the sale and writes in a tip, and the cashier enters it before batch close. This is distinct from Sale with Tip, which collects the tip at checkout before authorisation. means the SDK sent the adjustment to the gateway. Must be called before batch close — see the Utility methods table for confirmed PAX return values."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Automatic Refund",
     "anchor": "automatic-refund",
@@ -1810,7 +1930,7 @@ export const referenceIndex = [
     "content": "Use to refund a card-not-present transaction without the cardholder presenting their card — the refund is processed against the stored card token from the original sale. No card tap, dip, or swipe is required. The result arrives in . If the partial amount exceeds the original sale amount the transaction is automatically declined."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Refund Reversal",
     "anchor": "refund-reversal",
@@ -1818,7 +1938,7 @@ export const referenceIndex = [
     "content": "Use to cancel a refund before the daily batch closes. Like a sale reversal, this voids an unsettled refund before it is submitted for settlement. Only possible within the same business day, before batch close. After settlement, the refund cannot be reversed."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "MOTO Refund",
     "anchor": "moto-refund",
@@ -1826,7 +1946,7 @@ export const referenceIndex = [
     "content": "Use for card-not-present refunds processed over the phone or through a back-office operator. No card presentation is required. Requires in and MOTO enabled for the merchant. The linked variant limits the refund amount to that of the original transaction."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "MOTO Reversal",
     "anchor": "moto-reversal",
@@ -1834,7 +1954,7 @@ export const referenceIndex = [
     "content": "Use to void a MOTO sale or MOTO refund before the batch closes. No card is required. Must be called before batch close. After settlement, use a MOTO Refund instead."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "MOTO Pre-Authorization",
     "anchor": "moto-pre-authorization",
@@ -1842,7 +1962,7 @@ export const referenceIndex = [
     "content": "Use to place a card-not-present pre-authorization hold — for example, when taking a booking by phone. The cardholder's card details are keyed in by the operator on the terminal. Capture or reverse the hold using or as with a card-present pre-auth. Requires MOTO to be enabled for the merchant."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Card PAN",
     "anchor": "card-pan",
@@ -1850,7 +1970,7 @@ export const referenceIndex = [
     "content": "Use to retrieve the full card PAN from a presented card — primarily for loyalty card flows where the PAN is needed to credit points. Only card ranges explicitly whitelisted by Handpoint are returned; all others receive a declined result. Contact Handpoint Integration Support to whitelist the card ranges you need before using this operation."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Pre-Authorization Increase",
     "anchor": "pre-authorization-increase",
@@ -1858,7 +1978,7 @@ export const referenceIndex = [
     "content": "Use to adjust the hold amount on an existing open pre-authorization — for example, when a restaurant tab grows beyond the initial hold, or to partially release a hold before capture. Pass an amount smaller than the original pre-auth to decrease the hold. The result arrives in ."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Tokenized Sale",
     "anchor": "tokenized-sale",
@@ -1866,7 +1986,7 @@ export const referenceIndex = [
     "content": "Use when you want to tokenize the card and then immediately complete a sale in a single card-tap flow. The SDK fires after tokenization — your app decides whether to proceed with the sale or cancel. Only is valid when calling — passing any other operation type returns . Calling any method after timeout or cancellation throws an exception."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Device management",
     "anchor": "device-management",
@@ -1874,7 +1994,7 @@ export const referenceIndex = [
     "content": "Brief reference for terminal management methods available on the instance."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Operations available",
     "anchor": "operations-available",
@@ -1882,7 +2002,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Utility methods — verified return values (PAX A920)",
     "anchor": "utility-methods-verified-return-values-pax-a920",
@@ -1890,7 +2010,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Test amounts",
     "anchor": "test-amounts",
@@ -1898,23 +2018,23 @@ export const referenceIndex = [
     "content": "On a DEMO merchant or debug terminal. Pass amounts in minor units (cents / pence) — e.g. not . Use the full trigger table — including partial approval (3757) and timeout (3768) — from Development Hardware: Testing with trigger amounts. Any amount not in the table approves. Funds are never moved on DEMO merchants."
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Required for every integration: [ ] gate implemented — no financial operations before SDK is ready [ ] persisted to DB before each operation starts — scoping rules [ ] Transaction recovery tested — app restarted mid-transaction, outcome recovered via [ ] Partial approval handled — detected; collect split tender or send automatic reversal (partial approval guide) [ ] checked before awaiting result → Full scenario checklist: Validate your integration — Android SDK → Error codes: Error codes"
+    "content": "Required for every integration: [ ] gate implemented — no financial operations before SDK is ready\n[ ] persisted to DB before each operation starts — scoping rules\n[ ] Transaction recovery tested — app restarted mid-transaction, outcome recovered via [ ] Partial approval handled — detected; collect split tender or send automatic reversal (partial approval guide)\n[ ] checked before awaiting result → Full scenario checklist: Validate your integration — Android SDK → Error codes: Error codes"
   },
   {
-    "pageTitle": "android-pax-integration-guide",
+    "pageTitle": "Android SDK (PAX) — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
     "heading": "See Also",
     "anchor": "see-also",
     "level": 2,
-    "content": "Android Objects Reference — full type definitions for transaction results, options, and enums Android Events Reference — all SDK callback events and their payloads"
+    "content": "Android Objects Reference — full type definitions for transaction results, options, and enums\nAndroid Events Reference — all SDK callback events and their payloads"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Development vs production environments",
     "anchor": "development-vs-production-environments",
@@ -1922,23 +2042,23 @@ export const referenceIndex = [
     "content": "Handpoint has two separate environments, each requiring different hardware, credentials, and SDK builds: The two environments are not interchangeable. A production device enrolled in production TMS will not accept staging credentials, and an RC SDK build should never be submitted to PAXStore."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Development workflow",
     "anchor": "development-workflow",
     "level": 3,
-    "content": "Obtain a debug device from Handpoint. Use the hiKeyLoader app to inject staging keys (SSK + cloudApiKey) into the device. This enrolls the device in staging TMS. Build your app using the latest RC SDK version. Contact your Handpoint integration engineer for the current RC version and Nexus credentials. Side-load your APK via ADB: Iterate until the integration is validated."
+    "content": "Obtain a debug device from Handpoint.\nUse the hiKeyLoader app to inject staging keys (SSK + cloudApiKey) into the device. This enrolls the device in staging TMS.\nBuild your app using the latest RC SDK version. Contact your Handpoint integration engineer for the current RC version and Nexus credentials.\nSide-load your APK via ADB: Iterate until the integration is validated."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Production workflow",
     "anchor": "production-workflow",
     "level": 3,
-    "content": "Obtain a production device from your PAXStore account. Create a production merchant in TMS and obtain production credentials. Build your app with a stable SDK version using the standard Nexus or Maven Central dependency. Upload the signed APK to PAXStore and deploy via Remote Key Injection (RKI) from the PAXStore portal. RC versions are for development only Never submit an RC build to PAXStore or install it on a production device. RC versions connect to staging infrastructure and are not validated for live transaction processing."
+    "content": "Obtain a production device from your PAXStore account.\nCreate a production merchant in TMS and obtain production credentials.\nBuild your app with a stable SDK version using the standard Nexus or Maven Central dependency.\nUpload the signed APK to PAXStore and deploy via Remote Key Injection (RKI) from the PAXStore portal. RC versions are for development only\nNever submit an RC build to PAXStore or install it on a production device. RC versions connect to staging infrastructure and are not validated for live transaction processing."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "ISV integration checklist",
     "anchor": "isv-integration-checklist",
@@ -1946,47 +2066,47 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "How the integration process starts",
     "anchor": "how-the-integration-process-starts",
     "level": 3,
-    "content": "Send an integration request to support@handpoint.com describing your use case and target markets. Scoping call — Handpoint will discuss the integration path (Android SDK, Cloud API, etc.) and confirm supported acquirers and features. Handpoint provisions your staging environment — creates a test merchant in TMS Staging, assigns a debug device serial, and documents everything in a shared Slack Canva. Dedicated Slack channel — once provisioned, all integration support happens in this channel. It is the fastest way to reach the integration team throughout development and go-live. Use the checklist below as your reference throughout. If anything is unclear, ask in your Slack channel."
+    "content": "Send an integration request to support@handpoint.com describing your use case and target markets.\nScoping call — Handpoint will discuss the integration path (Android SDK, Cloud API, etc.) and confirm supported acquirers and features.\nHandpoint provisions your staging environment — creates a test merchant in TMS Staging, assigns a debug device serial, and documents everything in a shared Slack Canva.\nDedicated Slack channel — once provisioned, all integration support happens in this channel. It is the fastest way to reach the integration team throughout development and go-live. Use the checklist below as your reference throughout. If anything is unclear, ask in your Slack channel."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Staging (development)",
     "anchor": "staging-development",
     "level": 3,
-    "content": "[ ] Supported PAX model in DEBUG mode — obtain a debug device from Handpoint. Only debug-mode hardware can accept manually injected staging keys. [ ] Keys injected via hiKeyLoader — install the hiKeyLoader app on the device and inject your staging SSK and Cloud API Key. This enrolls the device in TMS Staging. [ ] Serial number assigned in TMS Staging — Handpoint must assign the device's serial number under a test/demo merchant in TMS Staging with the transaction types you need enabled (MOTO, Pre-Auth, Interac, etc.). [ ] RC SDK version — use the RC version provided by Handpoint (not a stable release). RC builds target staging infrastructure. [ ] Nexus credentials — required to resolve the RC dependency. Store as / in (never in source files). [ ] Merchant credentials: - SSK (required for al"
+    "content": "[ ] Supported PAX model in DEBUG mode — obtain a debug device from Handpoint. Only debug-mode hardware can accept manually injected staging keys.\n[ ] Keys injected via hiKeyLoader — install the hiKeyLoader app on the device and inject your staging SSK and Cloud API Key. This enrolls the device in TMS Staging.\n[ ] Serial number assigned in TMS Staging — Handpoint must assign the device's serial number under a test/demo merchant in TMS Staging with the transaction types you need enabled (MOTO, Pre-Auth, Interac, etc.).\n[ ] RC SDK version — use the RC version provided by Handpoint (not a stable release). RC builds target staging infrastructure.\n[ ] Nexus credentials — required to resolve the RC dependency. Store as / in (never in source files).\n[ ] Merchant credentials: - SSK (required for al"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Production (go-live)",
     "anchor": "production-go-live",
     "level": 3,
-    "content": "[ ] Production PAX device — a non-debug device from your PAXStore account. [ ] Keys injected via PAXStore RKI — production keys are injected remotely through the PAXStore portal (Remote Key Injection). No manual hiKeyLoader step. [ ] Serial number assigned in TMS Production — device must be assigned to a production merchant at . [ ] Stable SDK version — use the latest stable release, not an RC. Nexus credentials are still required (same credentials as staging). [ ] Production merchant credentials — SSK and (if applicable) Cloud API Key from the production TMS merchant record. [ ] Upload APK to PAXStore — no APK signing is required by PAXStore. Upload the release APK directly: - EMEA: paxemea.whatspos.com/developer - US: paxstore.us/developer - First-time submission approval typically takes"
+    "content": "[ ] Production PAX device — a non-debug device from your PAXStore account.\n[ ] Keys injected via PAXStore RKI — production keys are injected remotely through the PAXStore portal (Remote Key Injection). No manual hiKeyLoader step.\n[ ] Serial number assigned in TMS Production — device must be assigned to a production merchant at .\n[ ] Stable SDK version — use the latest stable release, not an RC. Nexus credentials are still required (same credentials as staging).\n[ ] Production merchant credentials — SSK and (if applicable) Cloud API Key from the production TMS merchant record.\n[ ] Upload APK to PAXStore — no APK signing is required by PAXStore. Upload the release APK directly: - EMEA: paxemea.whatspos.com/developer - US: paxstore.us/developer - First-time submission approval typically takes"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "1. Add the Gradle dependency",
     "anchor": "1-add-the-gradle-dependency",
     "level": 2,
-    "content": "In your app-level (Kotlin DSL): Groovy DSL syntax differences If your project uses Groovy DSL ( instead of ): String args use single quotes: Assignment omits : , uses with a quoted string: Exclude syntax: RC versions (e.g. ) are required for development with debug devices and staging TMS. They are only available on the Handpoint Nexus server — contact your Handpoint integration engineer for the current RC version and your Nexus credentials. Stable versions (e.g. ) are used for production PAXStore builds. They resolve from the same Nexus server. Add the Handpoint Maven repository to ****. Modern Android projects use here instead of in the root : In (gitignored — never commit this file): Groovy / legacy projects If your project uses Groovy DSL and the pattern in the root , add the block ther"
+    "content": "In your app-level (Kotlin DSL): Groovy DSL syntax differences\nIf your project uses Groovy DSL ( instead of ):\nString args use single quotes: Assignment omits : , uses with a quoted string: Exclude syntax: RC versions (e.g. ) are required for development with debug devices and staging TMS. They are only available on the Handpoint Nexus server — contact your Handpoint integration engineer for the current RC version and your Nexus credentials. Stable versions (e.g. ) are used for production PAXStore builds. They resolve from the same Nexus server. Add the Handpoint Maven repository to ****. Modern Android projects use here instead of in the root : In (gitignored — never commit this file): Groovy / legacy projects\nIf your project uses Groovy DSL and the pattern in the root , add the block ther"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "JDK requirement",
     "anchor": "jdk-requirement",
     "level": 3,
-    "content": "JDK 17 or 21 is required. The Kotlin Gradle plugin cannot parse JDK 23+ version strings and will crash during Gradle configuration. If your points to a newer JDK (e.g. Android Studio's bundled JBR 25), the crash message is just the bare JDK version string — e.g.: That version number is the error. Fix it by pinning the build JDK in : On Windows with Adoptium: PAX — do not include (or , ) in abiFilters The Handpoint SDK ships libraries for only. Including any other ABI produces an APK with empty native-library folders for those ABIs. specifically causes crashes on 64-bit OS PAX devices (including the A6650): On 32-bit OS A6650 devices: Android ignores the empty folder and loads — no crash. On 64-bit OS A6650 devices: Android sees the folder, locks the process into 64-bit mode, then crashes a"
+    "content": "JDK 17 or 21 is required. The Kotlin Gradle plugin cannot parse JDK 23+ version strings and will crash during Gradle configuration. If your points to a newer JDK (e.g. Android Studio's bundled JBR 25), the crash message is just the bare JDK version string — e.g.: That version number is the error. Fix it by pinning the build JDK in : On Windows with Adoptium: PAX — do not include (or , ) in abiFilters\nThe Handpoint SDK ships libraries for only. Including any other ABI produces an APK with empty native-library folders for those ABIs. specifically causes crashes on 64-bit OS PAX devices (including the A6650):\nOn 32-bit OS A6650 devices: Android ignores the empty folder and loads — no crash.\nOn 64-bit OS A6650 devices: Android sees the folder, locks the process into 64-bit mode, then crashes a"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "2. AndroidManifest.xml",
     "anchor": "2-androidmanifest-xml",
@@ -1994,7 +2114,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Required on the `` tag",
     "anchor": "required-on-the-tag",
@@ -2002,7 +2122,7 @@ export const referenceIndex = [
     "content": "AGP 6/7: Add the attribute directly to the manifest: AGP 8.x: Do not add to the manifest — AGP 8.x generates a warning telling you to remove it. Use only the Gradle packaging block (), which has the same effect and is the correct AGP 8.x approach."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Required on your main Activity",
     "anchor": "required-on-your-main-activity",
@@ -2010,15 +2130,15 @@ export const referenceIndex = [
     "content": "is required to ensure only one instance of your activity handles SDK callbacks."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Permissions your app must declare",
     "anchor": "permissions-your-app-must-declare",
     "level": 3,
-    "content": "SDK-merged permissions The SDK's own automatically merges PAX-specific permissions (, , etc.) into your APK — you do not need to declare them manually."
+    "content": "SDK-merged permissions\nThe SDK's own automatically merges PAX-specific permissions (, , etc.) into your APK — you do not need to declare them manually."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "3. Implement the events interface",
     "anchor": "3-implement-the-events-interface",
@@ -2026,31 +2146,47 @@ export const referenceIndex = [
     "content": "Your activity or delegate class must implement one of the following interfaces depending on your terminal type: Required methods for (confirmed from SDK source — exactly these four, no others): is for (PAX SmartPOS integrated terminals) only. For Bluetooth external terminals (HILITE / Datecs), implement instead — see the HILITE Integration Guide. For HiLite / Bluetooth additionally implement:"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "4. Initialize the SDK",
     "anchor": "4-initialize-the-sdk",
     "level": 2,
-    "content": "Optional event interfaces Beyond the required interface, the SDK exposes additional event interfaces you can implement on the same delegate class for additional callbacks: For PAX SmartPOS, is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the HILITE guide). For HiLite / Bluetooth, trigger discovery instead of calling directly:"
+    "content": "Optional event interfaces\nBeyond the required interface, the SDK exposes additional event interfaces you can implement on the same delegate class for additional callbacks: For PAX SmartPOS, is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the HILITE guide). For HiLite / Bluetooth, trigger discovery instead of calling directly:"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "5. Wait for `InitialisationComplete` before sending operations",
     "anchor": "5-wait-for-initialisationcomplete-before-sending-operations",
     "level": 2,
-    "content": "is asynchronous. The connection goes through two stages: — the transport layer is connected. For ANDROIDPAYMENT you typically see ; indicates a concurrent cloud session (e.g., MOTO calls via the Cloud REST API) is also established. Treat both as \"connected\" for the initialized gate. — the SDK has fully initialized and synced configuration from the terminal. Only after this event is it safe to call financial operations. Activity pattern vs singleton/listener pattern This example uses an Activity pattern with no . It does not** call — that call belongs in the SDK singleton's implementation (see Integration Walkthrough Section 5), where it is delivered unconditionally before any branch logic. Do not merge this Activity block directly into a singleton that implements without adding the call. C"
+    "content": "is asynchronous. The connection goes through two stages: — the transport layer is connected. For ANDROIDPAYMENT you typically see ; indicates a concurrent cloud session (e.g., MOTO calls via the Cloud REST API) is also established. Treat both as \"connected\" for the initialized gate.\n— the SDK has fully initialized and synced configuration from the terminal. Only after this event is it safe to call financial operations. Activity pattern vs singleton/listener pattern\nThis example uses an Activity pattern with no . It does not** call — that call belongs in the SDK singleton's implementation (see Integration Walkthrough Section 5), where it is delivered unconditionally before any branch logic. Do not merge this Activity block directly into a singleton that implements without adding the call. C"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`HandpointCredentials` fields",
     "anchor": "handpointcredentials-fields",
     "level": 2,
-    "content": "can be constructed with one or two arguments: — card-present only; keyed entry and cloud channel are disabled. — enables keyed entry operations, SDK transaction recovery, and cloud channel."
+    "content": "can be constructed with one or two arguments:\n— card-present only; keyed entry and cloud channel are disabled.\n— enables keyed entry operations, SDK transaction recovery, and cloud channel. On PAX terminals with SDK 7.1015.0 or later, you can also start without credentials."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
+    "pagePath": "/reference/android-sdk-setup",
+    "heading": "Start without credentials",
+    "anchor": "start-without-credentials",
+    "level": 2,
+    "content": "New in 7.1015.0 PAX SmartPOS only. HiLite (Bluetooth) still needs . The SDK can start without . It downloads the terminal's configuration from Handpoint and uses the shared secret and Cloud API key of the merchant the terminal is assigned to in TMS. Your app doesn't need to store or ship a shared secret, so one build can run on terminals of different merchants. From Java, pass all four arguments: . The last one is the optional ."
+  },
+  {
+    "pageTitle": "Android SDK — Setup & Initialization",
+    "pagePath": "/reference/android-sdk-setup",
+    "heading": "Handle a merchant change",
+    "anchor": "handle-a-merchant-change",
+    "level": 3,
+    "content": "Without credentials, the merchant is decided in TMS, not by your app: if the terminal is reassigned in TMS, its payments go to the new merchant. Watch for the change: delivers when a configuration update moves the terminal to another merchant.\nThe transaction that was in progress ends with and the message. It was not sent for authorization, so nothing was charged. Start it again if the new merchant is the right one.\ncan arrive before or after and the failed transaction's . Don't rely on their order. Keep if your app must guarantee which merchant it processes for."
+  },
+  {
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Common SDK types",
     "anchor": "common-sdk-types",
@@ -2058,7 +2194,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`Currency`",
     "anchor": "currency",
@@ -2066,7 +2202,7 @@ export const referenceIndex = [
     "content": "Pass a constant to financial operations. Common values: Your acquirer determines which currencies are active on your merchant account. Use the constant that matches the settlement currency configured in your TMS merchant profile."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`FinancialStatus` values",
     "anchor": "financialstatus-values",
@@ -2074,7 +2210,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`api.getTransactionStatus()` return value",
     "anchor": "api-gettransactionstatus-return-value",
@@ -2082,7 +2218,7 @@ export const referenceIndex = [
     "content": "— returns if the request was successfully submitted to the cloud, if the SDK rejected it (e.g., not initialized, network unavailable). The actual result arrives asynchronously in . If it returns , re-schedule the poll:"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`Settings` fields",
     "anchor": "settings-fields",
@@ -2090,7 +2226,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Available operations",
     "anchor": "available-operations",
@@ -2098,7 +2234,7 @@ export const referenceIndex = [
     "content": "All financial operations return (except where noted). Check before persisting the reference — see the Integration Walkthrough for the full transaction lifecycle. Amounts are always in minor units (cents, pence, etc.) as . 100 = $1.00 USD, 100 = £1.00 GBP."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Card-present operations",
     "anchor": "card-present-operations",
@@ -2106,7 +2242,7 @@ export const referenceIndex = [
     "content": "Require a physical card interaction on the terminal (chip, contactless, or swipe)."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Reference-based operations",
     "anchor": "reference-based-operations",
@@ -2114,7 +2250,7 @@ export const referenceIndex = [
     "content": "No card interaction. Operate on a previously completed transaction by its ID, GUID, or token."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Keyed entry operations",
     "anchor": "keyed-entry-operations",
@@ -2122,7 +2258,7 @@ export const referenceIndex = [
     "content": "The cardholder keys their card details directly into the PAX terminal — no physical card read. Requires merchant-level enablement — contact Handpoint support. must be present in ."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Device and session management",
     "anchor": "device-and-session-management",
@@ -2130,7 +2266,7 @@ export const referenceIndex = [
     "content": "Reversals vs refunds reverses a sale (cancels the auth before settlement, before the cardholder leaves). reverses a refund (cancels a previously issued refund). Both require the original transaction ID and exact original amount. Reversal availability is acquirer-dependent — check your acquirer contract. Once a batch closes, use a refund instead of a reversal. vs The parameter in reversal, refund, and capture operations is from the prior completed transaction — the acquirer-assigned ID available after the card interaction finishes. It is not the same as , which is used only for recovery polling via . Passing the wrong ID will silently fail at the acquirer. See the Integration Walkthrough Section 2 for the distinction. return type and concurrent safety returns directly (the underlying SDK me"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Transaction options",
     "anchor": "transaction-options",
@@ -2138,7 +2274,7 @@ export const referenceIndex = [
     "content": "Options classes live in . Add the relevant imports alongside the Section 4 imports: inherits from , which inherits from :"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`TipConfiguration`",
     "anchor": "tipconfiguration",
@@ -2146,7 +2282,7 @@ export const referenceIndex = [
     "content": "Field names below are shown as Kotlin property names. If the underlying SDK class is Java, the IDE will synthesize Kotlin property accessors from getters/setters — verify the exact names with IDE autocomplete on a instance."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Usage example",
     "anchor": "usage-example",
@@ -2154,7 +2290,7 @@ export const referenceIndex = [
     "content": "behavior shows the PIN entry screen but allows the cardholder to press Green/OK to skip. Cards that enforce PIN at the chip level will require PIN regardless of this setting."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`MoToOptions`",
     "anchor": "motooptions",
@@ -2162,15 +2298,15 @@ export const referenceIndex = [
     "content": "Used for all MOTO operations. Inherits and from , and from — MOTO operations support multi-MID credential overrides via . is an enum in : For basic MOTO, with no configuration is sufficient."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`MerchantAuthOptions` and multi-MID authentication",
     "anchor": "merchantauthoptions-and-multi-mid-authentication",
     "level": 3,
-    "content": "(the root base class) exposes two fields available on every options object: extends and adds one additional field: holds one or more objects. A can specify: — looks up the merchant configuration in the Handpoint backend. This is the only field you normally need for multi-MID. , , , — lower-level overrides if is not available. Multi-MID example (recommended approach): Only is required — Handpoint resolves the full MID/TID/MCC from it server-side."
+    "content": "(the root base class) exposes two fields available on every options object: extends and adds one additional field: holds one or more objects. A can specify:\n— looks up the merchant configuration in the Handpoint backend. This is the only field you normally need for multi-MID.\n, , , — lower-level overrides if is not available. Multi-MID example (recommended approach): Only is required — Handpoint resolves the full MID/TID/MCC from it server-side."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`LogLevel` values",
     "anchor": "loglevel-values",
@@ -2178,7 +2314,7 @@ export const referenceIndex = [
     "content": "Pass to after :"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Troubleshooting SDK initialization",
     "anchor": "troubleshooting-sdk-initialization",
@@ -2186,15 +2322,15 @@ export const referenceIndex = [
     "content": "This section documents real integration issues encountered during SDK setup, how to diagnose them, and how to fix them. It is intended for both human developers and AI coding agents using this documentation."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "App shows \"not connected / INIT X\" — no callbacks arrive",
     "anchor": "app-shows-not-connected-init-x-no-callbacks-arrive",
     "level": 3,
-    "content": "Symptom: The app starts, the SDK logs \"connecting via ANDROID\\PAYMENT\", but and never fire. The UI stays at \"not initialized\". You do not see any log lines from your own code. Logcat pattern: You see entries firing internally — including a line — but no corresponding log from your delegate callbacks. Root cause in RC SDK builds (7.1014.0+): Calling alone is not sufficient to register your delegate as an event receiver. In RC builds, you must explicitly call after creating the instance. Without this call, the SDK initializes internally and fires events, but your class never receives any callbacks — regardless of how many interfaces it implements. Fix — Kotlin: Fix — Java:** RC vs stable SDK This requirement was introduced in RC builds of the 7.1014.0 series. In older stable builds (7.1012.x"
+    "content": "Symptom: The app starts, the SDK logs \"connecting via ANDROID\\PAYMENT\", but and never fire. The UI stays at \"not initialized\". You do not see any log lines from your own code. Logcat pattern: You see entries firing internally — including a line — but no corresponding log from your delegate callbacks. Root cause in RC SDK builds (7.1014.0+): Calling alone is not sufficient to register your delegate as an event receiver. In RC builds, you must explicitly call after creating the instance. Without this call, the SDK initializes internally and fires events, but your class never receives any callbacks — regardless of how many interfaces it implements. Fix — Kotlin: Fix — Java:** RC vs stable SDK\nThis requirement was introduced in RC builds of the 7.1014.0 series. In older stable builds (7.1012.x"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`setLogLevel` fails with `DeviceIsBusyVerification` right after InitialisationComplete",
     "anchor": "setloglevel-fails-with-deviceisbusyverification-right-after-initialisationcomplete",
@@ -2202,7 +2338,7 @@ export const referenceIndex = [
     "content": "Symptom: You call in your handler and the SDK logs: Cause: When fires, the cloud MOTO service initialization is still running in parallel. This briefly blocks the PAX terminal from accepting new commands. Fix: This error is non-critical. The SDK remains fully functional for card-present operations. You can either ignore the error (the log level defaults to in production builds) or retry after a short delay."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`com.handpoint.api.shared.Settings` — Unresolved reference",
     "anchor": "com-handpoint-api-shared-settings-unresolved-reference",
@@ -2210,7 +2346,7 @@ export const referenceIndex = [
     "content": "Symptom: Build fails with when you write . Cause: In RC builds (7.1014.0+), the class moved from to . Fix:"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "`result.responseText` — Unresolved reference",
     "anchor": "result-responsetext-unresolved-reference",
@@ -2218,7 +2354,7 @@ export const referenceIndex = [
     "content": "Symptom: Build fails with on a object. Cause: The field was removed from in RC builds. Use for the acquirer's decline reason, or for the settlement outcome."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Cloud init returns 400 — `CloudApiService failed to start`",
     "anchor": "cloud-init-returns-400-cloudapiservice-failed-to-start",
@@ -2226,15 +2362,15 @@ export const referenceIndex = [
     "content": "Symptom: Logcat shows: What this affects: Only MOTO (mail-order / telephone-order) and cloud-initiated operations. Card-present terminal operations (sale, refund, reversal, pre-auth) are not affected — the terminal initializes via the PAX JNI path, independently of the cloud service. Authentication mechanism: authenticates via the header (the merchant's Cloud API Key). It does not use . The correct request looks like: A successful response delivers Pusher connection parameters: . Root cause of 400 in RC SDK builds: In RC builds (7.1014.0+), the cloud init HTTP client sends (an SSK-derived HMAC) instead of . The cloud service rejects this with 400 because it expects . This is a known RC regression — the CloudApiKey from is not being forwarded to the cloud init request interceptor. Prerequis"
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "hiKeyLoader vs SSK — they are different things",
     "anchor": "hikeyloader-vs-ssk-they-are-different-things",
     "level": 3,
-    "content": "This is one of the most common points of confusion in a new integration. The SSK is never injected via hiKeyLoader. It is passed directly to in your app code. hiKeyLoader's key is a separate device-level authentication key; it does not carry or encode the SSK. If you have the wrong SSK in , the SDK will start but transactions will be rejected or the cloud will return a credential error. hiKeyLoader cannot fix this. Best practice for credentials Store credentials in (gitignored) and read them via fields. Never hardcode them in source files or commit them to version control."
+    "content": "This is one of the most common points of confusion in a new integration. The SSK is never injected via hiKeyLoader. It is passed directly to in your app code. hiKeyLoader's key is a separate device-level authentication key; it does not carry or encode the SSK. If you have the wrong SSK in , the SDK will start but transactions will be rejected or the cloud will return a credential error. hiKeyLoader cannot fix this. Best practice for credentials\nStore credentials in (gitignored) and read them via fields. Never hardcode them in source files or commit them to version control."
   },
   {
-    "pageTitle": "android-sdk-setup",
+    "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
     "heading": "Diagnosing \"not initialized\" vs \"credentials wrong\"",
     "anchor": "diagnosing-not-initialized-vs-credentials-wrong",
@@ -2242,15 +2378,231 @@ export const referenceIndex = [
     "content": "Use this decision tree when the app doesn't reach :"
   },
   {
-    "pageTitle": "authentication",
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "How it works",
+    "anchor": "how-it-works",
+    "level": 2,
+    "content": "Each SAF sale fires twice: Your app must handle both callbacks on the same reference to avoid creating duplicate history entries."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "When to use it",
+    "anchor": "when-to-use-it",
+    "level": 2,
+    "content": "Post-forward declines are possible\nA card accepted offline may be declined when forwarded — for example if the card was reported stolen after the transaction was stored. Build your UX to handle this case gracefully."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Card entry types — chip and contactless only",
+    "anchor": "card-entry-types-chip-and-contactless-only",
+    "level": 2,
+    "content": "SAF accepts chip (EMV contact) and contactless (NFC) transactions only. From SDK 7.1014.4 (SDKS-449), the SDK actively declines every mag-stripe (swipe) attempt in SAF mode. The terminal refuses the card and returns — the transaction is never stored. No application-side detection is needed or possible."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Setup",
+    "anchor": "setup",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "1. Gradle dependency",
+    "anchor": "1-gradle-dependency",
+    "level": 3,
+    "content": "SAF uses the same SDK artifact as standard PAX integration. No separate dependency is required. Minimum recommended version: 7.1014.4\nSeveral critical SAF bugs were fixed after the initial 7.1014.0 release:\n7.1014.3 (SDKS-448): Production SAF sales were routed to the staging SAF service — a critical data-loss bug affecting any integration on 7.1014.0–7.1014.2.\n7.1014.4 (SDKS-450, SDKS-454): The flag and the override were not being sent in stored transactions, causing gateway duplicate-check failures at forwarding time. Upgrade to 7.1014.4 or later before testing or going live with SAF. See Android SDK — Setup & Initialization for the full Gradle configuration including , packaging, and desugaring options."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "2. Implement the required event interfaces",
+    "anchor": "2-implement-the-required-event-interfaces",
+    "level": 3,
+    "content": "Your class (or a dedicated wrapper object) must implement all five SAF event interfaces:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "3. Initialise the SAF API",
+    "anchor": "3-initialise-the-saf-api",
+    "level": 3,
+    "content": "Use instead of the standard . Then register the delegate explicitly and call . Always call after the factory\nAs of SDK 7.1014.0, does not auto-register the delegate. Omitting means none of your callbacks fire."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "SAF sale",
+    "anchor": "saf-sale",
+    "level": 2,
+    "content": "Always set for SAF\nPass on every SAF sale. The SDK enables the duplicate check by default, but in SAF mode it runs at the gateway when the transaction is forwarded — potentially hours after the card was accepted. A transaction flagged as a duplicate is permanently declined with no cardholder present to confirm the retry. There is no recovery path. Check before assuming the sale was queued:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Handling the two `endOfTransaction` callbacks",
+    "anchor": "handling-the-two-endoftransaction-callbacks",
+    "level": 3,
+    "content": "Show \"stored\" messaging on the first callback — not \"approved\" means the transaction is stored on the device, not settled. Receipts printed at this point should clearly state \"deferred\" or \"pending authorisation\". Final approval arrives via the second ."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Batch management",
+    "anchor": "batch-management",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "List stored transactions",
+    "anchor": "list-stored-transactions",
+    "level": 3,
+    "content": "parameter naming\nThe SDK's parameter is the batch limit (ceiling configured in TMS) and is the amount currently stored. The names are reversed from what you would expect — this is a known SDK quirk."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Forward stored transactions",
+    "anchor": "forward-stored-transactions",
+    "level": 3,
+    "content": "Call this when cloud connectivity is confirmed to flush the stored queue to the acquirer:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Delete a stored transaction",
+    "anchor": "delete-a-stored-transaction",
+    "level": 3,
+    "content": "Deletion removes a transaction from the device queue before it is forwarded. Only valid while the transaction has status:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Query transaction status",
+    "anchor": "query-transaction-status",
+    "level": 3,
+    "content": "Poll the status of a specific stored transaction — useful to check forwarding outcome when Pusher (cloud push) is not connected:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Connection status and auto-forwarding",
+    "anchor": "connection-status-and-auto-forwarding",
+    "level": 2,
+    "content": "Monitor to track cloud availability and trigger forwarding when connectivity is restored:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Retry loop pattern",
+    "anchor": "retry-loop-pattern",
+    "level": 3,
+    "content": "When offline, poll every 20–30 seconds and forward as soon as the cloud becomes reachable:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Limits and validation",
+    "anchor": "limits-and-validation",
+    "level": 2,
+    "content": "SAF limits are configured per-merchant in TMS. The SDK enforces them before a transaction is queued: When the sale is rejected before queuing, fires with:\n= empty string\n= / describing the limit that was exceeded Check for blank first to distinguish pre-validation failures from post-forward results:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "TMS configuration",
+    "anchor": "tms-configuration",
+    "level": 2,
+    "content": "Ask your Handpoint integration team to configure the following in TMS for the merchant:"
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Receipt guidance",
+    "anchor": "receipt-guidance",
+    "level": 2,
+    "content": "Print two receipts for every SAF transaction: Many jurisdictions require a paper receipt at the time of sale even for deferred transactions. The deferred receipt should include the amount, time, and a reference number so the cardholder can be contacted if the final status is declined."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Demo app",
+    "anchor": "demo-app",
+    "level": 2,
+    "content": "The SAFDemo app is a reference implementation for PAX A920 terminals demonstrating the complete Store-and-Forward flow: SAF sale with immediate feedback\nTransaction history with status badges (PENDING → FORWARDING → APPROVED / FAILED)\nAutomatic forwarding when cloud connectivity is restored\nManual forward, status poll, and delete per transaction\nReceipt dialog showing the gateway result The source is the internal project. Contact your Handpoint integration team for access."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "MAGStripe (swipe) in Store-and-Forward",
+    "anchor": "magstripe-swipe-in-store-and-forward",
+    "level": 2,
+    "content": "SDK 7.1014.4+ (SDKS-449) declines every swipe in SAF mode at the SDK level — no swipe transaction is ever stored or forwarded. The terminal refuses the card, and returns . No application code is required to block swipe. On SDK versions before 7.1014.4, swipe transactions were stored and forwarded, with significant risks: Upgrade to SDK 7.1014.4 or later (minimum recommended for SAF anyway — see the version callout at the top of this guide)."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Common issues",
+    "anchor": "common-issues",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "`sale()` returns `operationStarted = false` with no error message",
+    "anchor": "sale-returns-operationstarted-false-with-no-error-message",
+    "level": 3,
+    "content": "The SDK was not fully initialised when was called. Wait for (delivered via ) before enabling SAF operations."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "`transactionsStoredList` fires with zero amounts when the queue is empty",
+    "anchor": "transactionsstoredlist-fires-with-zero-amounts-when-the-queue-is-empty",
+    "level": 3,
+    "content": "The SDK returns internally when the queue is empty, which sets both and to zero even though a valid SAF config is loaded. Cache the (batch limit) from the first non-zero callback and reuse it for display."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Both `endOfTransaction` callbacks update the same row with `AUTHORISED_DEFERRED`",
+    "anchor": "both-endoftransaction-callbacks-update-the-same-row-with-authorised_deferred",
+    "level": 3,
+    "content": "Keep a map from → history row. On the first callback, create the row if it doesn't exist. On the second callback, update the existing row in place. Do not create a new row on the second callback."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Post-forward result arrives before `transactionForwardingFinished`",
+    "anchor": "post-forward-result-arrives-before-transactionforwardingfinished",
+    "level": 3,
+    "content": "In some network conditions the final (second callback) fires before . Handle this by updating the row status immediately on the final rather than waiting for the forwarding-finished event."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "`unexpectedSafTrasnsactionStatusError` — note the typo",
+    "anchor": "unexpectedsaftrasnsactionstatuserror-note-the-typo",
+    "level": 3,
+    "content": "The SDK interface contains a typo: (double 'a' in 'Trasnsaction'). Your override must match this spelling exactly or the compiler will not recognise it as implementing the interface."
+  },
+  {
+    "pageTitle": "Authentication",
     "pagePath": "/reference/authentication",
     "heading": "REST API — API Keys",
     "anchor": "rest-api-api-keys",
     "level": 2,
-    "content": "The REST API integration commands a PAX terminal running the Handpoint Android SDK in cloud/integrated mode. Your POS application calls the Handpoint Cloud API, which forwards the command to the terminal. For card-present operations the PAX terminal must be connected and initialised. Each merchant account has one or more API keys. The API key is passed in every REST API request using the header: Key facts: Credentials are per-merchant — the same API key is valid for all terminals assigned to that merchant. A merchant can have multiple API keys, but all of them belong to the same merchant and are not shared across merchants. POS applications that serve multiple merchants must implement logic to map each merchant to their correct API key."
+    "content": "The REST API integration commands a PAX terminal running the Handpoint Android SDK in cloud/integrated mode. Your POS application calls the Handpoint Cloud API, which forwards the command to the terminal. For card-present operations the PAX terminal must be connected and initialised. Each merchant account has one or more API keys. The API key is passed in every REST API request using the header: Key facts:\nCredentials are per-merchant — the same API key is valid for all terminals assigned to that merchant.\nA merchant can have multiple API keys, but all of them belong to the same merchant and are not shared across merchants.\nPOS applications that serve multiple merchants must implement logic to map each merchant to their correct API key."
   },
   {
-    "pageTitle": "authentication",
+    "pageTitle": "Authentication",
     "pagePath": "/reference/authentication",
     "heading": "REST API — Base URL",
     "anchor": "rest-api-base-url",
@@ -2258,15 +2610,15 @@ export const referenceIndex = [
     "content": "The base URL is determined by the PAX device type — debug or production: Your POS application should include logic to select the correct base URL based on the device in use. This mapping is typically done at configuration time, not at runtime."
   },
   {
-    "pageTitle": "authentication",
+    "pageTitle": "Authentication",
     "pagePath": "/reference/authentication",
     "heading": "Production environment — DEMO vs live merchants",
     "anchor": "production-environment-demo-vs-live-merchants",
     "level": 3,
-    "content": "The production environment () supports two merchant types: DEMO merchant — uses a test acquirer that mocks real acquirer responses. REST API integrators use this during development on a production PAX device. Credentials are provided by Handpoint Integration Support. Live merchant — processes real transactions against the configured acquirer. Each live merchant receives their own unique credentials when they go live. These are not shared with any other merchant, including the DEMO merchant used during development. (staging) and (production) credentials are not interchangeable. When a merchant goes live, new unique credentials are issued — they do not inherit the DEMO merchant credentials."
+    "content": "The production environment () supports two merchant types: DEMO merchant — uses a test acquirer that mocks real acquirer responses. REST API integrators use this during development on a production PAX device. Credentials are provided by Handpoint Integration Support.\nLive merchant — processes real transactions against the configured acquirer. Each live merchant receives their own unique credentials when they go live. These are not shared with any other merchant, including the DEMO merchant used during development. (staging) and (production) credentials are not interchangeable. When a merchant goes live, new unique credentials are issued — they do not inherit the DEMO merchant credentials."
   },
   {
-    "pageTitle": "authentication",
+    "pageTitle": "Authentication",
     "pagePath": "/reference/authentication",
     "heading": "Android SDK — SSK (Shared Secret Key)",
     "anchor": "android-sdk-ssk-shared-secret-key",
@@ -2274,7 +2626,7 @@ export const referenceIndex = [
     "content": "The Android SDK uses an SSK (Shared Secret Key) for authentication. The SSK has a 1:1 relationship with the merchant — each merchant has exactly one SSK, and it is unique to that merchant. The SSK is passed at SDK initialisation:"
   },
   {
-    "pageTitle": "authentication",
+    "pageTitle": "Authentication",
     "pagePath": "/reference/authentication",
     "heading": "iOS SDK — HiLite (Bluetooth)",
     "anchor": "ios-sdk-hilite-bluetooth",
@@ -2282,7 +2634,7 @@ export const referenceIndex = [
     "content": "Authentication for iOS HiLite integrations uses the same merchant-scoped credential model. Contact your Handpoint Integration Support engineer for the correct credentials for your merchant."
   },
   {
-    "pageTitle": "authentication",
+    "pageTitle": "Authentication",
     "pagePath": "/reference/authentication",
     "heading": "Summary — environments and credentials",
     "anchor": "summary-environments-and-credentials",
@@ -2290,15 +2642,15 @@ export const referenceIndex = [
     "content": "HiLite devices (Android BT and iOS BT) connect via Bluetooth to the native SDK — they do not use the REST API or any HTTP endpoint. The merchant context (DEMO or live) is determined by the SSK/credentials configured in the SDK. There is no staging path for HiLite — testing is done against the DEMO merchant on production. Credentials are provisioned by Handpoint Integration Support for DEMO merchants. Live merchant credentials are provisioned per merchant via the TMS when the merchant goes live."
   },
   {
-    "pageTitle": "authentication",
+    "pageTitle": "Authentication",
     "pagePath": "/reference/authentication",
     "heading": "Back-office operations and integration path",
     "anchor": "back-office-operations-and-integration-path",
     "level": 2,
-    "content": "Back-office operations — tip adjustment, reversal, partial reversal, pre-authorization capture, and the transaction feed — are always available regardless of the integration path used for the original card-present transaction. They run server-side via the Handpoint Cloud API and require only the merchant API key. This means: A sale initiated from an Android SDK app can have its tip adjusted via the Cloud API back office. A sale from a Cloud API integration can have a partial reversal submitted via the same endpoint, even if the merchant also uses Android SDK terminals for other operations. Multi-MID back-office operations use the same API key with to route to the correct sub-merchant account — see Multi-MID. The only requirement is that the back-office operation is supported by the acquire"
+    "content": "Back-office operations — tip adjustment, reversal, partial reversal, pre-authorization capture, and the transaction feed — are always available regardless of the integration path used for the original card-present transaction. They run server-side via the Handpoint Cloud API and require only the merchant API key. This means:\nA sale initiated from an Android SDK app can have its tip adjusted via the Cloud API back office.\nA sale from a Cloud API integration can have a partial reversal submitted via the same endpoint, even if the merchant also uses Android SDK terminals for other operations.\nMulti-MID back-office operations use the same API key with to route to the correct sub-merchant account — see Multi-MID. The only requirement is that the back-office operation is supported by the acquire"
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Overview",
     "anchor": "overview",
@@ -2306,15 +2658,15 @@ export const referenceIndex = [
     "content": "Remote Sale and Keyed Entry Sale transactions carry more fraud risk than card-present ones — there's no chip, no PIN, no physical card to inspect. Address Verification Service (AVS) is the acquirer's way of checking a piece of the cardholder's billing information against what the issuer has on file for that card, alongside the card number and CVV. It's one of the standard risk signals issuers and acquirers use when deciding whether to approve a card-not-present transaction, on top of the usual authorization checks. This feature adds a object — a postal code and, optionally, a street address — to a Remote Sale or Remote Pre-Authorization. Handpoint doesn't validate the address or run any lookup: you (or the cardholder, via the on-device prompt) supply the data, and the gateway forwards it t"
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Prerequisites",
     "anchor": "prerequisites",
     "level": 2,
-    "content": "Handpoint Android SDK (hapi-android) 7.1014.0 or later for , , and on Remote Sale. A more recent SDK release for the on-device prompt opt-in ( on ) — this shipped recently; pin to the latest release rather than 7.1014.0 if you need it. Remote Sale enabled for the merchant (), regardless of who supplies the billing data. Cloud API integrations target with or ."
+    "content": "Handpoint Android SDK (hapi-android) 7.1014.0 or later for , , and on Remote Sale.\nA more recent SDK release for the on-device prompt opt-in ( on ) — this shipped recently; pin to the latest release rather than 7.1014.0 if you need it.\nRemote Sale enabled for the merchant (), regardless of who supplies the billing data.\nCloud API integrations target with or ."
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Configuration",
     "anchor": "configuration",
@@ -2322,7 +2674,7 @@ export const referenceIndex = [
     "content": "AVS for Remote Sale is enabled per merchant on the backend by Handpoint — there's no self-service toggle for it today. You can't set this yourself — it's configured by Handpoint on the backend. Read it (via the SDK key ) to adapt your own UI, for example hiding billing fields when AVS isn't enabled for the merchant. It doesn't control the on-device prompt — that's , set per transaction."
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Handling cardholder data",
     "anchor": "handling-cardholder-data",
@@ -2330,7 +2682,7 @@ export const referenceIndex = [
     "content": "The billing address is personal data — don't store it in clear text or write it to application logs (mask or truncate if you display it). The postal code isn't subject to the same restriction and can be logged. Apply your own retention policy and don't keep it longer than necessary."
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Collecting the billing address",
     "anchor": "collecting-the-billing-address",
@@ -2338,7 +2690,7 @@ export const referenceIndex = [
     "content": "Two ways to get / , mutually exclusive on the same : This applies to Remote Sale and Remote Pre-Authorization only — AVS is not supported on Remote Refund or Keyed Entry Refund."
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Code",
     "anchor": "code",
@@ -2346,7 +2698,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Remote Sale with billing",
     "anchor": "remote-sale-with-billing",
@@ -2354,7 +2706,7 @@ export const referenceIndex = [
     "content": "is optional — alone is a valid object. Do not combine with — they are mutually exclusive. When is already set, is ignored."
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Remote Pre-Authorization with billing",
     "anchor": "remote-pre-authorization-with-billing",
@@ -2362,7 +2714,7 @@ export const referenceIndex = [
     "content": "Pre-Auth accepts the same / options as Sale. Use the Android SDK path — the Cloud API keyed-entry MOTO pre-auth ( on ) collects billing data directly on the terminal's card entry screen. A separate object in the Cloud API request is not required."
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Reading the AVS merchant flag (Android SDK)",
     "anchor": "reading-the-avs-merchant-flag-android-sdk",
@@ -2370,7 +2722,7 @@ export const referenceIndex = [
     "content": "Use this to conditionally show or hide billing fields in your own UI — the key maps to the backend flag."
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "What comes back",
     "anchor": "what-comes-back",
@@ -2378,7 +2730,7 @@ export const referenceIndex = [
     "content": "The issuer/acquirer returns an AVS result alongside the usual approve/decline outcome for a Remote Sale or Keyed Entry Sale with billing data attached. Starting with REST API 2.31.0, (via ) and include an field for MOTO Sale and MOTO Pre-Authorization when an AVS result is available. A match does not guarantee fraud prevention — an approved transaction with can still be disputed. A mismatch does not mean the transaction must be declined; the decision remains with you and your acquirer. The field is omitted from the response when no AVS result is returned (for example, on card-present transactions)."
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "Edge cases",
     "anchor": "edge-cases",
@@ -2386,7 +2738,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "avs",
+    "pageTitle": "AVS",
     "pagePath": "/reference/avs",
     "heading": "What to persist after a transaction",
     "anchor": "what-to-persist-after-a-transaction",
@@ -2394,7 +2746,7 @@ export const referenceIndex = [
     "content": "Store the following locally. Don't persist the raw billing address in clear text."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "What is the Backoffice path?",
     "anchor": "what-is-the-backoffice-path",
@@ -2402,7 +2754,7 @@ export const referenceIndex = [
     "content": "The Backoffice path gives your server direct access to a set of payment gateway operations that do not require a physical terminal or card reader. All calls go directly to the Handpoint payment gateway — no device, no SDK, no device history. It is available alongside any integration path — Cloud REST API, Android SDK (PAX), Android SDK (HiLite), iOS SDK, Cordova — adding server-side operations that go directly to the payment gateway with no terminal or SDK involved. Which back-office operations are available depends on acquirer support, not on which SDK you chose for card-present transactions."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
@@ -2410,7 +2762,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -2418,7 +2770,7 @@ export const referenceIndex = [
     "content": "Backoffice calls are synchronous — the response is the final result. No , no polling, no ."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Authentication",
     "anchor": "authentication",
@@ -2426,7 +2778,7 @@ export const referenceIndex = [
     "content": "All requests use the same header as the Cloud API: See Authentication for the full credential reference. Backoffice and Cloud API operations use the same merchant API key."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Environments",
     "anchor": "environments",
@@ -2434,15 +2786,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Remote Sale (card token, no terminal)",
     "anchor": "remote-sale-card-token-no-terminal",
     "level": 2,
-    "content": "Charge a card token obtained from a prior card-present transaction. The cardholder is not present — this is the primary use case for stored-card recurring billing. is in major currency units as a decimal string — = $10.00. Response — HTTP 200: Use as for subsequent reversals or linked refunds. Remote sale onboarding required MOTO processing must be enabled per merchant in the Handpoint Portal (TMS) and the acquirer must have the merchant configured for card-not-present. Contact Integration Support before going live. Error codes:"
+    "content": "Charge a card token obtained from a prior card-present transaction. The cardholder is not present — this is the primary use case for stored-card recurring billing. is in major currency units as a decimal string — = $10.00. is optional free text for your own order or invoice number — max 50 characters (longer values return ). It is echoed in the response and stored on the transaction, so you can find the sale later in the Transaction Feed with a filter. accepts it too. Response — HTTP 200: Use as for subsequent reversals or linked refunds. Remote sale onboarding required\nMOTO processing must be enabled per merchant in the Handpoint Portal (TMS) and the acquirer must have the merchant configured for card-not-present. Contact Integration Support before going live. Error codes:"
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "How to obtain a card token",
     "anchor": "how-to-obtain-a-card-token",
@@ -2450,7 +2802,7 @@ export const referenceIndex = [
     "content": "A is returned in any card-present when tokenization is enabled for the merchant. Enable it via the Handpoint Portal, then any sale or explicit operation will include in the result. See acquirer pages for token types: EPI · PAYSAFE · EmerchantPay · Paystrax Get Card Token (EPI only): If a prior transaction was not tokenized at the time, you can retrieve the token later with no card re-swipe: Pass the SALE (GUID) from the original transaction result. Eligible types: , , , , . Passing a reversal or void ID returns error — for a partial approval that was cancelled, use from the polled result to get the SALE's ID. Response — HTTP 200:"
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Remote Refund (card token, no terminal)",
     "anchor": "remote-refund-card-token-no-terminal",
@@ -2458,23 +2810,23 @@ export const referenceIndex = [
     "content": "Refund against an original remote sale by transaction ID (linked) or by card token (unlinked): Linked refund: Unlinked refund (by card token): is in major currency units as a decimal string — = $10.00."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Remote MOTO Reversal (no terminal)",
     "anchor": "remote-moto-reversal-no-terminal",
     "level": 2,
-    "content": "Void a previous MOTO sale by transaction ID. No terminal or card is required — the gateway reverses the authorization directly. is in major currency units as a decimal string — = $20.00. and are required. Response — HTTP 200: is the new reversal transaction ID. echoes the reversed transaction. Request parameters: Acquirer support MOTO reversals via require the same acquirer MOTO enablement as . Subject to acquirer reversal time windows — contact Handpoint Integration Support if reversals are rejected after the transaction window."
+    "content": "Void a previous MOTO sale by transaction ID. No terminal or card is required — the gateway reverses the authorization directly. is in major currency units as a decimal string — = $20.00. and are required. Response — HTTP 200: is the new reversal transaction ID. echoes the reversed transaction. Request parameters: Acquirer support\nMOTO reversals via require the same acquirer MOTO enablement as . Subject to acquirer reversal time windows — contact Handpoint Integration Support if reversals are rejected after the transaction window."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Tip Adjustment (EPI only)",
     "anchor": "tip-adjustment-epi-only",
     "level": 2,
-    "content": "Adjust a tip after sale, before batch close. Not supported on EmerchantPay or Paystrax — include the tip amount in the original sale body for those acquirers. Via Cloud API (): is the from the original sale result. is in major currency units (dollars/euros/etc.) — means $8.00, not $0.08. Response — HTTP 200: Call this after the sale completes and before batch close — adjustments are not possible after the batch has closed. Tip Adjustment is mutually exclusive with Sale with Tip If the original sale used (cardholder selected tip on the terminal), do not also post a tip adjustment — it will overwrite the cardholder-selected amount. To undo a tip adjustment, send — not A reversal cancels the entire sale. To remove or correct a tip, post another tip adjustment with . Last write before batch cl"
+    "content": "Adjust a tip after sale, before batch close. Not supported on EmerchantPay or Paystrax — include the tip amount in the original sale body for those acquirers. Via Cloud API (): is the from the original sale result. is in major currency units (dollars/euros/etc.) — means $8.00, not $0.08. Response — HTTP 200: Call this after the sale completes and before batch close — adjustments are not possible after the batch has closed. Tip Adjustment is mutually exclusive with Sale with Tip\nIf the original sale used (cardholder selected tip on the terminal), do not also post a tip adjustment — it will overwrite the cardholder-selected amount. To undo a tip adjustment, send — not A reversal cancels the entire sale. To remove or correct a tip, post another tip adjustment with . Last write before batch cl"
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Batch Operations (EPI only)",
     "anchor": "batch-operations-epi-only",
@@ -2482,7 +2834,7 @@ export const referenceIndex = [
     "content": "Batch close triggers settlement with the acquirer. EU acquirers (EmerchantPay, Paystrax) use automatic settlement and do not require batch operations."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Batch Close",
     "anchor": "batch-close",
@@ -2490,7 +2842,7 @@ export const referenceIndex = [
     "content": "Closes the current open batch and triggers settlement. Omit to target the currently open batch. Response — HTTP 200: is in major currency units (dollars/euros). is a timestamp string in format."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Batch Summary",
     "anchor": "batch-summary",
@@ -2498,15 +2850,23 @@ export const referenceIndex = [
     "content": "Retrieves aggregate totals — transaction count and net amounts by type. Response — HTTP 200:"
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Batch Detail",
     "anchor": "batch-detail",
     "level": 3,
-    "content": "Retrieves the full list of individual transactions in a batch for reconciliation. Response — HTTP 200: Each entry in has (, , etc.), in major units, and an optional . Parameters: Batch close errors: Batch close timing For EPI merchants, miss a daily batch close → next day. Schedule batch close before auto-close runs (~11 PM EST) if you need manual control of settlement timing."
+    "content": "Retrieves the full list of individual transactions in a batch for reconciliation. Response — HTTP 200: Each entry in has (, , etc.), in major units, and an optional . Parameters: Batch close errors: Batch close timing\nFor EPI merchants, miss a daily batch close → next day. Schedule batch close before auto-close runs (~11 PM EST) if you need manual control of settlement timing."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
+    "pagePath": "/reference/backoffice-integration-guide",
+    "heading": "Pre-auth reconciliation sweep",
+    "anchor": "pre-auth-reconciliation-sweep",
+    "level": 3,
+    "content": "Pre-authorizations that were never captured (holds placed but not finalized) do not appear in the batch and do not settle. At reconciliation time, sweep for open pre-auths that your system holds but never resolved — for example because a session ended before capture, or a network error meant the capture result was never received. For each pending pre-auth in your database, query the transaction chain: The response lists the full chain (hold + any increases + capture/reversal). Examine the last item: After capture, returns . On , the capture item appears with equal to the original pre-auth GUID and — the settled amount is recorded on the original hold item. Reverse any holds that remain open beyond your policy window (typically 7 days for hotels, varies by acquirer):"
+  },
+  {
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Remote Reversal (all acquirers)",
     "anchor": "remote-reversal-all-acquirers",
@@ -2514,7 +2874,7 @@ export const referenceIndex = [
     "content": "Reverse a transaction by its original ID — no terminal required. Same-day only (before batch close). is the from the original sale result. This endpoint is synchronous — the response is the final result, no polling needed. Response — HTTP 200: is the ID of the new reversal transaction. / both refer to the original sale. is in major currency units (dollars/euros). The response does not include — use to identify this reversal. See Remote Reversal on the acquirer page for acquirer-specific parameters."
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Operations summary",
     "anchor": "operations-summary",
@@ -2522,23 +2882,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "backoffice-integration-guide",
+    "pageTitle": "Backoffice REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Required for every MOTO integration: [ ] Card token obtained via a card-present or sale with tokenization [ ] MOTO processing enabled in Handpoint Portal for the merchant [ ] CVV requirement confirmed with acquirer (disable for recurring if needed) [ ] Refund tested — linked by and unlinked by [ ] Error codes and handled Required for batch operations: [ ] Batch close tested on DEMO merchant — no real card interaction needed [ ] Auto-close timing confirmed with acquirer to avoid → Error codes: Error codes"
+    "content": "Required for every MOTO integration: [ ] Card token obtained via a card-present or sale with tokenization\n[ ] MOTO processing enabled in Handpoint Portal for the merchant\n[ ] CVV requirement confirmed with acquirer (disable for recurring if needed)\n[ ] Refund tested — linked by and unlinked by [ ] Error codes and handled Required for batch operations: [ ] Batch close tested on DEMO merchant — no real card interaction needed\n[ ] Auto-close timing confirmed with acquirer to avoid → Error codes: Error codes"
   },
   {
-    "pageTitle": "callback-url",
+    "pageTitle": "Callback URL (Webhook Delivery)",
     "pagePath": "/reference/callback-url",
     "heading": "How it works",
     "anchor": "how-it-works",
     "level": 2,
-    "content": "Add two fields to any request: SSL certificate compatibility — Android 5.1–12 PAX terminals run Android 5.1 through 12. The terminal initiates the HTTPS connection to your and must verify your TLS certificate against its built-in CA trust store. Older Android versions have a limited set of trusted Certificate Authorities. Your endpoint's SSL certificate must be issued by a widely recognized CA — DigiCert, GlobalSign, or Comodo/Sectigo are all confirmed to work. Self-signed certificates and certificates from newer or uncommon issuers cause a silent TLS handshake failure: the terminal cannot deliver the result, you receive no error, and the result is only recoverable via polling. The initial response is still with a — the card-present flow is unchanged. When the transaction completes, Handpo"
+    "content": "Add two fields to any request: SSL certificate compatibility — Android 5.1–12\nPAX terminals run Android 5.1 through 12. The terminal initiates the HTTPS connection to your and must verify your TLS certificate against its built-in CA trust store. Older Android versions have a limited set of trusted Certificate Authorities. Your endpoint's SSL certificate must be issued by a widely recognized CA — DigiCert, GlobalSign, or Comodo/Sectigo are all confirmed to work. Self-signed certificates and certificates from newer or uncommon issuers cause a silent TLS handshake failure: the terminal cannot deliver the result, you receive no error, and the result is only recoverable via polling. The initial response is still with a — the card-present flow is unchanged. When the transaction completes, Handpo"
   },
   {
-    "pageTitle": "callback-url",
+    "pageTitle": "Callback URL (Webhook Delivery)",
     "pagePath": "/reference/callback-url",
     "heading": "Callback delivery",
     "anchor": "callback-delivery",
@@ -2546,47 +2906,47 @@ export const referenceIndex = [
     "content": "Handpoint sends an HTTP to your : The header value is exactly the you sent in the original request. Validate it server-side to verify the delivery is genuine and matches the transaction you expect. The payload is identical to the polling result — the same JSON object you would receive from . See Transaction Result Object for the full field reference."
   },
   {
-    "pageTitle": "callback-url",
+    "pageTitle": "Callback URL (Webhook Delivery)",
     "pagePath": "/reference/callback-url",
     "heading": "Token requirements",
     "anchor": "token-requirements",
     "level": 2,
-    "content": "Generate a unique value per transaction — a UUID v4 is ideal Store it alongside the before sending the request Validate the header on receipt to confirm the delivery belongs to your transaction Do not reuse tokens across transactions — the token is the only way to match a callback delivery to an originating request"
+    "content": "Generate a unique value per transaction — a UUID v4 is ideal\nStore it alongside the before sending the request\nValidate the header on receipt to confirm the delivery belongs to your transaction\nDo not reuse tokens across transactions — the token is the only way to match a callback delivery to an originating request"
   },
   {
-    "pageTitle": "callback-url",
+    "pageTitle": "Callback URL (Webhook Delivery)",
     "pagePath": "/reference/callback-url",
     "heading": "Recovery flow — same as polling",
     "anchor": "recovery-flow-same-as-polling",
     "level": 2,
-    "content": "Callback delivery does not replace the recovery flow. If your server is temporarily unavailable, restarts, or misses the delivery for any reason, use the standard recovery path: This returns the full status chain for the you sent in the original request, regardless of whether you used polling or callback delivery. See Transaction Recovery for the complete recovery guide and per-SDK equivalents ( on Android PAX). Retry schedule If your endpoint returns a non-2xx, the terminal retries: every 5 seconds for the first 100 seconds, then exponential backoff (4s → 8s → 16s → … capped at 15 minutes), for up to 2 days. Any stops retries. See Callback retry schedule for the full table and per-attempt timeout values."
+    "content": "Callback delivery does not replace the recovery flow. If your server is temporarily unavailable, restarts, or misses the delivery for any reason, use the standard recovery path: This returns the full status chain for the you sent in the original request, regardless of whether you used polling or callback delivery. See Transaction Recovery for the complete recovery guide and per-SDK equivalents ( on Android PAX). Retry schedule\nIf your endpoint returns a non-2xx, the terminal retries: every 5 seconds for the first 100 seconds, then exponential backoff (4s → 8s → 16s → … capped at 15 minutes), for up to 2 days. Any stops retries. See Callback retry schedule for the full table and per-attempt timeout values."
   },
   {
-    "pageTitle": "callback-url",
+    "pageTitle": "Callback URL (Webhook Delivery)",
     "pagePath": "/reference/callback-url",
     "heading": "When to use callback vs polling",
     "anchor": "when-to-use-callback-vs-polling",
     "level": 2,
-    "content": "Both methods work together You can send a and still poll as a fallback. The result is the same either way."
+    "content": "Both methods work together\nYou can send a and still poll as a fallback. The result is the same either way."
   },
   {
-    "pageTitle": "cloud-api-device-commands",
+    "pageTitle": "Device Management Commands",
     "pagePath": "/reference/cloud-api-device-commands",
     "heading": "`set-security-policy`",
     "anchor": "set-security-policy",
     "level": 2,
-    "content": "Configure individual terminal security restrictions independently. Each restriction is a separate boolean flag; omitting a field leaves that restriction unchanged, so you can update a single setting without affecting the rest. Requires Handpoint Payments App 4.14.1 or later. Available from Cloud API 2.33.0. Changes take effect immediately and survive app restarts and device reboots. When the command is received, the app automatically navigates to the payment screen. Partial updates Send only the fields you want to change. An empty body is accepted and changes nothing. Relationship to other commands provides finer-grained control than , which always enables and together. Both commands continue to work — is the recommended approach for new integrations."
+    "content": "Configure individual terminal security restrictions independently. Each restriction is a separate boolean flag; omitting a field leaves that restriction unchanged, so you can update a single setting without affecting the rest. Requires Handpoint Payments App 4.14.1 or later. Available from Cloud API 2.33.0. Changes take effect immediately. When the command is received, the app automatically navigates to the payment screen. The policy is stored on the terminal and survives app restarts and device reboots, with the exception below. Known issue: after a reboot (App 4.14.1 and 4.15.0)\nAfter the terminal reboots, the bottom tab bar is shown again even though is still stored as . , and stay in force. This will be fixed in a future app release. PAX terminals reboot at least once a day, so until t"
   },
   {
-    "pageTitle": "cloud-api-device-commands",
+    "pageTitle": "Device Management Commands",
     "pagePath": "/reference/cloud-api-device-commands",
     "heading": "`set-unattended-mode`",
     "anchor": "set-unattended-mode",
     "level": 2,
-    "content": "Enable or disable unattended (kiosk) mode on the terminal. When enabled, the bottom navigation bar (Home, Back, Recents) is hidden and the payment screen is always in the foreground. History, Analytics, and Settings tabs become inaccessible. (App 4.14.1+) provides the same control as but with each restriction configurable independently."
+    "content": "Enable or disable unattended (kiosk) mode on the terminal. When enabled, the bottom navigation bar (Home, Back, Recents) is hidden and the payment screen is always in the foreground. History, Analytics, and Settings tabs become inaccessible. (App 4.14.1+) provides the same control as but with each restriction configurable independently. The mode is stored on the terminal and survives app restarts and device reboots (App 4.11.0 or later)."
   },
   {
-    "pageTitle": "cloud-api-device-commands",
+    "pageTitle": "Device Management Commands",
     "pagePath": "/reference/cloud-api-device-commands",
     "heading": "`set-locale`",
     "anchor": "set-locale",
@@ -2594,7 +2954,7 @@ export const referenceIndex = [
     "content": "Change the terminal display language."
   },
   {
-    "pageTitle": "cloud-api-device-commands",
+    "pageTitle": "Device Management Commands",
     "pagePath": "/reference/cloud-api-device-commands",
     "heading": "`set-password-protected`",
     "anchor": "set-password-protected",
@@ -2602,7 +2962,7 @@ export const referenceIndex = [
     "content": "Enable or disable password protection on the terminal configuration screen. When enabled, accessing the configuration requires a PIN."
   },
   {
-    "pageTitle": "cloud-api-device-commands",
+    "pageTitle": "Device Management Commands",
     "pagePath": "/reference/cloud-api-device-commands",
     "heading": "`reboot`",
     "anchor": "reboot",
@@ -2610,7 +2970,7 @@ export const referenceIndex = [
     "content": "Reboot the terminal remotely."
   },
   {
-    "pageTitle": "cloud-api-device-commands",
+    "pageTitle": "Device Management Commands",
     "pagePath": "/reference/cloud-api-device-commands",
     "heading": "`set-screen-brightness`",
     "anchor": "set-screen-brightness",
@@ -2618,15 +2978,15 @@ export const referenceIndex = [
     "content": "Set the minimum and maximum screen brightness range for the terminal display. Returns if either value is outside 0–100."
   },
   {
-    "pageTitle": "cloud-api-device-commands",
+    "pageTitle": "Device Management Commands",
     "pagePath": "/reference/cloud-api-device-commands",
     "heading": "`set-reboot-time`",
     "anchor": "set-reboot-time",
     "level": 2,
-    "content": "Schedule a daily automatic reboot at a specific hour. The actual reboot occurs at a random minute within the specified hour (e.g. → reboots between 22:01–22:59) to avoid all devices rebooting simultaneously. Production devices only This feature is enabled for production devices only. It has no effect on development or staging devices. Returns if is outside 0–23."
+    "content": "Schedule a daily automatic reboot at a specific hour. The actual reboot occurs at a random minute within the specified hour (e.g. → reboots between 22:01–22:59) to avoid all devices rebooting simultaneously. Production devices only\nThis feature is enabled for production devices only. It has no effect on development or staging devices. Returns if is outside 0–23."
   },
   {
-    "pageTitle": "cloud-api-device-commands",
+    "pageTitle": "Device Management Commands",
     "pagePath": "/reference/cloud-api-device-commands",
     "heading": "URL path parameters",
     "anchor": "url-path-parameters",
@@ -2634,7 +2994,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "What is the Cloud API?",
     "anchor": "what-is-the-cloud-api",
@@ -2642,31 +3002,31 @@ export const referenceIndex = [
     "content": "The Handpoint Cloud REST API is a server-side integration path that lets your POS software initiate card-present transactions on a PAX SmartPOS terminal from any language or platform. Your server sends an HTTP request to the Handpoint Cloud; the Cloud relays the command to the terminal over a secure channel; the terminal reads the card and processes the transaction; the result is returned to your server via a callback or a polling endpoint. No mobile SDK is required. No card data ever reaches your server unmasked — Handpoint handles the P2PE and keeps you out of PCI scope."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
     "level": 2,
-    "content": "Back-office operations are always available Backoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
+    "content": "Back-office operations are always available\nBackoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "How it works",
     "anchor": "how-it-works",
     "level": 2,
-    "content": "Your server sends with the operation, amount, currency, terminal details, and your . The Cloud validates the request and immediately responds , returning a . The terminal starts processing. When the transaction completes, the result reaches your server via callback (if you provided a ) or is available via polling (using the )."
+    "content": "Your server sends with the operation, amount, currency, terminal details, and your .\nThe Cloud validates the request and immediately responds , returning a . The terminal starts processing.\nWhen the transaction completes, the result reaches your server via callback (if you provided a ) or is available via polling (using the )."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Authentication",
     "anchor": "authentication",
     "level": 2,
-    "content": "All requests use the header: One API key per merchant — valid for all terminals assigned to that merchant. Multi-merchant POS systems must map each merchant to their own API key in your backend. API keys are never shared across merchants. Credentials are provisioned by Handpoint Integration Support. See Authentication for the full credential reference. Wrong or missing API key — HTTP 403: To verify which terminals are assigned to your API key: Returns an array of . If a terminal serial is absent from this list, requests to it will fail with error 1004."
+    "content": "All requests use the header: One API key per merchant — valid for all terminals assigned to that merchant.\nMulti-merchant POS systems must map each merchant to their own API key in your backend. API keys are never shared across merchants.\nCredentials are provisioned by Handpoint Integration Support. See Authentication for the full credential reference. Wrong or missing API key — HTTP 403: To verify which terminals are assigned to your API key: Returns an array of . If a terminal serial is absent from this list, requests to it will fail with error 1004."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Environments & credentials",
     "anchor": "environments-credentials",
@@ -2674,15 +3034,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Recommended testing path — DEMO merchant on production",
     "anchor": "recommended-testing-path-demo-merchant-on-production",
     "level": 3,
-    "content": "Handpoint provides every ISV with a DEMO merchant account on the production environment (). The DEMO merchant uses the ViscusDummy simulated acquirer — transactions complete end-to-end, card data is processed, receipts are generated, but no funds move regardless of card type (live, expired, invalid). Benefits over the staging () environment: Uses production PAX terminals (no watermark) Full EMV transaction flow — accurate behaviour Any card works safely (your own personal cards, expired cards, etc.) Trigger amounts available to force specific outcomes (DECLINED, CANCELLED, partial approval, etc.) — see Trigger amounts Tokenization on DEMO merchant To test MOTO/remote sale (card token), ask your Handpoint Integration Support engineer to enable tokenization on your DEMO merchant. This is a o"
+    "content": "Handpoint provides every ISV with a DEMO merchant account on the production environment (). The DEMO merchant uses the ViscusDummy simulated acquirer — transactions complete end-to-end, card data is processed, receipts are generated, but no funds move regardless of card type (live, expired, invalid). Benefits over the staging () environment:\nUses production PAX terminals (no watermark)\nFull EMV transaction flow — accurate behaviour\nAny card works safely (your own personal cards, expired cards, etc.)\nTrigger amounts available to force specific outcomes (DECLINED, CANCELLED, partial approval, etc.) — see Trigger amounts Tokenization on DEMO merchant\nTo test MOTO/remote sale (card token), ask your Handpoint Integration Support engineer to enable tokenization on your DEMO merchant. This is a o"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Setup",
     "anchor": "setup",
@@ -2690,15 +3050,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "1. Request your test credentials",
     "anchor": "1-request-your-test-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer to receive: A DEMO merchant API key (for ) Access to a PAX DEMO terminal (or a debug terminal + key for lower-level testing)"
+    "content": "Contact your Handpoint Integration Support engineer to receive:\nA DEMO merchant API key (for )\nAccess to a PAX DEMO terminal (or a debug terminal + key for lower-level testing)"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "2. Download the Postman collection",
     "anchor": "2-download-the-postman-collection",
@@ -2706,15 +3066,15 @@ export const referenceIndex = [
     "content": "Two collections are available depending on your integration path: Import the collection, then set the collection variables , , , and . The variable controls the environment: (default) targets production (), targets staging (). Run List Devices to confirm your credentials."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "3. Set up your terminal",
     "anchor": "3-set-up-your-terminal",
     "level": 3,
-    "content": "On the PAX terminal: Connect to Wi-Fi (or Ethernet on supported models). Open the Handpoint Payments App. The terminal is ready once the app shows \"Connected\" — it will accept commands from your API key. No additional terminal configuration is required for the Cloud API. The Payments App handles authentication and connection to the Handpoint Cloud automatically."
+    "content": "On the PAX terminal:\nConnect to Wi-Fi (or Ethernet on supported models).\nOpen the Handpoint Payments App.\nThe terminal is ready once the app shows \"Connected\" — it will accept commands from your API key. No additional terminal configuration is required for the Cloud API. The Payments App handles authentication and connection to the Handpoint Cloud automatically."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Your first transaction",
     "anchor": "your-first-transaction",
@@ -2722,7 +3082,7 @@ export const referenceIndex = [
     "content": "A minimal sale request — your server sends this, the terminal prompts the cardholder to tap/insert/swipe. Amount units for is a string of digits in minor currency units — no decimal point, no currency symbol. = $10.00 USD. = $1.50. Back-office endpoints (, , ) use major-unit decimal strings instead — = $10.00. Do not reuse the same amount-formatting logic across both endpoint families."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Option A — Callback (recommended)",
     "anchor": "option-a-callback-recommended",
@@ -2730,23 +3090,23 @@ export const referenceIndex = [
     "content": "Your server receives the result as an HTTP POST to your . Supply a to authenticate the incoming webhook — it is echoed as the header of the callback. Immediate response — 202 Accepted: is echoed back only when you included it in the request body. is always present and is required for polling. The terminal processes the transaction. When complete, Handpoint POSTs the to your with the header set to your value. Respond with any to acknowledge receipt. Callback payload — AUTHORISED: Callback payload — DECLINED: Store from every AUTHORISED result — you'll need it for reversals and tip adjustments. Use to correlate with your own system's record. For the full schema (70+ fields including EMV data, tokenization, and device status): Transaction result object → SSL certificate requirement for callba"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Option B — Polling",
     "anchor": "option-b-polling",
     "level": 3,
-    "content": "Omit . Poll the returned in the 202 response. Poll until you get a final : Two distinct HTTP responses HTTP 204 No Content — transaction still processing. The response body is empty — do not attempt to parse JSON. Keep polling. HTTP 200 OK — result ready. Parse JSON and read . In any language, check the HTTP status before calling / / — calling these on an empty 204 body throws an exception. Polling response — AUTHORISED: The polling endpoint returns the same shape as the callback payload. Stop polling when you receive a final — any value except , , and . is not final: the terminal is still showing an accept/decline prompt and the result can change to ."
+    "content": "Omit . Poll the returned in the 202 response. Poll until you get a final : Two distinct HTTP responses\nHTTP 204 No Content — transaction still processing. The response body is empty — do not attempt to parse JSON. Keep polling.\nHTTP 200 OK — result ready. Parse JSON and read . In any language, check the HTTP status before calling / / — calling these on an empty 204 body throws an exception. Polling response — AUTHORISED: The polling endpoint returns the same shape as the callback payload. Stop polling when you receive a final — any value except , , and . is not final: the terminal is still showing an accept/decline prompt and the result can change to ."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
     "level": 2,
-    "content": "Always persist your to your database before sending the POST. If your server crashes, the callback URL is unreachable, or the terminal loses connectivity mid-transaction, the lets you recover the outcome at any later point — including after a server restart. The recovery pattern: On application timeout (no callback received within your threshold — typically 90 s): mark the record as pending. Poll every 10 s. On with no prior record: send an automatic reversal ( with ) to prevent a double-charge. On any other final status: clear the pending record. → Full implementation with code examples: Transaction Recovery — Cloud API"
+    "content": "Always persist your to your database before sending the POST. If your server crashes, the callback URL is unreachable, or the terminal loses connectivity mid-transaction, the lets you recover the outcome at any later point — including after a server restart. The recovery pattern:\nOn application timeout (no callback received within your threshold — typically 90 s): mark the record as pending.\nPoll every 10 s.\nOn with no prior record: send an automatic reversal ( with ) to prevent a double-charge.\nOn any other final status: clear the pending record. → Full implementation with code examples: Transaction Recovery — Cloud API"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Edge cases",
     "anchor": "edge-cases",
@@ -2754,7 +3114,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Partial approval",
     "anchor": "partial-approval",
@@ -2762,7 +3122,7 @@ export const referenceIndex = [
     "content": "In the US, an issuer may approve only part of the requested amount — for example, a $50.00 sale approved for $30.00 because the card's available balance is insufficient. The terminal prompts the cardholder to accept or decline the partial amount before returning a result. Do not trust during a partial approval returns as soon as the issuer responds — before the cardholder has accepted or declined. If the cardholder declines, the SDK auto-reverses and the final outcome is . Always poll until it resolves; only escalate to if no result arrives after 2–3 minutes or if is . When the cardholder accepts, resolves with : is the amount the issuer authorized (the partial). is the original sale amount. The remaining is uncollected. Option 1 — Split tender: Collect the remaining amount via a second pa"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "EMV forced reversal — chip card removed mid-processing",
     "anchor": "emv-forced-reversal-chip-card-removed-mid-processing",
@@ -2770,7 +3130,23 @@ export const referenceIndex = [
     "content": "When a chip card is removed from the reader after the gateway has authorized the transaction but before the EMV flow completes — or when the card's internal application declines the authorization (e.g. IAD mismatch or internal card logic) — the SDK automatically sends a forced-reversal to release the hold. No ISV action is required for the reversal itself. The timing trap: may briefly show while the forced-reversal is in flight. The final resolves to with similar to \"card declined the online authorization.\" An integration that reads from at this moment and saves it as a completed sale will have an incorrect record. The fix is the same as for partial approvals: never act on a result — always wait for delivery, or continue polling for at least 60 s before concluding. To reproduce in testing:"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
+    "pagePath": "/reference/cloud-api-integration-guide",
+    "heading": "HTTP client timeout for the initial POST",
+    "anchor": "http-client-timeout-for-the-initial-post",
+    "level": 3,
+    "content": "Set your HTTP client's connect + read timeout for to at least 30 seconds. The Cloud API does not return until it has verified the terminal is reachable: internally it makes up to 3 ping attempts (2 s each) and up to 3 ack attempts (2.5 s each) before accepting the request. Under congested network conditions this can approach 15 s. A 5 s client timeout regularly cancels the POST while the terminal has already begun processing — the POS then has no and must fall back to recovery polling, which is where the empty transactionID race is most likely to be hit. Reuse your HTTP client. The first request on a new TCP connection includes DNS resolution, TCP handshake, and TLS negotiation — typically 3–4 s — while subsequent requests over the same keep-alive connection take ~1 s. Use a persistent/poo"
+  },
+  {
+    "pageTitle": "Cloud API — Integration Guide",
+    "pagePath": "/reference/cloud-api-integration-guide",
+    "heading": "Checking whether the terminal is busy",
+    "anchor": "checking-terminal-busy",
+    "level": 3,
+    "content": "There is no REST endpoint that returns the terminal's current transaction state. with only proves the terminal is reachable — the reply is a object with app/SDK/firmware/battery fields and no busy flag, and the terminal responds to pings even mid-transaction. The closest proxy is : Send when your application gives up waiting rather than holding an open polling loop until the terminal times out naturally. No transaction-status events over REST\nThe terminal publishes real-time progress events (, , ) per transaction on its device channel. The Android and Windows SDKs receive these. The Cloud REST API does not expose them — opens the Pusher channel only for the ack and closes it shortly after. REST integrators cannot observe in-flight transaction state; use as the busy-check proxy."
+  },
+  {
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "HTTP errors on the initial POST",
     "anchor": "http-errors-on-the-initial-post",
@@ -2778,7 +3154,7 @@ export const referenceIndex = [
     "content": "Errors returned immediately from (before the 202 Accepted) indicate the request was rejected by the Handpoint Cloud. No card interaction occurred — these are safe to retry with a new . All HTTP errors use the same wrapper: 403 — invalid API key: 422 — missing required field: 400 — invalid amount: 400 — device busy (error 1001): Terminal is processing another operation. Wait 2–5 seconds and retry. Generate a new on each retry. 400 — terminal not connected (error 1002): The terminal is powered off, not on Wi-Fi, or the Handpoint Payments App is not running. Check terminal status and retry once the device is back online. 400 — terminal not assigned to this merchant (error 1004): The and combination is not assigned to the merchant account associated with the value. Call to see which serials ar"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Callback authentication",
     "anchor": "callback-authentication",
@@ -2786,15 +3162,15 @@ export const referenceIndex = [
     "content": "Validate every inbound callback before processing it. Check that the header matches the you supplied in the original request (HTTP/2 lowercases headers — and refer to the same header; HTTP header comparison is always case-insensitive): An unauthenticated callback endpoint can produce phantom transaction records if a third party posts to it. Keep out of your source code — load it from an environment variable."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Callback retry schedule",
     "anchor": "callback-retry-schedule",
     "level": 3,
-    "content": "If your endpoint returns a non-2xx status code, or the connection times out, the terminal automatically retries delivery on the following schedule: Per-attempt timeouts: 30 second wall-clock limit, 15 second read timeout, 5 second connect timeout. What triggers a retry: any non- HTTP status, or any network error (connection refused, DNS failure, read timeout). What stops retries: any response (, , , etc.). Return as soon as you've accepted the payload — do not wait for your own database write to complete before responding. The retry loop runs on the PAX terminal itself (not the Handpoint Cloud). It restarts from Phase 1 if the Handpoint Payments App is restarted or is called. If retries are exhausted After 2 days the terminal stops retrying and the callback is not re-delivered. Use the tra"
+    "content": "If your endpoint returns a non-2xx status code, or the connection times out, the terminal automatically retries delivery on the following schedule: Per-attempt timeouts: 30 second wall-clock limit, 15 second read timeout, 5 second connect timeout. What triggers a retry: any non- HTTP status, or any network error (connection refused, DNS failure, read timeout). What stops retries: any response (, , , etc.). Return as soon as you've accepted the payload — do not wait for your own database write to complete before responding. The retry loop runs on the PAX terminal itself (not the Handpoint Cloud). It restarts from Phase 1 if the Handpoint Payments App is restarted or is called. If retries are exhausted\nAfter 2 days the terminal stops retrying and the callback is not re-delivered. Use the tra"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Duplicate callbacks",
     "anchor": "duplicate-callbacks",
@@ -2802,15 +3178,15 @@ export const referenceIndex = [
     "content": "Because the terminal retries on non-2xx, your handler may receive the same result more than once (if the terminal retried before your first acknowledgement reached it). Make your handler idempotent — deduplicate on before creating any records. A second delivery of the same result should be a silent no-op."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Operations available on Cloud API",
     "anchor": "operations-available-on-cloud-api",
     "level": 2,
-    "content": "The table below covers all payment operations supported on the Cloud API path. Click through to the acquirer page for your region to see acquirer-specific availability, code examples, and parameters. For per-acquirer feature availability across all integration paths, open your acquirer page: EPI · TSYS · EmerchantPay · Paystrax · PAYSAFE. Pre-authorization: only Create requires the terminal The initial Pre-Authorization Create goes through the PAX terminal — the cardholder presents their card and a hold is placed. Every subsequent operation in the lifecycle (increase/decrease, capture, pre-auth reversal, capture reversal) is a back-office operation submitted directly to the Handpoint API from your server. The cardholder does not need to be present and the terminal does not need to be activ"
+    "content": "The table below covers all payment operations supported on the Cloud API path. Click through to the acquirer page for your region to see acquirer-specific availability, code examples, and parameters. For per-acquirer feature availability across all integration paths, open your acquirer page: EPI · TSYS · EmerchantPay · Paystrax · PAYSAFE. Pre-authorization: only Create requires the terminal\nThe initial Pre-Authorization Create goes through the PAX terminal — the cardholder presents their card and a hold is placed. Every subsequent operation in the lifecycle (increase/decrease, capture, pre-auth reversal, capture reversal) is a back-office operation submitted directly to the Handpoint API from your server. The cardholder does not need to be present and the terminal does not need to be activ"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Device Management Commands",
     "anchor": "device-management-commands",
@@ -2818,23 +3194,23 @@ export const referenceIndex = [
     "content": "Device commands let your POS application control the terminal experience remotely — no cardholder interaction needed. They share the same authentication and endpoint base as payment operations. All commands return with immediately. Delivery is asynchronous."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Common integration flows",
     "anchor": "common-integration-flows",
     "level": 3,
-    "content": "Kiosk / unattended deployment Lock the terminal to the payment screen and prevent cardholder access to settings, history, and analytics. Use to configure restrictions independently — you can hide the tab bar without blocking system UI, or require a PIN to exit without dimming the screen. Idle-screen brightness Dim the terminal automatically between transactions to save energy. The screen restores to full brightness when a transaction starts. Locale change Switch the terminal display language without physical access — useful when a deployment moves to a different region or when multi-language support is required at the same site. Scheduled maintenance reboot Schedule a nightly reboot during off-hours to satisfy PCI requirements and clear any accumulated state. The reboot fires at a random m"
+    "content": "Kiosk / unattended deployment Lock the terminal to the payment screen and prevent cardholder access to settings, history, and analytics. Use to configure restrictions independently — you can hide the tab bar without blocking system UI, or require a PIN to exit without dimming the screen. On App 4.14.1 and 4.15.0 the tab bar reappears after a reboot, so send the policy again after each restart. See the known issue. Idle-screen brightness Dim the terminal automatically between transactions to save energy. The screen restores to full brightness when a transaction starts. Locale change Switch the terminal display language without physical access — useful when a deployment moves to a different region or when multi-language support is required at the same site. Scheduled maintenance reboot Sched"
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Rate limits",
     "anchor": "rate-limits",
     "level": 2,
-    "content": "The Cloud API enforces a rate limit of 2 requests per second per merchant API key. Exceeding this limit returns HTTP 429 Too Many Requests. The response body follows the standard error wrapper: In practice: a single POS terminal can only run one transaction at a time ( prevents concurrent sends to the same device), so the limit is only relevant when your backend manages multiple terminals under the same merchant API key and issues parallel requests for each. Add a short delay or queue between bursts in that case. Multi-merchant backends are not affected per-merchant Each merchant has its own . The 2 req/s limit applies per key — a backend managing 100 merchants can issue 200 req/s total as long as each merchant's key stays under its own limit."
+    "content": "The Cloud API enforces a rate limit of 2 requests per second per merchant API key. Exceeding this limit returns HTTP 429 Too Many Requests. The response body follows the standard error wrapper: In practice: a single POS terminal can only run one transaction at a time ( prevents concurrent sends to the same device), so the limit is only relevant when your backend manages multiple terminals under the same merchant API key and issues parallel requests for each. Add a short delay or queue between bursts in that case. Multi-merchant backends are not affected per-merchant\nEach merchant has its own . The 2 req/s limit applies per key — a backend managing 100 merchants can issue 200 req/s total as long as each merchant's key stays under its own limit."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Test amounts",
     "anchor": "test-amounts",
@@ -2842,15 +3218,15 @@ export const referenceIndex = [
     "content": "Use these amounts on a DEMO merchant to trigger specific acquirer responses without real card interaction. takes in minor currency units — digits only, no decimal point ( = $37.79 USD). Any other amount: . Funds are never moved on DEMO merchants — no real cards or accounts are required."
   },
   {
-    "pageTitle": "cloud-api-integration-guide",
+    "pageTitle": "Cloud API — Integration Guide",
     "pagePath": "/reference/cloud-api-integration-guide",
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Before going live, every Cloud API integration must pass mandatory validation scenarios. Handpoint Integration Support reviews your results before issuing production credentials. Required for every integration: [ ] Transaction recovery tested — connection dropped mid-transaction, outcome resolved via polling, automatic reversal sent on without callback receipt [ ] Application timeout implemented — no silent abandonment; polling triggered after threshold [ ] Partial approval handled — detected (US only); polling continued for 60 s+; split tender offered or automatic reversal sent for (not ) [ ] EMV forced reversal handled — chip card removed mid-processing causes to show briefly before the final resolves to ; integration records the result, not the intermediate [ ] Callback endpoint is idem"
+    "content": "Before going live, every Cloud API integration must pass mandatory validation scenarios. Handpoint Integration Support reviews your results before issuing production credentials. Required for every integration: [ ] Transaction recovery tested — connection dropped mid-transaction, outcome resolved via polling, automatic reversal sent on without callback receipt\n[ ] Application timeout implemented — no silent abandonment; polling triggered after threshold\n[ ] Partial approval handled — detected (US only); polling continued for 60 s+; split tender offered or automatic reversal sent for (not )\n[ ] EMV forced reversal handled — chip card removed mid-processing causes to show briefly before the final resolves to ; integration records the result, not the intermediate [ ] Callback endpoint is idem"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Response pattern",
     "anchor": "response-pattern",
@@ -2858,7 +3234,7 @@ export const referenceIndex = [
     "content": "All terminal operations follow a two-step model. Step 1 is synchronous; step 2 is polled. Step 1 — send the operation Step 2 — poll for the result Poll at ~3s intervals until is not . The terminal can take up to 6 minutes for a full fallback path (contactless fail → chip fail → swipe → wrong PINs). Exception — gateway-synchronous: and return their result directly (no poll)."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Sale",
     "anchor": "sale",
@@ -2866,7 +3242,7 @@ export const referenceIndex = [
     "content": "Request parameters"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Sale and Tokenize",
     "anchor": "sale-and-tokenize",
@@ -2874,7 +3250,7 @@ export const referenceIndex = [
     "content": "Simultaneously runs a sale and tokenizes the card for future MOTO/back-office use. Requires a card token provider configured on the merchant. The value (e.g. ) is the Cygma token format. Store it for subsequent MOTO operations. Request parameters — same as Sale except: All other Sale parameters apply. is not valid for — omit it."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — token provider not configured",
     "anchor": "error-token-provider-not-configured",
@@ -2882,7 +3258,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Tokenize Card",
     "anchor": "tokenize-card",
@@ -2890,15 +3266,15 @@ export const referenceIndex = [
     "content": "No-charge card tokenization. The card is presented at the terminal, tokenized, and no payment is taken. The token is returned in in the poll result. is on success. Request parameters Amount and currency are not required — no charge is made. is not honoured for ."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Pre-Authorization",
     "anchor": "pre-authorization",
     "level": 2,
-    "content": "Places a hold on funds without capturing them. Requires on the merchant. Pre-Auth create — request parameters — request parameters uses major units (decimal) Pass as a major-unit decimal string — e.g. for $45.00, for $120.00. This matches and the field. It is not minor units. — request parameters"
+    "content": "Places a hold on funds without capturing them. Requires on the merchant. Pre-Auth create — request parameters Querying the pre-auth after capture\nAfter a successful capture, on the original pre-auth returns — not . This is the correct final state for a captured hold. The value does not appear in the terminal result channel; it is only returned by the endpoint. returns the full pre-auth chain (hold + capture + any increases). The capture item appears with equal to the original pre-auth GUID and — the settled amount is recorded on the original hold item, not on the capture item. To get the capture's own transactionID and authorisationCode, use the terminal result from the capture operation itself — do not rely on for this. on follow-up operations is only honoured on , , , and . On follow-up "
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — pre-auth not enabled",
     "anchor": "error-pre-auth-not-enabled",
@@ -2906,7 +3282,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — capture exceeds hold amount",
     "anchor": "error-capture-exceeds-hold-amount",
@@ -2914,7 +3290,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — pre-auth already captured or reversed",
     "anchor": "error-pre-auth-already-captured-or-reversed",
@@ -2922,15 +3298,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Pre-Authorization Reversal (on terminal)",
     "anchor": "pre-authorization-reversal-on-terminal",
     "level": 3,
-    "content": "Releases a pre-authorization hold without capturing it. The terminal must be connected — the card may need to be re-presented depending on the acquirer. Request parameters Gateway-level reversal without a terminal To release a pre-auth hold remotely (without a terminal), use with the set to the pre-auth . See Reversal."
+    "content": "Releases a pre-authorization hold without capturing it. The terminal must be connected — the card may need to be re-presented depending on the acquirer. Request parameters Gateway-level reversal without a terminal\nTo release a pre-auth hold remotely (without a terminal), use with the set to the pre-auth . See Reversal."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Refund",
     "anchor": "refund",
@@ -2938,15 +3314,15 @@ export const referenceIndex = [
     "content": "Card-present refund. Requires on the merchant. For linked refunds, include . Request parameters Linked refund — add to refund against a specific sale and require the same card:"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — refunds not enabled",
     "anchor": "error-refunds-not-enabled",
     "level": 3,
-    "content": "Acquirer variation TSYSDummy rejects refunds synchronously with HTTP 400 when . ViscusDummy forwards to the terminal (202) and declines after card read. Handle both code paths."
+    "content": "Acquirer variation\nTSYSDummy rejects refunds synchronously with HTTP 400 when . ViscusDummy forwards to the terminal (202) and declines after card read. Handle both code paths."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — wrong card on linked refund",
     "anchor": "error-wrong-card-on-linked-refund",
@@ -2954,15 +3330,15 @@ export const referenceIndex = [
     "content": "When , the refund must be performed on the original card. is an English constant on this error path — safe to match programmatically."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — transaction not refundable",
     "anchor": "error-transaction-not-refundable",
     "level": 3,
-    "content": "When a sale was processed while , the transaction is permanently flagged as non-refundable. This flag persists even after re-enabling the capability. Cannot be fixed by changing TMS configuration Escalate to — the Handpoint operations team can manually clear the non-refundable flag on specific transactions."
+    "content": "When a sale was processed while , the transaction is permanently flagged as non-refundable. This flag persists even after re-enabling the capability. Cannot be fixed by changing TMS configuration\nEscalate to — the Handpoint operations team can manually clear the non-refundable flag on specific transactions."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Refund Reversal (on terminal)",
     "anchor": "refund-reversal-on-terminal",
@@ -2970,7 +3346,7 @@ export const referenceIndex = [
     "content": "Reverses a previously issued refund, restoring the original refunded amount to the merchant. The terminal must be connected. Request parameters"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Reversal",
     "anchor": "reversal",
@@ -2978,7 +3354,7 @@ export const referenceIndex = [
     "content": "Reverses all or part of an authorized transaction. Full reversals are always available. Partial reversals require . The response is synchronous — no polling needed. Omit (or pass the full original amount) for a full reversal. For a partial reversal, pass the specific amount to release. — request parameters"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — partial reversal not enabled",
     "anchor": "error-partial-reversal-not-enabled",
@@ -2986,7 +3362,7 @@ export const referenceIndex = [
     "content": "The only capability enforced at the gateway HTTP layer — the terminal is never involved."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — transaction not found",
     "anchor": "error-transaction-not-found",
@@ -2994,7 +3370,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — already reversed",
     "anchor": "error-already-reversed",
@@ -3002,7 +3378,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "MOTO / Card-Not-Present",
     "anchor": "moto-card-not-present",
@@ -3010,15 +3386,15 @@ export const referenceIndex = [
     "content": "MOTO uses a stored card token. Requires on the merchant."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "MOTO sale — keyed entry on terminal",
     "anchor": "moto-sale-keyed-entry-on-terminal",
     "level": 3,
-    "content": "— moToSale — request parameters bug on moToSale (CUS-837) The you send is ignored by the Cloud API for — the returned result contains a system-generated reference that does not match your value. Recovery via will not work for keyed-entry MOTO. Use to poll instead, and store from the result for recovery. Status: open as of 2026-09-06."
+    "content": "— moToSale — request parameters bug on moToSale (known issue KI-2026-008)\nThe you send is ignored by the Cloud API for — the returned result contains a system-generated reference that does not match your value. Recovery via will not work for keyed-entry MOTO. Use to poll instead, and store from the result for recovery. Status: open as of 2026-09-06."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "MOTO refund — keyed entry on terminal",
     "anchor": "moto-refund-keyed-entry-on-terminal",
@@ -3026,7 +3402,7 @@ export const referenceIndex = [
     "content": "— moToRefund — request parameters"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "MOTO reversal — keyed entry on terminal",
     "anchor": "moto-reversal-keyed-entry-on-terminal",
@@ -3034,7 +3410,7 @@ export const referenceIndex = [
     "content": "— moToReversal — request parameters"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "MOTO pre-authorization — keyed entry on terminal",
     "anchor": "moto-pre-authorization-keyed-entry-on-terminal",
@@ -3042,15 +3418,15 @@ export const referenceIndex = [
     "content": "— moToPreAuthorization — request parameters Capture and release the hold using and respectively, with the from this result as ."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "MOTO remote sale — back-office (no terminal)",
     "anchor": "moto-remote-sale-back-office-no-terminal",
     "level": 3,
-    "content": "— request parameters — request parameters"
+    "content": "Use (not ) as for or a linked . — request parameters — request parameters"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Error — MOTO not enabled (keyed entry path)",
     "anchor": "error-moto-not-enabled-keyed-entry-path",
@@ -3058,15 +3434,15 @@ export const referenceIndex = [
     "content": "— not . ViscusDummy returns a technical failure when MOTO is disabled. Real acquirers may return . Always branch on , not message text."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Recovery — check transaction status",
     "anchor": "recovery-check-transaction-status",
     "level": 2,
-    "content": "Use this when a server restart, network drop, or crash means you missed the callback or poll result. Different base URL The status endpoint is on ****, not . Using the wrong host returns 404. The path parameter is your (the UUID you set). This endpoint does not return / URLs — build the receipt from the result fields if needed."
+    "content": "Use this when a server restart, network drop, or crash means you missed the callback or poll result. Different base URL\nThe status endpoint is on ****, not . Using the wrong host returns 404. The path parameter is your (the UUID you set). This endpoint does not return / URLs — build the receipt from the result fields if needed."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Receipts",
     "anchor": "receipts",
@@ -3074,7 +3450,7 @@ export const referenceIndex = [
     "content": "Receipt URLs are returned in every completed poll result: The path uses (gateway-assigned GUID), not . Detecting embedded HTML: rather than . For compliance field requirements, language behaviour, and building a receipt from the endpoint, see Receipt Compliance."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Device management",
     "anchor": "device-management",
@@ -3082,7 +3458,7 @@ export const referenceIndex = [
     "content": "Remote device management commands for PAX terminals. All commands require the Handpoint Payments App to be running in Integrated Mode (enabled via Handpoint TMS). Commands are asynchronous — the response confirms delivery; the command executes on the device shortly after. Endpoint pattern: Common headers: Common response codes:"
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Set Unattended Mode",
     "anchor": "set-unattended-mode",
@@ -3090,7 +3466,7 @@ export const referenceIndex = [
     "content": "Enables or disables unattended mode. When enabled, the Android navigation bar (Home, Back, Recent) is hidden and only the Payment screen is accessible — Settings, History, and Analytics tabs are not reachable."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Set Locale",
     "anchor": "set-locale",
@@ -3098,7 +3474,7 @@ export const referenceIndex = [
     "content": "Sets the display language and region on the terminal."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Reboot",
     "anchor": "reboot",
@@ -3106,7 +3482,7 @@ export const referenceIndex = [
     "content": "Reboots the terminal. Use (default) to check whether a transaction is in progress before rebooting."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Set Screen Brightness",
     "anchor": "set-screen-brightness",
@@ -3114,23 +3490,23 @@ export const referenceIndex = [
     "content": "Sets the minimum and maximum screen brightness levels. Both values must be integers between 0 and 100."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Set Reboot Time",
     "anchor": "set-reboot-time",
     "level": 3,
-    "content": "Schedules a daily automatic reboot at a given hour. The actual reboot occurs at a random minute within the specified hour to spread device restarts across a fleet. Production devices only This command is only active on production devices. It has no effect on development/staging terminals."
+    "content": "Schedules a daily automatic reboot at a given hour. The actual reboot occurs at a random minute within the specified hour to spread device restarts across a fleet. Production devices only\nThis command is only active on production devices. It has no effect on development/staging terminals."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Set Password Protected",
     "anchor": "set-password-protected",
     "level": 3,
-    "content": "Enables or disables password protection on the terminal's Payments App settings screen. Android SDK version requirement Device management commands require Android SDK version 7.1006.0 or later on the terminal."
+    "content": "Enables or disables password protection on the terminal's Payments App settings screen. Android SDK version requirement\nDevice management commands require Android SDK version 7.1006.0 or later on the terminal."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "Parameter reference",
     "anchor": "parameter-reference",
@@ -3138,7 +3514,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "`terminal_type` values",
     "anchor": "terminal_type-values",
@@ -3146,7 +3522,7 @@ export const referenceIndex = [
     "content": "All PAX devices that support the Cloud API (). Both the long form and short alias are accepted — and are equivalent. HiLite / DATECS devices (, , etc.) use Bluetooth and do not work with the Cloud API."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "`operation` values",
     "anchor": "operation-values",
@@ -3154,7 +3530,7 @@ export const referenceIndex = [
     "content": "is only honoured for , , , . For all other operation values it is stripped and replaced with a system-generated reference. is required for: , , , , , ."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "`bypassOptions`",
     "anchor": "bypassoptions",
@@ -3162,7 +3538,7 @@ export const referenceIndex = [
     "content": "Both fields are required when the object is included. Chip-enforced PIN cards ignore When a card's EMV configuration requires PIN verification, the terminal enforces it regardless of . Acquirer configurations may also restrict bypass — confirm with your acquirer before deploying."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "`tipConfiguration`",
     "anchor": "tipconfiguration",
@@ -3170,7 +3546,7 @@ export const referenceIndex = [
     "content": "Valid for only (not , , etc.). appears in the result (not the request) with the amount the cardholder selected, in minor units."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "`merchantAuth`",
     "anchor": "merchantauth",
@@ -3178,7 +3554,7 @@ export const referenceIndex = [
     "content": "An array of objects for multi-MID scenarios. Overrides the merchant's default credentials for a specific acquirer. At most one credential per acquirer. Each object: See Multi-MID for full usage and testing guidance."
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "`metadata`",
     "anchor": "metadata",
@@ -3186,7 +3562,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cloud-api-operations",
+    "pageTitle": "Cloud API — Operations Reference",
     "pagePath": "/reference/cloud-api-operations",
     "heading": "`moneyRemittanceOptions`",
     "anchor": "moneyremittanceoptions",
@@ -3194,7 +3570,7 @@ export const referenceIndex = [
     "content": "EmerchantPay only. Required for MasterCard remittance transactions (MCC 4829 / MCC 6540). Omit entirely for Visa — Visa handles remittance at the network level without extra fields."
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "Registering the event handler",
     "anchor": "registering-the-event-handler",
@@ -3202,7 +3578,7 @@ export const referenceIndex = [
     "content": "Call separately from . The event handler must be registered before any operations are initiated. All events share the same outer envelope:"
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "Priority events",
     "anchor": "priority-events",
@@ -3210,7 +3586,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "`endOfTransaction`",
     "anchor": "endoftransaction",
@@ -3218,7 +3594,7 @@ export const referenceIndex = [
     "content": "Fires when a financial operation completes. Use this as the primary result handler for all transactions. Android payload: iOS payload: The object is the full Transaction Result. The field is included on Android only."
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "`currentTransactionStatus`",
     "anchor": "currenttransactionstatus",
@@ -3226,7 +3602,7 @@ export const referenceIndex = [
     "content": "Fires repeatedly during an active transaction to report in-progress status. Use this to update your UI (e.g. \"Waiting for card\", \"Authorising…\"). Android payload: iOS payload: Android passes the full object serialized by Gson; iOS extracts only the four fields shown above. The boolean indicates whether can be called at this point."
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "All events",
     "anchor": "all-events",
@@ -3234,7 +3610,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "Cross-platform events (Android + iOS)",
     "anchor": "cross-platform-events-android-ios",
@@ -3242,7 +3618,7 @@ export const referenceIndex = [
     "content": "status values: iOS typo (missing the first ) is the exact string returned by the iOS SDK — match it exactly in your code."
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "Android-only events",
     "anchor": "android-only-events",
@@ -3250,7 +3626,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "iOS-only events",
     "anchor": "ios-only-events",
@@ -3258,7 +3634,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-events",
+    "pageTitle": "Cordova — Events Reference",
     "pagePath": "/reference/cordova-events",
     "heading": "Platform availability summary",
     "anchor": "platform-availability-summary",
@@ -3266,7 +3642,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "What is this integration path?",
     "anchor": "what-is-this-integration-path",
@@ -3274,23 +3650,23 @@ export const referenceIndex = [
     "content": "The Handpoint Cordova plugin () brings payment capabilities to cross-platform Cordova and Ionic applications. It supports both PAX SmartPOS terminals (via Cloud) and HiLite Bluetooth readers. Choose this path when your team is already building in Cordova or Ionic and wants payment without a separate native SDK."
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
     "level": 2,
-    "content": "Back-office operations are always available Backoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
+    "content": "Back-office operations are always available\nBackoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Capabilities not available on HiLite via Cordova",
     "anchor": "capabilities-not-available-on-hilite-via-cordova",
     "level": 2,
-    "content": "Pre-authorization MOTO / remote sale on-terminal"
+    "content": "Pre-authorization\nMOTO / remote sale on-terminal"
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -3298,7 +3674,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Authentication",
     "anchor": "authentication",
@@ -3306,7 +3682,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Setup",
     "anchor": "setup",
@@ -3314,15 +3690,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "1. Request credentials",
     "anchor": "1-request-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for: A merchant API key (PAX Cloud) or shared secret (HiLite) A PAX DEMO terminal or HiLite reader"
+    "content": "Contact your Handpoint Integration Support engineer for:\nA merchant API key (PAX Cloud) or shared secret (HiLite)\nA PAX DEMO terminal or HiLite reader"
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "2. Install the plugin",
     "anchor": "2-install-the-plugin",
@@ -3330,7 +3706,7 @@ export const referenceIndex = [
     "content": "Cordova: Ionic:"
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "3. Initialise",
     "anchor": "3-initialise",
@@ -3338,7 +3714,7 @@ export const referenceIndex = [
     "content": "Call once on app start. Do not re-initialise per transaction."
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "4. Register event listeners",
     "anchor": "4-register-event-listeners",
@@ -3346,7 +3722,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "5. Connect to a terminal",
     "anchor": "5-connect-to-a-terminal",
@@ -3354,7 +3730,7 @@ export const referenceIndex = [
     "content": "PAX Cloud: HiLite Bluetooth — discovery:"
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Your first transaction",
     "anchor": "your-first-transaction",
@@ -3362,7 +3738,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Reading the result",
     "anchor": "reading-the-result",
@@ -3370,7 +3746,7 @@ export const referenceIndex = [
     "content": "UNDEFINED means unknown — do not retry indicates no result was received (e.g. connection dropped after card tap). The transaction may have processed. Always recover via before retrying."
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
@@ -3378,7 +3754,7 @@ export const referenceIndex = [
     "content": "Always save a you generate before starting any operation. On or app restart with a pending reference: → Full implementation: Transaction Recovery — Cordova SDK"
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Operations available",
     "anchor": "operations-available",
@@ -3386,7 +3762,7 @@ export const referenceIndex = [
     "content": "Acquirer-specific availability: see your acquirer's page for supported features: EPI · PAYSAFE · EmerchantPay · Paystrax."
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Test amounts",
     "anchor": "test-amounts",
@@ -3394,23 +3770,23 @@ export const referenceIndex = [
     "content": "Pass amounts in minor units (cents / pence). Use the full trigger table — including partial approval (3757) and timeout (3768) — from Development Hardware: Testing with trigger amounts. Any amount not in the table approves."
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Required for every integration: [ ] generated and persisted before each call — scoping rules [ ] listener registered before any transaction starts [ ] recovery flow implemented and tested [ ] App-restart recovery — pending reference polled on startup [ ] Partial approval handled — detected; collect split tender or send automatic reversal (partial approval guide) → Full scenario checklist: Validate your integration → Error codes: Error codes"
+    "content": "Required for every integration: [ ] generated and persisted before each call — scoping rules\n[ ] listener registered before any transaction starts\n[ ] recovery flow implemented and tested\n[ ] App-restart recovery — pending reference polled on startup\n[ ] Partial approval handled — detected; collect split tender or send automatic reversal (partial approval guide) → Full scenario checklist: Validate your integration → Error codes: Error codes"
   },
   {
-    "pageTitle": "cordova-integration-guide",
+    "pageTitle": "Cordova SDK — Integration Guide",
     "pagePath": "/reference/cordova-integration-guide",
     "heading": "See Also",
     "anchor": "see-also",
     "level": 2,
-    "content": "Cordova Objects Reference — full type definitions for transaction results, options, and enums Cordova Events Reference — all SDK callback events and their payloads"
+    "content": "Cordova Objects Reference — full type definitions for transaction results, options, and enums\nCordova Events Reference — all SDK callback events and their payloads"
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Plugin initialization",
     "anchor": "plugin-initialization",
@@ -3418,7 +3794,7 @@ export const referenceIndex = [
     "content": "Call once on app start, before any other operations. Register the persistent event handler separately with — see Cordova — Events Reference for the full event registration pattern."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "`handpoint.setup(params, successCb, errorCb)`",
     "anchor": "handpoint-setup-params-successcb-errorcb",
@@ -3426,7 +3802,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Device object",
     "anchor": "device-object",
@@ -3434,15 +3810,15 @@ export const referenceIndex = [
     "content": "Represents a payment terminal connection target. Pass as in or directly to ."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Transaction methods",
     "anchor": "transaction-methods",
     "level": 2,
-    "content": "All financial operations share the same signature: . * — called when the operation completes. The argument is a TransactionResult. On some platforms the result also arrives via the event — register a persistent event handler with to handle both paths. * — called immediately if the SDK rejects the operation before it starts (not on a card decline). See Error handling."
+    "content": "All financial operations share the same signature: . * — called when the operation completes. The argument is a TransactionResult. On some platforms the result also arrives via the event — register a persistent event handler with to handle both paths.\n* — called immediately if the SDK rejects the operation before it starts (not on a card decline). See Error handling."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Sale operations",
     "anchor": "sale-operations",
@@ -3450,7 +3826,7 @@ export const referenceIndex = [
     "content": "Initiates a card-present sale. Reverses a previous sale. Cancels an authorised transaction before batch settlement."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Refund operations",
     "anchor": "refund-operations",
@@ -3458,7 +3834,7 @@ export const referenceIndex = [
     "content": "Issues a refund. Can be linked (referencing a prior sale) or unlinked (standalone). Reverses a previously issued refund."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Pre-authorization operations",
     "anchor": "pre-authorization-operations",
@@ -3466,7 +3842,7 @@ export const referenceIndex = [
     "content": "Pre-authorization is available on PAX SmartPOS only. It is not supported on HiLite via Cordova. Places a hold on cardholder funds without capturing them. Adjusts the authorized hold amount of a pending pre-authorization. Available on PAX SmartPOS only. Captures a previously placed pre-authorization hold, moving funds to settlement. Releases a pre-authorization hold without capturing it."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "MOTO operations",
     "anchor": "moto-operations",
@@ -3474,15 +3850,15 @@ export const referenceIndex = [
     "content": "Mail order / telephone order (card not present) operations. PAX SmartPOS only."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Card tokenization",
     "anchor": "card-tokenization",
     "level": 3,
-    "content": "Tokenizes a card without charging it. The card token is returned in . will be on success (not ). is not available in this plugin The combined sale-and-tokenize operation () is not implemented in the Cordova plugin. To run a sale and tokenize the card simultaneously, use the Android SDK directly or the Cloud API operation. To tokenize a card without a charge, use above."
+    "content": "Tokenizes a card without charging it. The card token is returned in . will be on success (not ). is not available in this plugin\nThe combined sale-and-tokenize operation () is not implemented in the Cordova plugin. To run a sale and tokenize the card simultaneously, use the Android SDK directly or the Cloud API operation. To tokenize a card without a charge, use above."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Transaction control",
     "anchor": "transaction-control",
@@ -3490,7 +3866,7 @@ export const referenceIndex = [
     "content": "Requests cancellation of the active transaction on the terminal. The terminal can only be stopped at specific points — while waiting for card insertion or on the PIN screen. Check in the event payload before calling. No parameters are required — pass an empty object . If the terminal accepts the stop, the event (and ) fires with . If the terminal is past the point where cancellation is allowed, the transaction continues and completes normally."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Tip adjustment",
     "anchor": "tip-adjustment",
@@ -3498,7 +3874,7 @@ export const referenceIndex = [
     "content": "Adjusts the tip amount on a previously completed sale before batch settlement. Available for acquirers that support tip adjustment (EPI, Paysafe)."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "TransactionResult object",
     "anchor": "transactionresult-object",
@@ -3506,7 +3882,7 @@ export const referenceIndex = [
     "content": "The is delivered to the of each financial operation and as the payload of the event. Always check first."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Reading the result",
     "anchor": "reading-the-result",
@@ -3514,7 +3890,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Receipt handling",
     "anchor": "receipt-handling",
@@ -3522,7 +3898,7 @@ export const referenceIndex = [
     "content": "and are dual-format strings: either a URL (receipt uploaded successfully) or an HTML string (upload failed due to connectivity)."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Signature handling",
     "anchor": "signature-handling",
@@ -3530,7 +3906,7 @@ export const referenceIndex = [
     "content": "is also dual-format: either a URL or a base64-encoded binary string."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "StatusInfo object",
     "anchor": "statusinfo-object",
@@ -3538,15 +3914,15 @@ export const referenceIndex = [
     "content": "The object is delivered as in the DOM event. It describes the mid-transaction state of the terminal and whether the active operation can be cancelled."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "FinancialStatus enum",
     "anchor": "financialstatus-enum",
     "level": 2,
-    "content": "The field in . Always evaluate this before updating your order state. UNDEFINED recovery When is , the transaction may have processed on the acquirer's side. Do not retry and do not assume the card was not charged. Use the stored to query status. See Transaction Recovery — Cordova."
+    "content": "The field in . Always evaluate this before updating your order state. UNDEFINED recovery\nWhen is , the transaction may have processed on the acquirer's side. Do not retry and do not assume the card was not charged. Use the stored to query status. See Transaction Recovery — Cordova."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Currency enum",
     "anchor": "currency-enum",
@@ -3554,7 +3930,7 @@ export const referenceIndex = [
     "content": "Pass ISO 4217 three-letter currency codes as strings. Common values: The plugin accepts any valid ISO 4217 three-letter code. Your acquirer determines which currencies are active for your merchant."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "ConnectionMethod enum",
     "anchor": "connectionmethod-enum",
@@ -3562,7 +3938,7 @@ export const referenceIndex = [
     "content": "How the plugin connects to the payment terminal. Pass as in the Device object."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "TipConfiguration object",
     "anchor": "tipconfiguration-object",
@@ -3570,15 +3946,15 @@ export const referenceIndex = [
     "content": "Configures the tip selection prompt displayed on the terminal during a sale. Pass as in ."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "DOM Events",
     "anchor": "dom-events",
     "level": 2,
-    "content": "The plugin delivers all asynchronous state changes as DOM events on . Register handlers with . See Cordova — Events Reference for full payload schemas and platform availability tables. Event handler vs per-operation callbacks The passed to each financial operation and the DOM event both carry the . Register the persistent event handler with in addition to per-operation callbacks to handle edge cases where the result arrives after a page navigation or reload. See Cordova — Events Reference."
+    "content": "The plugin delivers all asynchronous state changes as DOM events on . Register handlers with . See Cordova — Events Reference for full payload schemas and platform availability tables. Event handler vs per-operation callbacks\nThe passed to each financial operation and the DOM event both carry the . Register the persistent event handler with in addition to per-operation callbacks to handle edge cases where the result arrives after a page navigation or reload. See Cordova — Events Reference."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Error handling",
     "anchor": "error-handling",
@@ -3586,7 +3962,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "`errorCb` — immediate rejection",
     "anchor": "errorcb-immediate-rejection",
@@ -3594,7 +3970,7 @@ export const referenceIndex = [
     "content": "fires when the SDK rejects an operation before it starts. The card was never presented when fires. This is distinct from a card decline, which arrives via as a normal . Common error strings:"
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "Decline vs error",
     "anchor": "decline-vs-error",
@@ -3602,7 +3978,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "CardSchemeName",
     "anchor": "cardschemename",
@@ -3610,7 +3986,7 @@ export const referenceIndex = [
     "content": "Card network string as emitted by the terminal firmware. Appears in . Values are always uppercase — confirmed from live terminal captures."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "CardEntryType",
     "anchor": "cardentrytype",
@@ -3618,15 +3994,15 @@ export const referenceIndex = [
     "content": "How the card was physically read by the terminal. Appears in ."
   },
   {
-    "pageTitle": "cordova-objects-reference",
+    "pageTitle": "Cordova Plugin — Objects Reference",
     "pagePath": "/reference/cordova-objects-reference",
     "heading": "See also",
     "anchor": "see-also",
     "level": 2,
-    "content": "Cordova — Events Reference — full event payloads, platform availability, and the registration pattern Cordova — Integration Guide — step-by-step setup, credentials, and transaction lifecycle Transaction Recovery — Cordova — UNDEFINED recovery algorithm Transaction Result Object — cross-SDK field reference with per-operation population notes"
+    "content": "Cordova — Events Reference — full event payloads, platform availability, and the registration pattern\nCordova — Integration Guide — step-by-step setup, credentials, and transaction lifecycle\nTransaction Recovery — Cordova — UNDEFINED recovery algorithm\nTransaction Result Object — cross-SDK field reference with per-operation population notes"
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Android SDK — PAX devices (REST API or native on-terminal)",
     "anchor": "android-sdk-pax-devices-rest-api-or-native-on-terminal",
@@ -3634,15 +4010,15 @@ export const referenceIndex = [
     "content": "For card-present integrations using a PAX terminal (via REST API or Android SDK native), you can use either a production PAX device or a PAX debug device."
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "PAX debug device (recommended for development)",
     "anchor": "pax-debug-device-recommended-for-development",
     "level": 3,
-    "content": "PAX production firmware rejects unsigned APKs. A debug device accepts unsigned builds and connects to the Handpoint staging environment for testing. Request a PAX debug device from your referring partner. Your referring partner is the entity that onboarded you to Handpoint — contact them to arrange hardware. Build your APK using RC candidates provided by the Handpoint Integration Support team. Do not build against the production SDK release; use the release candidate builds supplied by your integration contact. Install via ADB: The debug device connects to the Handpoint staging environment automatically. PAX debug vs production devices See the full guide on debug terminal injection and behaviour differences: Manual Injection — PAX Debug Terminals Do not install unsigned APKs on production "
+    "content": "PAX production firmware rejects unsigned APKs. A debug device accepts unsigned builds and connects to the Handpoint staging environment for testing. Request a PAX debug device from your referring partner. Your referring partner is the entity that onboarded you to Handpoint — contact them to arrange hardware.\nBuild your APK using RC candidates provided by the Handpoint Integration Support team. Do not build against the production SDK release; use the release candidate builds supplied by your integration contact.\nInstall via ADB: The debug device connects to the Handpoint staging environment automatically. PAX debug vs production devices\nSee the full guide on debug terminal injection and behaviour differences:\nManual Injection — PAX Debug Terminals Do not install unsigned APKs on production "
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Production PAX device",
     "anchor": "production-pax-device",
@@ -3650,15 +4026,15 @@ export const referenceIndex = [
     "content": "A production PAX device can also be used for development. It processes real transactions against the configured acquirer. Use test card numbers and low amounts during development, and ensure the merchant account is set up for testing with your acquirer."
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Android SDK / iOS SDK — HiLite (DATECS) devices",
     "anchor": "android-sdk-ios-sdk-hilite-datecs-devices",
     "level": 2,
-    "content": "HiLite devices connect via Bluetooth. Request a HiLite device from your referring partner. HiLite vs PAX capabilities HiLite supports a subset of PAX terminal operations. See HiLite vs PAX — Capability Comparison for the full matrix of what's available per SDK path and how Back Office operations can fill the gaps. HiLite devices connect via Bluetooth to the native Android or iOS SDK — they do not use the REST API. There is no staging path for HiLite; testing is done against a TEST/DEMO merchant configured in production, which uses a test acquirer that mocks real acquirer responses. When the merchant goes live, new unique credentials are issued for the live merchant account. The HiLite device continues to connect to the same production environment — the merchant type changes from DEMO to li"
+    "content": "HiLite devices connect via Bluetooth. Request a HiLite device from your referring partner. HiLite vs PAX capabilities\nHiLite supports a subset of PAX terminal operations. See HiLite vs PAX — Capability Comparison for the full matrix of what's available per SDK path and how Back Office operations can fill the gaps. HiLite devices connect via Bluetooth to the native Android or iOS SDK — they do not use the REST API. There is no staging path for HiLite; testing is done against a TEST/DEMO merchant configured in production, which uses a test acquirer that mocks real acquirer responses. When the merchant goes live, new unique credentials are issued for the live merchant account. The HiLite device continues to connect to the same production environment — the merchant type changes from DEMO to li"
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Cordova",
     "anchor": "cordova",
@@ -3666,15 +4042,15 @@ export const referenceIndex = [
     "content": "Cordova wraps the native Android SDK (PAX + HiLite) and iOS SDK (HiLite). Hardware requirements are the same as the respective native platforms above."
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "DEMO merchants and the mock acquirer",
     "anchor": "demo-merchant",
     "level": 2,
-    "content": "A DEMO merchant is a Handpoint merchant account provisioned against ViscusDummy — a mock payment server that simulates acquirer responses without moving funds. DEMO merchants are available in both the staging () and production () environments. Contact your Handpoint Integration Engineer to provision a DEMO merchant for your development account. Interac requires a separate test merchant ViscusDummy does not support Interac. Interac testing uses TNSDummy, a separately provisioned mock server — see the Interac test card numbers section below."
+    "content": "A DEMO merchant is a Handpoint merchant account provisioned against ViscusDummy — a mock payment server that simulates acquirer responses without moving funds. DEMO merchants are available in both the staging () and production () environments. Contact your Handpoint Integration Engineer to provision a DEMO merchant for your development account. Interac requires a separate test merchant\nViscusDummy does not support Interac. Interac testing uses TNSDummy, a separately provisioned mock server — see the Interac test card numbers section below."
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Testing with trigger amounts",
     "anchor": "trigger-amounts",
@@ -3682,7 +4058,7 @@ export const referenceIndex = [
     "content": "When testing against the TEST/DEMO merchant (HiLite devices) or a PAX device on the staging environment, use the following amounts (in minor units — cents/pence) to simulate specific gateway responses. These are powered by Viscus-Dummy, the Handpoint mock server used in staging. All other amounts process as approved transactions. ViscusDummy does not validate card numbers — any physical card or test card that can present chip, contactless, or magstripe to the terminal will be approved. The outcome is determined by the amount only."
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "General transaction behaviour",
     "anchor": "general-transaction-behaviour",
@@ -3690,7 +4066,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Tip Adjustment",
     "anchor": "tip-adjustment",
@@ -3698,15 +4074,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "SCA / Strong Customer Authentication",
     "anchor": "sca-strong-customer-authentication",
     "level": 3,
-    "content": "These amounts simulate issuer SCA challenges and withdrawal-limit responses. The test case code column maps to specific Viscus-Dummy test scenarios. SCA triggers do not necessarily decline the transaction These amounts cause the mock issuer to return a challenge response code (, , or ) to the terminal. The terminal then either: Presents a cardholder verification prompt (PIN, contactless limit prompt, etc.) and, if completed, reports back * to your integration. Or declines if the SCA step cannot be completed. Monitor the terminal screen** during SCA tests — the interesting behaviour is what the device shows the cardholder, not just the final . EMV data for SCA test cases Some SCA test cases include specific EMV data injected by the mock server into the response. These are for low-level EMV "
+    "content": "These amounts simulate issuer SCA challenges and withdrawal-limit responses. The test case code column maps to specific Viscus-Dummy test scenarios. SCA triggers do not necessarily decline the transaction\nThese amounts cause the mock issuer to return a challenge response code (, , or ) to the terminal. The terminal then either:\nPresents a cardholder verification prompt (PIN, contactless limit prompt, etc.) and, if completed, reports back * to your integration.\nOr declines if the SCA step cannot be completed. Monitor the terminal screen** during SCA tests — the interesting behaviour is what the device shows the cardholder, not just the final . EMV data for SCA test cases Some SCA test cases include specific EMV data injected by the mock server into the response. These are for low-level EMV "
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Interac test card numbers",
     "anchor": "interac-test-cards",
@@ -3714,7 +4090,7 @@ export const referenceIndex = [
     "content": "Use these PANs when testing against a TNSDummy staging merchant configured for Interac debit processing. They are separate from the ViscusDummy trigger amounts — the two dummy servers are provisioned independently and are not interchangeable."
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Constraints — read carefully before testing",
     "anchor": "constraints-read-carefully-before-testing",
@@ -3722,23 +4098,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "Provisioning",
     "anchor": "provisioning",
     "level": 3,
-    "content": "A TNSDummy Interac staging merchant is separate from the default DEMO/ViscusDummy merchant. Contact Handpoint Integration Support to provision one. Provide: Your acquirer account: TNS Network: Interac debit Environment: staging"
+    "content": "A TNSDummy Interac staging merchant is separate from the default DEMO/ViscusDummy merchant. Contact Handpoint Integration Support to provision one. Provide: Your acquirer account: TNS\nNetwork: Interac debit\nEnvironment: staging"
   },
   {
-    "pageTitle": "development-hardware",
+    "pageTitle": "Development hardware",
     "pagePath": "/reference/development-hardware",
     "heading": "AI agent usage note",
     "anchor": "ai-agent-usage-note",
     "level": 3,
-    "content": "To test Interac with the Cloud REST API or Android/iOS SDK: Use a staging and issued against a TNSDummy Interac merchant — not the standard ViscusDummy DEMO merchant. Set to . Present the test PAN via chip insert (EMV). Do not attempt tap or swipe — those entry modes will fail or fall back to a non-Interac path. Do not include a on reversal, refund, or capture operations — only on the originating sale or pre-auth. See Transaction recovery for the correct field scoping."
+    "content": "To test Interac with the Cloud REST API or Android/iOS SDK: Use a staging and issued against a TNSDummy Interac merchant — not the standard ViscusDummy DEMO merchant.\nSet to .\nPresent the test PAN via chip insert (EMV). Do not attempt tap or swipe — those entry modes will fail or fall back to a non-Interac path.\nDo not include a on reversal, refund, or capture operations — only on the originating sale or pre-auth. See Transaction recovery for the correct field scoping."
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "Detailed specifications",
     "anchor": "detailed-specifications",
@@ -3746,7 +4122,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "HiLite (DATECS)",
     "anchor": "hilite-datecs",
@@ -3754,7 +4130,7 @@ export const referenceIndex = [
     "content": "Bluetooth card reader manufactured by DATECS. Connects wirelessly to an Android or iOS host device running the Handpoint SDK. Comes pre-injected for the Handpoint production environment with a TEST/DEMO merchant for development. Request a device from your referring partner — see Development hardware."
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "HiLite",
     "anchor": "hilite",
@@ -3762,7 +4138,7 @@ export const referenceIndex = [
     "content": "HiLite"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX terminals",
     "anchor": "pax-terminals",
@@ -3770,7 +4146,7 @@ export const referenceIndex = [
     "content": "Android-based smart terminals. Support two integration paths: Android SDK (code runs natively on the device) or REST API (your POS calls the Handpoint Cloud, which commands the terminal in integrated mode). PAX production devices reject unsigned APKs — a PAX debug device is required for SDK development. See Development hardware."
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A920",
     "anchor": "pax-a920",
@@ -3778,7 +4154,7 @@ export const referenceIndex = [
     "content": "PAX A920"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A920 Pro",
     "anchor": "pax-a920-pro",
@@ -3786,7 +4162,7 @@ export const referenceIndex = [
     "content": "PAX A920 Pro"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A920 MAX",
     "anchor": "pax-a920-max",
@@ -3794,7 +4170,7 @@ export const referenceIndex = [
     "content": "PAX A920 MAX"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A930",
     "anchor": "pax-a930",
@@ -3802,7 +4178,7 @@ export const referenceIndex = [
     "content": "PAX A930"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A910 / A910S",
     "anchor": "pax-a910-a910s",
@@ -3810,7 +4186,7 @@ export const referenceIndex = [
     "content": "PAX A910S"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A80",
     "anchor": "pax-a80",
@@ -3818,7 +4194,7 @@ export const referenceIndex = [
     "content": "PAX A80"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A800",
     "anchor": "pax-a800",
@@ -3826,7 +4202,7 @@ export const referenceIndex = [
     "content": "PAX A800"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A8700",
     "anchor": "pax-a8700",
@@ -3834,7 +4210,7 @@ export const referenceIndex = [
     "content": "PAX A8700"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A8900",
     "anchor": "pax-a8900",
@@ -3842,15 +4218,15 @@ export const referenceIndex = [
     "content": "PAX A8900"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A6630 / A6650",
     "anchor": "pax-a6630-a6650",
     "level": 3,
-    "content": "PAX A6630 PAX A6650"
+    "content": "PAX A6630\nPAX A6650"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A60",
     "anchor": "pax-a60",
@@ -3858,7 +4234,7 @@ export const referenceIndex = [
     "content": "PAX A60"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A35",
     "anchor": "pax-a35",
@@ -3866,7 +4242,7 @@ export const referenceIndex = [
     "content": "PAX A35"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A50 / A50S",
     "anchor": "pax-a50-a50s",
@@ -3874,7 +4250,7 @@ export const referenceIndex = [
     "content": "PAX A50"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A30",
     "anchor": "pax-a30",
@@ -3882,7 +4258,7 @@ export const referenceIndex = [
     "content": "PAX A30"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A77",
     "anchor": "pax-a77",
@@ -3890,7 +4266,7 @@ export const referenceIndex = [
     "content": "PAX A77"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A960",
     "anchor": "pax-a960",
@@ -3898,39 +4274,39 @@ export const referenceIndex = [
     "content": "PAX A960"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX ARIES6 / ARIES8",
     "anchor": "pax-aries6-aries8",
     "level": 3,
-    "content": "PAX ARIES6 PAX ARIES8"
+    "content": "PAX ARIES6\nPAX ARIES8"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX E500 / E700",
     "anchor": "pax-e500-e700",
     "level": 3,
-    "content": "PAX E500 PAX E700"
+    "content": "PAX E500\nPAX E700"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX E800 *(End of Life)*",
     "anchor": "pax-e800-end-of-life",
     "level": 3,
-    "content": "PAX E800 End of Life The PAX E800 has reached end of life. Now is the perfect time to upgrade to PAX's innovative Elys Workstation — the PAX A3700 combined with the L1400 tablet. Please reference the PCI SSC website to adhere to all PCI and card brand guidelines."
+    "content": "PAX E800 End of Life\nThe PAX E800 has reached end of life. Now is the perfect time to upgrade to PAX's innovative Elys Workstation — the PAX A3700 combined with the L1400 tablet. Please reference the PCI SSC website to adhere to all PCI and card brand guidelines."
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX IM25 / IM30",
     "anchor": "pax-im25-im30",
     "level": 3,
-    "content": "PAX IM25 PAX IM30"
+    "content": "PAX IM25\nPAX IM30"
   },
   {
-    "pageTitle": "devices",
+    "pageTitle": "Supported devices",
     "pagePath": "/reference/devices",
     "heading": "PAX A3700 *(Elys Workstation)*",
     "anchor": "pax-a3700-elys-workstation",
@@ -3938,7 +4314,7 @@ export const referenceIndex = [
     "content": "PAX A3700"
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "How errors are surfaced — three patterns",
     "anchor": "how-errors-are-surfaced-three-patterns",
@@ -3946,7 +4322,7 @@ export const referenceIndex = [
     "content": "Understanding which pattern an endpoint uses is the first step to handling errors correctly."
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Pattern A — Asynchronous (with-reader)",
     "anchor": "pattern-a-asynchronous-with-reader",
@@ -3954,7 +4330,7 @@ export const referenceIndex = [
     "content": "Applies to: (card-present sale, pre-auth, refund via terminal) The POST always returns HTTP : No error is returned at POST time. Poll to get the outcome: The error is encoded in and of the HTTP 200 response."
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Pattern B — Synchronous flat error (without-reader)",
     "anchor": "pattern-b-synchronous-flat-error-without-reader",
@@ -3962,7 +4338,7 @@ export const referenceIndex = [
     "content": "Applies to: , , , , , Error shape: Read for programmatic error identification. is human-readable but may be localized."
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Pattern C — Synchronous nested error (Get Card Token)",
     "anchor": "pattern-c-synchronous-nested-error-get-card-token",
@@ -3970,7 +4346,7 @@ export const referenceIndex = [
     "content": "Applies to: The outer HTTP status is . The actual error code from the downstream Viscus system is two levels deep: Read for programmatic identification. Do not rely on — it always reads regardless of the underlying error."
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "HTTP status codes — without-reader endpoints",
     "anchor": "http-status-codes-without-reader-endpoints",
@@ -3978,7 +4354,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Error codes — `POST /reversal`",
     "anchor": "error-codes-post-reversal",
@@ -3986,7 +4362,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Error codes — `POST /preauthorization/capture` and `POST /preauthorization/increase`",
     "anchor": "pre-auth-adjustment",
@@ -3994,7 +4370,7 @@ export const referenceIndex = [
     "content": "On the amount field is (not ) and takes a decimal major-unit string, e.g. . Sending returns . For how increases and decreases accumulate, which GUID to reference, and the per-path decrease signal, see the Pre-Authorization Guide."
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Transaction result `finStatus` values — with-reader operations",
     "anchor": "transaction-result-finstatus-values-with-reader-operations",
@@ -4002,7 +4378,7 @@ export const referenceIndex = [
     "content": "These appear in the polled response. is localized (based on card and terminal locale) — use for all programmatic branching. Complete enum — all possible values: is treated as non-final until the recovery flow produces a definitive result. is not final when returned from . The terminal is showing an accept/decline prompt to the cardholder — the result can change to if they decline (SDK auto-reverses). Continue polling for at least 60 seconds or until the final result is delivered. See Partial Approval — timing edge case. Common patterns with diagnostic signals: Common patterns:"
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Immediate errors — with-reader operations",
     "anchor": "immediate-errors-with-reader-operations",
@@ -4010,7 +4386,7 @@ export const referenceIndex = [
     "content": "These are returned in the initial POST before the 202 is issued:"
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Error codes — Remote Sale back-office endpoints",
     "anchor": "error-codes-remote-sale-back-office-endpoints",
@@ -4018,7 +4394,7 @@ export const referenceIndex = [
     "content": "These errors are returned synchronously by the remote sale back-office endpoints (, ). All return HTTP with a structured error body:"
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "`POST /moto/sale` errors",
     "anchor": "post-moto-sale-errors",
@@ -4026,7 +4402,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "`POST /moto/refund` errors",
     "anchor": "post-moto-refund-errors",
@@ -4034,15 +4410,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Error codes — Get Card Token (`GET /transactions/{id}/token`)",
     "anchor": "error-codes-get-card-token-get-transactions-id-token",
     "level": 2,
-    "content": "Error shape: Pattern C (nested — read ). EPI only. Requires a SALE — not a reversal ID, not a pre-auth ID. Cancelled and reversed transactions are tokenizable A SALE that was later reversed or cancelled (e.g. partial approval declined by cardholder) can still be tokenized — the card was read and encrypted during EMV processing before the reversal. Use the original SALE , not the reversal's."
+    "content": "Error shape: Pattern C (nested — read ). EPI only. Requires a SALE — not a reversal ID, not a pre-auth ID. Cancelled and reversed transactions are tokenizable\nA SALE that was later reversed or cancelled (e.g. partial approval declined by cardholder) can still be tokenized — the card was read and encrypted during EMV processing before the reversal. Use the original SALE , not the reversal's."
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Error codes — Tip Adjustment (`POST /transactions/{id}/tip-adjustment`)",
     "anchor": "error-codes-tip-adjustment-post-transactions-id-tip-adjustment",
@@ -4050,23 +4426,23 @@ export const referenceIndex = [
     "content": "Error shape: Pattern B (flat — read ). EPI only. Tip adjustment is available before the current batch closes. On success: HTTP with body ."
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "Error codes — Fee Mitigation",
     "anchor": "error-codes-fee-mitigation",
     "level": 2,
-    "content": "The gateway refuses these requests before the authorization, so the transaction never reaches the acquirer. They apply to a sale, a Remote Sale and a pre-authorization capture that carries a object. See Fee Mitigation for the contract. A fee that the gateway drops is not an error. The transaction continues, and is with a that explains it. See why the fee was applied or dropped. The Android SDK checks the first three rules before it sends, and raises a verification error instead of starting a transaction."
+    "content": "The gateway refuses these requests before the authorization, so the transaction never reaches\nthe acquirer. They apply to a sale, a Remote Sale and a pre-authorization capture that carries a object. See Fee Mitigation for the contract. A fee that the gateway drops is not an error. The transaction continues, and is with a that explains it. See\nwhy the fee was applied or dropped. The Android SDK checks the first three rules before it sends, and raises a verification error\ninstead of starting a transaction."
   },
   {
-    "pageTitle": "error-codes",
+    "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
     "heading": "UNDEFINED status",
     "anchor": "undefined-status",
     "level": 2,
-    "content": "means the terminal sent the transaction to the gateway but no result was received. The transaction may or may not have been processed — do not retry. Recovery — in order: Call the status endpoint — fastest path: Returns the final if the gateway has the result. If , poll every 10 s. If , proceed to step 2. Query the Transaction Feed API — if the status endpoint returns or if was not echoed (e.g. on-terminal MOTO — see known issue CUS-837): query the Transaction Feed API by terminal serial number and the approximate transaction time window to locate the settled record. Android SDK alternative: wraps step 1 without a direct HTTP call. → Full recovery flow with code examples: Transaction Recovery — Cloud API PAX terminals only UNDEFINED recovery applies to PAX terminals. HiLite BT handles disc"
+    "content": "means the terminal sent the transaction to the gateway but no result was received. The transaction may or may not have been processed — do not retry. Recovery — in order: Call the status endpoint — fastest path: Returns the final if the gateway has the result. If , poll every 10 s. If , proceed to step 2. Query the Transaction Feed API — if the status endpoint returns or if was not echoed (e.g. on-terminal MOTO — see known issue KI-2026-008): query the Transaction Feed API by terminal serial number and the approximate transaction time window to locate the settled record. Android SDK alternative: wraps step 1 without a direct HTTP call. → Full recovery flow with code examples: Transaction Recovery — Cloud API PAX terminals only\nUNDEFINED recovery applies to PAX terminals. HiLite BT handles "
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Error delivery: three patterns",
     "anchor": "error-delivery-three-patterns",
@@ -4074,7 +4450,7 @@ export const referenceIndex = [
     "content": "Which error pattern an endpoint uses determines where you look for the error. See Error codes — three patterns for the exact JSON shapes."
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Gateway errors vs acquirer responses",
     "anchor": "gateway-errors-vs-acquirer-responses",
@@ -4082,7 +4458,7 @@ export const referenceIndex = [
     "content": "Not all DECLINED transactions are the same. Understanding the source of a decline determines how your application should respond."
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Gateway errors",
     "anchor": "gateway-errors",
@@ -4090,7 +4466,7 @@ export const referenceIndex = [
     "content": "Set by the Handpoint gateway before the transaction reaches the acquirer. These indicate a configuration or connectivity problem — the acquirer was never contacted. How to identify: is or and the error is clearly non-issuer (see table below). These are actionable by the ISV or merchant."
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Acquirer responses (pass-through)",
     "anchor": "acquirer-responses-pass-through",
@@ -4098,15 +4474,15 @@ export const referenceIndex = [
     "content": "Set by the card issuer or acquirer after the transaction is processed. The is a localized string forwarded from the network — its exact text varies by card locale. The ISV's responsibility is to display the to the merchant and let them decide how to proceed. Do not translate or override acquirer messages in your application logic — the merchant knows their business context (e.g. \"Pick-up card\" requires a specific response from trained staff). Display as-is is already localized to the cardholder's card language. Display it to the merchant without modification. Use for any programmatic branching in your code."
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Handling each `finStatus`",
     "anchor": "handling-each-finstatus",
     "level": 2,
-    "content": "is the top-level outcome field on every polled result (). Use it for all programmatic branching — not , which is localized and varies by card locale. — treat as non-final until the recovery flow resolves it. — in two specific edge cases, shows while the SDK is still running a forced-reversal in the background; the final will be : Card removed mid-chip — the chip card was pulled from the reader after the gateway authorized but before the full EMV flow completed. The SDK sends a forced-reversal and delivers a result with similar to \"card declined the online authorization.\" Internal card application decline — the card's on-chip application rejected the transaction after gateway authorization (e.g. IAD mismatch or internal card logic). Same forced-reversal flow. In both cases the fix is the sa"
+    "content": "is the top-level outcome field on every polled result (). Use it for all programmatic branching — not , which is localized and varies by card locale. — treat as non-final until the recovery flow resolves it. — in two specific edge cases, shows while the SDK is still running a forced-reversal in the background; the final will be :\nCard removed mid-chip — the chip card was pulled from the reader after the gateway authorized but before the full EMV flow completed. The SDK sends a forced-reversal and delivers a result with similar to \"card declined the online authorization.\"\nInternal card application decline — the card's on-chip application rejected the transaction after gateway authorization (e.g. IAD mismatch or internal card logic). Same forced-reversal flow.\nIn both cases the fix is the sa"
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Setup and configuration errors",
     "anchor": "setup-and-configuration-errors",
@@ -4114,7 +4490,7 @@ export const referenceIndex = [
     "content": "These occur when the merchant account or request is misconfigured — the terminal or gateway rejects the request before any card processing begins."
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Device connectivity",
     "anchor": "device-connectivity",
@@ -4122,7 +4498,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Request validation",
     "anchor": "request-validation",
@@ -4130,7 +4506,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Merchant capability errors",
     "anchor": "merchant-capability-errors",
@@ -4138,23 +4514,23 @@ export const referenceIndex = [
     "content": "Capability restrictions produce different error shapes depending on which layer enforces them. Enforcement tiers Terminal-enforced: gateway returns 202, terminal reads the card, then declines. Poll for the final result. Gateway-enforced ( only): gateway rejects synchronously with HTTP 400. No card is read; no polling needed. Per-capability error examples Pre-auth not enabled — is a placeholder — the transaction did not reach the issuer. is locale-dependent. Refund not enabled — TSYSDummy rejects refunds synchronously with HTTP 400 when . ViscusDummy forwards to the terminal (202) and declines after card read. Handle both paths. Partial reversal not enabled — MOTO not enabled — (not ) — ViscusDummy returns a technical error when MOTO is disabled. Real acquirers may return . Always branch on"
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Diagnosing an unexpected decline",
     "anchor": "diagnosing-an-unexpected-decline",
     "level": 2,
-    "content": "When a transaction declines unexpectedly, work through these checks in order: Is = and = ? → Gateway error (likely setup). Check setup errors. Is = ? → Technical failure. Do not retry — follow the recovery flow. Does look like an issuer message? (e.g. \"Insufficient funds\", \"Expired card\", \"Refer to card issuer\") → Acquirer pass-through. Display as-is to the merchant. Is = ? → Follow the UNDEFINED recovery flow. Did you receive HTTP 422? → Request validation failed. Read for the specific field that was rejected."
+    "content": "When a transaction declines unexpectedly, work through these checks in order: Is = and = ? → Gateway error (likely setup). Check setup errors.\nIs = ? → Technical failure. Do not retry — follow the recovery flow.\nDoes look like an issuer message? (e.g. \"Insufficient funds\", \"Expired card\", \"Refer to card issuer\") → Acquirer pass-through. Display as-is to the merchant.\nIs = ? → Follow the UNDEFINED recovery flow.\nDid you receive HTTP 422? → Request validation failed. Read for the specific field that was rejected."
   },
   {
-    "pageTitle": "error-handling-guide",
+    "pageTitle": "Error Handling Guide",
     "pagePath": "/reference/error-handling-guide",
     "heading": "Retry policy",
     "anchor": "retry-policy",
     "level": 2,
-    "content": "Never retry FAILED or UNDEFINED without recovery Both and mean the acquirer may have processed the transaction without your client receiving a result. Retrying without checking creates duplicate charges."
+    "content": "Never retry FAILED or UNDEFINED without recovery\nBoth and mean the acquirer may have processed the transaction without your client receiving a result. Retrying without checking creates duplicate charges."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "The four programs",
     "anchor": "the-four-programs",
@@ -4162,39 +4538,39 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Why the difference matters",
     "anchor": "why-the-difference-matters",
     "level": 3,
-    "content": "The difference between these programs is legal, not arithmetic. Two programs can charge the same money and follow different rules. A surcharge is a fee. The card networks regulate it, and several US states prohibit it. Dual pricing is a price, not a fee. The merchant posts two prices, so the card price is simply the price. This is why dual pricing avoids the restrictions that apply to a surcharge. A cash discount reduces the price when the customer pays cash. The card price is the standard price. An admin fee applies to every payment method. It is deliberately universal. A carve-out for cash would turn it into a cash discount, and the rules would change."
+    "content": "The difference between these programs is legal, not arithmetic. Two programs can charge the same\nmoney and follow different rules. A surcharge is a fee. The card networks regulate it, and several US states prohibit it.\nDual pricing is a price, not a fee. The merchant posts two prices, so the card price is simply the price. This is why dual pricing avoids the restrictions that apply to a surcharge.\nA cash discount reduces the price when the customer pays cash. The card price is the standard price.\nAn admin fee applies to every payment method. It is deliberately universal. A carve-out for cash would turn it into a cash discount, and the rules would change."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Who calculates the fee",
     "anchor": "who-calculates-the-fee",
     "level": 2,
-    "content": "You calculate the fee. The gateway decides whether it applies. Only your application knows the merchant configuration, the tax rate, and the rounding you printed on the customer's screen. So you send the amount you calculated, and the gateway never recalculates it. The gateway then makes one decision: does this program apply to this card? If it does not, the gateway removes the fee and tells you why."
+    "content": "You calculate the fee. The gateway decides whether it applies. Only your application knows the merchant configuration, the tax rate, and the rounding you printed\non the customer's screen. So you send the amount you calculated, and the gateway never recalculates\nit. The gateway then makes one decision: does this program apply to this card? If it does not, the\ngateway removes the fee and tells you why."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "What the platform guarantees",
     "anchor": "what-the-platform-guarantees",
     "level": 2,
-    "content": "The fee is calculated before the authorization. The final transaction amount includes the fee. A debit card never carries a surcharge. The merchant configures the rules, and the platform enforces them. The customer sees the final price before they confirm the payment."
+    "content": "The fee is calculated before the authorization.\nThe final transaction amount includes the fee.\nA debit card never carries a surcharge.\nThe merchant configures the rules, and the platform enforces them.\nThe customer sees the final price before they confirm the payment."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Supported integration paths",
     "anchor": "supported-integration-paths",
     "level": 2,
-    "content": "✅ available · 🕓 planned · ❌ not supported The Android SDK on a PAX terminal carries the feature first. The Cloud API needs one more change before it can forward the object; see the Code section."
+    "content": "✅ available · 🕓 planned · ❌ not supported The Android SDK on a PAX terminal carries the feature first. The Cloud API needs one more change\nbefore it can forward the object; see the Code section."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Eligibility",
     "anchor": "eligibility",
@@ -4202,119 +4578,119 @@ export const referenceIndex = [
     "content": "Two facts decide the outcome: the type of the card, and the type of the transaction."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Cards",
     "anchor": "cards",
     "level": 3,
-    "content": "The gateway refuses a cash discount on a card transaction. A card transaction under a cash discount program carries no fee, because the card price is the posted price. Such a request cannot be correct, so the gateway rejects it rather than accepting it quietly. Every program follows the surcharge rule today The gateway applies the debit rule to every program in the current build, and it does not yet refuse a cash discount. Treat the table above as the target behaviour, and read on every result."
+    "content": "The gateway refuses a cash discount on a card transaction. A card transaction under a cash\ndiscount program carries no fee, because the card price is the posted price. Such a request cannot\nbe correct, so the gateway rejects it rather than accepting it quietly. Every program follows the surcharge rule today\nThe gateway applies the debit rule to every program in the current build, and it does not yet\nrefuse a cash discount. Treat the table above as the target behaviour, and read on every result."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Dropped and refused are different",
     "anchor": "dropped-and-refused-are-different",
     "level": 3,
-    "content": "Always read the result. A dropped fee means the customer paid less than you asked for, and your receipt and your records must show the amount the gateway actually charged."
+    "content": "Always read the result. A dropped fee means the customer paid less than you asked for, and your\nreceipt and your records must show the amount the gateway actually charged."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Transaction types",
     "anchor": "transaction-types",
     "level": 3,
-    "content": "Four rules explain every ❌ in that table. A pre-authorization carries no fee. The fee belongs to the capture, because the capture sets the amount the customer pays. If you set a fee on a pre-authorization, the SDK removes it. Set it on the capture instead. Dual pricing needs a cash price. A pre-authorization has no cash alternative to price against, so dual pricing applies to a sale and to a Remote Sale only. A refund carries no fee. The card networks require a merchant to return the fee in proportion to the refund. The platform does not calculate that proportion, so you calculate it. Read the note below. An operation with no amount carries no fee. Tokenization, a tip adjustment and every batch operation set no transaction amount, so no fee can apply to them. A reversal is automatic. The r"
+    "content": "¹ A reversal cancels the authorization in full — no fee block appears in the result. Four rules explain every ❌ in that table. A pre-authorization carries no fee. The fee belongs to the capture, because the capture sets the\namount the customer pays. If you set a fee on a pre-authorization, the SDK removes it. Set it on the\ncapture instead. Dual pricing needs a cash price. A pre-authorization has no cash alternative to price against, so\ndual pricing applies to a sale and to a Remote Sale only. A refund carries no fee. The card networks require a merchant to return the fee in proportion to\nthe refund. The platform does not calculate that proportion, so you calculate it. Read the note\nbelow. An operation with no amount carries no fee. Tokenization, a tip adjustment and every batch\noperation s"
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Code",
     "anchor": "code",
     "level": 2,
-    "content": "The terminal already accepts a nested object on a cloud request. The Cloud API does not send one yet: carries the deprecated flat only. When the Cloud API adds , the shape matches the object below. Amounts inside follow the rest of : minor units, as a string. Build a , set it on the options, and start the operation. Pass the base amount to . The SDK adds to it, so never add the fee yourself. A Remote Sale uses the same object on : The old still works and are deprecated, and they keep working. The SDK reads as when you set no , and it fills as well as for a surcharge. Set one field or the other. If you set both, the two amounts must match, and the program must be ."
+    "content": "The terminal already accepts a nested object on a cloud request. The Cloud API does not send\none yet: carries the deprecated flat only. When the Cloud API\nadds , the shape matches the object below. Amounts inside follow the rest of : minor units, as a string. Build a , set it on the options, and start the operation. Pass the base amount to\n. The SDK adds to it, so never add the fee yourself. A Remote Sale uses the same object on : The old still works and are deprecated, and they keep working.\nThe SDK reads as when you set no , and it fills as well as for a surcharge. Set one field or\nthe other. If you set both, the two amounts must match, and the program must be ."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Fee fields",
     "anchor": "fee-fields",
     "level": 2,
-    "content": "The object you send. Three rules apply before the transaction starts. and must not be negative. If you set and the deprecated together, the two amounts must match, and must be . must not exceed , when you set ."
+    "content": "The object you send. Three rules apply before the transaction starts. and must not be negative.\nIf you set and the deprecated together, the two amounts must match, and must be .\nmust not exceed , when you set ."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "What comes back",
     "anchor": "what-comes-back",
     "level": 2,
-    "content": "Every transaction that carried a fee returns a fee result. A transaction that carried none returns nothing, not a zero. The amount you send and the amount you read use different units. You send minor units. You read major units, the same as every other amount on the result."
+    "content": "Every transaction that carried a fee returns a fee result. A transaction that carried none returns\nnothing, not a zero. The amount you send and the amount you read use different units. You send minor units. You read\nmajor units, the same as every other amount on the result."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Why the fee was applied or dropped",
     "anchor": "reasons",
     "level": 3,
-    "content": "Two reasons occur today The current build returns or . Handle all six values, because the other four arrive with the per-program rules and need no change on your side."
+    "content": "Two reasons occur today\nThe current build returns or . Handle all six values, because the\nother four arrive with the per-program rules and need no change on your side."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Errors",
     "anchor": "errors",
     "level": 2,
-    "content": "The gateway refuses these requests before the authorization. The transaction never reaches the acquirer. A half-migrated integration fails loudly, on purpose The gateway refuses a request that carries two different fee amounts. It never picks one for you. Migrate a call site completely, in one change, from to . The Android SDK checks the same three rules before it sends, and it raises a verification error instead of a transaction. See Error handling."
+    "content": "The gateway refuses these requests before the authorization. The transaction never reaches the\nacquirer. A half-migrated integration fails loudly, on purpose\nThe gateway refuses a request that carries two different fee amounts. It never picks one for you.\nMigrate a call site completely, in one change, from to . The Android SDK checks the same three rules before it sends, and it raises a verification error\ninstead of a transaction. See Error handling."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Tax on the fee",
     "anchor": "tax-on-the-fee",
     "level": 2,
-    "content": "A merchant can calculate the fee before the tax, or after it. Both orders reach the same total. They do not reach the same tax. names the part of that is tax. It sits inside the fee. The platform never adds it on top of the transaction. Example. The base is 100.00. The tax is 20%, so the tax on the base is 20.00. The merchant surcharges 3%, and the merchant configuration applies the surcharge to the tax as well. You send the part of the tax that belongs to the fee, because only you know how you calculated it. When the fee applies, that figure changes nothing. The tax on a dropped fee When the gateway drops a fee, it removes the fee. The matching reduction of the declared tax is still in development. Until it ships, reconcile the tax yourself when is ."
+    "content": "A merchant can calculate the fee before the tax, or after it. Both orders reach the same total.\nThey do not reach the same tax. names the part of that is tax. It sits inside the fee. The platform\nnever adds it on top of the transaction. Example. The base is 100.00. The tax is 20%, so the tax on the base is 20.00. The merchant\nsurcharges 3%, and the merchant configuration applies the surcharge to the tax as well. You send the part of the tax that belongs to the fee, because only you know how you calculated it.\nWhen the fee applies, that figure changes nothing. The tax on a dropped fee\nWhen the gateway drops a fee, it removes the fee. The matching reduction of the declared tax is\nstill in development. Until it ships, reconcile the tax yourself when is ."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "What reaches the card networks",
     "anchor": "what-reaches-the-card-networks",
     "level": 2,
-    "content": "Only a surcharge. The acquirer protocol has one field for a fee, and its specification calls that field the surcharge. It has no representation for the other three programs. An admin fee and a dual price travel inside the transaction amount, and nothing else. Reporting either one as a surcharge would misstate a fee to the card networks."
+    "content": "Only a surcharge. The acquirer protocol has one field for a fee, and its specification calls\nthat field the surcharge. It has no representation for the other three programs. An admin fee and a dual price travel inside the transaction amount, and nothing else. Reporting\neither one as a surcharge would misstate a fee to the card networks."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "The receipt",
     "anchor": "the-receipt",
     "level": 2,
-    "content": "The receipt is the only record a customer keeps, and the only one a regulator inspects. Each program has its own rule. Dual pricing prints no fee line, on purpose This looks like an omission. It is not. An itemised fee would present a price as a fee, and would undermine the model that makes dual pricing lawful. Do not add a fee line to a dual pricing receipt. See Receipt Compliance for the fields that every Handpoint receipt carries."
+    "content": "The receipt is the only record a customer keeps, and the only one a regulator inspects. Each\nprogram has its own rule. Dual pricing prints no fee line, on purpose\nThis looks like an omission. It is not. An itemised fee would present a price as a fee, and would\nundermine the model that makes dual pricing lawful. Do not add a fee line to a dual pricing receipt. See Receipt Compliance for the fields that every Handpoint receipt carries."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Compliance for a surcharge",
     "anchor": "compliance-for-a-surcharge",
     "level": 2,
-    "content": "These obligations belong to the merchant Neither the SDK nor the terminal can discharge them. Confirm them with the merchant before you enable a surcharge. The merchant tells the cardholder before the transaction. Signage at the entrance, and at the point of sale. The merchant gives the card networks and the acquirer 30 days notice before the first surcharge. The maximum is 3% of the transaction, or the actual cost of acceptance, whichever is lower. A debit card or a prepaid card never carries a surcharge, even when the customer selects \"credit\" at the terminal. Several US states and Puerto Rico prohibit a surcharge."
+    "content": "These obligations belong to the merchant\nNeither the SDK nor the terminal can discharge them. Confirm them with the merchant before you\nenable a surcharge. The merchant tells the cardholder before the transaction. Signage at the entrance, and at the point of sale.\nThe merchant gives the card networks and the acquirer 30 days notice before the first surcharge.\nThe maximum is 3% of the transaction, or the actual cost of acceptance, whichever is lower.\nA debit card or a prepaid card never carries a surcharge, even when the customer selects \"credit\" at the terminal.\nSeveral US states and Puerto Rico prohibit a surcharge."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Reporting",
     "anchor": "reporting",
     "level": 2,
-    "content": "Every fee is recorded, so a merchant can answer these questions: How much did I collect in fees this month, and under which program? On this transaction, did the platform charge a fee? If it did not, why not? Which of my terminals run which program? Can I export all of it? Four values reach the transaction list and the exported report: the fee amount, the program, whether the fee applied, and the tax attributed to the fee. A transaction with no fee shows empty values, never . A fee of zero and no fee at all are different facts. Reporting is still in development The four values are not yet in the merchant reports or in the Transaction Feed API. Persist the fee result in your own records until they arrive."
+    "content": "Every fee is recorded, so a merchant can answer these questions: How much did I collect in fees this month, and under which program?\nOn this transaction, did the platform charge a fee? If it did not, why not?\nWhich of my terminals run which program?\nCan I export all of it? Four values reach the transaction list and the exported report: the fee amount, the program, whether\nthe fee applied, and the tax attributed to the fee. A transaction with no fee shows empty values, never . A fee of zero and no fee at all are\ndifferent facts. Reporting is still in development\nThe four values are not yet in the merchant reports or in the\nTransaction Feed API. Persist the fee result in your own\nrecords until they arrive."
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Scope",
     "anchor": "scope",
     "level": 2,
-    "content": "Supported: Card transactions. Surcharge, admin fee and dual pricing. The Android SDK on PAX terminals. Not supported:"
+    "content": "Supported: Card transactions.\nSurcharge, admin fee and dual pricing.\nThe Android SDK on PAX terminals. Not supported:"
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Terms",
     "anchor": "terms",
@@ -4322,15 +4698,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "fee-mitigation",
+    "pageTitle": "Fee Mitigation",
     "pagePath": "/reference/fee-mitigation",
     "heading": "Related pages",
     "anchor": "related-pages",
     "level": 2,
-    "content": "Transaction result object — every field the result carries Error codes — every code the platform returns Receipt Compliance — what a receipt must show Glossary — the vocabulary of the platform"
+    "content": "Transaction result object — every field the result carries\nError codes — every code the platform returns\nReceipt Compliance — what a receipt must show\nGlossary — the vocabulary of the platform"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Acquirer",
     "anchor": "acquirer",
@@ -4338,7 +4714,7 @@ export const referenceIndex = [
     "content": "A financial institution or payment company that processes card transactions on behalf of a merchant and settles funds into the merchant's bank account. In Handpoint docs, acquirer names (EPI, PAYSAFE, EmerchantPay, Paystrax) are what ISVs configure per merchant. Acquirers determine which features are available — batch close, tip adjustment, pre-authorization, etc. See also: EPI · TSYS · EmerchantPay · Paystrax · PAYSAFE"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Admin fee",
     "anchor": "admin-fee",
@@ -4346,7 +4722,7 @@ export const referenceIndex = [
     "content": "A fee mitigation program. The merchant adds a flat or percentage fee to every payment method — cash, card and e-gift alike. It is deliberately universal: a carve-out for cash would turn it into a cash discount, and different rules would apply. The receipt shows it as a separate labelled line. Only a surcharge reaches the card networks, so an admin fee travels inside the transaction amount. See also: Fee Mitigation"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Authorization code",
     "anchor": "authorization-code",
@@ -4354,7 +4730,7 @@ export const referenceIndex = [
     "content": "A short alphanumeric code (e.g. ) returned by the card issuer to approve a transaction. Appears as in . An empty on a declined transaction is normal."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "AVS (Address Verification Service)",
     "anchor": "avs-address-verification-service",
@@ -4362,7 +4738,7 @@ export const referenceIndex = [
     "content": "A fraud-reduction tool for card-not-present (MOTO) transactions. The merchant submits the cardholder's billing zip code and/or street address; the issuer verifies them against their records and returns a result code in . Supported on EPI only. Must be enabled per merchant by Handpoint. See also: AVS"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Batch close",
     "anchor": "batch-close",
@@ -4370,7 +4746,7 @@ export const referenceIndex = [
     "content": "The end-of-day operation that settles all open authorisations with the acquirer. EPI merchants must call batch close every business day — missing it causes ERR 005 (batch number mismatch) the next day. EmerchantPay and Paystrax settle automatically; no batch close is needed or supported. Cloud API: Android SDK:"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "callbackUrl",
     "anchor": "callbackurl",
@@ -4378,7 +4754,7 @@ export const referenceIndex = [
     "content": "An optional field in a request. When present, Handpoint delivers the as an HTTP POST to this URL after the transaction completes — no polling required. The field is echoed as the request header on the callback POST so you can authenticate the delivery. If omitted, you must poll for the result."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Card token",
     "anchor": "card-token",
@@ -4386,7 +4762,7 @@ export const referenceIndex = [
     "content": "A surrogate string that represents a real card number, stored securely by a token provider (Cygma, TokenEx, or Paysafe vault). Returned as in when tokenization is enabled for a merchant. Used for MOTO back-office charges — no cardholder or terminal required. EPI only for back-office remote sale; EmerchantPay and Paystrax support keyed-entry MOTO only."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Cash discount",
     "anchor": "cash-discount",
@@ -4394,7 +4770,7 @@ export const referenceIndex = [
     "content": "A fee mitigation program. The merchant posts the card price as the standard price and reduces it when the customer pays cash or redeems an e-gift card. A card transaction under this program carries no fee, so it never reaches the gateway. The gateway refuses a cash discount on a card transaction rather than accepting it quietly. See also: Fee Mitigation"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Dual pricing",
     "anchor": "dual-pricing",
@@ -4402,7 +4778,7 @@ export const referenceIndex = [
     "content": "A fee mitigation program. The merchant posts two prices — a cash price and a higher card price. Legally this is a pricing model, not a fee, so the restrictions that apply to a surcharge do not apply. The receipt shows no fee line: the card price is the posted price, and an itemised fee would undermine the model. See also: Fee Mitigation"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "EMV",
     "anchor": "emv",
@@ -4410,7 +4786,7 @@ export const referenceIndex = [
     "content": "\"Europay, Mastercard, Visa\" — the global standard for chip-based card transactions. Handpoint terminals process EMV chip, NFC (contactless), and magnetic stripe (fallback). EMV data fields are present in for chip and tap transactions."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "EPI",
     "anchor": "epi",
@@ -4418,7 +4794,7 @@ export const referenceIndex = [
     "content": "Handpoint's North American acquirer. Supports Visa, Mastercard, Amex, Discover. Region: US and Canada. Features: batch close, tip adjustment (post-sale), partial reversal, pre-authorization, MOTO (both paths), tokenization (Cygma / EPI token provider)."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "EmerchantPay",
     "anchor": "emerchantpay",
@@ -4426,7 +4802,7 @@ export const referenceIndex = [
     "content": "Handpoint's European acquirer (OMNIPAY integration). Supports Visa, Mastercard, AMEX, UnionPay. Region: Europe. Automatic settlement — no batch close. MOTO keyed entry and linked MOTO refund supported; back-office card-token remote sale is EPI only."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Fee mitigation",
     "anchor": "fee-mitigation",
@@ -4434,7 +4810,7 @@ export const referenceIndex = [
     "content": "The four programs that let a merchant recover the cost of card acceptance: surcharge, dual pricing, cash discount and admin fee. A transaction carries one program, never two. Your application calculates the amount and sends it in a object; the gateway decides whether the program applies to the card, and applies or drops the fee. EPI only. See also: Fee Mitigation"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "finStatus",
     "anchor": "finstatus",
@@ -4442,7 +4818,7 @@ export const referenceIndex = [
     "content": "The terminal outcome of a transaction. The primary field to check in . Possible values: Never infer approval from the absence of an error — always read explicitly."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "MOTO (Mail Order / Telephone Order)",
     "anchor": "moto-mail-order-telephone-order",
@@ -4450,7 +4826,7 @@ export const referenceIndex = [
     "content": "Card-not-present transactions where the card number is provided manually rather than read by a terminal. Two paths: on-terminal keyed entry (PAX terminal shows a card entry screen) and back-office remote sale (server charges a stored card token — EPI only). Requires per-merchant enablement by Handpoint. See also: MOTO guide"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "P2PE (Point-to-Point Encryption)",
     "anchor": "p2pe-point-to-point-encryption",
@@ -4458,7 +4834,7 @@ export const referenceIndex = [
     "content": "Handpoint encrypts card data at the terminal the moment it is read, before it ever leaves the device. Your server never sees unmasked card numbers. This keeps ISVs out of PCI scope for card data handling."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Partial approval",
     "anchor": "partial-approval",
@@ -4466,7 +4842,7 @@ export const referenceIndex = [
     "content": "When an issuer approves less than the full requested amount — common with prepaid cards. with less than . Your POS must either collect the remainder via a second tender or void the transaction. See also: Partial approval"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "PAYSAFE",
     "anchor": "paysafe",
@@ -4474,7 +4850,7 @@ export const referenceIndex = [
     "content": "Handpoint's North American acquirer for merchants requiring Interac (Canada) support. Supports Visa, Mastercard, Amex, Discover, and Interac debit. Credit/debit cards and Interac route through separate internal networks. Tip adjustment supported for non-Interac cards. Interac Void uses a linked refund (not a standard reversal)."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Paystrax",
     "anchor": "paystrax",
@@ -4482,7 +4858,7 @@ export const referenceIndex = [
     "content": "Handpoint's European acquirer for Iceland. Same OMNIPAY integration as EmerchantPay. Supports Visa, Mastercard, AMEX, UnionPay. Automatic settlement — no batch close."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Pre-authorization",
     "anchor": "pre-authorization",
@@ -4490,7 +4866,7 @@ export const referenceIndex = [
     "content": "A two-step payment flow: an auth-only capture reserves funds on the cardholder's card without charging; a subsequent capture charges the reserved amount. Common in hospitality (hotels, restaurants with large tabs). Supported on EPI (US and Canada), EmerchantPay, and Paystrax — not on HiLite paths. See also: Pre-authorization guide"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Cygma",
     "anchor": "cygma",
@@ -4498,7 +4874,7 @@ export const referenceIndex = [
     "content": "EPI's card tokenization vault. values beginning with a Cygma-specific prefix are stored in Cygma. Used for EPI back-office remote sale. Not available for EmerchantPay or Paystrax back-office charges (those acquirers do not support back-office card-token remote sale)."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Settlement",
     "anchor": "settlement",
@@ -4506,7 +4882,7 @@ export const referenceIndex = [
     "content": "The process by which authorised transaction funds are transferred from the cardholder's bank to the merchant's bank. EPI requires a manual batch close to trigger settlement. EmerchantPay and Paystrax settle automatically at end of day without any ISV action."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Shared secret (`HANDPOINT_SHARED_SECRET`)",
     "anchor": "shared-secret-handpoint_shared_secret",
@@ -4514,7 +4890,7 @@ export const referenceIndex = [
     "content": "A server-to-device authentication credential used by the Android and iOS SDKs to establish a secure connection between your app and the PAX terminal (or HiLite reader). Never expose in source code — store in (gitignored). Different from the Cloud API key."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Surcharge",
     "anchor": "surcharge",
@@ -4522,7 +4898,7 @@ export const referenceIndex = [
     "content": "A fee mitigation program, and the only one the acquirer protocol can report. The merchant adds a fee for the use of a credit card. Never a debit card, never a prepaid card. The card networks cap it at 3% or the actual cost of acceptance, require 30 days notice, require signage, and require a separate line on the receipt. Several US states and Puerto Rico prohibit it. See also: Fee Mitigation"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Tip adjustment",
     "anchor": "tip-adjustment",
@@ -4530,7 +4906,7 @@ export const referenceIndex = [
     "content": "A post-sale operation that adds a gratuity amount to a completed transaction before it settles. EPI only — add to the sale request body for EmerchantPay and Paystrax instead. Not supported on HiLite paths or Cordova. Must be called before batch close. Cloud API:"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "TokenEx",
     "anchor": "tokenex",
@@ -4538,7 +4914,7 @@ export const referenceIndex = [
     "content": "An external card tokenization vault used by some PAYSAFE merchants as an alternative to the Cygma token provider. values from TokenEx merchants are formatted differently from Cygma tokens."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "transactionID",
     "anchor": "transactionid",
@@ -4546,7 +4922,7 @@ export const referenceIndex = [
     "content": "A Handpoint-assigned UUID identifying a specific completed transaction. Returned in . Use this for reversals, refunds, tip adjustments, and token retrieval. Immutable — does not change if the transaction is partially reversed. Not to be confused with (your own ID) or (polling handle)."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "transactionReference",
     "anchor": "transactionreference",
@@ -4554,7 +4930,7 @@ export const referenceIndex = [
     "content": "A UUID v4 that you generate and attach to a transaction request. Returned in (echoed back). Use it to correlate Handpoint results with your own system's records. Must be unique per transaction. For recovery, this is the value used in the URL."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "transactionResultId",
     "anchor": "transactionresultid",
@@ -4562,15 +4938,15 @@ export const referenceIndex = [
     "content": "A handle returned in the immediate response to . Format: (e.g. ). Use it to poll for the final result. Not the same as — do not store one as the other."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Transaction Feed API",
     "anchor": "transaction-feed-api",
     "level": 3,
-    "content": "A separate reporting and reconciliation API backed by an Elasticsearch index. Used for historical transaction queries — find transactions by merchant, time window, card scheme, finStatus, etc. Not the primary result delivery mechanism — use polling or callbackUrl for real-time results. Use the Transaction Feed for UNDEFINED recovery when recovery is unavailable."
+    "content": "A separate reporting and reconciliation API backed by an Elasticsearch index. Used for historical transaction queries — find transactions by merchant, time window, terminal, card scheme, status, etc. Not the primary result delivery mechanism — use polling or callbackUrl for real-time results. Use the Transaction Feed for UNDEFINED recovery when recovery is unavailable."
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "UNDEFINED",
     "anchor": "undefined",
@@ -4578,7 +4954,7 @@ export const referenceIndex = [
     "content": "A value meaning the Cloud API did not receive a definitive result from the acquirer within the timeout window. Does not mean declined — the transaction may have authorised. Recovery: call for a status check; if still UNDEFINED, query the Transaction Feed API by serial number and time window. See also: Transaction recovery, Error codes"
   },
   {
-    "pageTitle": "glossary",
+    "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "ViscusDummy",
     "anchor": "viscusdummy",
@@ -4586,7 +4962,7 @@ export const referenceIndex = [
     "content": "A simulated acquirer used on the Handpoint DEMO merchant (production environment). Transactions run end-to-end including card read and receipt generation, but no real funds move. Supports trigger amounts to force specific outcomes (DECLINED, CANCELLED, partial approval, etc.). Recommended for ISV testing. See also: Development hardware"
   },
   {
-    "pageTitle": "hilite-vs-pax",
+    "pageTitle": "HiLite vs PAX — Capability Comparison",
     "pagePath": "/reference/hilite-vs-pax",
     "heading": "Capability matrix",
     "anchor": "capability-matrix",
@@ -4594,7 +4970,7 @@ export const referenceIndex = [
     "content": "Legend: ✅ Supported &nbsp;·&nbsp; ❌ Not supported &nbsp;·&nbsp; ✅\\* See note"
   },
   {
-    "pageTitle": "hilite-vs-pax",
+    "pageTitle": "HiLite vs PAX — Capability Comparison",
     "pagePath": "/reference/hilite-vs-pax",
     "heading": "What Back Office operations can fill the HiLite gaps",
     "anchor": "what-back-office-operations-can-fill-the-hilite-gaps",
@@ -4602,7 +4978,7 @@ export const referenceIndex = [
     "content": "Operations missing from HiLite SDKs can often be performed server-side via the Back Office integration guide with no terminal required: Handpoint recommends using Back Office operations whenever possible — they reduce terminal dependency, eliminate reader failure as a point of failure, and work regardless of which SDK path you are on."
   },
   {
-    "pageTitle": "hilite-vs-pax",
+    "pageTitle": "HiLite vs PAX — Capability Comparison",
     "pagePath": "/reference/hilite-vs-pax",
     "heading": "HiLite-specific notes",
     "anchor": "hilite-specific-notes",
@@ -4610,31 +4986,31 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "hilite-vs-pax",
+    "pageTitle": "HiLite vs PAX — Capability Comparison",
     "pagePath": "/reference/hilite-vs-pax",
     "heading": "Android HiLite",
     "anchor": "android-hilite",
     "level": 3,
-    "content": "Connection: Bluetooth (auto-reconnect) or direct USB Partial reversal: Not available in SDK — use (Back Office) Pre-auth: Not available at all on HiLite Multi-MID: Supported via + Tip adjustment: Supported (EPI, PAYSAFE — non-Interac cards only) stopCurrentTransaction: Not supported — returns immediately for Bluetooth connections (source-verified in Android SDK ). Do not call it on Android HiLite"
+    "content": "Connection: Bluetooth (auto-reconnect) or direct USB\nPartial reversal: Not available in SDK — use (Back Office)\nPre-auth: Not available at all on HiLite\nMulti-MID: Supported via + Tip adjustment: Supported (EPI, PAYSAFE — non-Interac cards only)\nstopCurrentTransaction: Not supported — returns immediately for Bluetooth connections (source-verified in Android SDK ). Do not call it on Android HiLite"
   },
   {
-    "pageTitle": "hilite-vs-pax",
+    "pageTitle": "HiLite vs PAX — Capability Comparison",
     "pagePath": "/reference/hilite-vs-pax",
     "heading": "iOS HiLite",
     "anchor": "ios-hilite",
     "level": 3,
-    "content": "Connection: Bluetooth or Lightning dock Tip adjustment: Available via — calls Handpoint cloud API, not the device. Requires . Alternatively use Back Office REST API with . Pre-auth: Not in SDK at all — not a stub, not a no-op, simply absent stopCurrentTransaction: Not in the public protocol. Use to recover a stuck terminal if needed Multi-MID: Fully supported via with enum values: , , , , , , , , ,"
+    "content": "Connection: Bluetooth or Lightning dock\nTip adjustment: Available via — calls Handpoint cloud API, not the device. Requires . Alternatively use Back Office REST API with .\nPre-auth: Not in SDK at all — not a stub, not a no-op, simply absent\nstopCurrentTransaction: Not in the public protocol. Use to recover a stuck terminal if needed\nMulti-MID: Fully supported via with enum values: , , , , , , , , ,"
   },
   {
-    "pageTitle": "hilite-vs-pax",
+    "pageTitle": "HiLite vs PAX — Capability Comparison",
     "pagePath": "/reference/hilite-vs-pax",
     "heading": "Cordova HiLite mode",
     "anchor": "cordova-hilite-mode",
     "level": 3,
-    "content": "Connection: Bluetooth (same as Android HiLite under the hood) Tip adjustment: Supported (EPI, PAYSAFE — non-Interac cards only) Pre-auth: Not supported in HiLite mode — Cordova pre-auth requires PAX mode Multi-MID: Not documented / not confirmed for Cordova HiLite mode"
+    "content": "Connection: Bluetooth (same as Android HiLite under the hood)\nTip adjustment: Supported (EPI, PAYSAFE — non-Interac cards only)\nPre-auth: Not supported in HiLite mode — Cordova pre-auth requires PAX mode\nMulti-MID: Not documented / not confirmed for Cordova HiLite mode"
   },
   {
-    "pageTitle": "hilite-vs-pax",
+    "pageTitle": "HiLite vs PAX — Capability Comparison",
     "pagePath": "/reference/hilite-vs-pax",
     "heading": "Acquirer-specific HiLite support",
     "anchor": "acquirer-specific-hilite-support",
@@ -4642,47 +5018,47 @@ export const referenceIndex = [
     "content": "For per-acquirer feature availability, open your acquirer page: EPI · TSYS · EmerchantPay · Paystrax · PAYSAFE."
   },
   {
-    "pageTitle": "hilite-vs-pax",
+    "pageTitle": "HiLite vs PAX — Capability Comparison",
     "pagePath": "/reference/hilite-vs-pax",
     "heading": "Related pages",
     "anchor": "related-pages",
     "level": 2,
-    "content": "EPI · TSYS · EmerchantPay · Paystrax · PAYSAFE — per-acquirer capability pages Back Office integration guide — server-side operations that complement HiLite gaps Android HiLite integration guide iOS HiLite integration guide Multi-MID — on Android and iOS"
+    "content": "EPI · TSYS · EmerchantPay · Paystrax · PAYSAFE — per-acquirer capability pages\nBack Office integration guide — server-side operations that complement HiLite gaps\nAndroid HiLite integration guide\niOS HiLite integration guide\nMulti-MID — on Android and iOS"
   },
   {
-    "pageTitle": "interac-void",
+    "pageTitle": "Interac VOID — implementation guide",
     "pagePath": "/reference/interac-void",
     "heading": "Why Interac needs a different flow",
     "anchor": "why-interac-needs-a-different-flow",
     "level": 2,
-    "content": "The Interac network does not support standard refunds or reversals post-sale. The only post-sale operation before settlement is a VOID — a full cancellation requiring the card to be physically present. The Handpoint gateway handles the protocol mapping automatically, but integrators need to be aware of: Which SDK method to call What label to show in the ISV UI The constraint that the card must be present Interac also does not support pre-authorization increase or decrease — see Increase or Decrease the hold."
+    "content": "The Interac network does not support standard refunds or reversals post-sale. The only post-sale operation before settlement is a VOID — a full cancellation requiring the card to be physically present. The Handpoint gateway handles the protocol mapping automatically, but integrators need to be aware of:\nWhich SDK method to call\nWhat label to show in the ISV UI\nThe constraint that the card must be present Interac also does not support pre-authorization increase or decrease — see Increase or Decrease the hold."
   },
   {
-    "pageTitle": "interac-void",
+    "pageTitle": "Interac VOID — implementation guide",
     "pagePath": "/reference/interac-void",
     "heading": "SDK behaviour",
     "anchor": "sdk-behaviour",
     "level": 2,
-    "content": "When you call the method on the Android SDK (or equivalent on iOS/Cordova) for a transaction that was originally processed via TNS (Interac): The Handpoint SDK sends a refund request to the Handpoint gateway. The gateway detects that the original sale was routed through TNS (Interac). The gateway automatically maps the refund request to a TNS VOID ( internally). The terminal prompts for the Interac card to be inserted or tapped. The VOID is processed and the hold is released. You do not call a separate void function — the mapping is transparent to the integrator."
+    "content": "When you call the method on the Android SDK (or equivalent on iOS/Cordova) for a transaction that was originally processed via TNS (Interac): The Handpoint SDK sends a refund request to the Handpoint gateway.\nThe gateway detects that the original sale was routed through TNS (Interac).\nThe gateway automatically maps the refund request to a TNS VOID ( internally).\nThe terminal prompts for the Interac card to be inserted or tapped.\nThe VOID is processed and the hold is released. You do not call a separate void function — the mapping is transparent to the integrator."
   },
   {
-    "pageTitle": "interac-void",
+    "pageTitle": "Interac VOID — implementation guide",
     "pagePath": "/reference/interac-void",
     "heading": "ISV UI requirement",
     "anchor": "isv-ui-requirement",
     "level": 2,
-    "content": "Show \"VOID\" — not \"Refund\" When presenting the cancellation option to the merchant for an Interac card transaction, the button must be labelled VOID — never \"Refund\" or \"Reverse\". This is an Interac network requirement. Showing \"Refund\" is incorrect and misleading since credit refunds are not available for Interac. Implementation pattern: Detect whether the original transaction was processed via Interac (check in the transaction result). If Interac: show VOID button only. If non-Interac (VISA, MC, Discover, AMEX): show Refund and/or Reversal buttons as appropriate."
+    "content": "Show \"VOID\" — not \"Refund\"\nWhen presenting the cancellation option to the merchant for an Interac card transaction, the button must be labelled VOID — never \"Refund\" or \"Reverse\". This is an Interac network requirement. Showing \"Refund\" is incorrect and misleading since credit refunds are not available for Interac. Implementation pattern:\nDetect whether the original transaction was processed via Interac (check in the transaction result).\nIf Interac: show VOID button only.\nIf non-Interac (VISA, MC, Discover, AMEX): show Refund and/or Reversal buttons as appropriate."
   },
   {
-    "pageTitle": "interac-void",
+    "pageTitle": "Interac VOID — implementation guide",
     "pagePath": "/reference/interac-void",
     "heading": "Code",
     "anchor": "code",
     "level": 2,
-    "content": "Supported integration paths Interac is supported on PAX terminals only — Cloud API, Android SDK (PAX), JavaScript SDK, and Windows SDK. HiLite readers (Android and iOS) do not support Interac. There is no back-office / card-not-present path for Interac."
+    "content": "Supported integration paths\nInterac is supported on PAX terminals only — Cloud API, Android SDK (PAX), JavaScript SDK, and Windows SDK. HiLite readers (Android and iOS) do not support Interac. There is no back-office / card-not-present path for Interac."
   },
   {
-    "pageTitle": "interac-void",
+    "pageTitle": "Interac VOID — implementation guide",
     "pagePath": "/reference/interac-void",
     "heading": "Android SDK (PAX)",
     "anchor": "android-sdk-pax",
@@ -4690,15 +5066,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "interac-void",
+    "pageTitle": "Interac VOID — implementation guide",
     "pagePath": "/reference/interac-void",
     "heading": "REST API",
     "anchor": "rest-api",
     "level": 3,
-    "content": "Gateway mapping The gateway maps a operation to a TNS VOID internally when the original transaction was processed via Interac. Always send — do not send . Constraints: card must be present at the terminal; full amount only (partial not supported); CAD only."
+    "content": "Gateway mapping\nThe gateway maps a operation to a TNS VOID internally when the original transaction was processed via Interac. Always send — do not send . Constraints: card must be present at the terminal; full amount only (partial not supported); CAD only."
   },
   {
-    "pageTitle": "interac-void",
+    "pageTitle": "Interac VOID — implementation guide",
     "pagePath": "/reference/interac-void",
     "heading": "Constraints",
     "anchor": "constraints",
@@ -4706,7 +5082,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "interac-void",
+    "pageTitle": "Interac VOID — implementation guide",
     "pagePath": "/reference/interac-void",
     "heading": "Applies to",
     "anchor": "applies-to",
@@ -4714,7 +5090,7 @@ export const referenceIndex = [
     "content": "This behaviour applies to any Handpoint integration where the merchant's acquirer configuration includes TNS routing for Interac: PAYSAFE — Interac — PAYSAFE merchants with Interac enabled (provisioned by Handpoint)"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "What is this integration path?",
     "anchor": "what-is-this-integration-path",
@@ -4722,23 +5098,23 @@ export const referenceIndex = [
     "content": "The iOS HiLite path runs your iOS application on an iPhone or iPad and communicates with a HiLite card reader via Bluetooth or Lightning. Your POS app lives on the iOS device; the HiLite handles card reading and P2PE encryption. Choose this path for mobile merchants on iPhone or iPad who need to accept payments anywhere."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
     "level": 2,
-    "content": "Back-office operations are always available Backoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
+    "content": "Back-office operations are always available\nBackoffice REST API operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available alongside any integration path you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Capabilities not available on HiLite",
     "anchor": "capabilities-not-available-on-hilite",
     "level": 2,
-    "content": "Pre-authorization — no on-device pre-auth flow MOTO / remote sale on-terminal — HiLite has no manual entry keypad **** — not available on iOS SDK"
+    "content": "Pre-authorization — no on-device pre-auth flow\nMOTO / remote sale on-terminal — HiLite has no manual entry keypad\n**** — not available on iOS SDK"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -4746,7 +5122,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Authentication",
     "anchor": "authentication",
@@ -4754,7 +5130,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Setup",
     "anchor": "setup",
@@ -4762,23 +5138,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "1. Request credentials and hardware",
     "anchor": "1-request-credentials-and-hardware",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for: A merchant A HiLite Bluetooth or Lightning reader"
+    "content": "Contact your Handpoint Integration Support engineer for:\nA merchant A HiLite Bluetooth or Lightning reader"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "2. Add the SDK",
     "anchor": "2-add-the-sdk",
     "level": 3,
-    "content": "CocoaPods: Carthage / Swift Package Manager: contact Integration Support for the framework URL. Manual: Add (header) and (library) to your project. Or use for the Carthage build."
+    "content": "CocoaPods: Carthage / Swift Package Manager: contact Integration Support for the framework URL. Manual:\nAdd (header) and (library) to your project.\nOr use for the Carthage build."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "3. Configure Info.plist",
     "anchor": "3-configure-info-plist",
@@ -4786,7 +5162,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "4. Configure Build Settings",
     "anchor": "4-configure-build-settings",
@@ -4794,7 +5170,7 @@ export const referenceIndex = [
     "content": "Other Linker Flags: add Build Active Architecture Only:"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "5. Implement delegates and initialise",
     "anchor": "5-implement-delegates-and-initialise",
@@ -4802,7 +5178,7 @@ export const referenceIndex = [
     "content": "Swift:"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Connecting for Lightning (HiPro)",
     "anchor": "connecting-for-lightning-hipro",
@@ -4810,7 +5186,7 @@ export const referenceIndex = [
     "content": "Skip discovery — the reader is already accessible:"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Your first transaction",
     "anchor": "your-first-transaction",
@@ -4818,7 +5194,7 @@ export const referenceIndex = [
     "content": "/ — pass for card-present transactions."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Reading the result",
     "anchor": "reading-the-result",
@@ -4826,15 +5202,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
     "level": 2,
-    "content": "No getTransactionStatus on iOS The iOS SDK does not have a method. Recovery must be performed server-side via the Cloud API. This makes pre-call persistence of the mandatory — it is the only key your server can use to locate the transaction. Recovery flow when does not fire (app backgrounded, Bluetooth drop, timeout): Before every call, generate a UUID v4 and save it to your server. On timeout or app restart with a pending reference, your server calls: Check in the response. If or not yet returned, poll every 10 s. If and your DB shows no completed record, send a reversal from your server: Clear the pending reference. The iOS app cannot recover directly — your backend must own the recovery path. → Full recovery reference: Back-office REST API"
+    "content": "No getTransactionStatus on iOS\nThe iOS SDK does not have a method. Recovery must be performed server-side via the Cloud API. This makes pre-call persistence of the mandatory — it is the only key your server can use to locate the transaction. Recovery flow when does not fire (app backgrounded, Bluetooth drop, timeout): Before every call, generate a UUID v4 and save it to your server.\nOn timeout or app restart with a pending reference, your server calls: Check in the response. If or not yet returned, poll every 10 s.\nIf and your DB shows no completed record, send a reversal from your server: Clear the pending reference. The iOS app cannot recover directly — your backend must own the recovery path. → Full recovery reference: Back-office REST API"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Simulator test amounts",
     "anchor": "simulator-test-amounts",
@@ -4842,7 +5218,7 @@ export const referenceIndex = [
     "content": "When testing with the SDK simulator ( from ): For production trigger amounts (DEMO terminal), see Development Hardware: Testing with trigger amounts."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Transaction operations reference",
     "anchor": "transaction-operations-reference",
@@ -4850,7 +5226,7 @@ export const referenceIndex = [
     "content": "All transaction methods are called on (the returned in ). Each method returns — if the operation was successfully sent to the terminal. The actual result is delivered asynchronously through ."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Sale",
     "anchor": "sale",
@@ -4858,7 +5234,7 @@ export const referenceIndex = [
     "content": "— initiates a payment operation. Events invoked: , , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Sale and Tokenize",
     "anchor": "sale-and-tokenize",
@@ -4866,7 +5242,7 @@ export const referenceIndex = [
     "content": "— performs a sale and simultaneously tokenizes the card. The card token is returned in via the field. Events invoked: , , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Sale Reversal",
     "anchor": "sale-reversal",
@@ -4874,7 +5250,7 @@ export const referenceIndex = [
     "content": "— voids a previous sale. Amount, currency, and the original are required. Reversals can only be performed the same day as the original transaction. Events invoked: , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Refund",
     "anchor": "refund",
@@ -4882,7 +5258,7 @@ export const referenceIndex = [
     "content": "— moves funds from the merchant account back to the cardholder. The parameter links the refund to an original sale, which limits the maximum refundable amount. Events invoked: , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Refund Reversal",
     "anchor": "refund-reversal",
@@ -4890,7 +5266,7 @@ export const referenceIndex = [
     "content": "— voids a previous refund. Amount, currency, and the original refund's are required. Events invoked: , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Tokenize Card",
     "anchor": "tokenize-card",
@@ -4898,7 +5274,7 @@ export const referenceIndex = [
     "content": "— initiates a card tokenization operation without any payment. The card token is returned in the field of . Not available for all acquirers — confirm with Handpoint. Events invoked: , , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Accept Signature",
     "anchor": "accept-signature",
@@ -4906,15 +5282,15 @@ export const referenceIndex = [
     "content": "— called in response to a delegate event during a transaction. Pass if the signature is valid, to decline. Events invoked: , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Retrieve Pending Transaction",
     "anchor": "retrieve-pending-transaction",
     "level": 3,
-    "content": "— fetches a transaction result that was lost due to a Bluetooth disconnection between the terminal and app. Call this immediately in if is . Discard before new transaction Starting a new transaction without first calling will discard the pending result permanently. The result is delivered via (not ). Events invoked: , ,"
+    "content": "— fetches a transaction result that was lost due to a Bluetooth disconnection between the terminal and app. Call this immediately in if is . Discard before new transaction\nStarting a new transaction without first calling will discard the pending result permanently. The result is delivered via (not ). Events invoked: , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Tip Adjustment",
     "anchor": "tip-adjustment",
@@ -4922,7 +5298,7 @@ export const referenceIndex = [
     "content": "— adjusts the tip amount of a completed sale before the day's batch is settled. This method does not use the card reader — it calls the Handpoint cloud API directly via . Acquirer availability: EPI (TSYS, VANTIV) in the United States restaurant industry only. Limited to HiLite terminals. TipAdjustmentStatus values: If two tip adjustments are sent for the same transaction, the second overrides the first."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Stop / Cancel",
     "anchor": "stop-cancel",
@@ -4930,7 +5306,7 @@ export const referenceIndex = [
     "content": "— cancels the current in-progress transaction."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Device management reference",
     "anchor": "device-management-reference",
@@ -4938,7 +5314,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "sharedManager",
     "anchor": "sharedmanager",
@@ -4946,7 +5322,7 @@ export const referenceIndex = [
     "content": "— returns the singleton instance. Call once to obtain the manager, set its , then call ."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "startDiscovery",
     "anchor": "startdiscovery",
@@ -4954,7 +5330,7 @@ export const referenceIndex = [
     "content": "— starts Bluetooth discovery. Each device found fires . When discovery completes, fires. For Lightning (HiPro) readers skip discovery and use directly."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "clientForDevice:sharedSecret:delegate:",
     "anchor": "clientfordevice-sharedsecret-delegate",
@@ -4962,7 +5338,7 @@ export const referenceIndex = [
     "content": "— creates a connection to a specific terminal. On success, the client is returned via . Events invoked:"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "financeInit (Update Terminal)",
     "anchor": "financeinit-update-terminal",
@@ -4970,7 +5346,7 @@ export const referenceIndex = [
     "content": "— checks for and downloads available software or configuration updates for the terminal. Call after connecting if you want to ensure the terminal is up to date. Events invoked: , ,"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "logSetLevel",
     "anchor": "logsetlevel",
@@ -4978,7 +5354,7 @@ export const referenceIndex = [
     "content": "— sets the log level on the terminal."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "logGetInfo",
     "anchor": "loggetinfo",
@@ -4986,7 +5362,7 @@ export const referenceIndex = [
     "content": "— retrieves logs stored on the terminal. Result delivered via ."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "logReset",
     "anchor": "logreset",
@@ -4994,7 +5370,7 @@ export const referenceIndex = [
     "content": "— clears logs stored on the terminal."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Barcode scanner (HiPro only)",
     "anchor": "barcode-scanner-hipro-only",
@@ -5002,7 +5378,7 @@ export const referenceIndex = [
     "content": "The barcode scanner API is available on HiPro (Lightning) terminals equipped with a barcode scanner. HiLite Bluetooth readers do not have a barcode scanner."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Enabling the scanner",
     "anchor": "enabling-the-scanner",
@@ -5010,7 +5386,7 @@ export const referenceIndex = [
     "content": "Call (or one of its parameterised variants) to put the terminal into scan mode. The terminal waits for the scan button to be pressed and fires for each code read."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Receiving scan codes",
     "anchor": "receiving-scan-codes",
@@ -5018,7 +5394,7 @@ export const referenceIndex = [
     "content": "Implement in your to receive each scanned barcode. This method is ."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Disabling the scanner",
     "anchor": "disabling-the-scanner",
@@ -5026,7 +5402,7 @@ export const referenceIndex = [
     "content": "Call to exit scan mode explicitly. In single-scan mode () the terminal exits scan mode automatically after one read."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Events and delegate callbacks",
     "anchor": "events-and-delegate-callbacks",
@@ -5034,7 +5410,7 @@ export const referenceIndex = [
     "content": "Your view controller must conform to two protocols: * (set on ) and * (set on )."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "HeftDiscoveryDelegate",
     "anchor": "heftdiscoverydelegate",
@@ -5042,7 +5418,7 @@ export const referenceIndex = [
     "content": "didFindAccessoryDevice: Fired during Bluetooth discovery each time a new terminal is found. has and properties. Typically used to populate a device picker or auto-connect to a known device. didDiscoverFinished Fired when Bluetooth discovery completes. Access all found devices via . didLostAccessoryDevice: Fired when a previously-discovered Bluetooth terminal goes out of range or disconnects. Re-run discovery if reconnection is needed."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "HeftStatusReportDelegate",
     "anchor": "heftstatusreportdelegate",
@@ -5050,7 +5426,7 @@ export const referenceIndex = [
     "content": "didConnect: Fired when a connection to a terminal is successfully established. The parameter is the to use for all subsequent transaction calls. Do not start any financial operations before this fires. Also check here to recover any pending transaction result. responseStatus: Fired multiple times during a transaction with intermediate status updates from the terminal (e.g. \"Waiting for card\", \"PIN entry\", \"Connecting to host\"). Use to update your UI to show transaction progress. responseError: Fired when an error occurs during a transaction. contains the error message. responseFinanceStatus: The primary transaction result callback. Fired when the terminal finishes processing a transaction. is a object — see the FinanceResponseInfo reference below for all fields. requestSignature: Fired dur"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Key objects",
     "anchor": "key-objects",
@@ -5058,7 +5434,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "HeftManager",
     "anchor": "heftmanager",
@@ -5066,7 +5442,7 @@ export const referenceIndex = [
     "content": "is the entry point for the SDK. Obtain the singleton with . Set its to receive events. Key methods:"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "HeftClient",
     "anchor": "heftclient",
@@ -5074,7 +5450,7 @@ export const referenceIndex = [
     "content": "is the transaction interface. Obtained via . All financial operations are called on this object. dictionary keys:"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "HeftRemoteDevice",
     "anchor": "heftremotedevice",
@@ -5082,7 +5458,7 @@ export const referenceIndex = [
     "content": "Returned during discovery; passed to ."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "SaleOptions",
     "anchor": "saleoptions",
@@ -5090,7 +5466,7 @@ export const referenceIndex = [
     "content": "Options object for and ."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "MerchantAuth / Credential",
     "anchor": "merchantauth-credential",
@@ -5098,7 +5474,7 @@ export const referenceIndex = [
     "content": "Used for multi-MID scenarios where a single terminal can process transactions for multiple merchant accounts."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "FinanceResponseInfo",
     "anchor": "financeresponseinfo",
@@ -5106,7 +5482,7 @@ export const referenceIndex = [
     "content": "The full transaction result object delivered to . Inherits from . FinancialStatus values:"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Operations available",
     "anchor": "operations-available",
@@ -5114,15 +5490,15 @@ export const referenceIndex = [
     "content": "\\* in calls the Handpoint cloud API directly — not a device command. Requires to be called first. Alternatively, use the Back Office integration guide server-side with . Acquirers: EPI, PAYSAFE (non-Interac cards only). Acquirer-specific availability: open your acquirer page — EPI · EmerchantPay · Paystrax."
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Required for every integration: [ ] Bluetooth discovery and Lightning direct-connect both tested (if supporting both reader types) [ ] gate verified — no financial operations before callback fires [ ] checked in — called when pending [ ] handles all values: AUTHORISED, DECLINED, CANCELLED, FAILED, PARTIAL_APPROVAL, UNDEFINED [ ] stored on every AUTHORISED result — required for reversal/refund [ ] implemented — check before URL rendering [ ] generated and persisted to server before every call — required for server-side recovery (no on iOS SDK) [ ] Server-side UNDEFINED recovery implemented and tested — + auto-reversal [ ] Background mode configured and app tested with screen locked during transaction [ ] log line emitted for every callback → Full scenario checklist: Validate your integratio"
+    "content": "Required for every integration: [ ] Bluetooth discovery and Lightning direct-connect both tested (if supporting both reader types)\n[ ] gate verified — no financial operations before callback fires\n[ ] checked in — called when pending\n[ ] handles all values: AUTHORISED, DECLINED, CANCELLED, FAILED, PARTIAL_APPROVAL, UNDEFINED\n[ ] stored on every AUTHORISED result — required for reversal/refund\n[ ] implemented — check before URL rendering\n[ ] generated and persisted to server before every call — required for server-side recovery (no on iOS SDK)\n[ ] Server-side UNDEFINED recovery implemented and tested — + auto-reversal\n[ ] Background mode configured and app tested with screen locked during transaction\n[ ] log line emitted for every callback → Full scenario checklist: Validate your integratio"
   },
   {
-    "pageTitle": "ios-hilite-integration-guide",
+    "pageTitle": "iOS SDK (HiLite) — Integration Guide",
     "pagePath": "/reference/ios-hilite-integration-guide",
     "heading": "See Also",
     "anchor": "see-also",
@@ -5130,7 +5506,7 @@ export const referenceIndex = [
     "content": "iOS Objects Reference — full type definitions for transaction results, options, and enums"
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Core SDK classes",
     "anchor": "core-sdk-classes",
@@ -5138,7 +5514,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`HeftManager`",
     "anchor": "heftmanager",
@@ -5146,15 +5522,15 @@ export const referenceIndex = [
     "content": "The SDK entry point. Obtain the singleton instance with . Set its to receive discovery events, then call to find Bluetooth readers. Properties: Methods: parameters: For Lightning (HiPro) readers, skip discovery and call directly using the device already present in ."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`HeftClient`",
     "anchor": "heftclient",
     "level": 3,
-    "content": "The transaction interface. Obtained via — do not call any financial operation before this callback fires. All transaction methods return ( if accepted and sent to the terminal; the actual result arrives asynchronously via ). Properties: dictionary keys: Financial methods: Device management methods: Scanner methods: HiPro hardware only The following methods require a HiPro (Lightning/barcode-equipped) terminal. They are not available on Bluetooth HiLite readers. Log level values ():"
+    "content": "The transaction interface. Obtained via — do not call any financial operation before this callback fires. All transaction methods return ( if accepted and sent to the terminal; the actual result arrives asynchronously via ). Properties: dictionary keys: Financial methods: Device management methods: Scanner methods: HiPro hardware only\nThe following methods require a HiPro (Lightning/barcode-equipped) terminal. They are not available on Bluetooth HiLite readers. Log level values ():"
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`HeftRemoteDevice`",
     "anchor": "heftremotedevice",
@@ -5162,7 +5538,7 @@ export const referenceIndex = [
     "content": "Returned during Bluetooth discovery and passed to ."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Protocols (delegates)",
     "anchor": "protocols-delegates",
@@ -5170,7 +5546,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`HeftDiscoveryDelegate`",
     "anchor": "heftdiscoverydelegate",
@@ -5178,7 +5554,7 @@ export const referenceIndex = [
     "content": "Set on . Receives Bluetooth discovery events and the initial connection callback. Fires once for each Bluetooth terminal found during a scan. and identify the device. Populate a picker or auto-connect if the address matches a previously paired reader. Fires when the Bluetooth discovery scan completes. All found devices are now in . This is the typical place to call . Fires when a previously discovered Bluetooth reader goes out of range or disconnects. Re-run if reconnection is needed."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`HeftStatusReportDelegate`",
     "anchor": "heftstatusreportdelegate",
@@ -5186,7 +5562,7 @@ export const referenceIndex = [
     "content": "Set via . Receives all transaction lifecycle events and the post-connection callback. Fires when the connection to the terminal is established and the SDK is fully initialized. Store and use it for all subsequent transaction calls. Do not start any financial operations before this fires. Always check here to recover any result lost during a Bluetooth drop: Fires multiple times during a transaction with intermediate status updates from the terminal (e.g. \"Waiting for card\", \"PIN entry\", \"Connecting to host\"). Use to update transaction-progress UI. Fires when a terminal-level error occurs during a transaction. contains the error message string. Log for support. The primary transaction result callback. Fires when the terminal finishes processing any financial operation. is a object — see the "
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`FinanceResponseInfo`",
     "anchor": "financeresponseinfo",
@@ -5194,7 +5570,7 @@ export const referenceIndex = [
     "content": "The complete transaction result object. Delivered to and . Conforms to . Call to serialize all non-empty fields as an — emit this as your canonical log line for every transaction."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Financial outcome",
     "anchor": "financial-outcome",
@@ -5202,7 +5578,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Transaction identifiers",
     "anchor": "transaction-identifiers",
@@ -5210,7 +5586,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Amounts",
     "anchor": "amounts",
@@ -5218,7 +5594,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Card information",
     "anchor": "card-information",
@@ -5226,7 +5602,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Receipts",
     "anchor": "receipts",
@@ -5234,7 +5610,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Flags and metadata",
     "anchor": "flags-and-metadata",
@@ -5242,7 +5618,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`finStatus` values",
     "anchor": "finstatus-values",
@@ -5250,7 +5626,7 @@ export const referenceIndex = [
     "content": "UNDEFINED handling means the SDK received no outcome from the network. The transaction may or may not have been processed. Never retry automatically. Query the Transaction Feed API for the terminal serial number and time window to determine the actual outcome. The iOS SDK does not support or -based recovery. Recovery is always server-side."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Status codes",
     "anchor": "status-codes",
@@ -5258,7 +5634,7 @@ export const referenceIndex = [
     "content": "Delivered via and as . Key values:"
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Enums",
     "anchor": "enums",
@@ -5266,7 +5642,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`CardEntryType` string values",
     "anchor": "cardentrytype-string-values",
@@ -5274,7 +5650,7 @@ export const referenceIndex = [
     "content": "Returned in :"
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`CardSchemeName` string values",
     "anchor": "cardschemename-string-values",
@@ -5282,7 +5658,7 @@ export const referenceIndex = [
     "content": "Returned in . The SDK passes this through directly from the terminal firmware — values are always uppercase. Confirmed from live terminal captures: , , , ."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`TipAdjustmentStatus`",
     "anchor": "tipadjustmentstatus",
@@ -5290,7 +5666,7 @@ export const referenceIndex = [
     "content": "Returned via the callback block passed to :"
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "Options objects",
     "anchor": "options-objects",
@@ -5298,7 +5674,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`SaleOptions`",
     "anchor": "saleoptions",
@@ -5306,7 +5682,7 @@ export const referenceIndex = [
     "content": "Options for and ."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`MerchantAuthOptions`",
     "anchor": "merchantauthoptions",
@@ -5314,7 +5690,7 @@ export const referenceIndex = [
     "content": "Options for . Includes all fields plus for multi-MID refunds."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`Options`",
     "anchor": "options",
@@ -5322,7 +5698,7 @@ export const referenceIndex = [
     "content": "Base options object used for reversals."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`MerchantAuth` / `Credential`",
     "anchor": "merchantauth-credential",
@@ -5330,23 +5706,23 @@ export const referenceIndex = [
     "content": "Used for multi-MID scenarios where a single terminal processes transactions for multiple merchant accounts."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "`tipAdjustment` C function",
     "anchor": "tipadjustment-c-function",
     "level": 2,
-    "content": "Tip adjustment is a C function in — it calls the Handpoint cloud API directly and does not require a connected card reader. Acquirer availability: EPI (TSYS, VANTIV) in the United States restaurant industry only. Setup — call once, before any tip adjustment: Call signature: Overwriting tip adjustments If two tip adjustments are submitted for the same transaction, the second overrides the first. There is no ."
+    "content": "Tip adjustment is a C function in — it calls the Handpoint cloud API directly and does not require a connected card reader. Acquirer availability: EPI (TSYS, VANTIV) in the United States restaurant industry only. Setup — call once, before any tip adjustment: Call signature: Overwriting tip adjustments\nIf two tip adjustments are submitted for the same transaction, the second overrides the first. There is no ."
   },
   {
-    "pageTitle": "ios-objects-reference",
+    "pageTitle": "iOS HiLite — Objects Reference",
     "pagePath": "/reference/ios-objects-reference",
     "heading": "See also",
     "anchor": "see-also",
     "level": 2,
-    "content": "iOS HiLite Integration Guide — setup, discovery, transaction lifecycle, simulator test amounts Transaction Recovery — server-side UNDEFINED recovery via Transaction Feed API EPI · EmerchantPay · Paystrax — per-acquirer operation availability Validate your integration — certification checklist"
+    "content": "iOS HiLite Integration Guide — setup, discovery, transaction lifecycle, simulator test amounts\nTransaction Recovery — server-side UNDEFINED recovery via Transaction Feed API\nEPI · EmerchantPay · Paystrax — per-acquirer operation availability\nValidate your integration — certification checklist"
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "OperationStartedResult",
     "anchor": "operationstartedresult",
@@ -5354,7 +5730,7 @@ export const referenceIndex = [
     "content": "Returned synchronously by every financial operation (except )."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "TransactionResult",
     "anchor": "transactionresult",
@@ -5362,7 +5738,7 @@ export const referenceIndex = [
     "content": "The final outcome object resolved from ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Reading the result",
     "anchor": "reading-the-result",
@@ -5370,23 +5746,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Receipt handling",
     "anchor": "receipt-handling",
     "level": 2,
-    "content": "and can be either: A URL — the receipt has been uploaded to Handpoint servers. Redirect the browser or print the page. An HTML string — the upload failed due to a connectivity issue. The SDK returns the raw HTML instead."
+    "content": "and can be either:\nA URL — the receipt has been uploaded to Handpoint servers. Redirect the browser or print the page.\nAn HTML string — the upload failed due to a connectivity issue. The SDK returns the raw HTML instead."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Signature handling",
     "anchor": "signature-handling",
     "level": 2,
-    "content": "can be either: A URL — the signature image has been uploaded to Handpoint servers. A base64-encoded binary — the upload failed. Prefix with the appropriate data URI scheme to display it."
+    "content": "can be either:\nA URL — the signature image has been uploaded to Handpoint servers.\nA base64-encoded binary — the upload failed. Prefix with the appropriate data URI scheme to display it."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Balance",
     "anchor": "balance",
@@ -5394,7 +5770,7 @@ export const referenceIndex = [
     "content": "Balance available on the card. Present on contactless transactions where the terminal retrieves the balance from the card."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "DeviceStatus",
     "anchor": "devicestatus",
@@ -5402,7 +5778,7 @@ export const referenceIndex = [
     "content": "Status of the payment terminal. Returned inside and (status callback)."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "SaleOptions",
     "anchor": "saleoptions",
@@ -5410,7 +5786,7 @@ export const referenceIndex = [
     "content": "Options object for , , , ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "RefundOptions",
     "anchor": "refundoptions",
@@ -5418,7 +5794,7 @@ export const referenceIndex = [
     "content": "Options object for , ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "MerchantAuthOptions",
     "anchor": "merchantauthoptions",
@@ -5426,7 +5802,7 @@ export const referenceIndex = [
     "content": "Options for , ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Options",
     "anchor": "options",
@@ -5434,7 +5810,7 @@ export const referenceIndex = [
     "content": "Base options object for , , ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "MerchantAuth / Credential",
     "anchor": "merchantauth-credential",
@@ -5442,7 +5818,7 @@ export const referenceIndex = [
     "content": "A single element in the array. Overrides the MID/TID/MCC configured on the terminal for a specific transaction, enabling multi-merchant terminal usage."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "TipConfiguration",
     "anchor": "tipconfiguration",
@@ -5450,7 +5826,7 @@ export const referenceIndex = [
     "content": "Configures the tip selection menu displayed on the terminal."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "BypassOptions",
     "anchor": "bypassoptions",
@@ -5458,7 +5834,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Metadata",
     "anchor": "metadata",
@@ -5466,7 +5842,7 @@ export const referenceIndex = [
     "content": "Up to five arbitrary string fields attached to a transaction and echoed in the . Valid characters:"
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "MoneyRemittanceOptions",
     "anchor": "moneyremittanceoptions",
@@ -5474,7 +5850,7 @@ export const referenceIndex = [
     "content": "Required for Mastercard transactions under MCC 4829 (Money Transfer) and MCC 6540 (Prepaid Top-up)."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "BatchSummaryResponse",
     "anchor": "batchsummaryresponse",
@@ -5482,7 +5858,7 @@ export const referenceIndex = [
     "content": "Returned by ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "BatchDetailResponse",
     "anchor": "batchdetailresponse",
@@ -5490,7 +5866,7 @@ export const referenceIndex = [
     "content": "Returned by ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "BatchCloseResponse",
     "anchor": "batchcloseresponse",
@@ -5498,7 +5874,7 @@ export const referenceIndex = [
     "content": "Returned by ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Enumerations",
     "anchor": "enumerations",
@@ -5506,7 +5882,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "FinancialStatus",
     "anchor": "financialstatus",
@@ -5514,7 +5890,7 @@ export const referenceIndex = [
     "content": "The primary result field in . Always check to determine outcome."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "CardEntryType",
     "anchor": "cardentrytype",
@@ -5522,7 +5898,7 @@ export const referenceIndex = [
     "content": "How the card was read at the terminal."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "CardSchemeName",
     "anchor": "cardschemename",
@@ -5530,7 +5906,7 @@ export const referenceIndex = [
     "content": "Card network string as emitted by the terminal firmware (always uppercase). Confirmed from live terminal captures: , , , ."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "PaymentScenario",
     "anchor": "paymentscenario",
@@ -5538,7 +5914,7 @@ export const referenceIndex = [
     "content": "How the card interacted with the terminal."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "TenderType",
     "anchor": "tendertype",
@@ -5546,7 +5922,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "TransactionType",
     "anchor": "transactiontype",
@@ -5554,7 +5930,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "VerificationMethod",
     "anchor": "verificationmethod",
@@ -5562,7 +5938,7 @@ export const referenceIndex = [
     "content": "Cardholder verification method used."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Acquirer",
     "anchor": "acquirer",
@@ -5570,7 +5946,7 @@ export const referenceIndex = [
     "content": "Used in credential objects."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "Currency",
     "anchor": "currency",
@@ -5578,15 +5954,15 @@ export const referenceIndex = [
     "content": "ISO 4217 currency codes. Common values: The SDK accepts any valid ISO 4217 three-letter code."
   },
   {
-    "pageTitle": "javascript-objects-reference",
+    "pageTitle": "JavaScript SDK — Objects Reference",
     "pagePath": "/reference/javascript-objects-reference",
     "heading": "See also",
     "anchor": "see-also",
     "level": 2,
-    "content": "JavaScript SDK — Setup & Integration — install, init, connect JavaScript SDK — Integration Guide — all operations with parameter tables and code examples Transaction Recovery — JavaScript SDK — recovery algorithm"
+    "content": "JavaScript SDK — Setup & Integration — install, init, connect\nJavaScript SDK — Integration Guide — all operations with parameter tables and code examples\nTransaction Recovery — JavaScript SDK — recovery algorithm"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "What is the JavaScript SDK?",
     "anchor": "what-is-the-javascript-sdk",
@@ -5594,7 +5970,7 @@ export const referenceIndex = [
     "content": "The Handpoint JavaScript SDK () is an npm package that wraps the Cloud REST API for Node.js and browser applications. It manages the connection, authentication, and result delivery for you — you call and the result Promise, without managing raw HTTP or WebSocket frames. Under the hood it routes commands through the Handpoint Cloud to a PAX SmartPOS terminal — the same network path as the Cloud REST API."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
@@ -5602,7 +5978,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -5610,7 +5986,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Authentication",
     "anchor": "authentication",
@@ -5618,7 +5994,7 @@ export const referenceIndex = [
     "content": "The SDK uses your merchant API key for all requests. One API key per merchant; multi-merchant systems must map each merchant to their own key. Credentials provisioned by Handpoint Integration Support. See Authentication."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Environments & credentials",
     "anchor": "environments-credentials",
@@ -5626,7 +6002,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Setup",
     "anchor": "setup",
@@ -5634,15 +6010,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "1. Request credentials",
     "anchor": "1-request-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for: A DEMO merchant API key A PAX DEMO terminal (or debug terminal for lower-level testing)"
+    "content": "Contact your Handpoint Integration Support engineer for:\nA DEMO merchant API key\nA PAX DEMO terminal (or debug terminal for lower-level testing)"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "2. Install the SDK",
     "anchor": "2-install-the-sdk",
@@ -5650,7 +6026,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "3. Initialise",
     "anchor": "3-initialise",
@@ -5658,7 +6034,7 @@ export const referenceIndex = [
     "content": "→ Initialises the SDK, authenticates with the Handpoint Cloud, and returns a Promise that resolves with the list of available terminals. Parameters"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "4. Connect to the terminal",
     "anchor": "4-connect-to-the-terminal",
@@ -5666,7 +6042,7 @@ export const referenceIndex = [
     "content": "Maintain the connection at all times — connect once and keep it alive, not per-transaction. The SDK manages the secure channel."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Your first transaction",
     "anchor": "your-first-transaction",
@@ -5674,7 +6050,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Sale",
     "anchor": "sale",
@@ -5682,7 +6058,7 @@ export const referenceIndex = [
     "content": "Persist before await is available immediately — before the card is presented. Save it to your database before calling . If your server crashes after the card is charged but before you save the reference, you lose the ability to recover."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Reading the result",
     "anchor": "reading-the-result",
@@ -5690,7 +6066,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
@@ -5698,15 +6074,15 @@ export const referenceIndex = [
     "content": "If never resolves (WebSocket dropped, server restart), poll the outcome:"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Operations — detailed reference",
     "anchor": "operations-detailed-reference",
     "level": 2,
-    "content": "All financial operations (except ) return an object with: — a UUID generated client-side before the card is presented. Save this before awaiting. — a Promise that resolves with a object."
+    "content": "All financial operations (except ) return an object with:\n— a UUID generated client-side before the card is presented. Save this before awaiting.\n— a Promise that resolves with a object."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Sale",
     "anchor": "sale",
@@ -5714,7 +6090,7 @@ export const referenceIndex = [
     "content": "A sale initiates a payment transaction with the terminal. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Sale and Tokenization",
     "anchor": "sale-and-tokenization",
@@ -5722,7 +6098,7 @@ export const referenceIndex = [
     "content": "A sale that also returns a card token. Requires tokenization support from your acquirer — check with Handpoint. Parameters The result includes a field with the token representing the card's PAN. Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Refund",
     "anchor": "refund",
@@ -5730,7 +6106,7 @@ export const referenceIndex = [
     "content": "Moves funds from the merchant account back to the cardholder's card. Pass to create a linked refund (limits the refundable amount to the original transaction). Omit it for a standalone refund. For Interac (Canadian Debit Network), refunds can only be processed until Interac closes the daily batch. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Sale Reversal (Void)",
     "anchor": "sale-reversal-void",
@@ -5738,7 +6114,7 @@ export const referenceIndex = [
     "content": "Reverses (voids) a previous sale. The original transaction must not have settled. Reversals are identical to the original transaction amount. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Refund Reversal (Void Refund)",
     "anchor": "refund-reversal-void-refund",
@@ -5746,7 +6122,7 @@ export const referenceIndex = [
     "content": "Reverses a previous refund operation. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Pre-Authorization",
     "anchor": "pre-authorization",
@@ -5754,7 +6130,7 @@ export const referenceIndex = [
     "content": "Places a temporary hold on a cardholder's card. The card is verified and funds are reserved, but not debited until a capture is performed. Used in hospitality, car rental, and other industries where the final amount is not known at check-in. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Pre-Authorization Increase / Decrease",
     "anchor": "pre-authorization-increase-decrease",
@@ -5762,7 +6138,7 @@ export const referenceIndex = [
     "content": "Adjusts the hold amount of an existing pre-authorization. Pass a positive to increase the hold (e.g. a restaurant tab growing) or a negative amount to partially release funds. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Pre-Authorization Capture",
     "anchor": "pre-authorization-capture",
@@ -5770,7 +6146,7 @@ export const referenceIndex = [
     "content": "Captures a previously authorized pre-auth, actually debiting the cardholder's account. A pre-auth can only be captured once. The capture amount may differ from the original pre-auth within scheme-allowed tolerances. Capture must happen within the card-scheme authorization window (varies by scheme and MCC — generally 7 to 31 days). Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Pre-Authorization Reversal",
     "anchor": "pre-authorization-reversal",
@@ -5778,7 +6154,7 @@ export const referenceIndex = [
     "content": "Releases all funds held by a pre-auth (or reverts a capture before settlement). Releases the entire amount — use with a negative amount for partial releases. A capture reversal is only possible before funds are settled at end of day. Not all acquirers support capture reversal. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "MOTO Sale (Mail/Telephone Order)",
     "anchor": "moto-sale-mail-telephone-order",
@@ -5786,7 +6162,7 @@ export const referenceIndex = [
     "content": "Initiates a card-not-present sale. The terminal displays a card entry form for the merchant to key in the card number, expiry date, and CVV. The cardholder is not physically present. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "MOTO Refund",
     "anchor": "moto-refund",
@@ -5794,7 +6170,7 @@ export const referenceIndex = [
     "content": "Initiates a card-not-present refund. The terminal prompts for manual card entry. Optionally link to an original sale by providing to cap the refundable amount. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "MOTO Reversal",
     "anchor": "moto-reversal",
@@ -5802,7 +6178,7 @@ export const referenceIndex = [
     "content": "Reverses a previous MOTO sale or refund. Only possible within 24 hours or before the daily batch is submitted. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Tokenize Card",
     "anchor": "tokenize-card",
@@ -5810,7 +6186,7 @@ export const referenceIndex = [
     "content": "Prompts the cardholder to present their card on the terminal and returns a card token representing the PAN — without charging anything. Not available for all acquirers; check with Handpoint. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Tip Adjustment",
     "anchor": "tip-adjustment",
@@ -5818,7 +6194,7 @@ export const referenceIndex = [
     "content": "→ Adjusts the tip amount of a previously authorised sale or pre-auth capture before the batch is settled at end of day. This method returns a Promise directly (no ). US restaurant industry only. Supported processors: TSYS and WORLDPAY/VANTIV. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Stop Current Transaction",
     "anchor": "stop-current-transaction",
@@ -5826,7 +6202,7 @@ export const referenceIndex = [
     "content": "→ Cancels a transaction currently in progress on the terminal. Equivalent to the cardholder pressing the Cancel button. The pending Promise will resolve with . Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Get Transaction Status",
     "anchor": "get-transaction-status",
@@ -5834,7 +6210,7 @@ export const referenceIndex = [
     "content": "→ Queries the Handpoint Cloud for the current status of any transaction by its . Use this for recovery after a network interruption. Parameters Code example"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "SaleOptions object",
     "anchor": "saleoptions-object",
@@ -5842,7 +6218,7 @@ export const referenceIndex = [
     "content": "Applies to , , , ."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "RefundOptions object",
     "anchor": "refundoptions-object",
@@ -5850,7 +6226,7 @@ export const referenceIndex = [
     "content": "Applies to , ."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "MerchantAuth credential",
     "anchor": "merchantauth-credential",
@@ -5858,7 +6234,7 @@ export const referenceIndex = [
     "content": "Used in arrays to route a transaction to a specific merchant account in a multi-MID scenario."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Status callback (intermediate updates)",
     "anchor": "status-callback-intermediate-updates",
@@ -5866,7 +6242,7 @@ export const referenceIndex = [
     "content": "The parameter receives objects during a transaction. These are not the final result — they describe what the terminal is doing at each step."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Batch operations",
     "anchor": "batch-operations",
@@ -5874,7 +6250,7 @@ export const referenceIndex = [
     "content": "Back-office operations that do not require a terminal connection."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Test amounts",
     "anchor": "test-amounts",
@@ -5882,7 +6258,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Troubleshooting",
     "anchor": "troubleshooting",
@@ -5890,15 +6266,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Required for every integration: [ ] persisted before [ ] Recovery on app restart — pending transactions polled at startup [ ] Partial approval handled — triggers split tender or reversal [ ] Connection maintained at all times (not per-transaction) → Full scenario checklist: Validate your integration → Error codes: Error codes → Objects reference: JavaScript Objects Reference"
+    "content": "Required for every integration: [ ] persisted before [ ] Recovery on app restart — pending transactions polled at startup\n[ ] Partial approval handled — triggers split tender or reversal\n[ ] Connection maintained at all times (not per-transaction) → Full scenario checklist: Validate your integration → Error codes: Error codes → Objects reference: JavaScript Objects Reference"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Additional payment operations",
     "anchor": "additional-payment-operations",
@@ -5906,7 +6282,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "MOTO Pre-Authorization",
     "anchor": "moto-pre-authorization",
@@ -5914,7 +6290,7 @@ export const referenceIndex = [
     "content": "→ Card-not-present pre-authorization. Prompts the operator to key in card details on the terminal, then places a hold on the cardholder's account without debiting funds. Capture with when the final amount is known. Parameters Returns ( + Promise)"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Device management",
     "anchor": "device-management",
@@ -5922,7 +6298,7 @@ export const referenceIndex = [
     "content": "Methods for managing the terminal connection, health, and firmware — separate from payment operations."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Disconnect",
     "anchor": "disconnect",
@@ -5930,7 +6306,7 @@ export const referenceIndex = [
     "content": "→ Unsubscribes from the terminal's Pusher channel and disconnects the WebSocket. Call this only when you intentionally want to stop using a terminal — the SDK manages the channel automatically during normal operation. Parameters"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Stop Listening Device",
     "anchor": "stop-listening-device",
@@ -5938,7 +6314,7 @@ export const referenceIndex = [
     "content": "→ Unbinds all event listeners on the current channel and resets the connection state without fully disconnecting. Use this to clean up event bindings between transactions or before reconnecting."
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Print Receipt",
     "anchor": "print-receipt",
@@ -5946,7 +6322,7 @@ export const referenceIndex = [
     "content": "→ Sends a receipt string to the terminal's built-in printer. The Promise resolves with on success. Parameters Returns"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Ping Device",
     "anchor": "ping-device",
@@ -5954,7 +6330,7 @@ export const referenceIndex = [
     "content": "→ Checks whether the terminal is online and listening on the secure channel. Useful for health checks before initiating a transaction. Rejects if the terminal does not respond within the connection timeout. Parameters"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Update",
     "anchor": "update",
@@ -5962,7 +6338,7 @@ export const referenceIndex = [
     "content": "→ Triggers a software update on the terminal. The terminal downloads and installs available updates; the Promise resolves with and on success. The terminal will reboot as part of the update. Parameters Returns"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "Card PAN",
     "anchor": "card-pan",
@@ -5970,7 +6346,7 @@ export const referenceIndex = [
     "content": "→ Prompts the cardholder to present their card and retrieves the full unmasked PAN. Intended for loyalty or non-payment card reads only. The PAN is returned in . Not available for all acquirers — check with Handpoint. Parameters Returns"
   },
   {
-    "pageTitle": "javascript-sdk-integration-guide",
+    "pageTitle": "JavaScript SDK — Integration Guide",
     "pagePath": "/reference/javascript-sdk-integration-guide",
     "heading": "See Also",
     "anchor": "see-also",
@@ -5978,7 +6354,7 @@ export const referenceIndex = [
     "content": "JavaScript Objects Reference — full type definitions for transaction results, options, and enums"
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Prerequisites",
     "anchor": "prerequisites",
@@ -5986,7 +6362,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Step 1 — Install",
     "anchor": "step-1-install",
@@ -5994,7 +6370,7 @@ export const referenceIndex = [
     "content": "Note: If the package is not yet on the public npm registry, install from the internal Nexus feed — contact your Handpoint engineer for credentials."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Step 2 — Import",
     "anchor": "step-2-import",
@@ -6002,7 +6378,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Node.js",
     "anchor": "node-js",
@@ -6010,7 +6386,7 @@ export const referenceIndex = [
     "content": "Or with ES modules:"
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Browser (webpack bundle)",
     "anchor": "browser-webpack-bundle",
@@ -6018,7 +6394,7 @@ export const referenceIndex = [
     "content": "Build the bundle with the npm script provided in the package, then include it: The class is a singleton — multiple imports return the same instance."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Step 3 — Initialise",
     "anchor": "step-3-initialise",
@@ -6026,7 +6402,7 @@ export const referenceIndex = [
     "content": "Call once at application start. It authenticates the SDK, selects the correct Cloud endpoints, and returns a Promise that resolves with the list of terminals registered to your API key."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Production vs development",
     "anchor": "production-vs-development",
@@ -6034,7 +6410,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "With a pending-EOT callback",
     "anchor": "with-a-pending-eot-callback",
@@ -6042,7 +6418,7 @@ export const referenceIndex = [
     "content": "If a transaction result may arrive after a network interruption, register a callback so late results are never lost:"
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Step 4 — Connect to a terminal",
     "anchor": "step-4-connect-to-a-terminal",
@@ -6050,7 +6426,7 @@ export const referenceIndex = [
     "content": "Use the from the list returned by . The format is (e.g., ). One connection at a time. Call for the terminal the current operator session is using. Call before switching to a different terminal."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Step 5 — Run a sale",
     "anchor": "step-5-run-a-sale",
@@ -6058,7 +6434,7 @@ export const referenceIndex = [
     "content": "Amounts are always in the smallest currency unit — cents for USD, pence for GBP, etc. Never pass a float."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Why save transactionReference before awaiting?",
     "anchor": "why-save-transactionreference-before-awaiting",
@@ -6066,7 +6442,7 @@ export const referenceIndex = [
     "content": "is generated client-side before the card is presented. If your process crashes or the network drops after the card is tapped but before the result arrives, you can recover the final status by polling . See Transaction Recovery — JavaScript SDK."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Step 6 — Optional: status callback",
     "anchor": "step-6-optional-status-callback",
@@ -6074,7 +6450,7 @@ export const referenceIndex = [
     "content": "Pass a fourth argument to receive intermediate status updates (card presented, processing, etc.) during the transaction: The status callback is not the final result. Always await for the authorisation outcome."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "All financial operations",
     "anchor": "all-financial-operations",
@@ -6082,7 +6458,7 @@ export const referenceIndex = [
     "content": "Every financial method follows the same return shape: . Pre-auth adjustments are cumulative deltas and always reference the original pre-auth ID — see the Pre-Authorization Guide."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Tip adjustment",
     "anchor": "tip-adjustment",
@@ -6090,7 +6466,7 @@ export const referenceIndex = [
     "content": "returns a Promise directly (no ), since the tip is adjusted post-authorisation via the REST back-office API:"
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Transaction status query",
     "anchor": "transaction-status-query",
@@ -6098,7 +6474,7 @@ export const referenceIndex = [
     "content": "Query the Cloud for the current status of any transaction by reference. Use this for recovery after a network interruption: See Transaction Recovery — JavaScript SDK for the full recovery algorithm."
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Batch operations",
     "anchor": "batch-operations",
@@ -6106,7 +6482,7 @@ export const referenceIndex = [
     "content": "Available as standalone back-office REST calls — no terminal connection required:"
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Terminal utility operations",
     "anchor": "terminal-utility-operations",
@@ -6114,7 +6490,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Complete minimal example",
     "anchor": "complete-minimal-example",
@@ -6122,7 +6498,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Troubleshooting",
     "anchor": "troubleshooting",
@@ -6130,15 +6506,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "javascript-sdk-setup",
+    "pageTitle": "JavaScript SDK — Setup & Integration",
     "pagePath": "/reference/javascript-sdk-setup",
     "heading": "Next steps",
     "anchor": "next-steps",
     "level": 2,
-    "content": "Transaction Recovery — JavaScript SDK — handling dropped connections and late results Authentication — API key setup and scopes Testing edge cases — simulating declines, timeouts, and reversals"
+    "content": "Transaction Recovery — JavaScript SDK — handling dropped connections and late results\nAuthentication — API key setup and scopes\nTesting edge cases — simulating declines, timeouts, and reversals"
   },
   {
-    "pageTitle": "level-2-purchasing-data",
+    "pageTitle": "Level 2 Purchasing Data",
     "pagePath": "/reference/level-2-purchasing-data",
     "heading": "Supported endpoints",
     "anchor": "supported-endpoints",
@@ -6146,23 +6522,23 @@ export const referenceIndex = [
     "content": "always uses the same format as the amount of the request it belongs to."
   },
   {
-    "pageTitle": "level-2-purchasing-data",
+    "pageTitle": "Level 2 Purchasing Data",
     "pagePath": "/reference/level-2-purchasing-data",
     "heading": "Request fields",
     "anchor": "request-fields",
     "level": 2,
-    "content": "The top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release."
+    "content": "The deprecated is added to the amount\nThe top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release. It does not work like Cloud API : the payment terminal adds it to . with charges 1.10. If you still send it, send the amount before tax, and never send it together with . An integration that sends a tax-inclusive amount plus charges the tax twice. Android SDK 7.1014.5+ — is added to the amount\nOn Android SDK 7.1014.5 and later, is added to the amount by the SDK (like the deprecated top-level ). Send the base amount before tax; the SDK adds the tax before sending the IREQ. This differs from the Cloud API, where must already include the tax. If you send both Cloud API and Android SDK requests, use different amount-assembly logic for each."
   },
   {
-    "pageTitle": "level-2-purchasing-data",
+    "pageTitle": "Level 2 Purchasing Data",
     "pagePath": "/reference/level-2-purchasing-data",
     "heading": "Tip adjustment",
     "anchor": "tip-adjustment",
     "level": 3,
-    "content": "Tip adjustments accept with relaxed rules, both on and on of : is optional, so on its own is valid. When sent with , it must be . can be when not exempt: that is how the tax of a tip adjustment is corrected to zero. is not compared with the tip amount. is not supported."
+    "content": "Tip adjustments accept with relaxed rules, both on and on of : is optional, so on its own is valid. When sent with , it must be .\ncan be when not exempt: that is how the tax of a tip adjustment is corrected to zero.\nis not compared with the tip amount.\nis not supported."
   },
   {
-    "pageTitle": "level-2-purchasing-data",
+    "pageTitle": "Level 2 Purchasing Data",
     "pagePath": "/reference/level-2-purchasing-data",
     "heading": "Response fields",
     "anchor": "response-fields",
@@ -6170,7 +6546,7 @@ export const referenceIndex = [
     "content": "Level 2 data comes back in one of two shapes, depending on where the response comes from. Transaction result (callback or ): the payment terminal echoes and as they were sent, with : Gateway responses (, and ): when the gateway returns Level 2 data, it carries the tax as the gateway recorded it, in decimal major units, with instead of : Tip adjustment response (): only , with as a Number in major units and , when the gateway returns them. It never includes : In every case, the fields are left out when they are not available."
   },
   {
-    "pageTitle": "level-2-purchasing-data",
+    "pageTitle": "Level 2 Purchasing Data",
     "pagePath": "/reference/level-2-purchasing-data",
     "heading": "Validation errors",
     "anchor": "validation-errors",
@@ -6178,7 +6554,7 @@ export const referenceIndex = [
     "content": "Every rule below returns . A field with the wrong type, for example a non-boolean , is rejected earlier with by schema validation. has two more messages of its own:"
   },
   {
-    "pageTitle": "level-2-purchasing-data",
+    "pageTitle": "Level 2 Purchasing Data",
     "pagePath": "/reference/level-2-purchasing-data",
     "heading": "Examples",
     "anchor": "examples",
@@ -6186,15 +6562,15 @@ export const referenceIndex = [
     "content": "Sale () Tax-exempt MOTO sale () Pre-authorization capture () Tip adjustment ()"
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Prerequisites",
     "anchor": "prerequisites",
     "level": 2,
-    "content": "A PAX debug terminal obtained from your referring partner (see Development Hardware) Android Debug Bridge (ADB) installed on your development machine The PAX USB driver for your OS — download from the PAX developer portal or request it from your Handpoint Integration Support contact A USB cable (Type-C or Micro-USB depending on the PAX model)"
+    "content": "A PAX debug terminal obtained from your referring partner (see Development Hardware)\nAndroid Debug Bridge (ADB) installed on your development machine\nThe PAX USB driver for your OS — download from the PAX developer portal or request it from your Handpoint Integration Support contact\nA USB cable (Type-C or Micro-USB depending on the PAX model)"
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Step 1 — Use the correct SDK version",
     "anchor": "step-1-use-the-correct-sdk-version",
@@ -6202,7 +6578,7 @@ export const referenceIndex = [
     "content": "Debug and production terminals require different SDK builds. Do not use the production release on a debug terminal. The RC/SNAPSHOT builds are published to the Handpoint private Nexus repository, not Maven Central. Your Handpoint Integration Support contact provides the Nexus credentials after a debug device is ordered."
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Step 2 — Configure Nexus in Gradle",
     "anchor": "step-2-configure-nexus-in-gradle",
@@ -6210,7 +6586,7 @@ export const referenceIndex = [
     "content": "Add the Handpoint Nexus repository to your project's or top-level : Then reference the RC/SNAPSHOT version in your app's : Replace with the specific build supplied by your integration contact."
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Step 3 — Build an unsigned APK",
     "anchor": "step-3-build-an-unsigned-apk",
@@ -6218,15 +6594,15 @@ export const referenceIndex = [
     "content": "Build your APK using Android Studio or the Gradle command line: The resulting APK is at . This is an unsigned build — it will only install on a debug terminal."
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Step 4 — Enable ADB on the PAX terminal",
     "anchor": "step-4-enable-adb-on-the-pax-terminal",
     "level": 2,
-    "content": "Connect the PAX terminal to your machine via USB. On the terminal, navigate to the developer/ADB settings. The exact path varies by PAX model: - Some models expose this in Settings → About → tap build number several times - Others require an engineer menu accessible via a keycode — your Handpoint Integration Support contact can provide the unlock code for your specific model Enable USB debugging when prompted. On your development machine, confirm the device is recognised: The PAX terminal should appear in the list as an authorized device. If it shows , accept the RSA fingerprint prompt on the terminal screen. PAX USB driver on Windows Windows may not recognise the PAX terminal automatically. Install the PAX-specific USB driver (provided by your integration contact or available from the PAX"
+    "content": "Connect the PAX terminal to your machine via USB.\nOn the terminal, navigate to the developer/ADB settings. The exact path varies by PAX model: - Some models expose this in Settings → About → tap build number several times - Others require an engineer menu accessible via a keycode — your Handpoint Integration Support contact can provide the unlock code for your specific model\nEnable USB debugging when prompted.\nOn your development machine, confirm the device is recognised: The PAX terminal should appear in the list as an authorized device. If it shows , accept the RSA fingerprint prompt on the terminal screen. PAX USB driver on Windows\nWindows may not recognise the PAX terminal automatically. Install the PAX-specific USB driver (provided by your integration contact or available from the PAX"
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Step 5 — Install the APK",
     "anchor": "step-5-install-the-apk",
@@ -6234,15 +6610,15 @@ export const referenceIndex = [
     "content": "If replacing an existing version: A successful install prints . The app appears on the terminal home screen. Do not install on production terminals on a PAX production terminal will fail — PAX firmware validates APK signatures before allowing installation. If the command produces or , you are likely connected to a production terminal. Check the terminal type before attempting injection."
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Staging environment behaviour",
     "anchor": "staging-environment-behaviour",
     "level": 2,
-    "content": "Debug terminals connect to the Handpoint staging environment automatically — no configuration is required. The staging environment uses test acquirer credentials and mocks real acquirer responses. Use the trigger amounts to simulate specific responses (declines, timeouts, SCA challenges, etc.) Real card numbers are accepted but no real money moves — all transactions settle against the test acquirer Debug terminals do not receive EMV kernel updates via PAXStore; they stay on the firmware version provisioned by Handpoint"
+    "content": "Debug terminals connect to the Handpoint staging environment automatically — no configuration is required. The staging environment uses test acquirer credentials and mocks real acquirer responses. Use the trigger amounts to simulate specific responses (declines, timeouts, SCA challenges, etc.)\nReal card numbers are accepted but no real money moves — all transactions settle against the test acquirer\nDebug terminals do not receive EMV kernel updates via PAXStore; they stay on the firmware version provisioned by Handpoint"
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Identifying debug vs. production terminals",
     "anchor": "identifying-debug-vs-production-terminals",
@@ -6250,7 +6626,7 @@ export const referenceIndex = [
     "content": "When in doubt, attempt a test install: if succeeds and the app launches against staging, it is a debug terminal."
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Troubleshooting",
     "anchor": "troubleshooting",
@@ -6258,7 +6634,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "manual-injection",
+    "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Security scope",
     "anchor": "security-scope",
@@ -6266,15 +6642,15 @@ export const referenceIndex = [
     "content": "Debug terminals are exclusively for development. They must not be used in merchant-facing environments or connected to live acquirer credentials. The staging environment processes no real payments. Treat the Nexus credentials and the debug terminal itself as developer hardware — do not share with or deploy to merchants."
   },
   {
-    "pageTitle": "money-remittance-guide",
+    "pageTitle": "Money Remittance Guide",
     "pagePath": "/reference/money-remittance-guide",
     "heading": "The card-brand requirement",
     "anchor": "the-card-brand-requirement",
     "level": 2,
-    "content": "This is the most important thing to understand about money remittance integration: MasterCard: send in the sale request — the network requires recipient name and destination country Visa: send a normal sale with no extra fields — Visa handles remittance at the network level; is not used and must be omitted The ISV cannot detect the card brand before the card is tapped. Your application must ask the merchant or cardholder which card they are paying with before initiating the transaction, then send the appropriate request. Ask before you tap You must know the card brand before sending the request. There is no way to change the request once the terminal is waiting for a card. Build a card-brand selector into your checkout UI — for example: \"Is the customer paying with MasterCard?\" → Yes: incl"
+    "content": "This is the most important thing to understand about money remittance integration: MasterCard: send in the sale request — the network requires recipient name and destination country\nVisa: send a normal sale with no extra fields — Visa handles remittance at the network level; is not used and must be omitted The ISV cannot detect the card brand before the card is tapped. Your application must ask the merchant or cardholder which card they are paying with before initiating the transaction, then send the appropriate request. Ask before you tap\nYou must know the card brand before sending the request. There is no way to change the request once the terminal is waiting for a card. Build a card-brand selector into your checkout UI — for example: \"Is the customer paying with MasterCard?\" → Yes: incl"
   },
   {
-    "pageTitle": "money-remittance-guide",
+    "pageTitle": "Money Remittance Guide",
     "pagePath": "/reference/money-remittance-guide",
     "heading": "MasterCard request",
     "anchor": "mastercard-request",
@@ -6282,7 +6658,7 @@ export const referenceIndex = [
     "content": "Both fields appear in the transaction result and are printed on the receipt."
   },
   {
-    "pageTitle": "money-remittance-guide",
+    "pageTitle": "Money Remittance Guide",
     "pagePath": "/reference/money-remittance-guide",
     "heading": "Visa request",
     "anchor": "visa-request",
@@ -6290,7 +6666,7 @@ export const referenceIndex = [
     "content": "Send a standard sale. Do not include ."
   },
   {
-    "pageTitle": "money-remittance-guide",
+    "pageTitle": "Money Remittance Guide",
     "pagePath": "/reference/money-remittance-guide",
     "heading": "Error reference",
     "anchor": "error-reference",
@@ -6298,7 +6674,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "money-remittance-guide",
+    "pageTitle": "Money Remittance Guide",
     "pagePath": "/reference/money-remittance-guide",
     "heading": "SDK support",
     "anchor": "sdk-support",
@@ -6306,7 +6682,7 @@ export const referenceIndex = [
     "content": "Money remittance is available from Android SDK v7.1004.1 and later. iOS HiLite does not currently support — contact the Handpoint integration team if you need iOS support. For Android PAX and other integration paths, see the EmerchantPay acquirer page for full SDK code examples."
   },
   {
-    "pageTitle": "money-remittance-guide",
+    "pageTitle": "Money Remittance Guide",
     "pagePath": "/reference/money-remittance-guide",
     "heading": "Testing",
     "anchor": "testing",
@@ -6314,7 +6690,7 @@ export const referenceIndex = [
     "content": "Use a DEMO merchant configured against ViscusDummy. Send any amount that does not trigger a specific response (see trigger amounts) — ViscusDummy will return regardless of whether is included. Verify that appears in the transaction result payload for MasterCard requests and is absent for Visa requests."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Two MOTO paths",
     "anchor": "two-moto-paths",
@@ -6322,7 +6698,7 @@ export const referenceIndex = [
     "content": "Choose remote sale when you have a stored token and need no terminal. Use on-terminal keyed entry for phone-order scenarios where no token exists yet — note that EmerchantPay and Paystrax only support this path, not back-office card token charges."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Path 1 — On-terminal keyed entry",
     "anchor": "path-1-on-terminal-keyed-entry",
@@ -6330,15 +6706,15 @@ export const referenceIndex = [
     "content": "The PAX terminal displays a card-entry screen. The operator reads the card number, expiry, and CVV from the cardholder over the phone and enters them on the terminal. (Card Not Present) in the result confirms keyed entry. Uses the standard endpoint — same async 202 → polling flow as a card-present sale."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Cloud API",
     "anchor": "cloud-api",
     "level": 3,
-    "content": "is in minor units as a string — = $10.00. 202 response: transactionReference not echoed for on-terminal MOTO (known platform bug — CUS-837) The you send is ignored by the Cloud API for — the returned result contains a system-generated reference that does not match your value. This means will not find the transaction. Workaround: Use to poll for the result. Store both and your internal order ID before sending. If the poll times out, query the Transaction Feed API by serial number and time window to locate the transaction manually. Status: open as of 2026-09-05 (Handpoint Engineering, CUS-837). Poll for result: HTTP 204 = still processing (no body — do not call ). HTTP 200 = result ready. Successful result (): Receipt format on on-terminal MOTO and are delivered as raw HTML strings — not URL"
+    "content": "is in minor units as a string — = $10.00. 202 response: transactionReference not echoed for on-terminal MOTO\nThe you send is ignored by the Cloud API for — the returned result contains a system-generated reference that does not match your value. This means will not find the transaction. Workaround: Use to poll for the result. Store both and your internal order ID before sending. If the poll times out, query the Transaction Feed API by serial number and time window to locate the transaction manually. See known issue KI-2026-008. Poll for result: HTTP 204 = still processing (no body — do not call ). HTTP 200 = result ready. Successful result (): Receipt format on on-terminal MOTO and are delivered as raw HTML strings — not URLs. The terminal has no receipt upload path for MOTO keyed entry. H"
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Android SDK (PAX)",
     "anchor": "android-sdk-pax",
@@ -6346,15 +6722,15 @@ export const referenceIndex = [
     "content": "Result delivered via callback. Same and field set as Cloud API."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Timeout — terminal stays busy",
     "anchor": "timeout-terminal-stays-busy",
     "level": 3,
-    "content": "waits for a human to key in card details. If no operator is present, the poll loop exhausts (~120s → UNDEFINED) but the terminal remains stuck in the active entry screen. Every subsequent on-terminal transaction returns error until resolved. After a timeout: Trigger UNDEFINED recovery via the Transaction Feed (time window + serial number — recovery will not work due to the known bug above) Send with to free the terminal Poll the cancel until before sending any further on-terminal request"
+    "content": "waits for a human to key in card details. If no operator is present, the poll loop exhausts (~120s → UNDEFINED) but the terminal remains stuck in the active entry screen. Every subsequent on-terminal transaction returns error until resolved. After a timeout:\nTrigger UNDEFINED recovery via the Transaction Feed (time window + serial number — recovery will not work due to the known bug above)\nSend with to free the terminal\nPoll the cancel until before sending any further on-terminal request"
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Path 2 — Remote sale (card token, no terminal)",
     "anchor": "path-2-remote-sale-card-token-no-terminal",
@@ -6362,15 +6738,15 @@ export const referenceIndex = [
     "content": "Charge a stored card token directly from your server. No terminal interaction, no polling — synchronous HTTP 200 response. Token sources: EPI Cygma, EPI token, EmerchantPay token, Paystrax token. Tokens are obtained from prior card-present or MOTO transactions when tokenization is enabled for the merchant."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Cloud API",
     "anchor": "cloud-api",
     "level": 3,
-    "content": "is in major units as a decimal string — = $10.00. Success response (HTTP 200, synchronous): Critical: Success is indicated by (integer) — there is no field in this response. The GUID for reversal is in the field, not ."
+    "content": "is in major units as a decimal string — = $10.00. is optional free text for your own order or invoice number — max 50 characters (longer values return ). It is echoed in the response and stored on the transaction, so you can find the sale later in the Transaction Feed with a filter. accepts it too. Success response (HTTP 200, synchronous): Critical: Success is indicated by (integer) — there is no field in this response. The GUID for reversal is in the field, not ."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Reversing a remote sale",
     "anchor": "reversing-a-remote-sale",
@@ -6378,7 +6754,7 @@ export const referenceIndex = [
     "content": "Use with the from the sale response: Synchronous — HTTP 200 on success. is not returned; check (integer) and ."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Error codes",
     "anchor": "error-codes",
@@ -6386,7 +6762,7 @@ export const referenceIndex = [
     "content": "Error does not mean the token is invalid or expired. Tokens don't expire. It means the token provider (Cygma, etc.) is temporarily unreachable. Retry the charge when the provider recovers."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "AVS — Address Verification Service",
     "anchor": "avs-address-verification-service",
@@ -6394,7 +6770,7 @@ export const referenceIndex = [
     "content": "EPI supports AVS for MOTO — attach the cardholder's billing address to reduce fraud risk. Include a object in the sale request: Or let the terminal prompt the operator for the address — set and leave unset: is required when is included. is optional. AVS must be enabled per merchant by Handpoint ( flag). The AVS result is in . Adding AVS does not change the response structure. → Full AVS documentation: AVS"
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Tokenization — obtaining a card token for future MOTO",
     "anchor": "tokenization-obtaining-a-card-token-for-future-moto",
@@ -6402,15 +6778,15 @@ export const referenceIndex = [
     "content": "A card token is returned in the transaction result as when tokenization is enabled for the merchant. It is returned automatically alongside any card-present or MOTO transaction — no special API call needed at transaction time. To retrieve a token from a past transaction (EPI only): must be from a SALE-type transaction. Returns ."
   },
   {
-    "pageTitle": "moto-guide",
+    "pageTitle": "MOTO — Card Not Present",
     "pagePath": "/reference/moto-guide",
     "heading": "Related pages",
     "anchor": "related-pages",
     "level": 2,
-    "content": "Operations Reference — copy-pasteable curl examples for MOTO, sale, pre-auth, refund, and reversal AVS — billing address configuration and edge cases Transaction Recovery — Cloud API — recovery flow for on-terminal MOTO timeouts Error Handling Guide — MOTO-not-enabled error shape ( not ), capability error tiers EPI acquirer page — EPI-specific requirements and token provider details"
+    "content": "Operations Reference — copy-pasteable curl examples for MOTO, sale, pre-auth, refund, and reversal\nAVS — billing address configuration and edge cases\nTransaction Recovery — Cloud API — recovery flow for on-terminal MOTO timeouts\nError Handling Guide — MOTO-not-enabled error shape ( not ), capability error tiers\nEPI acquirer page — EPI-specific requirements and token provider details"
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
@@ -6418,7 +6794,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -6426,15 +6802,15 @@ export const referenceIndex = [
     "content": "The main merchant account is configured in the TMS with an (e.g. ). Sub-MIDs are configured as child accounts beneath it, each with their own (e.g. , ). At transaction time your software passes the that maps to the correct account — Handpoint handles the routing. The ISV only deals with strings. Acquirer-level parameters (MID, TID, hostCapturePOSID, gateway config) are all opaque backend configuration managed by the Handpoint onboarding team. The onboarding team provisions the sub-MIDs and provides only the values to the ISV. No separate API key per sub-MID. The same API key (or SSK on Android) is used for all sub-accounts. The is the only per-transaction input required from your software."
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Clinic example",
     "anchor": "clinic-example",
     "level": 2,
-    "content": "A clinic has: Main MID — the clinic entity (used for any unassigned transactions) Sub-MID per doctor — each doctor processes against their own merchant account; funds settle separately The ISV maintains a mapping in their system: . When a patient checks out, the POS selects the attending doctor and includes in the transaction request. Handpoint routes the charge to Dr. Smith's sub-MID. Reconciliation is done via the Transaction Feed API — filter by to produce per-doctor settlement reports."
+    "content": "A clinic has:\nMain MID — the clinic entity (used for any unassigned transactions)\nSub-MID per doctor — each doctor processes against their own merchant account; funds settle separately The ISV maintains a mapping in their system: . When a patient checks out, the POS selects the attending doctor and includes in the transaction request. Handpoint routes the charge to Dr. Smith's sub-MID. Reconciliation is done via the Transaction Feed API — filter by to produce per-doctor settlement reports."
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "`merchantAuth` and the Credential object",
     "anchor": "schema",
@@ -6442,7 +6818,7 @@ export const referenceIndex = [
     "content": "is an array of Credential objects. Each Credential targets one acquirer. At most one Credential per acquirer is allowed in the array."
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Credential fields (Cloud API and Android SDK)",
     "anchor": "credential-fields-cloud-api-and-android-sdk",
@@ -6450,39 +6826,39 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Usage rules",
     "anchor": "usage-rules",
     "level": 3,
-    "content": "One per Credential object. No other fields allowed alongside it. One Credential per acquirer. If the array has multiple entries (e.g., EPI and Interac/TNS), each must target a different acquirer. iOS SDK: The iOS HiLite SDK does not support — see the iOS tab below for its separate pattern."
+    "content": "One per Credential object. No other fields allowed alongside it.\nOne Credential per acquirer. If the array has multiple entries (e.g., EPI and Interac/TNS), each must target a different acquirer.\niOS SDK: The iOS HiLite SDK does not support — see the iOS tab below for its separate pattern."
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Code",
     "anchor": "code",
     "level": 2,
-    "content": "Pass with the that maps to the sub-MID configured for the merchant in TMS. The value must exactly match a configured by the onboarding team — there is no fallback to the primary MID if it does not match. is optional — omit it to process against the primary MID. When included, the must be an exact match to a configured sub-MID. Pass a containing a in the options. The recommended approach for Handpoint-managed sub-MIDs is — the Handpoint backend resolves it to the correct acquirer credentials, so the app never stores raw MID/TID values. externalId is configured by the onboarding team in Handpoint Portal The strings are configured in the Handpoint Portal / TMS by the onboarding team when provisioning your sub-MIDs. Contact the onboarding team to get the values for your merchant accounts befor"
+    "content": "Pass with the that maps to the sub-MID configured for the merchant in TMS. The value must exactly match a configured by the onboarding team — there is no fallback to the primary MID if it does not match. is optional — omit it to process against the primary MID. When included, the must be an exact match to a configured sub-MID. Pass a containing a in the options. The recommended approach for Handpoint-managed sub-MIDs is — the Handpoint backend resolves it to the correct acquirer credentials, so the app never stores raw MID/TID values. externalId is configured by the onboarding team in Handpoint Portal\nThe strings are configured in the Handpoint Portal / TMS by the onboarding team when provisioning your sub-MIDs. Contact the onboarding team to get the values for your merchant accounts befor"
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Combining Cloud API and Android SDK",
     "anchor": "combining-cloud-api-and-android-sdk",
     "level": 2,
-    "content": "An ISV can use both integration paths within the same merchant operation: Android PAX app (card-present) — the on-device app handles walk-in patients, passing in per doctor selection Cloud API (MOTO / back-office) — the clinic's back-office system submits phone payments using in to route to the same sub-MID Both paths use the same string, settle to the same sub-MID, and appear in the transaction feed under the same sub-merchant — giving the clinic a unified view regardless of how the payment was taken."
+    "content": "An ISV can use both integration paths within the same merchant operation: Android PAX app (card-present) — the on-device app handles walk-in patients, passing in per doctor selection\nCloud API (MOTO / back-office) — the clinic's back-office system submits phone payments using in to route to the same sub-MID Both paths use the same string, settle to the same sub-MID, and appear in the transaction feed under the same sub-merchant — giving the clinic a unified view regardless of how the payment was taken."
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Reconciliation",
     "anchor": "reconciliation",
     "level": 2,
-    "content": "Because is not returned in the transaction result, the ISV system must record which was sent at the time of each transaction (alongside the and ). Use the Transaction Feed API to filter and report per sub-MID: Cloud API transactions — filter by (the value you sent in ) Android SDK transactions — filter by (the acquirer MID value from ) This lets you generate per-doctor (or per-sub-merchant) settlement reports entirely from the feed, without building a separate ledger."
+    "content": "Because is not returned in the transaction result, the ISV system must record which was sent at the time of each transaction (alongside the and ). Use the Transaction Feed API to filter and report per sub-MID: Cloud API transactions — filter by (the value you sent in )\nAndroid SDK transactions — filter by (the acquirer MID value from ) This lets you generate per-doctor (or per-sub-merchant) settlement reports entirely from the feed, without building a separate ledger."
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Which operations support `merchantAuth`",
     "anchor": "scope",
@@ -6490,15 +6866,15 @@ export const referenceIndex = [
     "content": "The table below covers the Cloud API. For Android PAX and iOS HiLite, is passed as an SDK options object — the routing logic is the same. Key rule: Include on every originating operation (sale, MOTO sale, pre-auth create, unlinked refund) for a given sub-MID. Subsequent operations (reversal, capture, linked refund) inherit the MID automatically from the original transaction."
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Testing",
     "anchor": "testing",
     "level": 2,
-    "content": "Test each sub-MID independently before going live: Provision at least two sub-MIDs on a DEMO merchant (contact Handpoint Integration Support). Get the values for each from the onboarding team. Send a sale with — verify the transaction is . The is not echoed in the result; confirm routing via the Transaction Feed API filtering by . Send a second sale with — verify routing to sub-MID B. Send a sale without — verify it routes to the primary merchant account. Test an invalid — present a card on the terminal and confirm you receive with (). The card must be fully read before the decline is returned; this is a poll result, not a 4xx error. Test a reversal on a sub-MID sale by passing the sub-MID sale's as — no needed on the reversal. Use the trigger amounts to simulate declines and partial appro"
+    "content": "Test each sub-MID independently before going live: Provision at least two sub-MIDs on a DEMO merchant (contact Handpoint Integration Support). Get the values for each from the onboarding team.\nSend a sale with — verify the transaction is . The is not echoed in the result; confirm routing via the Transaction Feed API filtering by .\nSend a second sale with — verify routing to sub-MID B.\nSend a sale without — verify it routes to the primary merchant account.\nTest an invalid — present a card on the terminal and confirm you receive with (). The card must be fully read before the decline is returned; this is a poll result, not a 4xx error.\nTest a reversal on a sub-MID sale by passing the sub-MID sale's as — no needed on the reversal. Use the trigger amounts to simulate declines and partial appro"
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Error handling",
     "anchor": "error-handling",
@@ -6506,7 +6882,7 @@ export const referenceIndex = [
     "content": "Unknown or unconfigured : If the in does not exactly match a sub-MID configured for the merchant, the transaction returns: There is no fallback to the primary MID — the decline is final. Note that the terminal goes through the full EMV card read before the decline is returned: the cardholder presents their card, the terminal processes it, and then the decline is shown. This is a standard 202 + polling flow, not a 4xx HTTP error. Always pre-validate that each you send is provisioned in TMS before going live. is not in the transaction result: The you send in is not echoed back in the transaction result. Store it alongside the in your own system at the time of the request — do not rely on reading it back from the result later. in the result is the terminal TID, not the sub-MID: The field in t"
   },
   {
-    "pageTitle": "multi-mid",
+    "pageTitle": "Multi-MID",
     "pagePath": "/reference/multi-mid",
     "heading": "Setup checklist",
     "anchor": "setup-checklist",
@@ -6514,7 +6890,7 @@ export const referenceIndex = [
     "content": "Contact your Handpoint Integration Engineer to get sub-MIDs provisioned before going live."
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Overview",
     "anchor": "overview",
@@ -6522,7 +6898,7 @@ export const referenceIndex = [
     "content": "A partial approval occurs when an issuer authorizes less than the requested sale amount — for example, a $37.57 sale approved for $11.00 because the card's available balance is insufficient. This is most common on prepaid and debit cards with a fixed remaining balance. The cardholder is prompted on-terminal to accept or decline the partial amount. Both outcomes require specific handling by the integration."
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Geographic availability and MCC requirements",
     "anchor": "geographic-availability-and-mcc-requirements",
@@ -6530,7 +6906,7 @@ export const referenceIndex = [
     "content": "Partial approvals are a US-only feature. They are mandatory for merchants in specific merchant category codes (MCCs) — primarily fuel, grocery, and general merchandise — and optional for others. Consult your acquirer when onboarding a merchant to confirm which MCCs require partial approval acceptance. When disabled or unsupported by the acquirer, the issuer returns a standard decline () instead of a partial approval."
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "ISV responsibilities — supported or not, you must handle it",
     "anchor": "isv-responsibilities-supported-or-not-you-must-handle-it",
@@ -6538,7 +6914,7 @@ export const referenceIndex = [
     "content": "Partial approval is enabled by default in Handpoint. Every US integration will receive in production. Silently ignoring it is not an option. There are two paths:"
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Path 1 — ISV supports partial approvals (MCC-required or by choice)",
     "anchor": "path-1-isv-supports-partial-approvals-mcc-required-or-by-choice",
@@ -6546,31 +6922,31 @@ export const referenceIndex = [
     "content": "Fulfil the order at . Display on the receipt. Prompt the cardholder for the remaining balance () via a second tender (cash, another card). Both the partial approval and any second-tender transaction are logged separately."
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Path 2 — ISV does not support partial approvals",
     "anchor": "path-2-isv-does-not-support-partial-approvals",
     "level": 3,
-    "content": "Even when your solution does not accept partial amounts, you must handle the result gracefully: Immediately reverse the partially approved amount — (Cloud API) or (Android/Windows/Cordova) using * (the authorized amount), not . Display a message such as \"Insufficient funds on this card — transaction cancelled\" or similar. Log both transactions** in your history: the original partial approval sale and the reversal. Both receipts must be available (one for each transaction), as required by card network rules. Never use for the reversal The issuer only authorized . Reversing (the original, larger amount) will fail or cause a settlement mismatch. Always reverse exactly what was authorized."
+    "content": "Even when your solution does not accept partial amounts, you must handle the result gracefully: Immediately reverse the partially approved amount — (Cloud API) or (Android/Windows/Cordova) using * (the authorized amount), not .\nDisplay a message such as \"Insufficient funds on this card — transaction cancelled\" or similar.\nLog both transactions** in your history: the original partial approval sale and the reversal. Both receipts must be available (one for each transaction), as required by card network rules. Never use for the reversal\nThe issuer only authorized . Reversing (the original, larger amount) will fail or cause a settlement mismatch. Always reverse exactly what was authorized."
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Certification and self-validation",
     "anchor": "certification-and-self-validation",
     "level": 2,
-    "content": "Partial approval handling is required for Handpoint integration certification: Self-validation test: use trigger amount (minor units, e.g. or in the Cloud API). Test all three scenarios: cardholder accepts, cardholder declines, and ISV-initiated reversal. Handpoint certification: after submitting your application to Handpoint for certification review, partial approval flows will be validated by the Handpoint integration team as part of the standard test script. Even if your merchants are not in an MCC that requires partial approval today, you must still demonstrate that your integration handles correctly — the feature is enabled by default and must be handled to pass certification."
+    "content": "Partial approval handling is required for Handpoint integration certification: Self-validation test: use trigger amount (minor units, e.g. or in the Cloud API). Test all three scenarios: cardholder accepts, cardholder declines, and ISV-initiated reversal.\nHandpoint certification: after submitting your application to Handpoint for certification review, partial approval flows will be validated by the Handpoint integration team as part of the standard test script. Even if your merchants are not in an MCC that requires partial approval today, you must still demonstrate that your integration handles correctly — the feature is enabled by default and must be handled to pass certification."
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "The `/status` timing trap",
     "anchor": "the-status-timing-trap",
     "level": 2,
-    "content": "returns as soon as the issuer responds — before the cardholder has accepted or declined the partial at the terminal. The cardholder has up to approximately 60 seconds to decide on the terminal (plus additional time if connectivity drops). An integration that reads from at this point and marks the transaction as settled may later find the cardholder cancelled, triggering an SDK-initiated auto-reversal that contradicts the saved record. Secondary signal from : Even though is , the amount fields reveal that a partial approval is in progress: (or equivalently ) means the cardholder has not yet responded to the terminal prompt and the result is not final. Do not save the transaction until is in a final delivery. Correct polling strategy: Poll until it resolves with (accepted) or (declined). Esc"
+    "content": "returns as soon as the issuer responds — before the cardholder has accepted or declined the partial at the terminal. The cardholder has up to approximately 60 seconds to decide on the terminal (plus additional time if connectivity drops). An integration that reads from at this point and marks the transaction as settled may later find the cardholder cancelled, triggering an SDK-initiated auto-reversal that contradicts the saved record. Secondary signal from : Even though is , the amount fields reveal that a partial approval is in progress: (or equivalently ) means the cardholder has not yet responded to the terminal prompt and the result is not final. Do not save the transaction until is in a final delivery. Correct polling strategy: Poll until it resolves with (accepted) or (declined).\nEsc"
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Outcome A — Cardholder accepts",
     "anchor": "outcome-a-cardholder-accepts",
@@ -6578,7 +6954,7 @@ export const referenceIndex = [
     "content": "resolves with . Save the transaction using as the settled amount. Display on the receipt. The remaining is uncollected. Option 1 — Split tender: Collect the remaining amount via a second payment method. Your POS flow should prompt for the outstanding balance. Option 2 — Decline the partial (if your integration does not support partial approvals): Reverse the authorization immediately. See Reversing a partial approval below."
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Outcome B — Cardholder declines",
     "anchor": "outcome-b-cardholder-declines",
@@ -6586,15 +6962,15 @@ export const referenceIndex = [
     "content": "resolves with . The SDK automatically sends a reversal for — no action is required from your integration. Do not save the transaction as a sale. Prompt the cardholder to use a different payment method. To log the full chain (the CANCELLED partial + the SDK-generated reversal), fetch : Response is an array of all transactions linked to this reference:"
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Reversing a partial approval (ISV does not support partial approvals)",
     "anchor": "reversing-a-partial-approval",
     "level": 2,
-    "content": "If your integration does not accept partial approvals, reverse the transaction immediately after receiving : is the from the partial approval result. The endpoint is synchronous — no polling required. HTTP 200 means the reversal was accepted; HTTP 400 with means already reversed. Use as the reversal amount — not The issuer only authorized . Reversing (the original, larger amount) will fail or cause a settlement mismatch. Always reverse exactly what was authorized. For acquirers that require an explicit on the reversal (e.g. EPI), include it in cents: Check with your acquirer during onboarding whether is required. After a successful reversal (): Display \"Insufficient funds on this card — transaction cancelled\" or equivalent. Prompt the cardholder to use a different payment method. Log both "
+    "content": "If your integration does not accept partial approvals, reverse the transaction immediately after receiving : is the from the partial approval result. The endpoint is synchronous — no polling required. HTTP 200 means the reversal was accepted; HTTP 400 with means already reversed. Use as the reversal amount — not The issuer only authorized . Reversing (the original, larger amount) will fail or cause a settlement mismatch. Always reverse exactly what was authorized. For acquirers that require an explicit on the reversal (e.g. EPI), include it in cents: Check with your acquirer during onboarding whether is required. After a successful reversal ():\nDisplay \"Insufficient funds on this card — transaction cancelled\" or equivalent.\nPrompt the cardholder to use a different payment method.\nLog both "
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Amount fields reference",
     "anchor": "amount-fields-reference",
@@ -6602,7 +6978,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Decision tree",
     "anchor": "decision-tree",
@@ -6610,15 +6986,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "partial-approval",
+    "pageTitle": "Partial Approvals",
     "pagePath": "/reference/partial-approval",
     "heading": "Related pages",
     "anchor": "related-pages",
     "level": 2,
-    "content": "Transaction Recovery — handling connectivity loss mid-transaction Terminal Reversals — when the terminal reverses automatically Transaction Result Object — full schema for all result fields"
+    "content": "Transaction Recovery — handling connectivity loss mid-transaction\nTerminal Reversals — when the terminal reverses automatically\nTransaction Result Object — full schema for all result fields"
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "When to use pre-authorization",
     "anchor": "when-to-use-pre-authorization",
@@ -6626,7 +7002,7 @@ export const referenceIndex = [
     "content": "Do not use pre-auth for standard retail where the amount is known at the time of card interaction — use Sale instead."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Supported integration paths",
     "anchor": "supported-integration-paths",
@@ -6634,31 +7010,31 @@ export const referenceIndex = [
     "content": "HiLite paths (Android BT, iOS) do not support pre-authorization. Use the Cloud API from your server instead."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "The pre-authorization lifecycle",
     "anchor": "the-pre-authorization-lifecycle",
     "level": 2,
-    "content": "Important constraints: The hold expires in 7–30 days depending on the card network and issuer. Always capture or reverse before expiry. Always reverse unused holds — unreleased pre-auths count against the cardholder's available credit. The you send on the Create links all subsequent operations and enables reconciliation via the endpoint."
+    "content": "Important constraints:\nThe hold expires in 7–30 days depending on the card network and issuer. Always capture or reverse before expiry.\nAlways reverse unused holds — unreleased pre-auths count against the cardholder's available credit.\nThe you send on the Create links all subsequent operations and enables reconciliation via the endpoint."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Step 1 — Create a Pre-Authorization",
     "anchor": "step-1-create-a-pre-authorization",
     "level": 2,
-    "content": "The cardholder presents their card. A hold is placed for the estimated amount. Store from the result: — required for Capture, Void, and Increase — use to query the full operation chain via Pre-authorization is not supported on the HiLite Bluetooth path. Use the Cloud API from your server. Pre-authorization is not supported on the iOS HiLite path. Use the Cloud API from your server."
+    "content": "The cardholder presents their card. A hold is placed for the estimated amount. Store from the result:\n— required for Capture, Void, and Increase\n— use to query the full operation chain via Pre-authorization is not supported on the HiLite Bluetooth path. Use the Cloud API from your server. Pre-authorization is not supported on the iOS HiLite path. Use the Cloud API from your server."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Step 2 — Increase or Decrease the hold (optional)",
     "anchor": "increase-decrease",
     "level": 2,
-    "content": "Adjusts the held amount before capture — for example, a hotel stay extended (increase) or a car rental returned early (decrease). Adjustments are cumulative deltas, not new totals. The gateway keeps one running hold amount per pre-authorization and applies each adjustment to it. To raise a $100 hold to $120, send $20 — not $120. Two increases of $50 and $75 on a $100 hold leave a $225 hold. Always reference the original pre-authorization . Adjustments are never chained to a previous increase. There is no separate decrease operation — a decrease is an increase carrying a decrease signal. The signal differs by integration path; see the tab for yours. The result returns , the running total after this adjustment. Use it to confirm the new hold rather than recalculating it yourself. echoes the "
+    "content": "Adjusts the held amount before capture — for example, a hotel stay extended (increase) or a car rental returned early (decrease). Adjustments are cumulative deltas, not new totals. The gateway keeps one running hold amount per pre-authorization and applies each adjustment to it. To raise a $100 hold to $120, send $20 — not $120. Two increases of $50 and $75 on a $100 hold leave a $225 hold. Always reference the original pre-authorization . Adjustments are never chained to a previous increase.\nThere is no separate decrease operation — a decrease is an increase carrying a decrease signal. The signal differs by integration path; see the tab for yours.\nThe result returns , the running total after this adjustment. Use it to confirm the new hold rather than recalculating it yourself. echoes the "
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Step 3a — Capture",
     "anchor": "capture",
@@ -6666,7 +7042,7 @@ export const referenceIndex = [
     "content": "Finalizes the hold and charges the cardholder. Use the actual amount. It may be lower than the hold, but it must not exceed the current hold total — if the final charge is higher, increase the hold first. is the from the pre-authorization result. is in major currency units as a decimal string — = $95.00. To include a tip: capturedAmount uses major-unit decimal and are major-unit decimal strings — consistent with all Cloud API back-office (no-reader) calls. captures $95.00. This differs from on-device operations (Android SDK ), which take minor-unit integers (). Not supported on HiLite. Not supported on iOS HiLite."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Step 3b — Pre-Auth Reversal (release without capturing)",
     "anchor": "pre-auth-reversal",
@@ -6674,15 +7050,15 @@ export const referenceIndex = [
     "content": "Releases the hold without charging the cardholder. Use when a booking is cancelled or the pre-auth is no longer needed. Sent straight to the gateway — no terminal involved, result returned synchronously. Use POST /reversal from your server when you want to void the hold without involving the terminal — for example, after a booking is cancelled or a guest checks out early. Full reversal (release the entire hold): Partial reversal (release part of the hold): is in major-unit decimal (e.g. = $50.04). is required whenever is provided. The result is returned synchronously (HTTP 200) — no polling needed: is the from the Pre-Authorization Create result. The gateway determines whether this is a void (Step 3b) or a capture reversal (Step 4) based on the current state of the original transaction. No"
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Step 4 — Capture Reversal (cancel a capture, pre-settlement)",
     "anchor": "capture-reversal",
     "level": 2,
-    "content": "Cancels a capture that was sent in error — before the batch closes and funds settle. After settlement, only a Refund is possible. The same operation is used for both Void hold (Step 3b) and Capture Reversal. The gateway determines the correct action based on the current state of the original transaction. Partial capture reversal (EPI only): EPI supports reversing part of a capture — for example, if you captured $95 but only $70 should have been charged, you can reverse $25 rather than the full capture amount. On other acquirers, capture reversal is full-amount only. Acquirer support Not all acquirers support Capture Reversal. Check your acquirer page for current support: EPI · TSYS · EmerchantPay · Paystrax. Sent straight to the gateway — no terminal involved, result returned synchronously"
+    "content": "Cancels a capture that was sent in error — before the batch closes and funds settle. After settlement, only a Refund is possible. The same operation is used for both Void hold (Step 3b) and Capture Reversal. The gateway determines the correct action based on the current state of the original transaction. Partial capture reversal (EPI only): EPI supports reversing part of a capture — for example, if you captured $95 but only $70 should have been charged, you can reverse $25 rather than the full capture amount. On other acquirers, capture reversal is full-amount only. Acquirer support\nNot all acquirers support Capture Reversal. Check your acquirer page for current support: EPI · TSYS · EmerchantPay · Paystrax. Sent straight to the gateway — no terminal involved, result returned synchronously"
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Reconciliation via `transactionReference`",
     "anchor": "reconciliation-via-transactionreference",
@@ -6690,7 +7066,7 @@ export const referenceIndex = [
     "content": "Query the full pre-auth operation chain at any time using the you sent on the Create: Example response — Create → Increase → Capture chain: The last operation in the chain reflects the current state. Use the of the most recent operation to determine the net amount charged. See Transaction Recovery & Status for full documentation on selectors (, , , )."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Best practices",
     "anchor": "best-practices",
@@ -6698,7 +7074,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Quick reference — which `transactionID` to send",
     "anchor": "quick-reference-which-transactionid-to-send",
@@ -6706,15 +7082,15 @@ export const referenceIndex = [
     "content": "Every follow-up operation references the original pre-authorization — never a previous increase: Capture Reversal is the one exception: it references the of the Capture result — see Step 4."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Hold durations by card network",
     "anchor": "hold-durations",
     "level": 2,
-    "content": "A pre-authorization hold expires automatically if not captured or voided within the card network's maximum timeframe. After expiry, the issuer releases the hold — but the authorization record remains, which can cause disputes if a capture is attempted late. Always capture or void before expiry. Void hold timing Voiding a pre-auth hold is not subject to the same-day cut-off that applies to sale reversals or capture reversals. You can void the hold at any point before it expires. After expiry, the network releases it automatically — no void is needed (or possible)."
+    "content": "A pre-authorization hold expires automatically if not captured or voided within the card network's maximum timeframe. After expiry, the issuer releases the hold — but the authorization record remains, which can cause disputes if a capture is attempted late. Always capture or void before expiry. Void hold timing\nVoiding a pre-auth hold is not subject to the same-day cut-off that applies to sale reversals or capture reversals. You can void the hold at any point before it expires. After expiry, the network releases it automatically — no void is needed (or possible)."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Visa",
     "anchor": "visa",
@@ -6722,7 +7098,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Mastercard",
     "anchor": "mastercard",
@@ -6730,7 +7106,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Amex",
     "anchor": "amex",
@@ -6738,7 +7114,7 @@ export const referenceIndex = [
     "content": "Amex authorizations generally follow issuer-specific rules. The default hold period is 7 calendar days for most transaction types. Extended holds for lodging, car rental, and cruise lines follow the duration of the service."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Discover",
     "anchor": "discover",
@@ -6746,15 +7122,15 @@ export const referenceIndex = [
     "content": "Discover follows card-not-present authorization hold rules similar to Visa. Standard CNP holds: 10 calendar days. Extended authorization: up to 30 calendar days with the appropriate indicator. Source: Visa Core Rules and Visa Product and Service Rules; Mastercard Transaction Processing Rules. Rules are subject to change — always verify with the current card network rulebooks for your region."
   },
   {
-    "pageTitle": "pre-authorization-guide",
+    "pageTitle": "Pre-Authorization Guide",
     "pagePath": "/reference/pre-authorization-guide",
     "heading": "Related pages",
     "anchor": "related-pages",
     "level": 2,
-    "content": "Operations Reference — curl examples for pre-auth create, capture, and error responses Error Handling Guide — pre-auth capability errors (), capture error shapes Transaction Reference — how links the full pre-auth chain and enables queries"
+    "content": "Operations Reference — curl examples for pre-auth create, capture, and error responses\nError Handling Guide — pre-auth capability errors (), capture error shapes\nTransaction Reference — how links the full pre-auth chain and enables queries"
   },
   {
-    "pageTitle": "quick-start",
+    "pageTitle": "Quick Start",
     "pagePath": "/reference/quick-start",
     "heading": "Cloud API",
     "anchor": "cloud-api",
@@ -6762,7 +7138,7 @@ export const referenceIndex = [
     "content": "Your server sends an HTTP POST; the PAX terminal prompts the cardholder to tap/insert/swipe; poll for the result."
   },
   {
-    "pageTitle": "quick-start",
+    "pageTitle": "Quick Start",
     "pagePath": "/reference/quick-start",
     "heading": "Android SDK — PAX SmartPOS",
     "anchor": "android-sdk-pax-smartpos",
@@ -6770,7 +7146,7 @@ export const referenceIndex = [
     "content": "Your Android app runs on the PAX terminal. The SDK communicates with the Handpoint Payments App on the same device via IPC."
   },
   {
-    "pageTitle": "quick-start",
+    "pageTitle": "Quick Start",
     "pagePath": "/reference/quick-start",
     "heading": "Android SDK — HiLite (Bluetooth)",
     "anchor": "android-sdk-hilite-bluetooth",
@@ -6778,7 +7154,7 @@ export const referenceIndex = [
     "content": "Your Android app runs on a phone or tablet and connects to a HiLite card reader over Bluetooth."
   },
   {
-    "pageTitle": "quick-start",
+    "pageTitle": "Quick Start",
     "pagePath": "/reference/quick-start",
     "heading": "iOS SDK — HiLite (Bluetooth)",
     "anchor": "ios-sdk-hilite-bluetooth",
@@ -6786,7 +7162,7 @@ export const referenceIndex = [
     "content": "Your iOS app runs on iPhone or iPad and connects to a HiLite card reader via Bluetooth."
   },
   {
-    "pageTitle": "quick-start",
+    "pageTitle": "Quick Start",
     "pagePath": "/reference/quick-start",
     "heading": "JavaScript SDK",
     "anchor": "javascript-sdk",
@@ -6794,7 +7170,7 @@ export const referenceIndex = [
     "content": "Node.js or browser app connecting to a PAX terminal via the Handpoint Cloud."
   },
   {
-    "pageTitle": "quick-start",
+    "pageTitle": "Quick Start",
     "pagePath": "/reference/quick-start",
     "heading": "Windows SDK (.NET)",
     "anchor": "windows-sdk-net",
@@ -6802,7 +7178,7 @@ export const referenceIndex = [
     "content": ".NET desktop POS app connecting to a PAX terminal over the Handpoint Cloud, or to a HiLite reader via Bluetooth."
   },
   {
-    "pageTitle": "quick-start",
+    "pageTitle": "Quick Start",
     "pagePath": "/reference/quick-start",
     "heading": "Cordova Plugin",
     "anchor": "cordova-plugin",
@@ -6810,15 +7186,15 @@ export const referenceIndex = [
     "content": "Cordova or Ionic app connecting to a PAX terminal (Cloud) or HiLite reader (Bluetooth)."
   },
   {
-    "pageTitle": "quick-start",
+    "pageTitle": "Quick Start",
     "pagePath": "/reference/quick-start",
     "heading": "What's next",
     "anchor": "what-s-next",
     "level": 2,
-    "content": "Authentication & Credentials — full credential setup and environments Transaction Result Object — all result fields Error Handling Guide — what to do when things go wrong Transaction Recovery — handle dropped connections"
+    "content": "Authentication & Credentials — full credential setup and environments\nTransaction Result Object — all result fields\nError Handling Guide — what to do when things go wrong\nTransaction Recovery — handle dropped connections"
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Required fields",
     "anchor": "required-fields",
@@ -6826,15 +7202,15 @@ export const referenceIndex = [
     "content": "Include all of the following in every customer-facing receipt. Fields marked Conditional are required only when present in the transaction result (non-null and non-empty). Use , not On partial approvals, is what the customer owed and is what the card actually covered. Always use as the amount on the receipt — that is the amount that will settle."
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Fee mitigation — one rule per program",
     "anchor": "fee-mitigation-one-rule-per-program",
     "level": 2,
-    "content": "A transaction that carried a fee needs one more line, and the rule differs by program. Read and on the result, then apply the matching row. See Fee Mitigation for the full contract. The amount on the line is from the result, in major units. A fee the gateway dropped ( is ) gets no line at all, because the customer never paid it. Dual pricing prints no fee line, on purpose This looks like an omission. It is not. An itemised fee would present a price as a fee, and would undermine the model that makes dual pricing lawful. Do not add a fee line to a dual pricing receipt."
+    "content": "A transaction that carried a fee needs one more line, and the rule differs by program. Read and on the result, then apply the matching row. See\nFee Mitigation for the full contract. The amount on the line is from the result, in major units. A fee the gateway dropped\n( is ) gets no line at all, because the customer never paid it. Dual pricing prints no fee line, on purpose\nThis looks like an omission. It is not. An itemised fee would present a price as a fee, and would undermine the model that makes dual pricing lawful. Do not add a fee line to a dual pricing receipt."
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Receipt language",
     "anchor": "receipt-language",
@@ -6842,7 +7218,7 @@ export const referenceIndex = [
     "content": "The two receipts render in different languages: A Spanish-language card tapped on an English-configured terminal produces a Spanish customer receipt and an English merchant receipt. This is the expected behaviour — the customer receipt renders in the cardholder's language."
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Receipt delivery",
     "anchor": "receipt-delivery",
@@ -6850,15 +7226,15 @@ export const referenceIndex = [
     "content": "Handpoint provides a hosted receipt URL in and fields for card-present transactions. Display or link to the customer URL; the merchant URL is for your own records. URL format: The path uses (the gateway-assigned GUID from the result), not . Fetch the URL and present it in a webview, email it as a link, or send it via SMS. The hosted receipt is pre-formatted and compliant — you can use it as-is."
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Handle both URL and raw HTML",
     "anchor": "handle-both-url-and-raw-html",
     "level": 3,
-    "content": "The and fields in the transaction result contain either: A hosted URL () — fetch and display or include in email/SMS Raw HTML string — rendered directly when the terminal could not upload to the receipt server Your code must handle both. Never assume it's always a URL."
+    "content": "The and fields in the transaction result contain either:\nA hosted URL () — fetch and display or include in email/SMS\nRaw HTML string — rendered directly when the terminal could not upload to the receipt server Your code must handle both. Never assume it's always a URL."
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "When raw HTML is delivered (not a URL)",
     "anchor": "when-raw-html-is-delivered-not-a-url",
@@ -6866,15 +7242,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Known gap — recovered transactions",
     "anchor": "known-gap-recovered-transactions",
     "level": 2,
-    "content": "No receipt URL for recovered transactions When a transaction is recovered via (after a network failure or app crash), the response does not include or fields. You must build the receipt yourself using the other fields in the response."
+    "content": "No receipt URL for recovered transactions\nWhen a transaction is recovered via (after a network failure or app crash), the response does not include or fields. You must build the receipt yourself using the other fields in the response."
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Building a receipt from `/status`",
     "anchor": "building-a-receipt-from-status",
@@ -6882,7 +7258,7 @@ export const referenceIndex = [
     "content": "Use the required fields table above with the values from the response. All the required fields (, , , , , , , etc.) are present — only the pre-built HTML receipt is absent. Apply your standard receipt template and populate it from the response fields. For EMV fields (AID, TVR, IAD, ARC): include each one only if its value is non-empty in the response."
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Acquirer-specific notes",
     "anchor": "acquirer-specific-notes",
@@ -6890,7 +7266,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Testing receipt delivery",
     "anchor": "testing-receipt-delivery",
@@ -6898,7 +7274,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Receipt retention",
     "anchor": "receipt-retention",
@@ -6906,15 +7282,15 @@ export const referenceIndex = [
     "content": "Suggested lifetime: 13 months, matching Handpoint Gateway's transaction processing data retention period. Historical analytics data (Transaction Feed API) has no specified retention limit — transaction records are available indefinitely for reporting and dispute resolution."
   },
   {
-    "pageTitle": "receipt-compliance",
+    "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
     "heading": "Related pages",
     "anchor": "related-pages",
     "level": 2,
-    "content": "Validate your Integration — pre-certification receipt compliance checklist MOTO — Card Not Present — receipt format differences for MOTO paths Transaction Recovery — Cloud API — recovery flow when no receipt URL is available Transaction Result Object — full field schema Fee Mitigation — the fee line each program requires"
+    "content": "Validate your Integration — pre-certification receipt compliance checklist\nMOTO — Card Not Present — receipt format differences for MOTO paths\nTransaction Recovery — Cloud API — recovery flow when no receipt URL is available\nTransaction Result Object — full field schema\nFee Mitigation — the fee line each program requires"
   },
   {
-    "pageTitle": "security-compliance",
+    "pageTitle": "Security & Compliance",
     "pagePath": "/reference/security-compliance",
     "heading": "PCI DSS v4.0 — Level 1 Service Provider",
     "anchor": "pci-dss-v4-0-level-1-service-provider",
@@ -6922,7 +7298,7 @@ export const referenceIndex = [
     "content": "Handpoint is certified as a PCI DSS v4.0 Level 1 Service Provider — the highest compliance tier, requiring an annual on-site assessment by a Qualified Security Assessor (QSA). Verify the listing: search for \"Handpoint\" on the Visa Global Registry of Service Providers."
   },
   {
-    "pageTitle": "security-compliance",
+    "pageTitle": "Security & Compliance",
     "pagePath": "/reference/security-compliance",
     "heading": "PCI-P2PE Validated Android SDK",
     "anchor": "pci-p2pe-validated-android-sdk",
@@ -6930,7 +7306,7 @@ export const referenceIndex = [
     "content": "The Handpoint Android SDK (used by the Handpoint App on all PAX devices) is PCI-P2PE validated, meaning card data is encrypted at the point of interaction before it can be read by any software layer, including the ISV application. Verify the listing: search for \"handpoint\" on the PCI Security Standards Council solution search."
   },
   {
-    "pageTitle": "security-compliance",
+    "pageTitle": "Security & Compliance",
     "pagePath": "/reference/security-compliance",
     "heading": "What this means for integrators",
     "anchor": "what-this-means-for-integrators",
@@ -6938,7 +7314,287 @@ export const referenceIndex = [
     "content": "Integrating with a PCI-P2PE validated solution can significantly reduce your own PCI compliance scope. Because cardholder data is encrypted before it reaches your application, ISVs using Handpoint's validated SDK typically qualify for the SAQ P2PE questionnaire (~35 questions) rather than the full SAQ D (~300+ questions). For more background: PCI SSC Point-to-Point Encryption solutions."
   },
   {
-    "pageTitle": "terminal-reversals",
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "0. Before you start",
+    "anchor": "0-before-you-start",
+    "level": 2,
+    "content": "Keep and running during every session. They're your evidence when a result looks wrong."
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "1. Build checks",
+    "anchor": "1-build-checks",
+    "level": 2,
+    "content": "Run these on the release APK before any payment test. Half of the issues we find are visible here."
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "2. Runtime tests",
+    "anchor": "2-runtime-tests",
+    "level": 2,
+    "content": "Use your staging demo merchant. Amounts are in minor units ( = $37.57). Any amount not listed below is approved. returns , not . To get an unknown result, cut the network for real (section 3)."
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "2.1 Start-up and cancel",
+    "anchor": "2-1-start-up-and-cancel",
+    "level": 3,
+    "content": ""
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "2.2 Outcomes",
+    "anchor": "2-2-outcomes",
+    "level": 3,
+    "content": ""
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "2.3 Recovery",
+    "anchor": "2-3-recovery",
+    "level": 3,
+    "content": "These are the tests integrations fail most. Every app must survive them without losing or duplicating a charge. A payment is final only when / delivers a final : , ,\n, , , , or . or no result is not final. Use only to recover a missing or result, never to close a payment the terminal is\nstill working on: while a partial-approval or duplicate-payment prompt is on screen, the status reads or ,\nand becomes if the cardholder refuses."
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "2.4 Operations you offer",
+    "anchor": "2-4-operations-you-offer",
+    "level": 3,
+    "content": "Skip the rows for operations your app doesn't have. List them as out of scope in your results file."
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "2.5 Receipts and history",
+    "anchor": "2-5-receipts-and-history",
+    "level": 3,
+    "content": ""
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "3. Recovery recipes",
+    "anchor": "3-recovery-recipes",
+    "level": 2,
+    "content": "Cutting the network at the right moment is the hard part. On a PAX A920Pro the gateway usually answers 1–2 s after the request, and takes 2–3 s to take effect. Run the cut on the terminal in the same shell as the tap; triggering it from your computer is too slow. A miss is just another approved sale on the demo merchant. Adjust the timing and run it again. Check the log for the authorisation request\nfollowed by no response: that's a valid R1 or R2 run. Some terminals refuse from adb (). There, route the terminal through a proxy on\nyour computer ( plus ) and stop forwarding once the request has gone out.\nSet and restart your app when you're done. Test amount is not a recovery test: it returns straight away."
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "What a network cut looks like",
+    "anchor": "what-a-network-cut-looks-like",
+    "level": 3,
+    "content": "Handpoint cut the terminal's network at each moment below on the demo acquirer. In every case the SDK returned the same result: with the \"transaction not found\" (in the card's language), about 50 seconds after the card read. That\ntext does not mean \"not charged\". Only , called once the network is back, tells the cases apart: Case D needs no tools: turn the terminal's Wi-Fi off while it asks for the card, then present the card. Cases A–C need the cut in the\nsecond between request and answer: use the proxy above, and stop forwarding as soon as the authorisation request has gone out."
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "4. Mistakes we see most",
+    "anchor": "4-mistakes-we-see-most",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Self-validation kit — Android SDK on PAX",
+    "pagePath": "/reference/self-validation-android-pax",
+    "heading": "5. Send us your results",
+    "anchor": "5-send-us-your-results",
+    "level": 2,
+    "content": "Send one file per build, with: App: package, , , SHA-256 of the APK\nHandpoint SDK version\nTerminal model, serial and Android version; staging merchant ID\nOne row per test: We look up every in our records. When they match, we run a short production check on your release build, then you can\npublish to PAXSTORE."
+  },
+  {
+    "pageTitle": "Self-validation kit — Cloud API (REST)",
+    "pagePath": "/reference/self-validation-cloud-api",
+    "heading": "1. What \"validated\" means",
+    "anchor": "1-what-validated-means",
+    "level": 2,
+    "content": "Your integration is validated when all nine points hold and every Blocking test passes with evidence."
+  },
+  {
+    "pageTitle": "Self-validation kit — Cloud API (REST)",
+    "pagePath": "/reference/self-validation-cloud-api",
+    "heading": "Why the status endpoint doesn't close a live payment",
+    "anchor": "why-the-status-endpoint-doesn-t-close-a-live-payment",
+    "level": 3,
+    "content": "After the gateway answers, the terminal can still show the cardholder a screen (partial-approval prompt, duplicate-payment prompt).\nIf the cardholder refuses it, the terminal reverses the payment. Until then the status endpoint shows an intermediate state: Partial approval: status read for the approved part while the prompt was on screen. The cardholder cancelled, the terminal reversed it, status changed to , and the transaction result said .\nDuplicate-payment prompt: status read for about 2 minutes, then . So call the status endpoint only when the transaction result is missing after your full wait (6 minutes or more, when every\nterminal screen has timed out). If a transaction result arrives later, it wins: correct the booking if it differs."
+  },
+  {
+    "pageTitle": "Self-validation kit — Cloud API (REST)",
+    "pagePath": "/reference/self-validation-cloud-api",
+    "heading": "2. The payment flow we expect",
+    "anchor": "2-the-payment-flow-we-expect",
+    "level": 2,
+    "content": "The status endpoint is on , not .\nThe status endpoint reports issuer declines as (the transaction result says ). Treat both as not charged.\nNever decide \"failed\" from a stop reply. (cancel too late) and (nothing to cancel) only answer the cancel request; keep waiting for the payment's own result.\nis synchronous and can take several seconds: allow 60 s. It takes a decimal amount (), while takes minor units (). See also Transaction recovery — Cloud API."
+  },
+  {
+    "pageTitle": "Self-validation kit — Cloud API (REST)",
+    "pagePath": "/reference/self-validation-cloud-api",
+    "heading": "3. Tests",
+    "anchor": "3-tests",
+    "level": 2,
+    "content": "Use your Handpoint test merchant (demo acquirer: no money moves, the amount decides the outcome). Amounts are in minor units. Any\namount not listed is approved. Avoid amounts whose last four digits are 0155, 0165, 1101–1119 or 6165: they force chip and PIN. returns straight away. It is not a lost-result test: for that, see section 4. Tiers: B Blocking. X Blocking only if your POS offers the feature. N Recommended. Demo acquirer quirks\nThese are demo-acquirer behaviours, not errors in your integration: a decline carries an approval code (); a reversal of a\npartial approval without an amount is reported at the requested amount (the real acquirer reverses the approved amount); the RRN has 13\ncharacters. Don't build logic on them."
+  },
+  {
+    "pageTitle": "Self-validation kit — Cloud API (REST)",
+    "pagePath": "/reference/self-validation-cloud-api",
+    "heading": "4. Network loss: what you will see",
+    "anchor": "4-network-loss-what-you-will-see",
+    "level": 2,
+    "content": "Handpoint cut the terminal's network at each moment below on the demo acquirer. In every case the terminal's result was the same:\nabout 50 seconds after the card read it returned with the \"transaction not found\" (in the card's\nlanguage). That text does not mean \"not charged\". Only the status endpoint, called after the network is back, tells the cases\napart. How to reproduce Case D (C9), by hand: start a sale; while the terminal asks for the card, turn the terminal's Wi-Fi off, then present the card. Turn Wi-Fi back on only after your POS has closed the payment.\nCase E (C10), by hand, on your side: right after the , stop your server (or block its outbound traffic to , or make your callbackUrl return errors). Present the card and wait for \"Approved\" on the terminal, then restore your server."
+  },
+  {
+    "pageTitle": "Self-validation kit — Cloud API (REST)",
+    "pagePath": "/reference/self-validation-cloud-api",
+    "heading": "5. If a test fails: how to fix it",
+    "anchor": "5-if-a-test-fails-how-to-fix-it",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Self-validation kit — Cloud API (REST)",
+    "pagePath": "/reference/self-validation-cloud-api",
+    "heading": "6. Messages we recommend",
+    "anchor": "6-messages-we-recommend",
+    "level": 2,
+    "content": "is in the card's preferred language (a Spanish card gives \"La transacción falló\" for a 05 decline). Show it as it is;\ndon't parse it."
+  },
+  {
+    "pageTitle": "Self-validation kit — Cloud API (REST)",
+    "pagePath": "/reference/self-validation-cloud-api",
+    "heading": "7. Send us your results",
+    "anchor": "7-send-us-your-results",
+    "level": 2,
+    "content": "Send one file per release, with: Product name and version; base URLs used ( / , or )\nResult channel: polling or callbackUrl\nTerminal model and serial; Payments App version; test merchant ID\nOne row per test: The log extract for C10 and C13 (L1), and the POS export for the test window (C16) We look up every ID in our records. When they match, we run the network-loss cases A–C and a short check on your live setup, then you\ncan go live."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "How the two modes differ",
+    "anchor": "how-the-two-modes-differ",
+    "level": 2,
+    "content": "The Transaction Feed is the one place that holds both kinds of payment. That makes it the source of truth for\nreconciliation."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "1. Reconcile with the Transaction Feed API",
+    "anchor": "1-reconcile-with-the-transaction-feed-api",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "The idea",
+    "anchor": "the-idea",
+    "level": 3,
+    "content": "Your POS generates a (UUID v4) before it sends each sale. See\nTransaction Reference. Store it at that point, before you send the request. Then: Any original payment in the feed, on your merchant's terminals, whose your POS did not\ngenerate was not started by your POS. It's a Standalone-mode payment (or another payment taken outside your\nsystem). Follow-up operations work differently. A reversal, linked refund, capture or tip adjustment is requested with the\noriginal transaction ID, not a of yours. In the feed, these carry = the of the original. Match them through that field, not through . The feed has no field that says whether a payment was Integrated or Standalone. You find standalone payments by\ncomparing the feed with your own list of references. Don't rely on matching amount and time "
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "When to run it",
+    "anchor": "when-to-run-it",
+    "level": 3,
+    "content": "After any outage, once your POS is back. This catches payments taken in Standalone mode.\nOnce a day, before your merchants' batch close. It also catches results your POS missed for other reasons (see Transaction Recovery)."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Keys and terminals",
+    "anchor": "keys-and-terminals",
+    "level": 3,
+    "content": "Reconcile per merchant. The is the merchant's Cloud API key, and it covers all of that merchant's terminals. Keep a mapping on your side.\nYou don't need to list terminals to query the feed: the key already limits results to the merchant. To see which terminals a merchant has, call with the header.\nStaging uses and ."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Query the feed",
+    "anchor": "query-the-feed",
+    "level": 3,
+    "content": "Dates are UTC and both ends are inclusive. This returns sales, refunds and reversals. For details on fields and\nfilters, see the Transaction Feed API. The response holds the matching transactions in . Use these fields:"
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Reconciliation loop (pseudocode)",
+    "anchor": "reconciliation-loop-pseudocode",
+    "level": 3,
+    "content": ""
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Implementation notes",
+    "anchor": "implementation-notes",
+    "level": 3,
+    "content": "Dates must be exactly 14 characters, , in UTC, and both ends are inclusive. Convert to the merchant's local time only when you show them to staff.\nAmounts are in major units (), unlike most Handpoint request APIs, which use minor units.\nFilters are exact matches only. must match the whole value, and multiple filters are combined with AND. There is no substring or wildcard search.\nKeep the window small (for example one hour). is at most 10,000 per request. If a window has more matches than , page with and , not (see Paging).\nAlways send for live merchants, and while you test on a DEMO merchant.\nLook up specific payments: , , and .\nRefunds and reversals taken in Standalone mode also appear ( , , ). Process the feed oldest first, so an original payment is linked before its follow-ups. A refun"
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "2. Fall back to Standalone mode",
+    "anchor": "2-fall-back-to-standalone-mode",
+    "level": 2,
+    "content": "When your POS or its connection to Handpoint Cloud is down, staff can keep taking card payments on the terminal: In the Handpoint Payments App, open Settings and turn Integrated mode off. The terminal now works on its own, and staff key in the amount for each sale.\nWrite down the order number for each payment (for example on the merchant receipt). The terminal can't record a per-sale order reference. That record is what staff use to link payments later (section 3).\nWhen your POS is back, turn Integrated mode on again before sending new sales from the POS.\nRun reconciliation for the outage window. Hybrid mode must be enabled for the merchant\nThe Integrated mode toggle only appears when the merchant is configured to allow both modes. Ask your Handpoint\ncontact to enable it during onboarding "
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "3. Link Standalone payments to your orders",
+    "anchor": "3-link-standalone-payments-to-your-orders",
+    "level": 2,
+    "content": "Reconciliation gives you a list of orphan payments. These are payments the merchant was paid for, but that no\norder in your POS knows about. There are four ways to link them."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Option A — Match from the feed (recommended)",
+    "anchor": "option-a-match-from-the-feed-recommended",
+    "level": 3,
+    "content": "Available today and works with any cloud integration. Show staff the orphan payments: terminal, time (converted to local time), amount, tip and masked card.\nSuggest likely orders from the same terminal, the same amount (plus tip), within a few minutes.\nStaff confirm each match against their notes or the receipt. Then store the payment's on the order and mark it paid. Never auto-close orders on amount alone\nTwo orders with the same amount, a retried payment or a duplicate tap all look the same by amount and time. Suggest\nmatches, but have a person confirm them."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Option B — Order reference entered on the terminal",
+    "anchor": "option-b-order-reference-entered-on-the-terminal",
+    "level": 3,
+    "content": "Not available today. In Standalone mode the Handpoint Payments App doesn't ask for a reference with each sale, so\na standalone payment carries no order number you could match on. Use Option A, with staff recording order numbers as\ndescribed in section 2."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Option C — Automatic notification to your POS",
+    "anchor": "option-c-automatic-notification-to-your-pos",
+    "level": 3,
+    "content": "Not available today. Handpoint does not push Standalone-mode payments to your POS when it reconnects. Use the\nreconciliation loop in section 1. It catches the same payments."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Option D — Android SDK apps on the terminal",
+    "anchor": "option-d-android-sdk-apps-on-the-terminal",
+    "level": 3,
+    "content": "If your app runs on the PAX terminal and takes payments with the\nAndroid SDK, your app is the payment app, so there is no separate\nStandalone mode. The fallback is yours to design: When your backend is unreachable, keep taking payments through the SDK. Before each sale, store the order together with its . When the result arrives, also store and the transaction ID.\nWhen the backend is reachable again, sync the stored orders and payments.\nRun the reconciliation loop as a backstop. It catches any payment whose result your app never received."
+  },
+  {
+    "pageTitle": "Standalone Fallback & Reconciliation",
+    "pagePath": "/reference/standalone-fallback-reconciliation",
+    "heading": "Checklist",
+    "anchor": "checklist",
+    "level": 2,
+    "content": "[ ] POS generates and stores before sending each sale\n[ ] Reconciliation runs after outages and daily, before batch close\n[ ] Orphan payments are shown to staff, and only staff confirm matches\n[ ] Merchants know how to switch to Standalone mode and back, and to record order numbers while in it\n[ ] Hybrid mode is enabled for merchants who need the fallback"
+  },
+  {
+    "pageTitle": "Terminal-Initiated Reversals",
     "pagePath": "/reference/terminal-reversals",
     "heading": "`messageReasonCode` structure",
     "anchor": "messagereasoncode-structure",
@@ -6946,7 +7602,7 @@ export const referenceIndex = [
     "content": "The terminal includes twice in the block of the transaction result: once with the generic reversal code () and once with the specific cause code. When parsing the result, read both entries. The first () confirms the result is a terminal-initiated reversal; the second gives you the actionable cause code."
   },
   {
-    "pageTitle": "terminal-reversals",
+    "pageTitle": "Terminal-Initiated Reversals",
     "pagePath": "/reference/terminal-reversals",
     "heading": "Reason codes",
     "anchor": "reason-codes",
@@ -6954,7 +7610,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "terminal-reversals",
+    "pageTitle": "Terminal-Initiated Reversals",
     "pagePath": "/reference/terminal-reversals",
     "heading": "Authorization-to-reversal flow",
     "anchor": "authorization-to-reversal-flow",
@@ -6962,15 +7618,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "terminal-reversals",
+    "pageTitle": "Terminal-Initiated Reversals",
     "pagePath": "/reference/terminal-reversals",
     "heading": "Handling in your integration",
     "anchor": "handling-in-your-integration",
     "level": 2,
-    "content": "Terminal-initiated reversals arrive as a standard with . You do not need to send a separate reversal — it is already done. The steps to handle them: Detect the reversal: check and confirm contains . Read the cause: extract the second entry for the specific code. Inform the operator: map the cause code to a user-facing message (see table above). For (card removed early) or (partial approval rejected), prompt the operator to restart the transaction. Do not retry automatically: a terminal-initiated reversal means the terminal is in a known-clean state. Safe to start a new transaction immediately. Partial approvals () If is , check whether was preceded by a partial approval dialog. The cardholder rejected the partially approved amount — you may need to prompt for an alternative payment method "
+    "content": "Terminal-initiated reversals arrive as a standard with . You do not need to send a separate reversal — it is already done. The steps to handle them: Detect the reversal: check and confirm contains .\nRead the cause: extract the second entry for the specific code.\nInform the operator: map the cause code to a user-facing message (see table above). For (card removed early) or (partial approval rejected), prompt the operator to restart the transaction.\nDo not retry automatically: a terminal-initiated reversal means the terminal is in a known-clean state. Safe to start a new transaction immediately. Partial approvals ()\nIf is , check whether was preceded by a partial approval dialog. The cardholder rejected the partially approved amount — you may need to prompt for an alternative payment method "
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Prerequisites",
     "anchor": "prerequisites",
@@ -6978,7 +7634,7 @@ export const referenceIndex = [
     "content": "Trigger amounts — quick reference These amounts force specific responses on a ViscusDummy/Simulator merchant. All amounts are in minor currency units (e.g. = $37.84 if sending USD). Any other amount: (normal approval). → Full table including cancellation amounts: Development hardware"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Sale",
     "anchor": "sale",
@@ -6986,47 +7642,47 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Declined transaction",
     "anchor": "declined-transaction",
     "level": 3,
-    "content": "Send with a trigger amount for . Verify the response body contains . Confirm your POS surfaces the decline message to the operator. Verify no charge appears in your test merchant portal. Call with a trigger amount for . Verify in your callback. Confirm the terminal displays \"Declined\". Verify no charge in your test merchant portal. Same steps as Android (PAX) — trigger amounts work identically over the HiLite Bluetooth path. Call with a trigger amount for . Verify in your delegate. Confirm terminal shows \"Declined\". Call with a trigger amount for . Verify in your success callback."
+    "content": "Send with a trigger amount for .\nVerify the response body contains .\nConfirm your POS surfaces the decline message to the operator.\nVerify no charge appears in your test merchant portal. Call with a trigger amount for .\nVerify in your callback.\nConfirm the terminal displays \"Declined\".\nVerify no charge in your test merchant portal. Same steps as Android (PAX) — trigger amounts work identically over the HiLite Bluetooth path. Call with a trigger amount for .\nVerify in your delegate.\nConfirm terminal shows \"Declined\". Call with a trigger amount for .\nVerify in your success callback."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Network drop — recover via `/status`",
     "anchor": "network-drop-recover-via-status",
     "level": 3,
-    "content": "Tests your ability to recover a transaction result when your server missed the callback. Generate a UUID v4 and write it to your database before sending the request. Send with that . Immediately after sending — before the result arrives — disconnect your server from the network or stop your callback listener. Wait 15 seconds, then reconnect. Query . Expect while the terminal processes, then or once complete. Verify your reconciliation flow correctly records the result from the status endpoint. Verify you do not send a second transaction with the same during the wait. Start a sale on the PAX terminal. While the terminal is at the card-reading screen, force-close the POS application. Restart the POS application and reconnect to the terminal. Verify the SDK calls (or call it explicitly in you"
+    "content": "Tests your ability to recover a transaction result when your server missed the callback. Generate a UUID v4 and write it to your database before sending the request.\nSend with that .\nImmediately after sending — before the result arrives — disconnect your server from the network or stop your callback listener.\nWait 15 seconds, then reconnect.\nQuery .\nExpect while the terminal processes, then or once complete.\nVerify your reconciliation flow correctly records the result from the status endpoint.\nVerify you do not send a second transaction with the same during the wait. Start a sale on the PAX terminal.\nWhile the terminal is at the card-reading screen, force-close the POS application.\nRestart the POS application and reconnect to the terminal.\nVerify the SDK calls (or call it explicitly in you"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Duplicate `transactionReference` (idempotency)",
     "anchor": "duplicate-transactionreference-idempotency",
     "level": 3,
-    "content": "Send with . Note the result. Send the exact same request again with the same . Verify the gateway returns the original result — not a second charge. Verify only one charge appears in your test merchant portal. Idempotency via is a gateway-level feature. Test via Cloud API. Android SDK does not expose as a call parameter directly — the SDK assigns one internally. Same note as Android PAX — test idempotency via Cloud API. Same note — test idempotency via Cloud API. Same note — test idempotency via Cloud API."
+    "content": "Send with . Note the result.\nSend the exact same request again with the same .\nVerify the gateway returns the original result — not a second charge.\nVerify only one charge appears in your test merchant portal. Idempotency via is a gateway-level feature. Test via Cloud API. Android SDK does not expose as a call parameter directly — the SDK assigns one internally. Same note as Android PAX — test idempotency via Cloud API. Same note — test idempotency via Cloud API. Same note — test idempotency via Cloud API."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Card fallback path — contactless → chip → swipe",
     "anchor": "card-fallback-path-contactless-chip-swipe",
     "level": 3,
-    "content": "Tests that the full fallback chain works end-to-end and that your app handles the extended time (~2–5 min) without timing out or sending a duplicate request. Card fallback is handled entirely by the terminal. From the Cloud API side: Send with . Do not poll or retry — wait for the result via or . Verify your polling loop stays active for at least 6 minutes without sending a second request. On the terminal, allow the fallback chain to complete (tap fail × 3 → chip fail × 3 → swipe success). Verify the result arrives and is accepted by your callback handler. Requires a physical PAX device. This test may take up to 5 minutes. Start a sale (). Contactless fails: tap a card that triggers a contactless retry (e.g. tap at wrong angle or use an unsupported card). Repeat until the terminal exhausts"
+    "content": "Tests that the full fallback chain works end-to-end and that your app handles the extended time (~2–5 min) without timing out or sending a duplicate request. Card fallback is handled entirely by the terminal. From the Cloud API side: Send with .\nDo not poll or retry — wait for the result via or .\nVerify your polling loop stays active for at least 6 minutes without sending a second request.\nOn the terminal, allow the fallback chain to complete (tap fail × 3 → chip fail × 3 → swipe success).\nVerify the result arrives and is accepted by your callback handler. Requires a physical PAX device. This test may take up to 5 minutes. Start a sale ().\nContactless fails: tap a card that triggers a contactless retry (e.g. tap at wrong angle or use an unsupported card). Repeat until the terminal exhausts"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Worst-case timeout — 6-minute integration test",
     "anchor": "worst-case-timeout-6-minute-integration-test",
     "level": 3,
-    "content": "Verifies your POS does not give up before the terminal has finished. Send with . Start a stopwatch. On the terminal, deliberately take the longest path (3 contactless fail → 3 chip fail → swipe → 3 wrong PINs → correct PIN). Verify your polling/callback listener is still active at 5 minutes. Verify the result is accepted when it arrives (anywhere up to ~6 minutes after send time). Verify returns throughout and after completion. Same scenario as \"Card fallback path\" above, but explicitly measure the elapsed time. Verify fires within 6 minutes and your app's timeout does not fire before the result arrives. Run the maximum contactless retry sequence. Verify no app-level timeout fires before the SDK delivers the result. Same as Android HiLite. Same as the underlying native platform."
+    "content": "Verifies your POS does not give up before the terminal has finished. Send with . Start a stopwatch.\nOn the terminal, deliberately take the longest path (3 contactless fail → 3 chip fail → swipe → 3 wrong PINs → correct PIN).\nVerify your polling/callback listener is still active at 5 minutes.\nVerify the result is accepted when it arrives (anywhere up to ~6 minutes after send time).\nVerify returns throughout and after completion. Same scenario as \"Card fallback path\" above, but explicitly measure the elapsed time. Verify fires within 6 minutes and your app's timeout does not fire before the result arrives. Run the maximum contactless retry sequence. Verify no app-level timeout fires before the SDK delivers the result. Same as Android HiLite. Same as the underlying native platform."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Refund",
     "anchor": "refund",
@@ -7034,31 +7690,31 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Linked refund — same card (card-present paths)",
     "anchor": "linked-refund-same-card-card-present-paths",
     "level": 3,
-    "content": "Complete a sale — note the from the result. Send with and . On the terminal, present the same card used for the original sale. Verify . Complete a sale — note the . Call . Present the same card. Verify in . Same as Android PAX. Complete a sale — note the from the XML response. Call . Present the same card. Verify success in your delegate. Complete a sale — note . Call with . Present the same card. Verify ."
+    "content": "Complete a sale — note the from the result.\nSend with and .\nOn the terminal, present the same card used for the original sale.\nVerify . Complete a sale — note the .\nCall .\nPresent the same card.\nVerify in . Same as Android PAX. Complete a sale — note the from the XML response.\nCall .\nPresent the same card.\nVerify success in your delegate. Complete a sale — note .\nCall with .\nPresent the same card.\nVerify ."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Linked refund — mismatched payment method",
     "anchor": "linked-refund-mismatched-payment-method",
     "level": 3,
-    "content": "Tests the physical-card vs mobile-wallet PAN token mismatch. Requires a merchant configured for same-card verification. Complete a sale using a physical card (chip insert) — note . Initiate a linked refund with . On the terminal, present the same account via Apple Pay or Google Pay (wallet tap). Verify the refund is declined — wallet generates a different PAN token than the physical card. Repeat in reverse: original sale via wallet, refund via physical insert — same decline expected. Verify your UI instructs the cardholder to use the same payment method as the original purchase. Same scenario as Cloud API — the mismatch check happens at the gateway. Follow the same steps using the Android SDK for the sale and refund calls. Same as Android PAX. Same scenario — test via HiLite. Physical card"
+    "content": "Tests the physical-card vs mobile-wallet PAN token mismatch. Requires a merchant configured for same-card verification. Complete a sale using a physical card (chip insert) — note .\nInitiate a linked refund with .\nOn the terminal, present the same account via Apple Pay or Google Pay (wallet tap).\nVerify the refund is declined — wallet generates a different PAN token than the physical card.\nRepeat in reverse: original sale via wallet, refund via physical insert — same decline expected.\nVerify your UI instructs the cardholder to use the same payment method as the original purchase. Same scenario as Cloud API — the mismatch check happens at the gateway. Follow the same steps using the Android SDK for the sale and refund calls. Same as Android PAX. Same scenario — test via HiLite. Physical card"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Refund amount exceeds original",
     "anchor": "refund-amount-exceeds-original",
     "level": 3,
-    "content": "Complete a sale for (minor units). Send a linked refund with and . Verify the gateway declines with . Complete a sale for . Call . Verify and the error code in the result. Same as Android PAX. Call with an amount exceeding the original. Verify declined response. Call with an amount exceeding the original. Verify ."
+    "content": "Complete a sale for (minor units).\nSend a linked refund with and .\nVerify the gateway declines with . Complete a sale for .\nCall .\nVerify and the error code in the result. Same as Android PAX. Call with an amount exceeding the original. Verify declined response. Call with an amount exceeding the original. Verify ."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Reversal",
     "anchor": "reversal",
@@ -7066,23 +7722,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Before cut-off — no card required",
     "anchor": "before-cut-off-no-card-required",
     "level": 3,
-    "content": "Complete a sale — note . Within the same business day (before batch cut-off), send with and . Verify no card interaction is required on the terminal. Verify (reversal approved, hold released). Verify no charge appears in your test merchant portal. Complete a sale — note . Call same day. Verify no card prompt appears on the terminal. Verify in . Same as Android PAX. Call same day. Verify no card prompt and in delegate. Call same day. Verify and no card prompt."
+    "content": "Complete a sale — note .\nWithin the same business day (before batch cut-off), send with and .\nVerify no card interaction is required on the terminal.\nVerify (reversal approved, hold released).\nVerify no charge appears in your test merchant portal. Complete a sale — note .\nCall same day.\nVerify no card prompt appears on the terminal.\nVerify in . Same as Android PAX. Call same day.\nVerify no card prompt and in delegate. Call same day.\nVerify and no card prompt."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "After cut-off — should fail",
     "anchor": "after-cut-off-should-fail",
     "level": 3,
-    "content": "Complete a sale — note . Manually close the batch (or wait until after the scheduled cut-off time). Attempt a reversal with the same . Verify the error or equivalent batch-closed error. Verify your POS routes the operator to a post-settlement Refund flow instead. Same scenario using after batch close. Verify or equivalent error in . Same as Android PAX. Same scenario via after batch close. Verify failure in delegate. Same via after batch close."
+    "content": "Complete a sale — note .\nManually close the batch (or wait until after the scheduled cut-off time).\nAttempt a reversal with the same .\nVerify the error or equivalent batch-closed error.\nVerify your POS routes the operator to a post-settlement Refund flow instead. Same scenario using after batch close. Verify or equivalent error in . Same as Android PAX. Same scenario via after batch close. Verify failure in delegate. Same via after batch close."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Pre-Authorization lifecycle",
     "anchor": "pre-authorization-lifecycle",
@@ -7090,23 +7746,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Full lifecycle: create → capture",
     "anchor": "full-lifecycle-create-capture",
     "level": 3,
-    "content": "Send with and a . Note the from the result. Verify (hold placed — no funds captured). Send with . Verify capture result . Query — verify two operations appear (Pre-Auth + Capture). Call — note from result. Call . Verify both results come through as . Pre-auth is not available on HiLite — use Cloud API. Pre-auth is not available on iOS HiLite — use Cloud API. Call — note . Call with . Verify both ."
+    "content": "Send with and a . Note the from the result.\nVerify (hold placed — no funds captured).\nSend with .\nVerify capture result .\nQuery — verify two operations appear (Pre-Auth + Capture). Call — note from result.\nCall .\nVerify both results come through as . Pre-auth is not available on HiLite — use Cloud API. Pre-auth is not available on iOS HiLite — use Cloud API. Call — note .\nCall with .\nVerify both ."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Create → void (release hold without capturing)",
     "anchor": "create-void-release-hold-without-capturing",
     "level": 3,
-    "content": "Send a Pre-Auth create — note . Send with and . Verify (hold released). Verify no amount was captured in your test merchant portal. Call — note . Call . Verify and no capture in your portal. Not available on HiLite. Not available on iOS HiLite. Call with . Verify and no capture."
+    "content": "Send a Pre-Auth create — note .\nSend with and .\nVerify (hold released).\nVerify no amount was captured in your test merchant portal. Call — note .\nCall .\nVerify and no capture in your portal. Not available on HiLite. Not available on iOS HiLite. Call with .\nVerify and no capture."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Signature (Android PAX only)",
     "anchor": "signature-android-pax-only",
@@ -7114,23 +7770,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Single 30-second window — clearing does not reset the timer",
     "anchor": "single-30-second-window-clearing-does-not-reset-the-timer",
     "level": 3,
-    "content": "Signature is a terminal-side CVM — not applicable for Cloud API testing directly. Test via Android PAX. Configure a test card profile that uses Signature as the CVM (requires a test card that triggers signature rather than PIN). Complete a sale — when the signature screen appears, do not draw and wait. Verify the screen closes automatically after 30 seconds and the transaction completes (or is declined, depending on SDK configuration). Repeat: draw a signature, press Clear, draw again, press Clear — verify the screen still closes at the 30-second mark from when it first appeared. The Clear button does not reset the timer. Not applicable — HiLite does not render a signature screen. Not applicable on iOS HiLite. Same as Android PAX if running on PAX hardware."
+    "content": "Signature is a terminal-side CVM — not applicable for Cloud API testing directly. Test via Android PAX. Configure a test card profile that uses Signature as the CVM (requires a test card that triggers signature rather than PIN).\nComplete a sale — when the signature screen appears, do not draw and wait.\nVerify the screen closes automatically after 30 seconds and the transaction completes (or is declined, depending on SDK configuration).\nRepeat: draw a signature, press Clear, draw again, press Clear — verify the screen still closes at the 30-second mark from when it first appeared. The Clear button does not reset the timer. Not applicable — HiLite does not render a signature screen. Not applicable on iOS HiLite. Same as Android PAX if running on PAX hardware."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Mobile wallet — \"See Phone\" (120-second window)",
     "anchor": "mobile-wallet-see-phone-120-second-window",
     "level": 2,
-    "content": "Triggered when Apple Pay / Google Pay / Samsung Pay requires on-device biometric verification (Face ID, Touch ID, fingerprint) before the tap is finalised. The terminal shows \"Verification Required – Please check your mobile device\" and waits up to 120 seconds. Send with . On the terminal, tap with a mobile wallet card that triggers on-device CVM. When the \"See Phone\" screen appears, do not complete biometric auth — wait and observe. Verify the screen times out after 120 seconds and the transaction is declined/cancelled. Verify your receives the result within your 6-minute recovery window. Start a sale. Tap with an Apple Pay / Google Pay card that requires biometric CVM. When the terminal shows \"See Phone\", do not complete authentication on the phone — observe the 120s timeout. Verify fire"
+    "content": "Triggered when Apple Pay / Google Pay / Samsung Pay requires on-device biometric verification (Face ID, Touch ID, fingerprint) before the tap is finalised. The terminal shows \"Verification Required – Please check your mobile device\" and waits up to 120 seconds. Send with .\nOn the terminal, tap with a mobile wallet card that triggers on-device CVM.\nWhen the \"See Phone\" screen appears, do not complete biometric auth — wait and observe.\nVerify the screen times out after 120 seconds and the transaction is declined/cancelled.\nVerify your receives the result within your 6-minute recovery window. Start a sale.\nTap with an Apple Pay / Google Pay card that requires biometric CVM.\nWhen the terminal shows \"See Phone\", do not complete authentication on the phone — observe the 120s timeout.\nVerify fire"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "`transactionReference` rules — validation checklist",
     "anchor": "transactionreference-rules-validation-checklist",
@@ -7138,55 +7794,55 @@ export const referenceIndex = [
     "content": "Run these on any integration path that supports (Cloud API only; not applicable on HiLite paths)."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "EMV Forced Reversal — card removed mid-chip",
     "anchor": "emv-forced-reversal",
     "level": 2,
-    "content": "When a chip card is removed from the reader after the gateway has authorized the transaction but before the full EMV flow completes (or when the card's internal application declines after online authorization), the SDK sends a forced-reversal to release the hold and then delivers a result. The dangerous moment: briefly shows while the forced-reversal is in flight. An integration that saves the result immediately will record an incorrect approved transaction that was actually reversed. This edge case is easy to reproduce on real hardware — no trigger amount required. Send with and any non-trigger amount. Note the . On the terminal, insert the chip card. As soon as the terminal shows \"Processing...\" or \"Please wait\" (after PIN entry), quickly pull the card out of the reader. Immediately poll"
+    "content": "When a chip card is removed from the reader after the gateway has authorized the transaction but before the full EMV flow completes (or when the card's internal application declines after online authorization), the SDK sends a forced-reversal to release the hold and then delivers a result. The dangerous moment: briefly shows while the forced-reversal is in flight. An integration that saves the result immediately will record an incorrect approved transaction that was actually reversed. This edge case is easy to reproduce on real hardware — no trigger amount required. Send with and any non-trigger amount. Note the .\nOn the terminal, insert the chip card.\nAs soon as the terminal shows \"Processing...\" or \"Please wait\" (after PIN entry), quickly pull the card out of the reader.\nImmediately poll"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Partial Approval (US only)",
     "anchor": "partial-approval",
     "level": 2,
-    "content": "US acquirers only Partial approvals only occur on US acquirer configurations (EPI, Interac). The trigger amount is only active when the merchant is provisioned on the Simulator acquirer with a US MCC. Do not test this on EU or non-US configurations."
+    "content": "US acquirers only\nPartial approvals only occur on US acquirer configurations (EPI, Interac). The trigger amount is only active when the merchant is provisioned on the Simulator acquirer with a US MCC. Do not test this on EU or non-US configurations."
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Accept flow — cardholder accepts the partial amount",
     "anchor": "accept-flow-cardholder-accepts-the-partial-amount",
     "level": 3,
-    "content": "Send with and . Save the . The terminal will display a partial approval prompt (e.g. \"Approved $11.00 of $37.57 — Accept?\"). While the prompt is active, returns — this is not final. The amount fields reveal the partial: and . Do not save the result. On the terminal, press Accept. Poll — the final result shows with as the approved partial amount. Verify your integration records as the settled amount — not . Verify your POS prompts for split tender (remaining ) or surfaces a \"partial payment accepted\" message. Polling requirement: Continue polling for at least 60 seconds — the accept/decline prompt on the terminal can take up to 60 seconds to resolve. From , use as a secondary signal that the partial approval prompt is still active. Call . The terminal shows the partial approval prompt. Pres"
+    "content": "Send with and . Save the .\nThe terminal will display a partial approval prompt (e.g. \"Approved $11.00 of $37.57 — Accept?\").\nWhile the prompt is active, returns — this is not final. The amount fields reveal the partial: and . Do not save the result.\nOn the terminal, press Accept.\nPoll — the final result shows with as the approved partial amount.\nVerify your integration records as the settled amount — not .\nVerify your POS prompts for split tender (remaining ) or surfaces a \"partial payment accepted\" message. Polling requirement: Continue polling for at least 60 seconds — the accept/decline prompt on the terminal can take up to 60 seconds to resolve. From , use as a secondary signal that the partial approval prompt is still active. Call .\nThe terminal shows the partial approval prompt.\nPres"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Decline flow — cardholder declines the partial amount",
     "anchor": "decline-flow-cardholder-declines-the-partial-amount",
     "level": 3,
-    "content": "Send with and . On the terminal, press Decline when the partial approval prompt appears. The SDK automatically sends a reversal for — no action from your integration is required. Continue polling — the final result must show . Verify your integration does not save the transaction as a sale. Verify your POS prompts the cardholder to use a different payment method. Optionally: query and verify the array contains two entries — the sale and an reversal. Key verification: While the prompt was active, showed with . If your integration saved that as a completed sale before the decline resolved, this test will expose that bug. The final is the authoritative outcome. Call . Press Decline on the terminal when the partial approval prompt appears. Verify fires with . Verify no sale is recorded in your"
+    "content": "Send with and .\nOn the terminal, press Decline when the partial approval prompt appears.\nThe SDK automatically sends a reversal for — no action from your integration is required.\nContinue polling — the final result must show .\nVerify your integration does not save the transaction as a sale.\nVerify your POS prompts the cardholder to use a different payment method.\nOptionally: query and verify the array contains two entries — the sale and an reversal. Key verification: While the prompt was active, showed with . If your integration saved that as a completed sale before the decline resolved, this test will expose that bug. The final is the authoritative outcome. Call .\nPress Decline on the terminal when the partial approval prompt appears.\nVerify fires with .\nVerify no sale is recorded in your"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "ISV reversal — integration does not accept partial approvals",
     "anchor": "isv-reversal-integration-does-not-accept-partial-approvals",
     "level": 3,
-    "content": "If your integration policy is to never accept partial approvals, test the reversal path: Send with . On the terminal, press Accept to produce a result with a . Immediately send with (no needed for a full reversal). Verify the reversal . Verify no net charge appears in your test merchant portal (the hold is released). Verify your POS shows \"Insufficient funds on this card\" and prompts for an alternative payment method. Use if sending on the reversal The reversal endpoint requires the amount that was actually authorized — from the partial approval result — not . If your acquirer requires an explicit , use . Using will fail or cause a settlement mismatch. After receiving in , call . Verify the reversal . Verify the hold is released. US acquirer required. Same steps as Android PAX. US acquirer"
+    "content": "If your integration policy is to never accept partial approvals, test the reversal path: Send with .\nOn the terminal, press Accept to produce a result with a .\nImmediately send with (no needed for a full reversal).\nVerify the reversal .\nVerify no net charge appears in your test merchant portal (the hold is released).\nVerify your POS shows \"Insufficient funds on this card\" and prompts for an alternative payment method. Use if sending on the reversal\nThe reversal endpoint requires the amount that was actually authorized — from the partial approval result — not . If your acquirer requires an explicit , use . Using will fail or cause a settlement mismatch. After receiving in , call .\nVerify the reversal .\nVerify the hold is released. US acquirer required. Same steps as Android PAX. US acquirer"
   },
   {
-    "pageTitle": "testing-edge-cases",
+    "pageTitle": "Testing Edge Cases",
     "pagePath": "/reference/testing-edge-cases",
     "heading": "Related pages",
     "anchor": "related-pages",
     "level": 2,
-    "content": "Development hardware — trigger amounts, test card PANs, Interac test cards Validate integration — pre-launch checklist covering the full integration surface Transaction recovery — Cloud API — implementation guide for UNDEFINED and network-drop recovery Error codes — full error code reference with recovery steps"
+    "content": "Development hardware — trigger amounts, test card PANs, Interac test cards\nValidate integration — pre-launch checklist covering the full integration surface\nTransaction recovery — Cloud API — implementation guide for UNDEFINED and network-drop recovery\nError codes — full error code reference with recovery steps"
   },
   {
-    "pageTitle": "tipping-guide",
+    "pageTitle": "Tipping Guide",
     "pagePath": "/reference/tipping-guide",
     "heading": "Comparison",
     "anchor": "comparison",
@@ -7194,23 +7850,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "tipping-guide",
+    "pageTitle": "Tipping Guide",
     "pagePath": "/reference/tipping-guide",
     "heading": "Sale with Tip — `tipConfiguration`",
     "anchor": "sale-with-tip-tipconfiguration",
     "level": 2,
-    "content": "Include a object in the sale request. The terminal presents percentage and custom tip options; the total (base + tip) is authorized in a single transaction. The result includes (in minor units) and (base + tip). See the acquirer page for full examples: EPI · PAYSAFE · EmerchantPay · Paystrax. iOS HiLite — tipping configured in Handpoint Portal (TMS) The iOS HiLite SDK's has no parameter — all tipping is configured at the terminal level in the Handpoint Portal: Sale with Tip: Enable \"Tip at the table supported\" on the terminal's profile. The cardholder selects a tip on the reader; the result is returned in / . Tip Adjustment: Enable \"Tip adjustment supported\" on the terminal's profile. Without this toggle, tip adjustment calls are rejected. Contact your Handpoint account team to enable eith"
+    "content": "Include a object in the sale request. The terminal presents percentage and custom tip options; the total (base + tip) is authorized in a single transaction. The result includes (in minor units) and (base + tip). See the acquirer page for full examples: EPI · PAYSAFE · EmerchantPay · Paystrax. iOS HiLite — tipping configured in Handpoint Portal (TMS)\nThe iOS HiLite SDK's has no parameter — all tipping is configured at the terminal level in the Handpoint Portal: Sale with Tip: Enable \"Tip at the table supported\" on the terminal's profile. The cardholder selects a tip on the reader; the result is returned in / .\nTip Adjustment: Enable \"Tip adjustment supported\" on the terminal's profile. Without this toggle, tip adjustment calls are rejected. Contact your Handpoint account team to enable eith"
   },
   {
-    "pageTitle": "tipping-guide",
+    "pageTitle": "Tipping Guide",
     "pagePath": "/reference/tipping-guide",
     "heading": "Tip Adjustment — post-sale, before settlement",
     "anchor": "tip-adjustment-post-sale-before-settlement",
     "level": 2,
-    "content": "The sale closes at the base amount. After the guest leaves, staff enters the tip from the signed receipt. Your system posts a back-office call before the batch closes and settles. Supported acquirers: EPI and PAYSAFE only. EmerchantPay and Paystrax settle automatically and do not support post-sale tip adjustment — use Sale with Tip or pre-authorization capture with for those acquirers. is from the original AUTHORISED sale result. is in major currency units — = $8.00. Response — HTTP 200: Before batch close only Tip adjustments submitted after batch close are silently dropped — no error is returned. Enforce a cut-off window for tip entry and schedule your batch close after that window. For EPI, this is typically before 11 PM EST. Not compatible with Sale with Tip If was used in the original"
+    "content": "The sale closes at the base amount. After the guest leaves, staff enters the tip from the signed receipt. Your system posts a back-office call before the batch closes and settles. Supported acquirers: EPI and PAYSAFE only. EmerchantPay and Paystrax settle automatically and do not support post-sale tip adjustment — use Sale with Tip or pre-authorization capture with for those acquirers. is from the original AUTHORISED sale result. is in major currency units — = $8.00. Response — HTTP 200: Before batch close only\nTip adjustments submitted after batch close are silently dropped — no error is returned. Enforce a cut-off window for tip entry and schedule your batch close after that window. For EPI, this is typically before 11 PM EST. Not compatible with Sale with Tip\nIf was used in the original"
   },
   {
-    "pageTitle": "tipping-guide",
+    "pageTitle": "Tipping Guide",
     "pagePath": "/reference/tipping-guide",
     "heading": "To undo a tip adjustment",
     "anchor": "to-undo-a-tip-adjustment",
@@ -7218,7 +7874,7 @@ export const referenceIndex = [
     "content": "Send — do not use . A reversal cancels the entire transaction, not just the tip."
   },
   {
-    "pageTitle": "tipping-guide",
+    "pageTitle": "Tipping Guide",
     "pagePath": "/reference/tipping-guide",
     "heading": "Last-write-wins",
     "anchor": "last-write-wins",
@@ -7226,7 +7882,7 @@ export const referenceIndex = [
     "content": "Multiple adjustments on the same transaction are accepted. The last one before batch close is the value that settles. See the acquirer page for full SDK examples: EPI · PAYSAFE."
   },
   {
-    "pageTitle": "tipping-guide",
+    "pageTitle": "Tipping Guide",
     "pagePath": "/reference/tipping-guide",
     "heading": "Which approach to use",
     "anchor": "which-approach-to-use",
@@ -7234,7 +7890,7 @@ export const referenceIndex = [
     "content": "For pre-authorization flows (hotel, restaurant tab), use in the Capture body instead of either method above. See Pre-Authorization Guide."
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "How results are normally delivered",
     "anchor": "how-results-are-normally-delivered",
@@ -7242,15 +7898,15 @@ export const referenceIndex = [
     "content": "returns an synchronously. The field identifies this transaction. The actual result arrives later via ."
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "finStatus values",
     "anchor": "finstatus-values",
     "level": 2,
-    "content": "Never retry before confirming the outcome Retrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale. PAX Android — duplicate check screen: If the same physical card is tapped again during a potential retry, the Handpoint Payments App shows a \"Duplicate transaction — Cancel or Accept\" prompt to the cardholder. This is a last-resort safeguard, not a replacement for status recovery. Passing skips this prompt entirely and is not recommended."
+    "content": "Never retry before confirming the outcome\nRetrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale. PAX Android — duplicate check screen: If the same physical card is tapped again during a potential retry, the Handpoint Payments App shows a \"Duplicate transaction — Cancel or Accept\" prompt to the cardholder. This is a last-resort safeguard, not a replacement for status recovery. Passing skips this prompt entirely and is not recommended."
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Recovery flow",
     "anchor": "recovery-flow",
@@ -7258,7 +7914,7 @@ export const referenceIndex = [
     "content": "The recommended pattern has two layers: a UI timeout that unblocks the clerk immediately, and background polling that resolves the outcome and auto-reverses if needed."
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Implementation",
     "anchor": "implementation",
@@ -7266,7 +7922,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Step 1 — Implement `Events.TransactionResultReady`",
     "anchor": "step-1-implement-events-transactionresultready",
@@ -7274,7 +7930,7 @@ export const referenceIndex = [
     "content": "delivers its result through rather than . Implement both interfaces: Register both interfaces when initialising the SDK:"
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Step 2 — Start a sale with a UI timeout",
     "anchor": "step-2-start-a-sale-with-a-ui-timeout",
@@ -7282,7 +7938,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Step 3 — Handle results and drive background recovery",
     "anchor": "step-3-handle-results-and-drive-background-recovery",
@@ -7290,7 +7946,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Step 4 — Start background polling",
     "anchor": "step-4-start-background-polling",
@@ -7298,7 +7954,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Step 5 — Surface a cancel option to clerks",
     "anchor": "step-5-surface-a-cancel-option-to-clerks",
@@ -7306,7 +7962,7 @@ export const referenceIndex = [
     "content": "If the spinner is still running and the clerk needs to act, call . If it returns false or throws, the transaction is still being processed."
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Recovering on app restart",
     "anchor": "recovering-on-app-restart",
@@ -7314,7 +7970,7 @@ export const referenceIndex = [
     "content": "If the app restarts before arrived, query any saved pending reference on startup:"
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Activity lifecycle — navigation and backgrounding",
     "anchor": "activity-lifecycle-navigation-and-backgrounding",
@@ -7322,7 +7978,7 @@ export const referenceIndex = [
     "content": "Android's activity lifecycle can interrupt transaction delivery if your payment screen is destroyed or goes to the background before fires."
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "Back button or fragment replacement",
     "anchor": "back-button-or-fragment-replacement",
@@ -7330,23 +7986,23 @@ export const referenceIndex = [
     "content": "If the user presses Back or your app navigates to another screen while a transaction is in progress, do not call . The terminal processes the card autonomously — cancelling at the SDK level does not undo an authorisation that the acquirer has already processed. When the payment activity is recreated (or a new screen takes its place), re-register the event listener and check for pending references:"
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "App going to background",
     "anchor": "app-going-to-background",
     "level": 3,
-    "content": "When the user presses Home or switches apps, the activity pauses but the process usually survives. may still fire while the activity is in the background — your listener receives it as long as the SDK connection is alive. If the OS kills the process while a transaction is in progress, the pending must already be in your database (persisted in Step 2). On next startup, query it in — see Recovering on app restart. Do not cancel on navigation Never call when the user navigates away. The terminal may have already sent the authorisation request — cancelling at the SDK level does not undo a network transaction the acquirer has already processed."
+    "content": "When the user presses Home or switches apps, the activity pauses but the process usually survives. may still fire while the activity is in the background — your listener receives it as long as the SDK connection is alive. If the OS kills the process while a transaction is in progress, the pending must already be in your database (persisted in Step 2). On next startup, query it in — see Recovering on app restart. Do not cancel on navigation\nNever call when the user navigates away. The terminal may have already sent the authorisation request — cancelling at the SDK level does not undo a network transaction the acquirer has already processed."
   },
   {
-    "pageTitle": "transaction-recovery-android-sdk",
+    "pageTitle": "Transaction Recovery — Android SDK",
     "pagePath": "/reference/transaction-recovery-android-sdk",
     "heading": "UNDEFINED finStatus — critical behavior",
     "anchor": "undefined-finstatus--critical-behavior",
     "level": 2,
-    "content": "is not a safe non-charge. It means the SDK received a response from the terminal but could not resolve the final status. The most common causes are: The terminal is still processing (cardholder interacting, awaiting host response) A network disruption between the terminal and the gateway is resolving The transaction reached the acquirer but the response has not propagated yet Rules when you see : Do not record the transaction as failed. The card may have been charged. Do not issue a reversal yet. There is no confirmed to reverse against. Do not retry the sale. You could double-charge the cardholder. Continue polling via until a final status is confirmed. After your active-recovery timeout (recommended: 6 minutes from sale initiation), if the status is still , flag the transaction for manua"
+    "content": "is not a safe non-charge. It means the SDK received a response from the terminal but could not resolve the final status. The most common causes are: The terminal is still processing (cardholder interacting, awaiting host response)\nA network disruption between the terminal and the gateway is resolving\nThe transaction reached the acquirer but the response has not propagated yet Rules when you see : Do not record the transaction as failed. The card may have been charged.\nDo not issue a reversal yet. There is no confirmed to reverse against.\nDo not retry the sale. You could double-charge the cardholder.\nContinue polling via until a final status is confirmed. After your active-recovery timeout (recommended: 6 minutes from sale initiation), if the status is still , flag the transaction for manua"
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "How results are normally delivered",
     "anchor": "how-results-are-normally-delivered",
@@ -7354,15 +8010,15 @@ export const referenceIndex = [
     "content": "You supply a (a UUID you generate) in the POST body when starting a transaction. When the transaction completes, the device POSTs the result to your ."
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "finStatus values",
     "anchor": "finstatus-values",
     "level": 2,
-    "content": "Never retry before confirming the outcome Retrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale."
+    "content": "Never retry before confirming the outcome\nRetrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale."
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Recovery flow",
     "anchor": "recovery-flow",
@@ -7370,7 +8026,7 @@ export const referenceIndex = [
     "content": "The recommended pattern has two layers: an application timeout that prevents your backend from waiting indefinitely, and background polling that resolves the outcome and auto-reverses if needed."
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Implementation",
     "anchor": "implementation",
@@ -7378,7 +8034,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Step 1 — Generate and persist `transactionReference` before the request",
     "anchor": "step-1-generate-and-persist-transactionreference-before-the-request",
@@ -7386,7 +8042,7 @@ export const referenceIndex = [
     "content": "Generate a UUID and save it to your database before sending the POST. This ensures you have the reference even if your server crashes mid-request."
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Step 2 — Make your callback endpoint idempotent",
     "anchor": "step-2-make-your-callback-endpoint-idempotent",
@@ -7394,7 +8050,7 @@ export const referenceIndex = [
     "content": "Your endpoint should be idempotent — the device may POST the result more than once if it does not receive an HTTP 200 acknowledgement. Use as the idempotency key:"
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Step 3 — Run two concurrent recovery threads",
     "anchor": "step-3-run-two-concurrent-recovery-threads",
@@ -7402,7 +8058,7 @@ export const referenceIndex = [
     "content": "Start both threads when your application timeout fires. Thread A polls the terminal result channel — the terminal's delivery is always authoritative. Thread B polls the acquirer status endpoint as a supplementary check. The two threads are complementary: a result from Thread A cancels Thread B; Thread B guides the overall strategy but never replaces Thread A."
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Recovering on server restart",
     "anchor": "recovering-on-server-restart",
@@ -7410,7 +8066,7 @@ export const referenceIndex = [
     "content": "If your server restarts before the callback arrived, query all pending references on startup and restart both recovery threads for each:"
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "UNDEFINED — network loss during authorisation",
     "anchor": "undefined-network-loss-during-authorisation",
@@ -7418,7 +8074,7 @@ export const referenceIndex = [
     "content": "means the terminal sent the authorisation request to the gateway but did not receive a response before the connection timed out. The acquirer may or may not have processed the transaction."
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Why it happens",
     "anchor": "why-it-happens",
@@ -7426,15 +8082,15 @@ export const referenceIndex = [
     "content": "The most common cause is a loss of Wi-Fi or cellular connectivity after the terminal has written the request to the network socket but before the gateway response arrives. The terminal cannot determine whether the gateway received and processed the request."
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Two-part recovery",
     "anchor": "two-part-recovery",
     "level": 3,
-    "content": "Part 1 — Query the acquirer directly Call on immediately. This endpoint bypasses the terminal and queries the acquirer directly: Returns a final (, , etc.) → the acquirer has a record; use that as the real outcome. Returns → the acquirer has no record of this transaction; the card was not charged. Part 2 — Accept the delayed callback When the terminal's internet connection restores, the SDK automatically retries delivering the result to your . This delivery may arrive minutes or hours after the UNDEFINED was first reported and will contain the actual (, , etc.) — not UNDEFINED. Your callback handler must therefore: Be idempotent (deduplicate on ). Accept a callback for a reference previously marked UNDEFINED and update the record accordingly — do not silently drop callbacks for references "
+    "content": "Part 1 — Query the acquirer directly Call on immediately. This endpoint bypasses the terminal and queries the acquirer directly: Returns a final (, , etc.) → the acquirer has a record; use that as the real outcome.\nReturns → the acquirer has no record of this transaction; the card was not charged. Part 2 — Accept the delayed callback When the terminal's internet connection restores, the SDK automatically retries delivering the result to your . This delivery may arrive minutes or hours after the UNDEFINED was first reported and will contain the actual (, , etc.) — not UNDEFINED. Your callback handler must therefore:\nBe idempotent (deduplicate on ).\nAccept a callback for a reference previously marked UNDEFINED and update the record accordingly — do not silently drop callbacks for references "
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "Partial approvals (US only)",
     "anchor": "partial-approvals-us-only",
@@ -7442,15 +8098,7 @@ export const referenceIndex = [
     "content": "means the gateway authorised a lesser amount than requested (e.g. the card had insufficient balance). It is not final in either the terminal result channel or the recovery channel."
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
-    "pagePath": "/reference/transaction-recovery-cloud-api",
-    "heading": "What each channel means",
-    "anchor": "what-each-channel-means",
-    "level": 3,
-    "content": ""
-  },
-  {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "How the terminal resolves it",
     "anchor": "how-the-terminal-resolves-it",
@@ -7458,15 +8106,31 @@ export const referenceIndex = [
     "content": "Once the cardholder decides, the SDK delivers one of these outcomes via your and Thread A:"
   },
   {
-    "pageTitle": "transaction-recovery-cloud-api",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
     "pagePath": "/reference/transaction-recovery-cloud-api",
     "heading": "If the result never reaches the terminal",
     "anchor": "if-the-result-never-reaches-the-terminal",
     "level": 3,
-    "content": "If the device goes offline while waiting for the cardholder to accept or decline, Thread A will not receive a result. Use to check reachability: Device offline: prompt the ISV to reconnect the device. The terminal will show the accept/decline prompt again when it reconnects and the SDK retries. Device online but no result after 31 s: recheck . If still shows , the cardholder has not yet decided — keep waiting. Never record a from the endpoint as a settled charge. The cardholder may decline and the SDK may reverse — your final outcome comes from the terminal result channel (Thread A), not the acquirer status channel."
+    "content": "If the device goes offline while waiting for the cardholder to accept or decline, Thread A will not receive a result. Use to check reachability: Device offline: prompt the ISV to reconnect the device. The terminal will show the accept/decline prompt again when it reconnects and the SDK retries.\nDevice online but no result after 31 s: recheck . If still shows , the cardholder has not yet decided — keep waiting. Never record a from the endpoint as a settled charge. The cardholder may decline and the SDK may reverse — your final outcome comes from the terminal result channel (Thread A), not the acquirer status channel."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cloud REST API",
+    "pagePath": "/reference/transaction-recovery-cloud-api",
+    "heading": "Edge case: AUTHORISED with empty transactionID",
+    "anchor": "authorised-empty-transaction-id",
+    "level": 2,
+    "content": "In a narrow window (~1 s) immediately after an authorization is recorded, may return with , , , , and receipts as empty strings. This is a race condition: cloud-api sets from the Viscus overall status (SUCCEEDED → AUTHORISED) before the issuer response () has been written to the message log by the gateway's response filter. A status read in that window returns the authorization fields populated but the response fields empty. The read is transient — the same reference returns the full record seconds later. This is not a rare edge case: it occurs whenever the POS uses a POST timeout shorter than the terminal's ack window (~15 s) and falls back to polling immediately after approval. Never save a final status without a transactionID\nA result with and an empty is not complete. Re-poll after 2–3"
+  },
+  {
+    "pageTitle": "Transaction Recovery — Cloud REST API",
+    "pagePath": "/reference/transaction-recovery-cloud-api",
+    "heading": "`/status` vs `transaction-result` — finStatus divergence",
+    "anchor": "status-vs-transaction-result-divergence",
+    "level": 2,
+    "content": "and the terminal result channel () can return different values for the same transaction. Always prefer the terminal result when available; use only as a supplementary check. on is not always idle\nIssuer response codes 65 (SCA/step-up), 70 (PIN required), and the duplicate-payment check produce on for approximately 2 minutes while the terminal is still processing — do not treat it as an error or a final outcome. resolves in seconds once the terminal decides; lags behind. If the prompt is abandoned: SCA/PIN → with the issuer code; duplicate check → . Final decline codes that are never retried include: 51 (insufficient funds), 54 (expired card), 55 (wrong PIN), 59 (suspected fraud), 61 (exceeds limit). Those produce immediately."
+  },
+  {
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "When recovery is needed",
     "anchor": "when-recovery-is-needed",
@@ -7474,7 +8138,7 @@ export const referenceIndex = [
     "content": "Recovery is required whenever your application might have missed the transaction outcome. Specific scenarios include:"
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "How results are normally delivered",
     "anchor": "how-results-are-normally-delivered",
@@ -7482,15 +8146,15 @@ export const referenceIndex = [
     "content": "All device-originated events come through . The event fires as soon as the device accepts the operation and echoes back the you passed. The event fires when the payment completes."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "finStatus values",
     "anchor": "finstatus-values",
     "level": 2,
-    "content": "Never retry before confirming the outcome Retrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale."
+    "content": "Never retry before confirming the outcome\nRetrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Recovery flow",
     "anchor": "recovery-flow",
@@ -7498,7 +8162,7 @@ export const referenceIndex = [
     "content": "The recommended pattern has two layers: a UI timeout that unblocks the clerk immediately, and background polling that resolves the outcome and auto-reverses if needed."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Implementation",
     "anchor": "implementation",
@@ -7506,7 +8170,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Step 0 — Pre-generate and persist `transactionReference`",
     "anchor": "step-0-pre-generate-and-persist-transactionreference",
@@ -7514,7 +8178,7 @@ export const referenceIndex = [
     "content": "Generate the UUID before initiating the transaction and write it to durable storage. If your app crashes immediately after calling but before fires, you can still recover because the reference was persisted first. Use a UUID v4. Generate a new UUID for every transaction — including retries. Reusing a UUID from a previous attempt can cause the gateway to treat the retry as the same operation."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Step 1 — Register the event handler and capture `transactionReference`",
     "anchor": "step-1-register-the-event-handler-and-capture-transactionreference",
@@ -7522,7 +8186,7 @@ export const referenceIndex = [
     "content": "Register your event handler before starting any transaction."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Step 2 — Start a sale with a UI timeout",
     "anchor": "step-2-start-a-sale-with-a-ui-timeout",
@@ -7530,7 +8194,7 @@ export const referenceIndex = [
     "content": "Pass the pre-generated in the sale options so the device and gateway can link all subsequent operations."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Step 3 — Poll in the background",
     "anchor": "step-3-poll-in-the-background",
@@ -7538,7 +8202,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Step 4 — Surface a cancel option to clerks",
     "anchor": "step-4-surface-a-cancel-option-to-clerks",
@@ -7546,15 +8210,15 @@ export const referenceIndex = [
     "content": "If the spinner is still running and the clerk needs to act, expose . If it fails, the transaction is still being processed by the device or host."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Direct status query via REST API",
     "anchor": "direct-status-query-via-rest-api",
     "level": 2,
-    "content": "In addition to the SDK's method, you can query the transaction outcome directly via the Handpoint Cloud REST API. This is useful for server-side reconciliation, back-office tooling, or recovery from environments where the SDK is not available (for example, immediately after a cold restart before the SDK reconnects). Different base URL The status endpoint uses (production) or (staging) — not ."
+    "content": "In addition to the SDK's method, you can query the transaction outcome directly via the Handpoint Cloud REST API. This is useful for server-side reconciliation, back-office tooling, or recovery from environments where the SDK is not available (for example, immediately after a cold restart before the SDK reconnects). Different base URL\nThe status endpoint uses (production) or (staging) — not ."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Query the full transaction chain",
     "anchor": "query-the-full-transaction-chain",
@@ -7562,7 +8226,7 @@ export const referenceIndex = [
     "content": "Use to retrieve the complete chain of operations linked to a . This accounts for cases where the original sale was followed by a reversal or refund."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Response structure",
     "anchor": "response-structure",
@@ -7570,7 +8234,7 @@ export const referenceIndex = [
     "content": "The endpoint returns a JSON array of operations, ordered from oldest to newest. Each entry represents one operation in the chain (original sale, reversal, refund, etc.). An empty array () means the gateway has no record of this . The terminal may still be processing (cardholder still interacting), or no card was read at all. Continue polling — do not treat empty as a safe non-charge until your active-recovery timeout expires."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Parsing the response and deciding what to do",
     "anchor": "parsing-the-response-and-deciding-what-to-do",
@@ -7578,7 +8242,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Decision tree",
     "anchor": "decision-tree",
@@ -7586,15 +8250,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "UNDEFINED finStatus — critical behavior",
     "anchor": "undefined-finstatus-critical-behavior",
     "level": 2,
-    "content": "is not a safe non-charge. It means the Handpoint Cloud could not determine the final outcome at the time of the query. The most common causes are: The terminal is still processing (cardholder interacting, awaiting host response) A network disruption between the terminal and the gateway is resolving The transaction reached the acquirer but the response has not propagated yet Rules when you see : Do not record the transaction as failed. The card may have been charged. Do not issue a reversal yet. There is no confirmed to reverse against. Do not retry the sale. You could double-charge the cardholder. Continue polling — both via the SDK and via the REST API will eventually resolve to a final status. After your active-recovery timeout (recommended: 6 minutes from sale initiation), if the status"
+    "content": "is not a safe non-charge. It means the Handpoint Cloud could not determine the final outcome at the time of the query. The most common causes are: The terminal is still processing (cardholder interacting, awaiting host response)\nA network disruption between the terminal and the gateway is resolving\nThe transaction reached the acquirer but the response has not propagated yet Rules when you see : Do not record the transaction as failed. The card may have been charged.\nDo not issue a reversal yet. There is no confirmed to reverse against.\nDo not retry the sale. You could double-charge the cardholder.\nContinue polling — both via the SDK and via the REST API will eventually resolve to a final status. After your active-recovery timeout (recommended: 6 minutes from sale initiation), if the status"
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "When is it safe to retry?",
     "anchor": "when-is-it-safe-to-retry",
@@ -7602,7 +8266,7 @@ export const referenceIndex = [
     "content": "Always use a new on every retry. Reusing the same reference can cause the gateway to link the retry to the previous operation chain, making reconciliation unreliable."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Common failure scenarios",
     "anchor": "common-failure-scenarios",
@@ -7610,7 +8274,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Recovering on app restart",
     "anchor": "recovering-on-app-restart",
@@ -7618,7 +8282,7 @@ export const referenceIndex = [
     "content": "If the app restarts before arrived, query any saved pending reference on startup: Alternatively, query directly via the REST API before the SDK finishes reconnecting:"
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Cordova lifecycle — pause, resume, and WebView reload",
     "anchor": "cordova-lifecycle-pause-resume-and-webview-reload",
@@ -7626,7 +8290,7 @@ export const referenceIndex = [
     "content": "Cordova's and events fire when the host app goes to the background or returns to the foreground. A transaction in progress survives backgrounding — the terminal processes the card autonomously — but your in-memory state (including ) is at risk if the OS reclaims the WebView."
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Persist the reference on pause",
     "anchor": "persist-the-reference-on-pause",
@@ -7634,7 +8298,7 @@ export const referenceIndex = [
     "content": "If the user switches apps during a sale, flush the pending reference to immediately:"
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "Recover on resume",
     "anchor": "recover-on-resume",
@@ -7642,15 +8306,15 @@ export const referenceIndex = [
     "content": "When the app returns to the foreground, check whether recovery is still needed:"
   },
   {
-    "pageTitle": "transaction-recovery-cordova-sdk",
+    "pageTitle": "Transaction Recovery — Cordova SDK",
     "pagePath": "/reference/transaction-recovery-cordova-sdk",
     "heading": "deviceready — recover after WebView reload",
     "anchor": "deviceready-recover-after-webview-reload",
     "level": 3,
-    "content": "If the WebView is restarted by the OS or by a plugin, all in-memory state is lost. Check persistent storage as soon as Cordova is ready: Clear the stored reference once recovery resolves: localStorage reliability survives WebView reloads on most platforms but may be cleared under OS storage pressure or in private browsing mode. Always mirror the reference to your backend in — the REST recovery path () works without any SDK or device connection. Partial approvals (US only) If is , the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the background recovery above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse."
+    "content": "If the WebView is restarted by the OS or by a plugin, all in-memory state is lost. Check persistent storage as soon as Cordova is ready: Clear the stored reference once recovery resolves: localStorage reliability survives WebView reloads on most platforms but may be cleared under OS storage pressure or in private browsing mode. Always mirror the reference to your backend in — the REST recovery path () works without any SDK or device connection. Partial approvals (US only)\nIf is , the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the background recovery above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse."
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "How results are delivered",
     "anchor": "how-results-are-delivered",
@@ -7658,15 +8322,15 @@ export const referenceIndex = [
     "content": "returns an object immediately containing: The parameter of is a status update callback — it fires for intermediate states (, , etc.), not for the final result. The final result only arrives via ."
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "finStatus values",
     "anchor": "finstatus-values",
     "level": 2,
-    "content": "Never retry before confirming the outcome Retrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale."
+    "content": "Never retry before confirming the outcome\nRetrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale."
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Recovery flow",
     "anchor": "recovery-flow",
@@ -7674,7 +8338,7 @@ export const referenceIndex = [
     "content": "The recommended pattern has two layers: a UI timeout that unblocks the clerk immediately, and a background recovery that resolves the outcome and auto-reverses if needed. The 60-second gap between a final response and acting on it allows any in-flight Pusher delivery to arrive naturally, and covers the partial approval acceptance window on US acquirers."
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Implementation",
     "anchor": "implementation",
@@ -7682,7 +8346,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Step 1 — Capture `transactionReference` immediately",
     "anchor": "step-1-capture-transactionreference-immediately",
@@ -7690,7 +8354,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Step 2 — Define your UI timeout",
     "anchor": "step-2-define-your-ui-timeout",
@@ -7698,7 +8362,7 @@ export const referenceIndex = [
     "content": "When your UI timeout fires, unblock the POS and hand off to background recovery:"
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Step 3 — Handle `transactionResult` normally when it arrives",
     "anchor": "step-3-handle-transactionresult-normally-when-it-arrives",
@@ -7706,7 +8370,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Step 4 — Poll `/status` in the background",
     "anchor": "step-4-poll-status-in-the-background",
@@ -7714,7 +8378,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Step 5 — Surface a cancel option to clerks",
     "anchor": "step-5-surface-a-cancel-option-to-clerks",
@@ -7722,7 +8386,7 @@ export const referenceIndex = [
     "content": "If the spinner is still running and the clerk needs to act, expose . If the cancel is rejected, the transaction is still being processed."
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Recovering on page load",
     "anchor": "recovering-on-page-load",
@@ -7730,7 +8394,7 @@ export const referenceIndex = [
     "content": "If a was saved as pending and the browser session ended before resolution, query on startup:"
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Browser navigation and page unload",
     "anchor": "browser-navigation-and-page-unload",
@@ -7738,7 +8402,7 @@ export const referenceIndex = [
     "content": "For single-page apps (SPAs), navigating away from the payment screen while a transaction is active carries the same risk as closing the tab: the in-memory promise is lost. The saved in your backend (Step 1) is the only recovery path once the page is gone."
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "Intercept tab close and page reload",
     "anchor": "intercept-tab-close-and-page-reload",
@@ -7746,15 +8410,15 @@ export const referenceIndex = [
     "content": "Use to warn the user when a transaction is in progress: Set before calling and clear it when the result handler runs (normal or background recovery path)."
   },
   {
-    "pageTitle": "transaction-recovery-javascript-sdk",
+    "pageTitle": "Transaction Recovery — JavaScript SDK",
     "pagePath": "/reference/transaction-recovery-javascript-sdk",
     "heading": "SPA route change (React / Vue / Angular)",
     "anchor": "spa-route-change-react-vue-angular",
     "level": 3,
-    "content": "When your framework unmounts the payment component mid-transaction, the in-flight promise is abandoned. Before unmounting, confirm the is already persisted in your backend. The async function (Step 4) continues running as long as the browser tab stays open — component unmount does not cancel it. If the tab closes before recovery finishes, on next page load — passing for skips the promise race and goes straight to polling. Partial approvals (US only) If is , the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse before sending a reversal."
+    "content": "When your framework unmounts the payment component mid-transaction, the in-flight promise is abandoned. Before unmounting, confirm the is already persisted in your backend. The async function (Step 4) continues running as long as the browser tab stays open — component unmount does not cancel it. If the tab closes before recovery finishes, on next page load — passing for skips the promise race and goes straight to polling. Partial approvals (US only)\nIf is , the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse before sending a reversal."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "When recovery is needed",
     "anchor": "when-recovery-is-needed",
@@ -7762,7 +8426,7 @@ export const referenceIndex = [
     "content": "Recovery is required whenever your application might have missed the transaction outcome. Specific scenarios include:"
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "How results are normally delivered",
     "anchor": "how-results-are-normally-delivered",
@@ -7770,15 +8434,15 @@ export const referenceIndex = [
     "content": "returns an synchronously. The property is the UUID identifying this transaction — persist it immediately. The actual result arrives later via ."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "finStatus values",
     "anchor": "finstatus-values",
     "level": 2,
-    "content": "Never retry before confirming the outcome Retrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale."
+    "content": "Never retry before confirming the outcome\nRetrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non- status from the recovery flow before initiating a new sale."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Recovery flow",
     "anchor": "recovery-flow",
@@ -7786,7 +8450,7 @@ export const referenceIndex = [
     "content": "The recommended pattern has two layers: a UI timeout that unblocks the clerk immediately, and background polling that resolves the outcome and auto-reverses if needed."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Implementation",
     "anchor": "implementation",
@@ -7794,7 +8458,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Step 1 — Implement `Events.TransactionResultReady`",
     "anchor": "step-1-implement-events-transactionresultready",
@@ -7802,7 +8466,7 @@ export const referenceIndex = [
     "content": "delivers its result through rather than . Implement this interface alongside : Register both interfaces when building the instance:"
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Step 2 — Start a sale and persist `TransactionReference`",
     "anchor": "step-2-start-a-sale-and-persist-transactionreference",
@@ -7810,7 +8474,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Step 3 — Handle results and drive background recovery",
     "anchor": "step-3-handle-results-and-drive-background-recovery",
@@ -7818,7 +8482,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Step 4 — Surface a cancel option to clerks",
     "anchor": "step-4-surface-a-cancel-option-to-clerks",
@@ -7826,15 +8490,15 @@ export const referenceIndex = [
     "content": "If the spinner is still running and the clerk needs to act, call . If it returns false, the transaction is still being processed."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Direct status query via REST API",
     "anchor": "direct-status-query-via-rest-api",
     "level": 2,
-    "content": "In addition to the SDK's method, you can query the transaction outcome directly via the Handpoint Cloud REST API. This is useful for server-side reconciliation, back-office tooling, or startup recovery before the SDK is fully initialized. Different base URL The status endpoint uses (production) or (staging) — not ."
+    "content": "In addition to the SDK's method, you can query the transaction outcome directly via the Handpoint Cloud REST API. This is useful for server-side reconciliation, back-office tooling, or startup recovery before the SDK is fully initialized. Different base URL\nThe status endpoint uses (production) or (staging) — not ."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Query the full transaction chain",
     "anchor": "query-the-full-transaction-chain",
@@ -7842,7 +8506,7 @@ export const referenceIndex = [
     "content": "Use to retrieve the complete chain of operations linked to a . This accounts for cases where the original sale was followed by a reversal or refund. Define a minimal record for deserialization:"
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Response structure",
     "anchor": "response-structure",
@@ -7850,7 +8514,7 @@ export const referenceIndex = [
     "content": "The endpoint returns a JSON array of operations, ordered from oldest to newest. Each entry represents one operation in the chain (original sale, reversal, refund, etc.). An empty array () means the gateway has no record of this . The terminal may still be processing (cardholder still interacting), or no card was read at all. Continue polling — do not treat empty as a safe non-charge until your active-recovery timeout expires."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Parsing the response and deciding what to do",
     "anchor": "parsing-the-response-and-deciding-what-to-do",
@@ -7858,7 +8522,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Decision tree",
     "anchor": "decision-tree",
@@ -7866,15 +8530,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "UNDEFINED finStatus — critical behavior",
     "anchor": "undefined-finstatus-critical-behavior",
     "level": 2,
-    "content": "is not a safe non-charge. It means the Handpoint Cloud could not determine the final outcome at the time of the query. The most common causes are: The terminal is still processing (cardholder interacting, awaiting host response) A network disruption between the terminal and the gateway is resolving The transaction reached the acquirer but the response has not propagated yet Rules when you see : Do not record the transaction as failed. The card may have been charged. Do not issue a reversal yet. There is no confirmed to reverse against. Do not retry the sale. You could double-charge the cardholder. Continue polling — both via the SDK and via the REST API will eventually resolve to a final status. After your active-recovery timeout (recommended: 6 minutes from sale initiation), if the status"
+    "content": "is not a safe non-charge. It means the Handpoint Cloud could not determine the final outcome at the time of the query. The most common causes are: The terminal is still processing (cardholder interacting, awaiting host response)\nA network disruption between the terminal and the gateway is resolving\nThe transaction reached the acquirer but the response has not propagated yet Rules when you see : Do not record the transaction as failed. The card may have been charged.\nDo not issue a reversal yet. There is no confirmed to reverse against.\nDo not retry the sale. You could double-charge the cardholder.\nContinue polling — both via the SDK and via the REST API will eventually resolve to a final status. After your active-recovery timeout (recommended: 6 minutes from sale initiation), if the status"
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "When is it safe to retry?",
     "anchor": "when-is-it-safe-to-retry",
@@ -7882,7 +8546,7 @@ export const referenceIndex = [
     "content": "Each call to generates a fresh . Do not cache and reuse a reference from a previous attempt — the SDK generates a new one automatically on each call."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Common failure scenarios",
     "anchor": "common-failure-scenarios",
@@ -7890,7 +8554,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Recovering on application restart",
     "anchor": "recovering-on-application-restart",
@@ -7898,7 +8562,7 @@ export const referenceIndex = [
     "content": "If the application restarts before arrived, query any saved pending reference on startup: For recovery before the SDK is available (e.g., a server-side process checking payment records), query the REST API directly:"
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Windows application lifecycle — suspend and crash recovery",
     "anchor": "windows-application-lifecycle-suspend-and-crash-recovery",
@@ -7906,7 +8570,7 @@ export const referenceIndex = [
     "content": "Windows can suspend or terminate a process during power transitions, logoff, or system shutdown. If a sale is in progress when the process ends, never fires for the current instance."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Persist the reference to a file",
     "anchor": "persist-the-reference-to-a-file",
@@ -7914,7 +8578,7 @@ export const referenceIndex = [
     "content": "In addition to your database, write the pending reference to a local file immediately after . File I/O survives process termination even when a database transaction does not: Call immediately after is confirmed, and once recovery completes or the result arrives normally."
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "WPF — handle session end and shutdown",
     "anchor": "wpf-handle-session-end-and-shutdown",
@@ -7922,31 +8586,31 @@ export const referenceIndex = [
     "content": "Subscribe to to flush any pending reference before Windows logs off or reboots:"
   },
   {
-    "pageTitle": "transaction-recovery-windows-sdk",
+    "pageTitle": "Transaction Recovery — Windows SDK",
     "pagePath": "/reference/transaction-recovery-windows-sdk",
     "heading": "Startup recovery — file-first",
     "anchor": "startup-recovery-file-first",
     "level": 3,
-    "content": "On next launch, check the file before initializing the SDK. The REST API does not require an active SDK connection: Partial approvals (US only) If is , the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse."
+    "content": "On next launch, check the file before initializing the SDK. The REST API does not require an active SDK connection: Partial approvals (US only)\nIf is , the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "Why recovery matters",
     "anchor": "why-recovery-matters",
     "level": 2,
-    "content": "When you send a transaction to , the terminal processes the payment autonomously. If your server is unreachable at the moment the result is delivered, you need a reliable way to retrieve the outcome later. Handpoint provides two complementary mechanisms: Terminal auto-recovery loop — the terminal automatically retries delivery to your Server-side polling — you poll until the result arrives Status query by transactionReference — you query at any time to retrieve the current outcome"
+    "content": "When you send a transaction to , the terminal processes the payment autonomously. If your server is unreachable at the moment the result is delivered, you need a reliable way to retrieve the outcome later. Handpoint provides two complementary mechanisms: Terminal auto-recovery loop — the terminal automatically retries delivery to your Server-side polling — you poll until the result arrives\nStatus query by transactionReference — you query at any time to retrieve the current outcome"
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "How `transactionReference` works",
     "anchor": "how-transactionreference-works",
     "level": 2,
-    "content": "is a UUID v4 that you generate and include in original transaction requests (Sale, Remote Sale, Pre-Authorization, unlinked Refund). It acts as a stable key that: Links all subsequent operations (Reversal, Capture, Refund) to the original transaction Enables status queries at any time via the API Returns all operations in the chain with , so you can sum amounts to determine the net amount charged Only on original transactions Include only on original operations. Do not send it on subsequent operations (Reversal, linked Refund, Pre-Auth Capture, Pre-Auth Void, Tip Adjustment). The gateway reads it from the original transaction and uses it to group subsequent operations automatically. HiLite integration paths (Android HiLite, iOS HiLite) do not support ."
+    "content": "is a UUID v4 that you generate and include in original transaction requests (Sale, Remote Sale, Pre-Authorization, unlinked Refund). It acts as a stable key that: Links all subsequent operations (Reversal, Capture, Refund) to the original transaction\nEnables status queries at any time via the API\nReturns all operations in the chain with , so you can sum amounts to determine the net amount charged Only on original transactions\nInclude only on original operations. Do not send it on subsequent operations (Reversal, linked Refund, Pre-Auth Capture, Pre-Auth Void, Tip Adjustment). The gateway reads it from the original transaction and uses it to group subsequent operations automatically. HiLite integration paths (Android HiLite, iOS HiLite) do not support ."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "1 — Terminal auto-recovery loop",
     "anchor": "1-terminal-auto-recovery-loop",
@@ -7954,15 +8618,15 @@ export const referenceIndex = [
     "content": "When you include a and in your transaction request, the terminal posts the result to that URL on completion. If delivery fails, the terminal retries automatically: The recovery loop restarts whenever the Handpoint application is restarted or is called (Android SDK). Results delivered via the recovery loop have in the result body. All 2xx HTTP response codes from your are valid acknowledgements. Respond with any 2xx status to stop retries."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "Push-notification payload schema",
     "anchor": "push-notification-payload-schema",
     "level": 3,
-    "content": "The terminal POSTs the full Transaction Result object as JSON to your . The body is identical to the body from — no fields are added or removed. Two points specific to the push delivery: is in headers, not in the body. The value from your original transaction request is echoed back as the HTTP request header (lowercase — HTTP/2 normalizes all header names to lowercase). Validate it server-side to verify the delivery is genuine. **** is when the result was delivered via the auto-recovery loop (the terminal could not reach your server on the first attempt). On first-attempt delivery it is . For the full list of fields in the Transaction Result object, see Transaction Result Object."
+    "content": "The terminal POSTs the full Transaction Result object as JSON to your . The body is identical to the body from — no fields are added or removed. Two points specific to the push delivery: is in headers, not in the body. The value from your original transaction request is echoed back as the HTTP request header (lowercase — HTTP/2 normalizes all header names to lowercase). Validate it server-side to verify the delivery is genuine.\n**** is when the result was delivered via the auto-recovery loop (the terminal could not reach your server on the first attempt). On first-attempt delivery it is . For the full list of fields in the Transaction Result object, see Transaction Result Object."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "2 — Poll for result: `GET /transaction-result/{transactionResultId}`",
     "anchor": "2-poll-for-result-get-transaction-result-transactionresultid",
@@ -7970,15 +8634,15 @@ export const referenceIndex = [
     "content": "If you omit , the response includes a : Poll until you receive a non-204 response: Recommended polling interval: 3–5 seconds. The typical card-present transaction completes in 10–30 seconds."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "3 — Query by transactionReference",
     "anchor": "3-query-by-transactionreference",
     "level": 2,
-    "content": "Use the API (note: different base domain from ) to query the status of any transaction at any time using its . Different base URL The status endpoint uses (production) or (staging) — not ."
+    "content": "Use the API (note: different base domain from ) to query the status of any transaction at any time using its . Different base URL\nThe status endpoint uses (production) or (staging) — not ."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "`GET /transactions/{transactionReference}/status` — first transaction",
     "anchor": "get-transactions-transactionreference-status-first-transaction",
@@ -7986,7 +8650,7 @@ export const referenceIndex = [
     "content": "Returns the current status of the first (original) transaction associated with the given . Possible values: Example 200 response (abbreviated):"
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "`GET /transactions/{transactionReference}/status/{selector}` — full chain",
     "anchor": "get-transactions-transactionreference-status-selector-full-chain",
@@ -7994,7 +8658,7 @@ export const referenceIndex = [
     "content": "Returns one or all operations linked to a . Use this to see the complete lifecycle of a transaction and calculate the net amount. Selector values: Example — retrieving the full chain: To determine the net amount on the merchant side, sum all operations, subtracting and amounts: finStatus interpretation on the first transaction reflects its current state. On subsequent transactions it reflects the state at the time of processing. For example: a refund that was later reversed still shows — it does not update to reflect the reversal."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "4 — Worst-case terminal processing timeline",
     "anchor": "worst-case-terminal-processing-timeline",
@@ -8002,7 +8666,7 @@ export const referenceIndex = [
     "content": "Understanding how long the terminal can legitimately be processing helps you set an appropriate active-recovery timeout for your POS. All timeouts below are sourced from the Android SDK source (, )."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "Android SDK cardholder screen timeouts",
     "anchor": "android-sdk-cardholder-screen-timeouts",
@@ -8010,7 +8674,7 @@ export const referenceIndex = [
     "content": "\"See Phone\" is triggered when a cardholder taps Apple Pay / Google Pay / Samsung Pay and the terminal requires the phone to complete biometric verification (Face ID, Touch ID, fingerprint) before the tap finalises. The terminal shows \"Verification Required – Please check your mobile device\" and waits up to 120s."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "Retry counts (sourced from SDK)",
     "anchor": "retry-counts-sourced-from-sdk",
@@ -8018,15 +8682,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "Absolute worst-case chain (all fallbacks, all retries)",
     "anchor": "absolute-worst-case-chain-all-fallbacks-all-retries",
     "level": 3,
-    "content": "This scenario (3 failed contactless + 3 failed chip + swipe + 3 wrong PINs) is extremely rare in practice. The typical worst case is chip + PIN: 3 × 30s + 3 × 30s + ~40s = ~220s (~3 min 40s). Recommended active-recovery timeout: 6 minutes (360s) from request send time. After that, query once more — if still or , flag for manual reconciliation. Do not auto-retry with the same . See Phone path Mobile wallet \"See Phone\" (120s) replaces part of the contactless phase and is a distinct path. If triggered, worst case becomes ~240s terminal processing + ~40s network = ~280s total — still within the 6-minute threshold."
+    "content": "This scenario (3 failed contactless + 3 failed chip + swipe + 3 wrong PINs) is extremely rare in practice. The typical worst case is chip + PIN: 3 × 30s + 3 × 30s + ~40s = ~220s (~3 min 40s). Recommended active-recovery timeout: 6 minutes (360s) from request send time. After that, query once more — if still or , flag for manual reconciliation. Do not auto-retry with the same . See Phone path\nMobile wallet \"See Phone\" (120s) replaces part of the contactless phase and is a distinct path. If triggered, worst case becomes ~240s terminal processing + ~40s network = ~280s total — still within the 6-minute threshold."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "5 — Android SDK: `getTransactionStatus`",
     "anchor": "5-android-sdk-gettransactionstatus",
@@ -8034,7 +8698,7 @@ export const referenceIndex = [
     "content": "On Android PAX, use to query the status from the SDK: The result is delivered asynchronously to your registered events listener. This is a PAX-only feature — not available on HiLite."
   },
   {
-    "pageTitle": "transaction-recovery",
+    "pageTitle": "Transaction Recovery & Status",
     "pagePath": "/reference/transaction-recovery",
     "heading": "Best practices",
     "anchor": "best-practices",
@@ -8042,7 +8706,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "The rule: originating operations only",
     "anchor": "the-rule-originating-operations-only",
@@ -8050,7 +8714,7 @@ export const referenceIndex = [
     "content": "Include on every originating operation. Never include it on subsequent operations — they are linked to the chain via / in the request body, not by repeating the ."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Format requirements",
     "anchor": "format-requirements",
@@ -8058,7 +8722,7 @@ export const referenceIndex = [
     "content": "must be a UUID v4: Position 13 (the version digit after the third ) must be Position 17 (the variant digit after the fourth ) must be , , , or Valid: Invalid: (version digit is , not ) The API returns HTTP with message if the format is wrong. Generate it with the platform's built-in UUID library — do not construct manually:"
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Persist before the call — always",
     "anchor": "persist-before-the-call-always",
@@ -8066,7 +8730,7 @@ export const referenceIndex = [
     "content": "If the app crashes, the connection drops, or the result never arrives, the saved is the only way to recover without double-charging the customer."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "How it links an operation chain",
     "anchor": "how-it-links-an-operation-chain",
@@ -8074,7 +8738,7 @@ export const referenceIndex = [
     "content": "Every operation in a pre-authorization chain shares the same from the Create: All three operations appear when you query: The endpoint is keyed by the from the originating operation. Subsequent operations do not need their own reference — they inherit the chain automatically."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Recovery usage",
     "anchor": "recovery-usage",
@@ -8082,7 +8746,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Cloud API",
     "anchor": "cloud-api",
@@ -8090,7 +8754,7 @@ export const referenceIndex = [
     "content": "Returns the transaction status by . Use this on or after a timeout."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Android SDK (PAX)",
     "anchor": "android-sdk-pax",
@@ -8098,7 +8762,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "iOS HiLite",
     "anchor": "ios-hilite",
@@ -8106,7 +8770,7 @@ export const referenceIndex = [
     "content": "is not available on the iOS SDK. Poll the Cloud API from your server instead, or query using your backend."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "HiLite (Android)",
     "anchor": "hilite-android",
@@ -8114,7 +8778,7 @@ export const referenceIndex = [
     "content": "is not available on Android HiLite. Use the Cloud API recovery endpoint from your server."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Per-integration-path field placement",
     "anchor": "per-integration-path-field-placement",
@@ -8122,7 +8786,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Concurrent transactions",
     "anchor": "concurrent-transactions",
@@ -8130,15 +8794,15 @@ export const referenceIndex = [
     "content": "When multiple transactions are in flight simultaneously, use to match each 202 response to its poll result. The returned in the 202 body is what you pass to , but lets you look up the correct from your own state. Always store the mapping immediately after receiving the 202."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Retry-safe pattern",
     "anchor": "retry-safe-pattern",
     "level": 2,
-    "content": "To safely retry a timed-out POST without risk of double-charging: Generate and persist the UUID before calling the API (as always). On timeout or result, call before retrying. If it resolves → the original transaction completed; do not re-send. If it returns 404 → the original did not reach the gateway; re-send with the same . Sending the same on a genuine retry is safe — the flag (see below) only rejects duplicates of completed transactions, not attempts that never completed."
+    "content": "To safely retry a timed-out POST without risk of double-charging: Generate and persist the UUID before calling the API (as always).\nOn timeout or result, call before retrying.\nIf it resolves → the original transaction completed; do not re-send.\nIf it returns 404 → the original did not reach the gateway; re-send with the same . Sending the same on a genuine retry is safe — the flag (see below) only rejects duplicates of completed transactions, not attempts that never completed."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "`duplicate_check`",
     "anchor": "duplicate_check",
@@ -8146,7 +8810,7 @@ export const referenceIndex = [
     "content": "The request field controls whether the gateway rejects a transaction whose matches a recent completed transaction. Set only when you have already confirmed (via ) that the original did not complete and you are intentionally reusing the reference. The retry-safe pattern above is the safer alternative — check status first; only disable when you are certain the original did not complete."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "`bypassOptions`",
     "anchor": "bypassoptions",
@@ -8154,7 +8818,7 @@ export const referenceIndex = [
     "content": "Optional. Controls whether the cardholder can skip PIN entry or the signature step on the terminal. Chip-enforced PIN cards ignore When a card's EMV configuration requires PIN verification, the terminal enforces it regardless of . Acquirer configurations may also restrict bypass options — confirm with your acquirer before deploying in production."
   },
   {
-    "pageTitle": "transaction-reference",
+    "pageTitle": "transactionReference — when and how to use it",
     "pagePath": "/reference/transaction-reference",
     "heading": "Common mistakes",
     "anchor": "common-mistakes",
@@ -8162,7 +8826,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Cloud API — transaction result",
     "anchor": "cloud-api-transaction-result",
@@ -8170,7 +8834,7 @@ export const referenceIndex = [
     "content": "The result is delivered as a JSON POST to your , or retrieved via if no callback URL was provided."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Core identifiers",
     "anchor": "core-identifiers",
@@ -8178,7 +8842,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Status",
     "anchor": "status",
@@ -8186,7 +8850,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Amounts",
     "anchor": "amounts",
@@ -8194,7 +8858,7 @@ export const referenceIndex = [
     "content": "All amounts are in the smallest currency unit (cents for USD/EUR/GBP, etc.)."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Card",
     "anchor": "card",
@@ -8202,7 +8866,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "EMV fields",
     "anchor": "emv-fields",
@@ -8210,7 +8874,7 @@ export const referenceIndex = [
     "content": "Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or card-not-present (CNP)."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Merchant & terminal",
     "anchor": "merchant-terminal",
@@ -8218,7 +8882,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Receipts",
     "anchor": "receipts",
@@ -8226,7 +8890,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Device",
     "anchor": "device",
@@ -8234,7 +8898,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`finStatus` values",
     "anchor": "finstatus-values",
@@ -8242,7 +8906,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`type` values",
     "anchor": "type-values",
@@ -8250,7 +8914,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`cardEntryType` values",
     "anchor": "cardentrytype-values",
@@ -8258,7 +8922,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`paymentScenario` values",
     "anchor": "paymentscenario-values",
@@ -8266,15 +8930,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`issuerResponseCode` values",
     "anchor": "issuerresponsecode-values",
     "level": 3,
-    "content": "ISO 8583 response code returned by the card network. Use for programmatic branching — provides additional context for logging and merchant display. does not always mean approved When the transaction does not reach the issuer (terminal-level decline for a disabled capability), the gateway sets as a placeholder. Always check first."
+    "content": "ISO 8583 response code returned by the card network. Use for programmatic branching — provides additional context for logging and merchant display. does not always mean approved\nWhen the transaction does not reach the issuer (terminal-level decline for a disabled capability), the gateway sets as a placeholder. Always check first."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`arc` values",
     "anchor": "arc-values",
@@ -8282,7 +8946,7 @@ export const referenceIndex = [
     "content": "EMV Authorisation Response Code (tag 8A). Indicates the outcome of the EMV decision flow. Only meaningful when is . Capability declines and On a terminal-enforced capability decline (e.g. pre-auth not enabled), you may see because the terminal generated an offline decline response — even though the real reason was a configuration restriction, not an issuer or card-scheme decision."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`verificationMethod` values",
     "anchor": "verificationmethod-values",
@@ -8290,7 +8954,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Android SDK — `TransactionResult`",
     "anchor": "android-sdk-transactionresult",
@@ -8298,7 +8962,7 @@ export const referenceIndex = [
     "content": "The result is delivered asynchronously via the interface."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Sample field values",
     "anchor": "sample-field-values",
@@ -8306,7 +8970,7 @@ export const referenceIndex = [
     "content": "The following shows what a looks like for a successful contactless chip sale."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Core identifiers",
     "anchor": "core-identifiers",
@@ -8314,7 +8978,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Status",
     "anchor": "status",
@@ -8322,7 +8986,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Amounts",
     "anchor": "amounts",
@@ -8330,15 +8994,15 @@ export const referenceIndex = [
     "content": "All amounts are in the smallest currency unit (cents, pence, etc.)."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`FeeResult`",
     "anchor": "feeresult",
     "level": 3,
-    "content": "Populated on when the request carried a . Read Fee Mitigation for the programs and the rules. These amounts are in major units, like — not minor units. The you send uses minor units, so the units change between the request and the result. For a surcharge the SDK fills as well, so an integration written against the deprecated object keeps working."
+    "content": "Populated on when the request carried a . Read\nFee Mitigation for the programs and the rules. These amounts are in major units, like — not minor units.\nThe you send uses minor units, so the units change between the request and the result. For a surcharge the SDK fills as well, so an integration written against the\ndeprecated object keeps working."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Card",
     "anchor": "card",
@@ -8346,7 +9010,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "EMV fields",
     "anchor": "emv-fields",
@@ -8354,7 +9018,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Merchant & terminal",
     "anchor": "merchant-terminal",
@@ -8362,7 +9026,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Receipts",
     "anchor": "receipts",
@@ -8370,7 +9034,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Device",
     "anchor": "device",
@@ -8378,15 +9042,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Per-operation field population",
     "anchor": "per-operation-field-population",
     "level": 3,
-    "content": "Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73. [ and contactless transactions] (Transaction Status Information, tag 9B) is only populated for contact chip (ICC insert) transactions. It is empty on contactless (NFC tap) transactions even though the EMV chip is processed over the air. All other EMV fields (, , , ) are populated on both insert and tap. [Linked vs unlinked refund] Both linked () and unlinked () card-present refunds return . The only field that distinguishes them is — populated on linked, empty on unlinked. Linking is a Handpoint gateway concept, not an acquirer-level one. If a merchant is configured in Handpoint to require linked refunds, the gateway decl"
+    "content": "Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73. [ and contactless transactions] (Transaction Status Information, tag 9B) is only populated for contact chip (ICC insert) transactions. It is empty on contactless (NFC tap) transactions even though the EMV chip is processed over the air. All other EMV fields (, , , ) are populated on both insert and tap. [Linked vs unlinked refund]\nBoth linked () and unlinked () card-present refunds return . The only field that distinguishes them is — populated on linked, empty on unlinked. Linking is a Handpoint gateway concept, not an acquirer-level one. If a merchant is configured in Handpoint to require linked refunds, the gateway decl"
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`FinancialStatus` enum",
     "anchor": "financialstatus-enum",
@@ -8394,7 +9058,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`TransactionType` enum",
     "anchor": "transactiontype-enum",
@@ -8402,7 +9066,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Android SDK — `TransactionResult` (HiLite BT)",
     "anchor": "android-sdk-transactionresult-hilite-bt",
@@ -8410,7 +9074,7 @@ export const referenceIndex = [
     "content": "Identical to Android (PAX) — the same class and callback are used regardless of whether the terminal is PAX (native on-device) or HiLite (Bluetooth-connected reader). See the Android (PAX) tab for the complete field reference — all fields are identical."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "iOS SDK — `FinanceResponseInfo`",
     "anchor": "ios-sdk-financeresponseinfo",
@@ -8418,7 +9082,7 @@ export const referenceIndex = [
     "content": "The result is delivered via the protocol."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`FinanceResponseInfo` properties",
     "anchor": "financeresponseinfo-properties",
@@ -8426,7 +9090,7 @@ export const referenceIndex = [
     "content": "All fields are strings unless noted. Values are extracted from the terminal's XML response."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`finStatus` values",
     "anchor": "finstatus-values",
@@ -8434,7 +9098,7 @@ export const referenceIndex = [
     "content": "is a string extracted from the terminal's XML response. The iOS SDK protocol definition () defines internal codes up to partial approval (0x06). Values and may appear on endpoint queries but are not part of the iOS HiLite protocol spec."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Status codes",
     "anchor": "status-codes",
@@ -8442,7 +9106,7 @@ export const referenceIndex = [
     "content": "on uses the constants defined in . The following are the most relevant for transaction result handling: The check tests whether the SDK operation itself succeeded (device communication, protocol). A successful SDK operation can still have — always check for the payment outcome."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Cordova — result callback object",
     "anchor": "cordova-result-callback-object",
@@ -8450,7 +9114,7 @@ export const referenceIndex = [
     "content": "The result is delivered to the success callback as a JavaScript object."
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "Result object fields",
     "anchor": "result-object-fields",
@@ -8458,7 +9122,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "transaction-result-object",
+    "pageTitle": "Transaction result object",
     "pagePath": "/reference/transaction-result-object",
     "heading": "`finStatus` values",
     "anchor": "finstatus-values",
@@ -8466,7 +9130,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "1. Build requirements",
     "anchor": "1-build-requirements",
@@ -8474,7 +9138,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "Phase 1 — Certification build",
     "anchor": "phase-1-certification-build",
@@ -8482,7 +9146,7 @@ export const referenceIndex = [
     "content": "Use the RC/SNAPSHOT SDK for the APK you submit to Handpoint: The Nexus repository must be added to :"
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "Phase 2 — Production build",
     "anchor": "phase-2-production-build",
@@ -8490,23 +9154,23 @@ export const referenceIndex = [
     "content": "After Handpoint certifies the application, switch to the non-RC production SDK before releasing to merchants: Do not ship the RC/SNAPSHOT SDK to production. RC builds may contain unreleased changes that are not validated for production traffic."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "Phase 3 — PAX Store submission",
     "anchor": "phase-3-pax-store-submission",
     "level": 3,
-    "content": "After Handpoint certification is confirmed: Create a developer account on the PAX developer portal. Publish the production-signed APK. Provide your Handpoint contact with the app package name (e.g. ). Handpoint coordinates with the PAX reseller account to make the app available to merchants on their specific device fleet."
+    "content": "After Handpoint certification is confirmed: Create a developer account on the PAX developer portal.\nPublish the production-signed APK.\nProvide your Handpoint contact with the app package name (e.g. ).\nHandpoint coordinates with the PAX reseller account to make the app available to merchants on their specific device fleet."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "2. Merchant credential mapping",
     "anchor": "2-merchant-credential-mapping",
     "level": 2,
-    "content": "Each merchant has a unique SSK (Shared Secret Key). The Android SDK must be initialised with the credentials of the active merchant — never hardcoded with a single SSK for all merchants. Required implementation: The app must include a merchant login or selection screen. The selected merchant's SSK must be loaded from secure local storage (Keystore, EncryptedSharedPreferences) — never from plain SharedPreferences or a hardcoded string. must be called with the active merchant's credentials each time a merchant session starts. Certification verifies that switching merchants re-initialises the SDK with the correct credentials."
+    "content": "Each merchant has a unique SSK (Shared Secret Key). The Android SDK must be initialised with the credentials of the active merchant — never hardcoded with a single SSK for all merchants. Required implementation: The app must include a merchant login or selection screen.\nThe selected merchant's SSK must be loaded from secure local storage (Keystore, EncryptedSharedPreferences) — never from plain SharedPreferences or a hardcoded string.\nmust be called with the active merchant's credentials each time a merchant session starts. Certification verifies that switching merchants re-initialises the SDK with the correct credentials."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3. Mandatory behaviours",
     "anchor": "3-mandatory-behaviours",
@@ -8514,7 +9178,7 @@ export const referenceIndex = [
     "content": "These are requirements independent of the specific payment operation. Every one must be implemented before certification."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3.1 InitialisationComplete guard",
     "anchor": "3-1-initialisationcomplete-guard",
@@ -8522,23 +9186,23 @@ export const referenceIndex = [
     "content": "All payment controls must be disabled until is received in . Calling any operation before this signal results in . Test: Launch the app, attempt a sale immediately. The SDK must reject it and the UI must not allow it."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3.2 Transaction recovery and timeout",
     "anchor": "3-2-transaction-recovery-and-timeout",
     "level": 3,
-    "content": "The SDK delivers the final result in . If this callback never fires — because of a network interruption, app kill, or device crash — the transaction may still have been authorised at the acquirer. Required implementation: Store to durable storage before the card is presented (before awaiting any result). On reconnect, the SDK calls with any missed result — reconcile it immediately. For manual recovery: poll . means still in progress — keep polling. Any other status is final. Apply a 7-minute timeout: after 7 minutes with no definitive result from either path, mark the transaction as failed in your UI. If an result arrives after you have already reported it as failed, attempt a reversal immediately to avoid a double-charge. Test: Use trigger amount (timeout). Verify the app detects no resul"
+    "content": "The SDK delivers the final result in . If this callback never fires — because of a network interruption, app kill, or device crash — the transaction may still have been authorised at the acquirer. Required implementation: Store to durable storage before the card is presented (before awaiting any result).\nOn reconnect, the SDK calls with any missed result — reconcile it immediately.\nFor manual recovery: poll . means still in progress — keep polling. Any other status is final.\nApply a 7-minute timeout: after 7 minutes with no definitive result from either path, mark the transaction as failed in your UI.\nIf an result arrives after you have already reported it as failed, attempt a reversal immediately to avoid a double-charge. Test: Use trigger amount (timeout). Verify the app detects no resul"
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3.3 Crash and navigation recovery",
     "anchor": "3-3-crash-and-navigation-recovery",
     "level": 3,
-    "content": "Required implementation: On app startup, check durable storage for any transaction references that were saved but never resolved. For each pending reference, call before allowing new transactions. The app must never leave a pending transaction unresolved across restarts. Test: Start a sale, kill the app process during the terminal interaction, relaunch. The app must detect the pending transaction and resolve it."
+    "content": "Required implementation: On app startup, check durable storage for any transaction references that were saved but never resolved.\nFor each pending reference, call before allowing new transactions.\nThe app must never leave a pending transaction unresolved across restarts. Test: Start a sale, kill the app process during the terminal interaction, relaunch. The app must detect the pending transaction and resolve it."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3.4 Receipt for every card read",
     "anchor": "3-4-receipt-for-every-card-read",
@@ -8546,7 +9210,7 @@ export const referenceIndex = [
     "content": "A receipt must be available to the cardholder every time a card is read, regardless of outcome — approved, declined, cancelled, or failed. Required receipt fields: Transaction history: The app must maintain a searchable transaction history where any receipt can be reprinted on demand or sent via email. Synthetic receipts for recovered transactions: When a transaction is recovered via and the result was at recovery time, the SDK does not provide a receipt. Generate one synthetically from your stored transaction record following the same format and field set as regular receipts. Mark it clearly as \"Recovered — no terminal receipt available\"."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3.5 Display responseText, not only finStatus",
     "anchor": "3-5-display-responsetext-not-only-finstatus",
@@ -8554,15 +9218,15 @@ export const referenceIndex = [
     "content": "contains the issuer's human-readable reason for the outcome (e.g. \"Insufficient funds\", \"Refer to issuer\", \"Pick up card\"). On declines and failures, displaying only leaves the merchant without actionable context. Required: Display both and in the transaction result screen, the receipt, and the transaction history."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3.6 Partial approval handling",
     "anchor": "3-6-partial-approval-handling",
     "level": 3,
-    "content": "is a US-only feature that is enabled by default. Every US integration will encounter it in production. Handling it correctly is required for Handpoint integration certification — Handpoint validates this as part of the standard test script after app submission. ISV options: Option 1 — Accept partial approvals (required if your MCC mandates it — consult your acquirer): Fulfil at . Display on the receipt. Prompt the cardholder for the remaining via a second payment method. Option 2 — Do not support partial approvals: Immediately reverse using (the authorized amount) — never . Display \"Insufficient funds — transaction cancelled\" or equivalent. Log both transactions: the original sale and the reversal. Both receipts must be accessible in your transaction history. Prompt for an alternative paym"
+    "content": "is a US-only feature that is enabled by default. Every US integration will encounter it in production. Handling it correctly is required for Handpoint integration certification — Handpoint validates this as part of the standard test script after app submission. ISV options: Option 1 — Accept partial approvals (required if your MCC mandates it — consult your acquirer):\nFulfil at . Display on the receipt.\nPrompt the cardholder for the remaining via a second payment method. Option 2 — Do not support partial approvals:\nImmediately reverse using (the authorized amount) — never .\nDisplay \"Insufficient funds — transaction cancelled\" or equivalent.\nLog both transactions: the original sale and the reversal. Both receipts must be accessible in your transaction history.\nPrompt for an alternative paym"
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3.7 Signature handling",
     "anchor": "3-7-signature-handling",
@@ -8570,7 +9234,7 @@ export const referenceIndex = [
     "content": "When fires, display to the operator for signature comparison, then confirm: Failing to call blocks the transaction indefinitely. Certification tests this path."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "3.8 Logging — 2-week minimum retention",
     "anchor": "3-8-logging-2-week-minimum-retention",
@@ -8578,7 +9242,7 @@ export const referenceIndex = [
     "content": "Log all SDK callbacks and payment lifecycle events with timestamps. Retain for at least 2 weeks. Minimum log events:"
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "4. Required screens",
     "anchor": "4-required-screens",
@@ -8586,7 +9250,7 @@ export const referenceIndex = [
     "content": "The Android SDK path requires the ISV to build and own the full UI. The following screens must exist and must be shown to the operator during the certification review. Certification includes a UI walkthrough — have screenshots or a short screen recording ready."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "5. Per-operation test scenarios",
     "anchor": "5-per-operation-test-scenarios",
@@ -8594,7 +9258,7 @@ export const referenceIndex = [
     "content": "Run the scenarios below for each operation your integration supports. For the shared scenarios (Sale, Refund, Reversal, Tip Adjustment, Pre-Auth, Tokenization), see Validate your integration — Per-operation scenarios."
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "Android SDK — method reference per operation",
     "anchor": "android-sdk-method-reference-per-operation",
@@ -8602,7 +9266,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "Additional Android-specific scenarios",
     "anchor": "additional-android-specific-scenarios",
@@ -8610,7 +9274,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "6. Staging trigger amounts",
     "anchor": "6-staging-trigger-amounts",
@@ -8618,23 +9282,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration-android-sdk",
+    "pageTitle": "Validation — Android SDK (PAX)",
     "pagePath": "/reference/validate-integration-android-sdk",
     "heading": "7. Pre-production checklist",
     "anchor": "7-pre-production-checklist",
     "level": 2,
-    "content": "Complete all items before requesting production credentials. Build and submission: [ ] Debug APK built with RC SDK submitted to Handpoint [ ] All mandatory behaviour scenarios pass (§3) [ ] All required UI screens present and functional (§4) [ ] Per-operation scenarios pass for all operations in scope (§5) [ ] PAX Store developer account created; app published [ ] Package name shared with Handpoint contact Credential and security: [ ] SSK stored in Android Keystore or EncryptedSharedPreferences — not in plain SharedPreferences or source code [ ] Merchant login maps each merchant to their own SSK [ ] Staging DEMO merchant SSK removed or feature-flagged out of production builds [ ] Production SDK (non-RC) in use for the release build Reliability: [ ] Transaction recovery tested end-to-end (k"
+    "content": "Complete all items before requesting production credentials. Build and submission:\n[ ] Debug APK built with RC SDK submitted to Handpoint\n[ ] All mandatory behaviour scenarios pass (§3)\n[ ] All required UI screens present and functional (§4)\n[ ] Per-operation scenarios pass for all operations in scope (§5)\n[ ] PAX Store developer account created; app published\n[ ] Package name shared with Handpoint contact Credential and security:\n[ ] SSK stored in Android Keystore or EncryptedSharedPreferences — not in plain SharedPreferences or source code\n[ ] Merchant login maps each merchant to their own SSK\n[ ] Staging DEMO merchant SSK removed or feature-flagged out of production builds\n[ ] Production SDK (non-RC) in use for the release build Reliability:\n[ ] Transaction recovery tested end-to-end (k"
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "1. Authentication and environments",
     "anchor": "1-authentication-and-environments",
     "level": 2,
-    "content": "Every Cloud API request requires the header. Staging and production use different base URLs and different API keys — always switch them together. Required: Each merchant has a unique . Store it server-side, keyed to your merchant record. Never embed it in frontend code, mobile bundles, or client-side config. Your environment configuration must switch both the base URL and the API key together. A staging key against the production URL (or vice versa) returns a error. API keys must not appear in plain-text logs — log the header name only. Test: Attempt a sale with a valid staging key against the production URL. Verify your code catches the 403 and surfaces a meaningful error rather than a generic failure."
+    "content": "Every Cloud API request requires the header. Staging and production use different base URLs and different API keys — always switch them together. Required: Each merchant has a unique . Store it server-side, keyed to your merchant record. Never embed it in frontend code, mobile bundles, or client-side config.\nYour environment configuration must switch both the base URL and the API key together. A staging key against the production URL (or vice versa) returns a error.\nAPI keys must not appear in plain-text logs — log the header name only. Test: Attempt a sale with a valid staging key against the production URL. Verify your code catches the 403 and surfaces a meaningful error rather than a generic failure."
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "2. Mandatory behaviours",
     "anchor": "2-mandatory-behaviours",
@@ -8642,31 +9306,31 @@ export const referenceIndex = [
     "content": "Every item in this section is required before certification. None of them are optional."
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "2.1 POS-side timeout — 6 minutes minimum",
     "anchor": "2-1-pos-side-timeout-6-minutes-minimum",
     "level": 3,
-    "content": "Your application must implement a per-operation timeout. The terminal can legitimately take several minutes to process a transaction (network retries, cardholder hesitation, contactless fallback to chip). Required: Wait at least 6 minutes from the time the 202 response is received before treating the transaction as timed out. A 2-minute timeout is too aggressive and will generate false failures on real terminals. On timeout: Do not silently cancel the POS-side UI. The terminal may still complete the transaction. Call to determine the outcome. Wait at least 31 seconds after receiving the response before timing out definitively. A status of means the terminal is still processing — re-query after the wait. If the final is after all retries: send a reversal to avoid a double-charge risk. Test:"
+    "content": "Your application must implement a per-operation timeout. The terminal can legitimately take several minutes to process a transaction (network retries, cardholder hesitation, contactless fallback to chip). Required: Wait at least 6 minutes from the time the 202 response is received before treating the transaction as timed out. A 2-minute timeout is too aggressive and will generate false failures on real terminals. On timeout: Do not silently cancel the POS-side UI. The terminal may still complete the transaction.\nCall to determine the outcome.\nWait at least 31 seconds after receiving the response before timing out definitively. A status of means the terminal is still processing — re-query after the wait.\nIf still returns with no on two reads 31 seconds apart, after the 6-minute wait, nothin"
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "2.2 Cancel button — `stopCurrentTransaction`",
     "anchor": "2-2-cancel-button-stopcurrenttransaction",
     "level": 3,
-    "content": "If your UI includes a Cancel button for in-progress card-present transactions, use (the endpoint). Required behaviour: Send . Wait for the result via your normal polling path () before clearing the POS UI. The stop signal is advisory — the terminal may already be past the point where it can be cancelled (e.g. card has been read, processing has started). The terminal will deliver a final result regardless. The result arrives via the same polling path as any other transaction. It reports whether the stop was honoured () or the transaction completed normally (, ). Act on the delivered result — do not assume cancellation succeeded because you sent the stop request. Cancellation is only possible before the card is read. Once the card has been inserted or tapped and processing has started, the s"
+    "content": "If your UI includes a Cancel button for in-progress card-present transactions, use with . Required behaviour: Send with body .\nWait for the result of the original operation via your normal polling path (, using the of the sale you are cancelling) before clearing the POS UI. The stop request's own does not deliver a result. A from means the terminal received the stop signal — not that the operation was cancelled. The stop signal is advisory — if the card had already been read when the stop arrived, the transaction can still complete normally.\nThe result arrives via the same polling path as any other transaction. It reports whether the stop was honoured () or the transaction completed normally (, ).\nAct on the delivered result — do not assume cancellation succeeded because you sent the stop "
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "2.3 Transaction recovery",
     "anchor": "2-3-transaction-recovery",
     "level": 3,
-    "content": "Persist the to durable storage (database or equivalent) before sending the request. If your application crashes or the connection drops after the request is sent but before a result arrives, this reference is the only way to recover. Two recovery scenarios your integration must handle: Scenario A — Page refresh / app restart with a known If you persisted the (from the 202 response body) before the crash: On startup, detect the persisted pending state. Resume polling . On : store the result and clear the pending state. On continued 204 beyond your timeout: fall through to Scenario B. Scenario B — Unknown outcome (no , or poll timed out) Call . Wait 31 seconds after receiving the response before acting if is — the terminal may still be processing. : store and display the result. Build a rece"
+    "content": "Persist the and the time you send it to durable storage (database or equivalent) before sending the request. If your application crashes or the connection drops after the request is sent but before a result arrives, this reference is the only way to recover. Recovery, not a shortcut\nA payment is final only when its transaction result (polling or ) carries a final . Use only when that result is missing after your full wait. Before then the terminal may still be showing the cardholder a screen: while a partial-approval prompt is up, reads ; during a duplicate-payment prompt it reads for about 2 minutes. Both change to if the cardholder refuses. If a transaction result arrives after you recovered, it wins: correct the booking if it differs. Two recovery scenarios your integration must handle:"
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "2.4 DIY receipt for recovered transactions",
     "anchor": "2-4-diy-receipt-for-recovered-transactions",
@@ -8674,7 +9338,7 @@ export const referenceIndex = [
     "content": "When a transaction is recovered via , the response does not include or URLs. You must construct the receipt from the fields in the response. Use the same field set as for a normal receipt (see Validate your integration — Receipt compliance), and mark the receipt clearly as a recovered transaction — for example, \"Transaction recovered — original receipt unavailable.\" Required receipt fields to extract from : Test: Simulate a recovery (Scenario B in §2.3). Verify a receipt is generated from the fields and includes all required EMV fields."
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "2.5 Refund field requirements",
     "anchor": "2-5-refund-field-requirements",
@@ -8682,15 +9346,15 @@ export const referenceIndex = [
     "content": "For linked refunds, the in the refund request must be the (also returned as ) of the original sale — not the . The is your own idempotency key — it is not the acquirer/gateway transaction ID. Using it in a refund request returns a error. Test: Perform a sale. Note the in the result. Issue a linked refund using that . Verify ."
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "2.6 Callback URL vs polling",
     "anchor": "2-6-callback-url-vs-polling",
     "level": 3,
-    "content": "The Cloud API delivers transaction results in two ways — implement at least one, preferably both: Option A — Callback URL (recommended for server-to-server integrations): Include in your body. Handpoint POSTs the JSON to your endpoint when the transaction completes. Your endpoint must return within 5 seconds. Option B — Polling : Poll the returned in the 202 body. Handle (still processing) by waiting and retrying; handle as the final result. See §2.1 for the polling loop. Required regardless of which option you use: The pending is persisted before the POST request is sent. Your application can recover from a restart mid-transaction using the reference. Test (callback URL): Verify your endpoint receives the POST and returns 200 within 5 seconds for a standard approved sale. Test with a decl"
+    "content": "The Cloud API delivers transaction results in two ways — implement at least one, preferably both: Option A — Callback URL (recommended for server-to-server integrations): Include in your body. Handpoint POSTs the JSON to your endpoint when the transaction completes. Your endpoint must return within 5 seconds. Option B — Polling : Poll the returned in the 202 body. Handle (still processing) by waiting and retrying; handle as the final result. See §2.1 for the polling loop. Required regardless of which option you use:\nThe pending is persisted before the POST request is sent.\nYour application can recover from a restart mid-transaction using the reference. Test (callback URL): Verify your endpoint receives the POST and returns 200 within 5 seconds for a standard approved sale. Test with a decl"
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "3. Per-operation API reference",
     "anchor": "3-per-operation-api-reference",
@@ -8698,7 +9362,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "4. Error codes to verify",
     "anchor": "4-error-codes-to-verify",
@@ -8706,15 +9370,15 @@ export const referenceIndex = [
     "content": "See Error codes reference for the full list and Error Handling Guide — Merchant capability errors for per-acquirer capability errors."
   },
   {
-    "pageTitle": "validate-integration-cloud-api",
+    "pageTitle": "Validation — Cloud API / REST API",
     "pagePath": "/reference/validate-integration-cloud-api",
     "heading": "5. Pre-production checklist",
     "anchor": "5-pre-production-checklist",
     "level": 2,
-    "content": "Complete all items before requesting production credentials. Authentication and environments: [ ] Per-merchant stored server-side — not in frontend code, mobile bundles, or plain-text config [ ] Staging and production base URLs and API keys switched together in your environment config [ ] API key not logged in plain text Timeout and cancellation: [ ] POS-side timeout is at least 6 minutes from the 202 response — never less [ ] On timeout, recovery flow runs via before clearing the UI [ ] Cancel button calls and awaits the result before updating POS UI — does not assume cancellation succeeded [ ] 31-second wait implemented after an response before re-querying Transaction recovery: [ ] (UUID v4) persisted to durable storage before the call [ ] On startup: check for pending references and res"
+    "content": "Complete all items before requesting production credentials. Authentication and environments:\n[ ] Per-merchant stored server-side — not in frontend code, mobile bundles, or plain-text config\n[ ] Staging and production base URLs and API keys switched together in your environment config\n[ ] API key not logged in plain text Timeout and cancellation:\n[ ] POS-side timeout is at least 6 minutes from the 202 response — never less\n[ ] On timeout, recovery flow runs via before clearing the UI\n[ ] Cancel button calls () and awaits the original operation's result before updating POS UI — does not assume cancellation succeeded (202 ≠ cancelled)\n[ ] 31-second wait implemented after an response before re-querying Transaction recovery:\n[ ] (UUID v4) and the send time persisted to durable storage before t"
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Required for every integration",
     "anchor": "required-for-every-integration",
@@ -8722,31 +9386,31 @@ export const referenceIndex = [
     "content": "These scenarios apply regardless of integration path or acquirer."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Transaction recovery on connection loss",
     "anchor": "transaction-recovery-on-connection-loss",
     "level": 3,
-    "content": "What to test: Simulate a connection drop mid-transaction. Your software must: Detect that no result was received (timeout, socket close, app backgrounded/killed). On reconnection, query the transaction status. If the outcome is unknown ( or no result), send an automatic reversal to avoid double-charges. Only present the \"approved\" or \"declined\" result to the cashier once you have a definitive outcome. Why it is required: A transaction that disappears mid-flight may have been authorised at the gateway. If you do not reverse it and the cardholder is not charged, you take a loss. If you retry without checking, you risk double-charging the cardholder. Step 1 — Persist state before sending (required) Persist the to durable storage (database or ) before sending . If the page refreshes or the app"
+    "content": "What to test: Simulate a connection drop mid-transaction. Your software must:\nDetect that no result was received (timeout, socket close, app backgrounded/killed).\nOn reconnection, query the transaction status.\nIf the outcome is unknown ( or no result), send an automatic reversal to avoid double-charges.\nOnly present the \"approved\" or \"declined\" result to the cashier once you have a definitive outcome. Why it is required: A transaction that disappears mid-flight may have been authorised at the gateway. If you do not reverse it and the cardholder is not charged, you take a loss. If you retry without checking, you risk double-charging the cardholder. Step 1 — Persist state before sending (required) Persist the to durable storage (database or ) before sending . If the page refreshes or the app"
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "App timeout and terminal idle handling",
     "anchor": "app-timeout-and-terminal-idle-handling",
     "level": 3,
-    "content": "Handpoint does not enforce a global operation timeout — your application must implement one. Required behaviour: Set a maximum wait time per operation appropriate to your UX (typical: 90–120 seconds for card-present, 60 seconds for back-office REST calls). On timeout: do NOT silently abandon the transaction. Follow the transaction recovery flow above to determine the outcome before clearing the UI. When the terminal is idle between transactions, ensure no orphan operation is pending. The terminal will reject new operations with until the previous one completes or times out."
+    "content": "Handpoint does not enforce a global operation timeout — your application must implement one. Required behaviour:\nSet a maximum wait time per operation appropriate to your UX (typical: 90–120 seconds for card-present, 60 seconds for back-office REST calls).\nOn timeout: do NOT silently abandon the transaction. Follow the transaction recovery flow above to determine the outcome before clearing the UI.\nWhen the terminal is idle between transactions, ensure no orphan operation is pending. The terminal will reject new operations with until the previous one completes or times out."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Partial approval handling",
     "anchor": "partial-approval-handling",
     "level": 3,
-    "content": "Partial approval () is a US-only feature that is enabled by default. Every US integration will encounter it in production. Handling it correctly is required for Handpoint integration certification — it is tested using trigger amount (minor units). Some prepaid and debit cards are approved for less than the requested amount. The terminal presents an accept/decline prompt to the cardholder. ISV options: Option 1 — Accept partial approvals (required if your MCC mandates it — consult your acquirer): Detect . Fulfil the order at . Display on the receipt. Prompt for the remaining via a second payment method. Option 2 — Do not support partial approvals: Detect . Immediately reverse using (the authorized amount) — never . Display \"Insufficient funds — transaction cancelled\" or equivalent. Log both"
+    "content": "Partial approval () is a US-only feature that is enabled by default. Every US integration will encounter it in production. Handling it correctly is required for Handpoint integration certification — it is tested using trigger amount (minor units). Some prepaid and debit cards are approved for less than the requested amount. The terminal presents an accept/decline prompt to the cardholder. ISV options: Option 1 — Accept partial approvals (required if your MCC mandates it — consult your acquirer):\nDetect .\nFulfil the order at . Display on the receipt.\nPrompt for the remaining via a second payment method. Option 2 — Do not support partial approvals:\nDetect .\nImmediately reverse using (the authorized amount) — never .\nDisplay \"Insufficient funds — transaction cancelled\" or equivalent.\nLog both"
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Merchant API key management",
     "anchor": "merchant-api-key-management",
@@ -8754,7 +9418,7 @@ export const referenceIndex = [
     "content": "is unique per merchant account. Your integration must maintain a mapping from your internal merchant ID to the corresponding Handpoint API key. Never use a single shared API key across multiple merchant accounts. When onboarding a new merchant: receive their from Handpoint (or via your portal integration), store it against the merchant record, and test with a DEMO/staging merchant before going live."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Receipt compliance — EMV card scheme requirements",
     "anchor": "receipt-compliance-emv-card-scheme-requirements",
@@ -8762,7 +9426,7 @@ export const referenceIndex = [
     "content": "Card schemes (Visa, Mastercard, Discover, Amex) require that a receipt be available to the cardholder on demand for every EMV transaction. Delivery method is your choice — email, SMS, printed receipt, or an in-app receipt screen."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Required fields",
     "anchor": "required-fields",
@@ -8770,23 +9434,23 @@ export const referenceIndex = [
     "content": "Include the following in every customer receipt. Fields marked conditional are required only when present in the transaction result (non-empty, non-null)."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Receipt URL vs raw HTML",
     "anchor": "receipt-url-vs-raw-html",
     "level": 3,
-    "content": "The and fields in the transaction result contain either: A hosted URL (e.g. ) — fetch and display or link in email/SMS Raw HTML string — rendered directly if the terminal could not upload to the receipt server (MOTO on-terminal, network issues) Your code must handle both. Check whether the value starts with — if yes, fetch; if no, render as HTML."
+    "content": "The and fields in the transaction result contain either:\nA hosted URL (e.g. ) — fetch and display or link in email/SMS\nRaw HTML string — rendered directly if the terminal could not upload to the receipt server (MOTO on-terminal, network issues) Your code must handle both. Check whether the value starts with — if yes, fetch; if no, render as HTML."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Known issue — recovered transactions",
     "anchor": "known-issue-recovered-transactions",
     "level": 3,
-    "content": "No receipt for recovered transactions When a transaction is recovered via (after a network failure or app crash), the result does not include or URLs. You must build the receipt yourself from the fields in the response using the table above."
+    "content": "No receipt for recovered transactions\nWhen a transaction is recovered via (after a network failure or app crash), the result does not include or URLs. You must build the receipt yourself from the fields in the response using the table above."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Testing receipt delivery",
     "anchor": "testing-receipt-delivery",
@@ -8794,7 +9458,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Logging requirements",
     "anchor": "logging-requirements",
@@ -8802,7 +9466,7 @@ export const referenceIndex = [
     "content": "Handpoint Integration Support requires access to request/response logs to assist with dispute resolution and certification. Your integration must: Logs should be available to your team on request during a support case. They are not automatically shared with Handpoint — you submit relevant excerpts when opening a ticket."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Reconciliation — verify your stored results",
     "anchor": "reconciliation-verify-your-stored-results",
@@ -8810,7 +9474,7 @@ export const referenceIndex = [
     "content": "After going live, periodically verify that the values your system has stored match the authoritative records at Handpoint. This is especially important after any incident (outage, crash, recovery)."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Single transaction check",
     "anchor": "single-transaction-check",
@@ -8818,7 +9482,7 @@ export const referenceIndex = [
     "content": "Compare the returned to what your system has on record for the same . A mismatch means your stored record is incorrect — investigate and correct it."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Batch reconciliation pattern (JavaScript)",
     "anchor": "batch-reconciliation-pattern-javascript",
@@ -8826,7 +9490,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "What to check",
     "anchor": "what-to-check",
@@ -8834,23 +9498,23 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Per-operation validation scenarios",
     "anchor": "per-operation-validation-scenarios",
     "level": 2,
-    "content": "Run the scenarios below for each operation your integration supports. ViscusDummy trigger amounts All staging / DEMO merchant testing uses ViscusDummy — a mock acquirer where the transaction outcome is determined by the amount sent (in minor units — cents/pence). Any card that can tap, insert, or swipe will work; card numbers are not validated. → Full list including SCA triggers: Development hardware — trigger amounts"
+    "content": "Run the scenarios below for each operation your integration supports. ViscusDummy trigger amounts\nAll staging / DEMO merchant testing uses ViscusDummy — a mock acquirer where the transaction outcome is determined by the amount sent (in minor units — cents/pence). Any card that can tap, insert, or swipe will work; card numbers are not validated. → Full list including SCA triggers: Development hardware — trigger amounts"
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Sale",
     "anchor": "sale",
     "level": 3,
-    "content": "Verify for every approved sale: is a non-empty UUID / present (URL or HTML) in result matches what you sent Your system persisted the result before clearing the UI"
+    "content": "Verify for every approved sale: is a non-empty UUID\n/ present (URL or HTML)\nin result matches what you sent\nYour system persisted the result before clearing the UI"
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Refund",
     "anchor": "refund",
@@ -8858,7 +9522,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Reversal",
     "anchor": "reversal",
@@ -8866,7 +9530,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Tip Adjustment",
     "anchor": "tip-adjustment",
@@ -8874,7 +9538,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Pre-Authorization",
     "anchor": "pre-authorization",
@@ -8882,7 +9546,7 @@ export const referenceIndex = [
     "content": "Run the full pre-auth lifecycle — do not certify pre-auth without testing all sub-operations:"
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Tokenization",
     "anchor": "tokenization",
@@ -8890,7 +9554,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Batch (EPI only)",
     "anchor": "batch-epi-only",
@@ -8898,7 +9562,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Error codes to verify",
     "anchor": "error-codes-to-verify",
@@ -8906,15 +9570,15 @@ export const referenceIndex = [
     "content": "See Error codes reference for the full list. For merchant capability errors (pre-auth not enabled, MOTO not enabled, refund not allowed, partial reversal rejected) — including their exact error shapes, which tier enforces each one (gateway vs terminal), and the known ViscusDummy limitations — see Error Handling Guide — Merchant capability errors."
   },
   {
-    "pageTitle": "validate-integration",
+    "pageTitle": "Validate your integration",
     "pagePath": "/reference/validate-integration",
     "heading": "Staging vs production checklist",
     "anchor": "staging-vs-production-checklist",
     "level": 2,
-    "content": "Before switching to production credentials: Core functionality [ ] All required scenarios pass on staging with DEMO merchant [ ] Transaction recovery tested and verified — page refresh / app crash mid-transaction resolves correctly [ ] persisted to durable storage before every API call [ ] App timeout implemented — no silent abandonment on terminal hang [ ] Partial approval handled (even if your UI shows \"declined, try another card\") [ ] Acquirer-specific restrictions tested (e.g. EPI tip adjustment restrictions) Receipt compliance [ ] Receipts include all required EMV fields (AID, TVR, IAD, ARC when non-empty; authorisation code; retrieval reference; merchant name/address/MID/TID) [ ] Receipt delivery tested for all your supported methods (email/SMS/print) [ ] ISV-built receipt implemente"
+    "content": "Before switching to production credentials: Core functionality\n[ ] All required scenarios pass on staging with DEMO merchant\n[ ] Transaction recovery tested and verified — page refresh / app crash mid-transaction resolves correctly\n[ ] persisted to durable storage before every API call\n[ ] App timeout implemented — no silent abandonment on terminal hang\n[ ] Partial approval handled (even if your UI shows \"declined, try another card\")\n[ ] Acquirer-specific restrictions tested (e.g. EPI tip adjustment restrictions) Receipt compliance\n[ ] Receipts include all required EMV fields (AID, TVR, IAD, ARC when non-empty; authorisation code; retrieval reference; merchant name/address/MID/TID)\n[ ] Receipt delivery tested for all your supported methods (email/SMS/print)\n[ ] ISV-built receipt implemente"
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "TransactionResult",
     "anchor": "transactionresult",
@@ -8922,7 +9586,7 @@ export const referenceIndex = [
     "content": "is the main result object delivered to and . All financial outcome fields are on this object. Receipt and signature URL formats and are normally delivered as HTTPS URLs pointing to HTML files stored in Handpoint cloud. If the terminal cannot reach the Handpoint servers, the raw HTML is delivered instead. Always test both paths. is similarly a URL under normal operation. If the upload fails, the terminal delivers a base64-encoded PNG. Check with to distinguish."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "OperationStartResult",
     "anchor": "operationstartresult",
@@ -8930,7 +9594,7 @@ export const referenceIndex = [
     "content": "Returned synchronously by every financial operation (except , which returns )."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "StatusInfo",
     "anchor": "statusinfo",
@@ -8938,7 +9602,7 @@ export const referenceIndex = [
     "content": "Delivered to throughout the operation lifecycle."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "SignatureRequest",
     "anchor": "signaturerequest",
@@ -8946,7 +9610,7 @@ export const referenceIndex = [
     "content": "Delivered to when a chip-and-signature or swipe transaction needs operator confirmation. Call to approve or to decline."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "DeviceStatus",
     "anchor": "devicestatus",
@@ -8954,7 +9618,7 @@ export const referenceIndex = [
     "content": "Embedded inside and ."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "FinancialStatus (enum)",
     "anchor": "financialstatus-enum",
@@ -8962,7 +9626,7 @@ export const referenceIndex = [
     "content": "The primary field to switch on in ."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "CardEntryType (enum)",
     "anchor": "cardentrytype-enum",
@@ -8970,7 +9634,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "CardSchemeName (enum)",
     "anchor": "cardschemename-enum",
@@ -8978,7 +9642,7 @@ export const referenceIndex = [
     "content": "Enum member names (PascalCase): The terminal firmware emits all-uppercase strings (, , , …). The SDK deserializes these into the corresponding enum member."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "ConnectionMethod (enum)",
     "anchor": "connectionmethod-enum",
@@ -8986,7 +9650,7 @@ export const referenceIndex = [
     "content": "Windows SDK supports BLUETOOTH, CLOUD, and SIMULATOR. The others exist in the SDK but are not supported on Windows."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "ConnectionStatus (enum)",
     "anchor": "connectionstatus-enum",
@@ -8994,7 +9658,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "PaymentScenario (enum)",
     "anchor": "paymentscenario-enum",
@@ -9002,7 +9666,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "TenderType (enum)",
     "anchor": "tendertype-enum",
@@ -9010,7 +9674,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "VerificationMethod (enum)",
     "anchor": "verificationmethod-enum",
@@ -9018,7 +9682,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "TransactionType (enum)",
     "anchor": "transactiontype-enum",
@@ -9026,7 +9690,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "DeviceParameter (enum)",
     "anchor": "deviceparameter-enum",
@@ -9034,7 +9698,7 @@ export const referenceIndex = [
     "content": "Used with device configuration calls to send settings to the terminal."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "Optional Transaction Parameters (XmlTag map keys)",
     "anchor": "optional-transaction-parameters-xmltag-map-keys",
@@ -9042,7 +9706,7 @@ export const referenceIndex = [
     "content": "Any financial operation that accepts a supports these keys:"
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "Currency (enum)",
     "anchor": "currency-enum",
@@ -9050,7 +9714,7 @@ export const referenceIndex = [
     "content": "The enum covers all ISO 4217 currency codes. Common values: — and many more. Pass as , , etc."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "Status (enum)",
     "anchor": "status-enum",
@@ -9058,7 +9722,7 @@ export const referenceIndex = [
     "content": "The enum covers every intermediate status that can appear in during . Common values include: , , , , , , , , , , , , , , , , , . Full list (not exhaustive):"
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "Device",
     "anchor": "device",
@@ -9066,7 +9730,7 @@ export const referenceIndex = [
     "content": "is the object used to identify and connect to a payment terminal. Pass it to , , , and other device management calls. Constructor Properties Example"
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "HandpointCredentials",
     "anchor": "handpointcredentials",
@@ -9074,7 +9738,7 @@ export const referenceIndex = [
     "content": "A class that bundles the authentication credentials passed to . Constructors Properties Example"
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "HapiFactory",
     "anchor": "hapifactory",
@@ -9082,7 +9746,7 @@ export const referenceIndex = [
     "content": "A sealed factory class that creates and returns the single instance. Call once during app startup and store the result. Static method Returns the instance. If called again in the same process lifetime, the existing instance is returned unchanged. Example is a singleton internally — only one is created per process. If you call a second time, the original instance is returned. To switch credentials you must restart the process."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "HapiManager",
     "anchor": "hapimanager",
@@ -9090,7 +9754,7 @@ export const referenceIndex = [
     "content": "A static class that exposes runtime status and configuration of the SDK. All members are static methods. Static methods Settings Pass a object as a third argument to to configure SDK behaviour: Example"
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "LogLevel (enum)",
     "anchor": "loglevel-enum",
@@ -9098,7 +9762,7 @@ export const referenceIndex = [
     "content": "Controls the verbosity of SDK logging. Set via . The current level is read with ."
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "Metadata",
     "anchor": "metadata",
@@ -9106,7 +9770,7 @@ export const referenceIndex = [
     "content": "The object echoes back the five optional metadata fields that were sent with the transaction request. It is delivered inside . Properties Valid characters for all fields: How to set metadata on a transaction"
   },
   {
-    "pageTitle": "windows-objects-reference",
+    "pageTitle": "Windows SDK — Objects & Enums Reference",
     "pagePath": "/reference/windows-objects-reference",
     "heading": "MoneyRemittanceOptions",
     "anchor": "moneyremittanceoptions",
@@ -9114,7 +9778,7 @@ export const referenceIndex = [
     "content": "Encapsulates recipient details required for Mastercard money remittance transactions. Merchants with MCC 4829 (wire transfers) or 6540 (stored-value card purchase) must supply these fields for Mastercard. VISA transactions do not require them. Properties How to pass money remittance options Money remittance data is passed via the optional parameter using keys:"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "What is the Windows SDK?",
     "anchor": "what-is-the-windows-sdk",
@@ -9122,7 +9786,7 @@ export const referenceIndex = [
     "content": "The Handpoint Windows SDK () is a .NET package for Windows desktop POS applications. It connects to PAX SmartPOS terminals via the Handpoint Cloud, or to HiLite readers via Bluetooth, and exposes a strongly-typed C# interface with event callbacks. Choose this path when you are building .NET-based Windows POS software and want a native SDK experience rather than raw REST calls."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
@@ -9130,7 +9794,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "How it works",
     "anchor": "how-it-works",
@@ -9138,7 +9802,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Authentication",
     "anchor": "authentication",
@@ -9146,7 +9810,7 @@ export const referenceIndex = [
     "content": "Bluetooth (HiLite) mode does not require ."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Setup",
     "anchor": "setup",
@@ -9154,15 +9818,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "1. Request credentials",
     "anchor": "1-request-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for: A merchant A DEMO merchant (PAX Cloud) A PAX DEMO terminal or HiLite reader"
+    "content": "Contact your Handpoint Integration Support engineer for:\nA merchant A DEMO merchant (PAX Cloud)\nA PAX DEMO terminal or HiLite reader"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "2. Install the SDK",
     "anchor": "2-install-the-sdk",
@@ -9170,7 +9834,7 @@ export const referenceIndex = [
     "content": "NuGet Package Manager: .NET CLI: RC (debug) builds are available from the Handpoint internal Nexus feed — contact Integration Support."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "3. Implement Events.Required",
     "anchor": "3-implement-events-required",
@@ -9178,7 +9842,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Connecting to a terminal",
     "anchor": "connecting-to-a-terminal",
@@ -9186,7 +9850,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "PAX SmartPOS — Cloud",
     "anchor": "pax-smartpos-cloud",
@@ -9194,7 +9858,7 @@ export const referenceIndex = [
     "content": "Or discover available terminals:"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "HiLite — Bluetooth",
     "anchor": "hilite-bluetooth",
@@ -9202,15 +9866,15 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Your first transaction",
     "anchor": "your-first-transaction",
     "level": 2,
-    "content": "EndOfTransaction runs on a background thread Update UI controls only after marshalling to the UI thread with (WPF) or (WinForms)."
+    "content": "EndOfTransaction runs on a background thread\nUpdate UI controls only after marshalling to the UI thread with (WPF) or (WinForms)."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Reading the result",
     "anchor": "reading-the-result",
@@ -9218,7 +9882,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
@@ -9226,7 +9890,7 @@ export const referenceIndex = [
     "content": "CloudApiKey required for GetTransactionStatus throws if was not supplied during initialisation. Always include it in production integrations. → Full implementation: Transaction Recovery — Windows SDK"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Operations available",
     "anchor": "operations-available",
@@ -9234,15 +9898,15 @@ export const referenceIndex = [
     "content": "Acquirer-specific availability: open your acquirer page — EPI · TSYS · EmerchantPay · Paystrax · PAYSAFE."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Operations Reference",
     "anchor": "operations-reference",
     "level": 2,
-    "content": "Every financial operation returns synchronously. Check before waiting for . The inside must be persisted before the call — it is the recovery key if does not fire. Duplicate check enabled by default From Windows SDK 3.3.0, duplicate-payment detection is on by default when used with Handpoint Payments App v4.0.0+. If the same card is used twice for the same amount within 5 minutes, the terminal prompts the cardholder to confirm or cancel. Disable per-transaction with in the options map."
+    "content": "Every financial operation returns synchronously. Check before waiting for . The inside must be persisted before the call — it is the recovery key if does not fire. Duplicate check enabled by default\nFrom Windows SDK 3.3.0, duplicate-payment detection is on by default when used with Handpoint Payments App v4.0.0+. If the same card is used twice for the same amount within 5 minutes, the terminal prompts the cardholder to confirm or cancel. Disable per-transaction with in the options map."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Sale",
     "anchor": "sale",
@@ -9250,7 +9914,7 @@ export const referenceIndex = [
     "content": "Initiates a card-present sale transaction. Requires the cardholder to tap, insert, or swipe. Signature Example Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Sale And Tokenize Card",
     "anchor": "sale-and-tokenize-card",
@@ -9258,7 +9922,7 @@ export const referenceIndex = [
     "content": "Performs a sale and simultaneously returns a card token. Acquirer support required — confirm with Handpoint. Signature Parameters are identical to . The token is returned in . Example Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Sale Reversal (Void)",
     "anchor": "sale-reversal-void",
@@ -9266,7 +9930,7 @@ export const referenceIndex = [
     "content": "Reverses (voids) a previous sale. Must be performed within the same batch day or within 24 hours. Requires the original from the sale's . Signature Example Events: →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Refund",
     "anchor": "refund",
@@ -9274,7 +9938,7 @@ export const referenceIndex = [
     "content": "Returns funds from the merchant to the cardholder. The cardholder must present their card. For Interac (Canadian Debit), refunds are only processed before Interac's nightly batch close. Signature Example Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Refund Reversal",
     "anchor": "refund-reversal",
@@ -9282,7 +9946,7 @@ export const referenceIndex = [
     "content": "Reverses a previously issued refund. Must be performed on the same day as the refund. Signature Example Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "MoTo Sale",
     "anchor": "moto-sale",
@@ -9290,7 +9954,7 @@ export const referenceIndex = [
     "content": "Mail order / telephone order sale. Card-not-present — the cardholder keys their card details on the terminal screen. No physical card is presented. Signature Example Events: → (no for MOTO)"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "MoTo Refund",
     "anchor": "moto-refund",
@@ -9298,7 +9962,7 @@ export const referenceIndex = [
     "content": "MOTO refund — card-not-present, cardholder keys card details on the terminal. Can optionally be linked to a previous sale. Signature Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "MoTo Reversal",
     "anchor": "moto-reversal",
@@ -9306,7 +9970,7 @@ export const referenceIndex = [
     "content": "Reverses a previous MOTO sale or MOTO refund. Must be within 24 hours. Signature Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "MoTo Pre-Authorization",
     "anchor": "moto-pre-authorization",
@@ -9314,15 +9978,15 @@ export const referenceIndex = [
     "content": "Initiates a MOTO pre-auth — card-not-present hold on funds. Cardholder keys card details on the terminal. Signature Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Pre-Authorization",
     "anchor": "pre-authorization",
     "level": 3,
-    "content": "Holds funds on the cardholder's card without debiting them immediately. Used for hotel, car rental, restaurant, and similar industries. The cardholder must be present. Signature Example Notes: A pre-auth can only be captured once. Capture expiry rules vary by card scheme — Visa is up to 31 days for lodging/car rental, same day for restaurants. Mastercard allows 30 days, Amex allows 7 days for all MCCs. Capturing after scheme expiry risks failed capture and higher interchange fees. Events: → (optionally) →"
+    "content": "Holds funds on the cardholder's card without debiting them immediately. Used for hotel, car rental, restaurant, and similar industries. The cardholder must be present. Signature Example Notes:\nA pre-auth can only be captured once.\nCapture expiry rules vary by card scheme — Visa is up to 31 days for lodging/car rental, same day for restaurants.\nMastercard allows 30 days, Amex allows 7 days for all MCCs.\nCapturing after scheme expiry risks failed capture and higher interchange fees. Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Pre-Authorization Increase / Decrease",
     "anchor": "pre-authorization-increase-decrease",
@@ -9330,7 +9994,7 @@ export const referenceIndex = [
     "content": "Adjusts the held amount for an existing pre-auth before capture. Pass a positive amount to increase the hold, a negative amount to decrease (partially release) it. Signature Example Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Pre-Authorization Capture",
     "anchor": "pre-authorization-capture",
@@ -9338,7 +10002,7 @@ export const referenceIndex = [
     "content": "Finalises a pre-auth and debits the cardholder. A pre-auth can only be captured once. If the capture is for an incorrect amount, attempt a capture reversal before the nightly batch. Signature Example Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Pre-Authorization / Capture Reversal",
     "anchor": "pre-authorization-capture-reversal",
@@ -9346,7 +10010,7 @@ export const referenceIndex = [
     "content": "Releases the entire held amount for an un-captured pre-auth, or reverses an already-captured pre-auth (before the nightly batch settles it, and only where acquirer supports it). When reversing a capture, the status reverts: → . Signature Example Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Tokenize Card",
     "anchor": "tokenize-card",
@@ -9354,7 +10018,7 @@ export const referenceIndex = [
     "content": "Tokenises a card without charging it. No financial transaction occurs. Acquirer support required. Signature Example Events: → (optionally) →"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Tip Adjustment",
     "anchor": "tip-adjustment",
@@ -9362,7 +10026,7 @@ export const referenceIndex = [
     "content": "Adjusts the tip (gratuity) on an already-authorised sale before the processor's nightly batch settlement. Only available in the United States restaurant industry. Processors: TSYS and VANTIV. Hardware: HiLite only. If two adjustments are sent for the same transaction, the second overrides the first. Signature Example Returns: — possible values: , , . No callback fires."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Stop Current Transaction",
     "anchor": "stop-current-transaction",
@@ -9370,15 +10034,15 @@ export const referenceIndex = [
     "content": "Attempts to cancel the in-progress transaction. Only succeeds if is at the time of the call (check inside ). fires with if successful. Signature Returns if the cancel request was sent to the terminal; otherwise. Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Print Receipt",
     "anchor": "print-receipt",
     "level": 3,
-    "content": "Prints any HTML-formatted receipt on the terminal's built-in printer. Can also accept a URL (HTTP/HTTPS) — the terminal will fetch and print the page. Signature Returns if the command was sent to the printer. fires with on print success. Example Receipt format duality Receipts are normally HTTPS URLs. If the terminal cannot reach Handpoint servers, raw HTML is returned. Always handle both formats — check to distinguish."
+    "content": "Prints any HTML-formatted receipt on the terminal's built-in printer. Can also accept a URL (HTTP/HTTPS) — the terminal will fetch and print the page. Signature Returns if the command was sent to the printer. fires with on print success. Example Receipt format duality\nReceipts are normally HTTPS URLs. If the terminal cannot reach Handpoint servers, raw HTML is returned. Always handle both formats — check to distinguish."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Signature Result",
     "anchor": "signature-result",
@@ -9386,7 +10050,7 @@ export const referenceIndex = [
     "content": "Must be called in response to the callback. Informs the terminal whether the merchant accepted the cardholder's signature. Only relevant for HiLite integrations — PAX terminals do not generate . Signature Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "GetTransactionStatus",
     "anchor": "gettransactionstatus",
@@ -9394,7 +10058,7 @@ export const referenceIndex = [
     "content": "Queries the Handpoint gateway for the current status of a transaction identified by its . Use this when does not fire within 90 seconds — for example after a network drop, app restart, or terminal reboot. Signature Returns: — check to determine the outcome. CloudApiKey required requires a in . If omitted, the method throws . Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Device management",
     "anchor": "device-management",
@@ -9402,7 +10066,7 @@ export const referenceIndex = [
     "content": "Methods for connecting, disconnecting, and managing devices. All methods operate on the currently active (default) device unless a object is passed explicitly."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Disconnect",
     "anchor": "disconnect",
@@ -9410,7 +10074,7 @@ export const referenceIndex = [
     "content": "Stops the active connection and the reconnection loop. Does not interrupt a transaction in progress — if a transaction is running, the method returns . Signature Returns if the disconnect was initiated successfully (takes 1–3 s to complete). Fires as the connection winds down. Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "SetLogLevel",
     "anchor": "setloglevel",
@@ -9418,7 +10082,7 @@ export const referenceIndex = [
     "content": "Sets the log verbosity for both the SDK and the connected terminal. If no device is connected yet, the level is stored and applied on the next connection. Signature Returns if the command was sent to the terminal. Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "GetDeviceLogs",
     "anchor": "getdevicelogs",
@@ -9426,7 +10090,7 @@ export const referenceIndex = [
     "content": "Requests the terminal to send its internal log buffer. Fires when the download is complete. Useful for diagnosing communication errors after reconnection. Signature Returns if the request was sent. Result is delivered asynchronously via . Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "GetPendingTransaction",
     "anchor": "getpendingtransaction",
@@ -9434,7 +10098,7 @@ export const referenceIndex = [
     "content": "Fetches a transaction result that the terminal held because the SDK was unreachable when the transaction completed. Only call this when fires or returns . Result is delivered via . Signature Returns if the request was sent. If no result was pending, fires with default/empty fields. Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Update",
     "anchor": "update",
@@ -9442,7 +10106,7 @@ export const referenceIndex = [
     "content": "Triggers a software or configuration update check on the terminal. If an update is available it downloads and installs automatically. Progress is shown on the terminal screen. Signature Returns if the command was sent. No callback fires on completion — monitor the terminal screen. Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "SearchDevices",
     "anchor": "searchdevices",
@@ -9450,7 +10114,7 @@ export const referenceIndex = [
     "content": "Starts an asynchronous search for available payment terminals of the given connection type. When the search finishes, fires with a list of discovered devices. Signature Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "StartMonitoringConnections / StopMonitoringConnections",
     "anchor": "startmonitoringconnections-stopmonitoringconnections",
@@ -9458,7 +10122,7 @@ export const referenceIndex = [
     "content": "Starts (or stops) the OS-level hardware monitoring service. When running, the service listens for plug/unplug events and automatically reconnects the terminal. Always call before the application exits. Signatures Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "RegisterEventsDelegate / UnregisterEventsDelegate",
     "anchor": "registereventsdelegate-unregistereventsdelegate",
@@ -9466,7 +10130,7 @@ export const referenceIndex = [
     "content": "Adds or removes a secondary event listener. The primary listener is registered via . Use these methods to add additional listeners (e.g. a logging component) at runtime. Signatures Returns if the operation succeeded. Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Events reference",
     "anchor": "events-reference",
@@ -9474,7 +10138,7 @@ export const referenceIndex = [
     "content": "Events fire on a background thread. Marshal to the UI thread before updating controls."
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "ConnectionStatusChanged",
     "anchor": "connectionstatuschanged",
@@ -9482,7 +10146,7 @@ export const referenceIndex = [
     "content": "Fires every time the connection state of a terminal changes — connecting, connected, disconnecting, or disconnected. Signature Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "OnMessageLogged",
     "anchor": "onmessagelogged",
@@ -9490,7 +10154,7 @@ export const referenceIndex = [
     "content": "Fires for every SDK log message. Intended for debug builds — do not write these messages to the UI in production. Signature Implement to receive this event. Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "DeviceLogsReady",
     "anchor": "devicelogsready",
@@ -9498,7 +10162,7 @@ export const referenceIndex = [
     "content": "Fires when the terminal has finished sending its internal log buffer in response to . Signature Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "PendingTransactionResult",
     "anchor": "pendingtransactionresult",
@@ -9506,7 +10170,7 @@ export const referenceIndex = [
     "content": "Fires when the SDK detects — on reconnection — that the terminal has a transaction result that was not delivered during the previous session. Call in response to fetch the full . This event does not fire when handles the recovery automatically. Signature Example"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Simulator (no hardware)",
     "anchor": "simulator-no-hardware",
@@ -9514,15 +10178,15 @@ export const referenceIndex = [
     "content": "Control the simulated response via the amount (3rd and 4th positions from the right):"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Required for every integration: [ ] persisted before call [ ] thread-safety implemented [ ] Recovery tested — app restarted mid-transaction, outcome resolved via [ ] Partial approval handled [ ] included in credentials (required for ) → Full scenario checklist: Validate your integration → Error codes: Error codes"
+    "content": "Required for every integration: [ ] persisted before call\n[ ] thread-safety implemented\n[ ] Recovery tested — app restarted mid-transaction, outcome resolved via [ ] Partial approval handled\n[ ] included in credentials (required for ) → Full scenario checklist: Validate your integration → Error codes: Error codes"
   },
   {
-    "pageTitle": "windows-sdk-integration-guide",
+    "pageTitle": "Windows SDK (.NET) — Integration Guide",
     "pagePath": "/reference/windows-sdk-integration-guide",
     "heading": "See Also",
     "anchor": "see-also",
@@ -9530,7 +10194,7 @@ export const referenceIndex = [
     "content": "Windows Objects Reference — full type definitions for transaction results, options, and enums"
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Prerequisites",
     "anchor": "prerequisites",
@@ -9538,7 +10202,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Step 1 — Install the NuGet package",
     "anchor": "step-1-install-the-nuget-package",
@@ -9546,7 +10210,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": ".NET CLI",
     "anchor": "net-cli",
@@ -9554,7 +10218,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Package Manager Console (Visual Studio)",
     "anchor": "package-manager-console-visual-studio",
@@ -9562,7 +10226,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Internal Nexus feed (for RC builds)",
     "anchor": "internal-nexus-feed-for-rc-builds",
@@ -9570,7 +10234,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Step 2 — Implement Events.Required",
     "anchor": "step-2-implement-events-required",
@@ -9578,7 +10242,7 @@ export const referenceIndex = [
     "content": "All transaction results and device events are delivered through the interface. Create a class that implements it and can safely receive callbacks from a background thread. Thread safety is called on a background thread. If you update UI controls from inside it, marshal back to the UI thread (, , etc.)."
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Step 3 — Create credentials",
     "anchor": "step-3-create-credentials",
@@ -9586,7 +10250,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "PAX SmartPOS — Cloud connection",
     "anchor": "pax-smartpos-cloud-connection",
@@ -9594,7 +10258,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "HiLite — Bluetooth connection",
     "anchor": "hilite-bluetooth-connection",
@@ -9602,7 +10266,7 @@ export const referenceIndex = [
     "content": "The Shared Secret is a 64-character hex string unique to each reader. Obtain it from setup.handpoint.com for each device."
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Step 4 — Initialise Hapi",
     "anchor": "step-4-initialise-hapi",
@@ -9610,7 +10274,7 @@ export const referenceIndex = [
     "content": "Call once at application start. Store the returned instance for the lifetime of the application. With custom settings:"
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Step 5 — Connect to a terminal",
     "anchor": "step-5-connect-to-a-terminal",
@@ -9618,7 +10282,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "PAX SmartPOS (Cloud)",
     "anchor": "pax-smartpos-cloud",
@@ -9626,7 +10290,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "HiLite (Bluetooth)",
     "anchor": "hilite-bluetooth",
@@ -9634,7 +10298,7 @@ export const referenceIndex = [
     "content": "Scan for paired readers, then connect from the discovery callback: Or connect directly to an already-paired reader without scanning:"
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Step 6 — Run a sale",
     "anchor": "step-6-run-a-sale",
@@ -9642,7 +10306,7 @@ export const referenceIndex = [
     "content": "Amounts are always in the smallest currency unit — pence for GBP, cents for USD. Always use , never or . With optional metadata: OperationStartResult is when the SDK accepted the command and forwarded it to the terminal. It does not mean the transaction was approved — the final outcome arrives in ."
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "All financial operations",
     "anchor": "all-financial-operations",
@@ -9650,7 +10314,7 @@ export const referenceIndex = [
     "content": "Every operation follows the same pattern: call the method, check , then handle the result in . Pre-auth adjustments are cumulative deltas and always reference the original pre-auth ID — see the Pre-Authorization Guide."
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Tip adjustment",
     "anchor": "tip-adjustment",
@@ -9658,7 +10322,7 @@ export const referenceIndex = [
     "content": "adjusts the settled amount after authorisation and returns a :"
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Transaction status query",
     "anchor": "transaction-status-query",
@@ -9666,7 +10330,7 @@ export const referenceIndex = [
     "content": "Query the Cloud for the current status of any transaction — useful after a network interruption: See Transaction Recovery — Windows SDK for the full recovery algorithm."
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Signature handling",
     "anchor": "signature-handling",
@@ -9674,7 +10338,7 @@ export const referenceIndex = [
     "content": "When a cardholder's signature is required, fires. Display the receipt to the operator and confirm the result:"
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Utility operations",
     "anchor": "utility-operations",
@@ -9682,7 +10346,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Complete minimal example",
     "anchor": "complete-minimal-example",
@@ -9690,7 +10354,7 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Troubleshooting",
     "anchor": "troubleshooting",
@@ -9698,11 +10362,11 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "windows-sdk-setup",
+    "pageTitle": "Windows SDK — Setup & Integration",
     "pagePath": "/reference/windows-sdk-setup",
     "heading": "Next steps",
     "anchor": "next-steps",
     "level": 2,
-    "content": "Transaction Recovery — Windows SDK — handling dropped connections Authentication — API key and SSK setup Testing edge cases — simulating declines, timeouts, and reversals"
+    "content": "Transaction Recovery — Windows SDK — handling dropped connections\nAuthentication — API key and SSK setup\nTesting edge cases — simulating declines, timeouts, and reversals"
   }
 ];
