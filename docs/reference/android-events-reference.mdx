@@ -246,9 +246,37 @@ The URL exists in the result immediately but the content returns HTTP 404 for 4�
 
 ---
 
+### `Events.CardRead` <span class="badge badge--success">New in 7.1014.5</span>
+
+Fires as soon as the SDK reads a card — chip, contactless, or magstripe — **before** the transaction is sent to Handpoint. The SDK does not wait for this callback: the transaction continues while your handler runs. Use it to show card info (masked PAN, card brand) in your POS UI immediately after tap/insert.
+
+```kotlin
+class MyEventHandler : Events.SmartposRequired, Events.CardRead {
+
+    override fun cardRead(cardReadData: CardReadData) {
+        // Safe to display: BIN + last four never expose the full PAN (PCI DSS 3.4.1)
+        val display = "${cardReadData.cardBrand} ···· ${cardReadData.lastFourDigits}"
+        // cardReadData.maskedPan  — e.g. "47610000****1234"
+        // cardReadData.bin        — first 8 digits (or 6 for a short PAN)
+        // cardReadData.entryMode  — CardEntryMode.CHIP / CONTACTLESS / MAGSTRIPE
+        // cardReadData.applicationLabel — EMV app label, e.g. "Visa Credit" (empty for magstripe)
+        // cardReadData.aid        — EMV AID in hex, e.g. "A0000000031010"   (empty for magstripe)
+        updateUI(display)
+    }
+}
+```
+
+`CardReadData` fields and the `CardEntryMode` enum are described in the [Android Objects Reference](/reference/android-objects-reference).
+
+`Events.CardBrandDisplay.readCard(usedCard: CardBrands)` is **deprecated** — it only delivers the card brand, with no BIN or masked PAN. Migrate to `Events.CardRead`.
+
+---
+
 ### `Events.CardBrandDisplay`
 
 Receive notifications about supported card brands and the brand of the card being used during a transaction. Used to update card brand logos in your UI.
+
+**`readCard` is deprecated** — use [`Events.CardRead`](#eventsCardRead) instead, which also provides the BIN, masked PAN, entry mode, and EMV data.
 
 ```kotlin
 class MyEventHandler : Events.SmartposRequired, Events.CardBrandDisplay {
@@ -258,7 +286,7 @@ class MyEventHandler : Events.SmartposRequired, Events.CardBrandDisplay {
         // Show card brand logos for: cardBrandsList
     }
 
-    // Fires when the card brand of the presented card is identified.
+    // Deprecated — use Events.CardRead.cardRead instead.
     override fun readCard(usedCard: CardBrands) {
         // Highlight the matching brand logo
     }
@@ -519,6 +547,75 @@ class MyEventHandler : Events.SmartposRequired, Events.PaymentProvider {
 
 ---
 
+## Batch events <span class="badge badge--warning">Experimental · 7.1015.0</span> {#batch-events}
+
+`api.batchClose()`, `api.batchSummary()` and `api.batchDetails()` take a [`BatchNumber`](/reference/android-objects-reference#batch-objects) and run asynchronously. Each returns `true` when the request was queued, or `false` when it could not be sent at all. The outcome arrives later on one of the interfaces below: exactly one of its two methods fires per request, never from inside the call. Take the batch number from `TransactionResult.batchNumber`, which is filled when the acquirer returns one.
+
+:::caution Experimental
+These methods are marked `@HapiExperimental` and may change in a later release. In Kotlin, opt in with `@OptIn(HapiExperimental::class)` to remove the compiler warning. Batch operations work only for acquirers that offer them. Check the **Batch Operations** section of your acquirer's page under Functionalities. For the other acquirers, settlement is automatic.
+:::
+
+```kotlin
+@OptIn(HapiExperimental::class)
+fun requestBatchClose(batchNumber: String) {
+    api.batchClose(BatchNumber(batchNumber))
+}
+
+class MyEventHandler : Events.SmartposRequired,
+    Events.CloseBatchEvent, Events.BatchSummaryEvent, Events.BatchDetailsEvent {
+
+    override fun batchClosedSuccessfully() {
+        // The batch is closed. The callback doesn't name the batch: run one close at a time.
+    }
+
+    override fun errorClosingBatch(batchNumber: String, error: BatchError) {
+        // The batch may still have closed: check batchStatus with batchDetails before retrying.
+    }
+
+    override fun batchSummaryRetrievedSuccessfully(batchSummary: BatchSummary) {
+        // batchSummary.transactionsCount, batchSummary.netAmount (major units)
+    }
+
+    override fun errorRetrievingBatchSummary(batchNumber: String, error: BatchRetrievalError) { }
+
+    override fun batchDetailsRetrievedSuccessfully(batchDetails: BatchDetails) {
+        // batchDetails.batchStatus: OPEN or CLOSED
+        // batchDetails.transactions: most recent first, first page only (up to 5) in 7.1015.0
+    }
+
+    override fun errorRetrievingBatchDetails(batchNumber: String, error: BatchRetrievalError) { }
+}
+```
+
+### `Events.CloseBatchEvent`
+
+Result of `api.batchClose(batchNumber)`.
+
+| Method | When it fires |
+|---|---|
+| `batchClosedSuccessfully()` | The gateway closed the batch. |
+| `errorClosingBatch(batchNumber, error)` | The close failed or its outcome is unknown. `error` is a [`BatchError`](/reference/android-objects-reference#batcherror). |
+
+### `Events.BatchSummaryEvent`
+
+Result of `api.batchSummary(batchNumber)`: the transaction count and net amount.
+
+| Method | When it fires |
+|---|---|
+| `batchSummaryRetrievedSuccessfully(batchSummary)` | Delivers a [`BatchSummary`](/reference/android-objects-reference#batchsummary). |
+| `errorRetrievingBatchSummary(batchNumber, error)` | `error` is a [`BatchRetrievalError`](/reference/android-objects-reference#batchretrievalerror). |
+
+### `Events.BatchDetailsEvent`
+
+Result of `api.batchDetails(batchNumber)`: the batch status and its transactions.
+
+| Method | When it fires |
+|---|---|
+| `batchDetailsRetrievedSuccessfully(batchDetails)` | Delivers a [`BatchDetails`](/reference/android-objects-reference#batchdetails). In 7.1015.0 it holds only the gateway's first page (up to 5 most recent transactions). |
+| `errorRetrievingBatchDetails(batchNumber, error)` | `error` is a [`BatchRetrievalError`](/reference/android-objects-reference#batchretrievalerror). |
+
+---
+
 ## Individual event interfaces
 
 The SDK also exposes granular single-event interfaces for cases where you want to compose specific callbacks without implementing a full required interface. Register any combination with `api.registerEventsDelegate(this)`.
@@ -535,6 +632,9 @@ The SDK also exposes granular single-event interfaces for cases where you want t
 | `Events.PrinterEvents` | `printSuccess()` / `printError(error)` | Printer operation result. |
 | `Events.ReportResult` | `reportResult(type, report, status, device)` | Transaction report or EMV config result. |
 | `Events.TransactionStarted` | `transactionStarted(type, amount, currency, reference)` | Cloud-initiated transaction started (cloud-enabled devices only). |
+| `Events.CloseBatchEvent` | `batchClosedSuccessfully()` / `errorClosingBatch(batchNumber, error)` | Batch close result. Experimental, 7.1015.0+. See [Batch events](#batch-events). |
+| `Events.BatchSummaryEvent` | `batchSummaryRetrievedSuccessfully(summary)` / `errorRetrievingBatchSummary(batchNumber, error)` | Batch totals. Experimental, 7.1015.0+. |
+| `Events.BatchDetailsEvent` | `batchDetailsRetrievedSuccessfully(details)` / `errorRetrievingBatchDetails(batchNumber, error)` | Batch status and transactions. Experimental, 7.1015.0+. |
 
 ---
 

@@ -46,6 +46,9 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
             automaticReconnection = true
         }
         hapi = HapiFactory.getAsyncInterface(this, this, credentials, settings)
+        // SDK 7.1015.0+ on PAX: credentials are optional. HapiFactory.getAsyncInterface(this, this, settings)
+        // takes the shared secret and Cloud API key of the merchant the terminal is assigned to in TMS.
+        // Then watch StatusInfo.Status.MerchantChanged: a TMS reassignment moves payments to the new merchant.
         // REQUIRED in SDK 7.1014.0+: explicitly register delegate BEFORE connect()
         hapi.registerEventsDelegate(this)
         val device = Device("PAX A920", "localhost", "", ConnectionMethod.ANDROID_PAYMENT)
@@ -192,14 +195,27 @@ hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID-from-sale", T
 
 Do not call for EmerchantPay / Paystrax — include tip in SaleOptions.tipConfiguration at sale time.
 
-## Batch close (EPI only)
+## Batch close, summary and details (experimental, SDK 7.1015.0+)
+
+Only for acquirers whose Functionalities page lists Batch Operations (currently EPI and TSYS, through the Cloud API). EmerchantPay and Paystrax settle automatically: do not call. There is no `endOfDay()` method in the Android SDK.
 
 ```kotlin
-hapi.endOfDay()
-// Result arrives asynchronously — implement the appropriate callback
+@OptIn(HapiExperimental::class)
+fun closeBatch(batchNumber: String) {
+    // batchNumber comes from TransactionResult.batchNumber
+    hapi.batchClose(BatchNumber(batchNumber))   // true = queued; the outcome arrives on Events.CloseBatchEvent
+}
+
+// Implement on your delegate and register it:
+// Events.CloseBatchEvent    — batchClosedSuccessfully() / errorClosingBatch(batchNumber, BatchError)
+// Events.BatchSummaryEvent  — batchSummaryRetrievedSuccessfully(BatchSummary) / errorRetrievingBatchSummary(batchNumber, BatchRetrievalError)
+// Events.BatchDetailsEvent  — batchDetailsRetrievedSuccessfully(BatchDetails) / errorRetrievingBatchDetails(batchNumber, BatchRetrievalError)
 ```
 
-Do not call for EmerchantPay or Paystrax.
+- `BatchSummary.netAmount` is in major units; `BatchTransactionInfo.amount` is in minor units.
+- `batchDetails` returns only the first page (up to 5 most recent transactions) in 7.1015.0.
+- After `errorClosingBatch`, the batch may still have closed: check `batchStatus` with `batchDetails` before retrying.
+- Full reference: https://developer.handpoint.com/reference/android-events-reference#batch-events
 
 ## Remote sale / MOTO (EPI, EmerchantPay, Paystrax — on-terminal)
 
@@ -344,9 +360,6 @@ override fun transactionResultReady(result: TransactionResult, device: Device) {
     Log.d("HandpointSDK", "transactionResultReady (recovery) | finStatus=${result.finStatus} txId=${result.transactionID}")
 }
 
-override fun endOfDayResult(result: String, device: Device) {
-    Log.d("HandpointSDK", "endOfDayResult: $result device=${device.name}")
-}
 ```
 
 ### Minimum fields to capture per result

@@ -1,12 +1,14 @@
 ---
-title: Device Control Commands
-sidebar_position: 4
-description: Remote device management commands — reboot, locale, brightness, unattended mode, and password protection via REST API.
+title: Device Management Commands
+sidebar_position: 2
+description: Remote device management commands via the Cloud REST API — security policy, unattended/kiosk mode, locale, brightness, reboot scheduling, and password protection.
 ---
 
-# Device Control Commands
+# Device Management Commands
 
 Use these endpoints to remotely configure and control PAX terminals via the Cloud API. Commands are delivered over the existing Cloud message channel — no cardholder interaction or client-side SDK is required to issue them.
+
+These are POS-level operations: a POS application can call them at any point in the session lifecycle (after setup, before a sale, during idle state) to control the terminal experience. They are **not** back-office-only — the same `ApiKeyCloud` used for transactions authorizes them.
 
 :::warning Cloud API + connected terminal required
 Device commands are **not** back-office/no-reader operations. They are instructions delivered to a physical PAX device and require the terminal to be online and enrolled in **Cloud (integrated) mode** via Handpoint TMS. Unlike transaction feed or TMS API calls, these commands cannot be used without a connected reader.
@@ -23,7 +25,25 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 ```
 
-All endpoints return `202 Accepted` immediately. Command delivery to the device is asynchronous.
+All endpoints return `202 Accepted` immediately with a JSON body:
+
+```json
+{ "status": "Accepted" }
+```
+
+Command delivery to the device is asynchronous. If the terminal is offline or not connected in integrated mode, the endpoint returns `400 Bad Request` instead:
+
+```json
+{
+  "error": {
+    "statusCode": 400,
+    "name": "BadRequestError",
+    "message": "{\"error\":1002,\"message\":\"No device listening at the other end of the secure channel\"}"
+  }
+}
+```
+
+> The `message` field is a JSON-encoded string. Parse it with `JSON.parse(error.message)` to read `error` (numeric code) and `message` (description).
 
 ---
 
@@ -31,7 +51,7 @@ All endpoints return `202 Accepted` immediately. Command delivery to the device 
 
 Configure individual terminal security restrictions independently. Each restriction is a separate boolean flag; omitting a field leaves that restriction unchanged, so you can update a single setting without affecting the rest.
 
-Requires **Handpoint Payments App 4.14.1** or later.
+Requires **Handpoint Payments App 4.14.1** or later. Available from Cloud API **2.33.0**.
 
 ```http
 POST https://cloud.handpoint.com/devices/PAXA920/082104578/set-security-policy
@@ -51,7 +71,13 @@ Content-Type: application/json
 | `brightness` | boolean | No | `true` dims the screen to minimum when the terminal is idle and restores brightness when a transaction starts. `false` disables automatic dimming. |
 | `passwordToExit` | boolean | No | `true` requires a PIN before any active restrictions can be lifted. `false` removes the PIN requirement. |
 
-Returns `202 Accepted`. Changes take effect immediately and survive app restarts and device reboots. When the command is received, the app automatically navigates to the payment screen.
+Changes take effect immediately. When the command is received, the app automatically navigates to the payment screen. The policy is stored on the terminal and survives app restarts and device reboots, with the exception below.
+
+{/* APP-103: hideTabBar is not re-applied after a reboot on App 4.14.1 and 4.15.0 (same code). Remove this caution once the fix ships. */}
+
+:::caution Known issue: `hideTabBar` after a reboot (App 4.14.1 and 4.15.0)
+After the terminal reboots, the bottom tab bar is shown again even though `hideTabBar` is still stored as `true`. `blockSystemUI`, `brightness` and `passwordToExit` stay in force. This will be fixed in a future app release. PAX terminals reboot at least once a day, so until then, send `set-security-policy` again after each restart, for example a few minutes after the terminal's [scheduled reboot time](#set-reboot-time).
+:::
 
 :::tip Partial updates
 Send only the fields you want to change. An empty body `{}` is accepted and changes nothing.
@@ -84,6 +110,8 @@ Content-Type: application/json
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `status` | boolean | Yes | `true` to enable unattended mode, `false` to disable |
+
+The mode is stored on the terminal and survives app restarts and device reboots (App 4.11.0 or later).
 
 ---
 

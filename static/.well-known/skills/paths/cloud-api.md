@@ -267,28 +267,9 @@ Add `"amount": "50.05"` and `"currency": "USD"` to the body for a partial revers
 | 400 | `3153` | Not in open batch — fall back to refund |
 | 400 | `4066` | Partial amount exceeds original |
 
-### On-terminal reversal (PAX terminal processes it)
+### On-terminal reversal (`saleReversal`, PAX terminal processes it)
 
-Asynchronous — 202 → poll, same as a sale. The terminal handles the void.
-
-```http
-POST https://cloud.handpoint.com/transactions
-ApiKeyCloud: YOUR_MERCHANT_API_KEY
-Content-Type: application/json
-
-{
-  "operation": "reversal",
-  "terminal_type": "PAXA920",
-  "serial_number": "082104578",
-  "originalTransactionId": "transactionID-from-sale-result"
-}
-```
-
-Do NOT include `transactionReference` — reversal is a subsequent operation. Poll `GET /transaction-result/{id}` for `finStatus`. A successful on-terminal reversal returns `finStatus: "AUTHORISED"`.
-
-### Recovery reversal (`saleReversal`)
-
-Use ONLY in transaction recovery: when the status endpoint returns `AUTHORISED` for a transaction you have no record of (e.g. network failure mid-poll). Voids the sale before it settles.
+Asynchronous — 202 → poll, same as a sale. The terminal handles the void, so it must be online. Also the path for transaction recovery: when the status endpoint returns `AUTHORISED` for a transaction you have no record of, use this to void the sale before it settles.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -297,14 +278,17 @@ Content-Type: application/json
 
 {
   "operation": "saleReversal",
+  "amount": "1100",
+  "currency": "USD",
   "terminal_type": "PAXA920",
   "serial_number": "082104578",
-  "currency": "USD",
-  "originalTransactionId": "transactionID-from-status-response"
+  "originalTransactionId": "transactionID-from-sale-result"
 }
 ```
 
-`currency` is required (unlike plain `reversal`). Asynchronous — 202 → poll.
+`amount` (minor units, string) and `currency` are required. Do NOT include `transactionReference` — reversal is a subsequent operation. Poll `GET /transaction-result/{id}` for `finStatus`. A successful on-terminal reversal returns `finStatus: "AUTHORISED"`.
+
+**Do not send `"operation": "reversal"`.** The Cloud API accepts it, but the terminal cannot process it: the call returns error `1002` after ~13 s even when the terminal is online.
 
 ## Pre-authorization (EPI, EmerchantPay, Paystrax)
 
@@ -399,7 +383,9 @@ Content-Type: application/json
 }
 ```
 
-Returns 202 → poll as normal. Result `finStatus` will be `CANCELLED`.
+Returns 202 — this means the terminal **received** the stop, not that the operation was cancelled. A stop sent 9 ms before a contactless tap still resulted in an APPROVED sale on staging (verified 2026-11-16). Keep polling the **original** operation's `transactionResultId`: it resolves to `CANCELLED` if the stop was honoured, or to its normal outcome if the card had already been read. The stop request's own `transactionResultId` does not deliver a result (it stays `204`), so don't poll it.
+
+`stopCurrentTransaction` takes no `transactionReference`: it stops whatever is running on that terminal. There is no `POST /transactions/{transactionReference}/stop` route.
 
 **Timing:** The operation must still be in a cancellable state when the cancel arrives. On fast simulator acquirers (ViscusDummy/staging) the operation may complete before the cancel is received — resulting in error 1003 even if sent within 1–2s. On production terminals the window is wider. Error responses:
 
@@ -407,18 +393,6 @@ Returns 202 → poll as normal. Result `finStatus` will be `CANCELLED`.
 |---|---|---|
 | `400` | `1003` | Cancel not allowed — operation has already completed or is not in a cancellable state |
 | `400` | `1001` | Device is busy with a different operation |
-
-**Alternative — `POST /cancelRequest` (sync, separate endpoint):**
-
-```http
-POST https://cloud.handpoint.com/cancelRequest
-ApiKeyCloud: YOUR_MERCHANT_API_KEY
-Content-Type: application/json
-
-{ "serial_number": "082104578" }
-```
-
-Synchronous. Returns 400 / error 1003 or 1005 if nothing is in a cancellable state.
 
 ## Check device connectivity — `pingDevice`
 
@@ -670,7 +644,7 @@ Note: this is a flat object with `"error"` as an integer key — different from 
 - Works for all transaction types: card-present, MOTO on-terminal, MOTO remote
 - Eliminates the entire class of "terminal busy during reversal" failures
 
-Only use the on-terminal `"operation": "reversal"` path if your acquirer specifically requires it or you have a specific terminal-side workflow reason.
+Use `"operation": "saleReversal"` for all on-terminal reversals. Do not use `"operation": "reversal"` — the terminal cannot process it and the call will time out.
 
 ## Logging
 
@@ -728,8 +702,8 @@ Logging is required for integration validation. Capture every request you send, 
 Synchronous — log the full request body and the complete response body immediately:
 
 ```
-→ POST /moto/sale   body: { "amount":"10.00", "currency":"USD", "cardToken":"...", "transactionReference":"<uuid>" }
-← 200 { "finStatus":"AUTHORISED", "efttransactionID":"...", ... }
+→ POST /moto/sale   body: { "amount":"10.00", "currency":"USD", "cardToken":"...", "transactionReference":"<uuid>", "customerReference":"ORDER-10042" }
+← 200 { "@type":"sale", "httpStatus":200, "guid":"...", "customerReference":"ORDER-10042", ... }   (no finStatus; reverse with guid)
 ```
 
 ## Partial approval — ISV requirements (US only)

@@ -4,7 +4,11 @@ sidebar_position: 1
 description: Step-by-step guide to adding the Handpoint Android SDK to a new integration — Gradle, AndroidManifest, and initialization code.
 ---
 
+import PageFilter from '@site/src/components/PageFilter';
+
 # Android SDK — Setup & Initialization
+
+<PageFilter mode="reference" placeholder="Filter sections…" />
 
 This guide covers everything required to integrate the Handpoint Android SDK into a new project, from adding the Gradle dependency through receiving your first `InitialisationComplete` signal.
 
@@ -696,12 +700,54 @@ Calling a financial operation (e.g. `api.sale()`) before `InitialisationComplete
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. |
+| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. On PAX with SDK 7.1015.0+, you can [start without credentials](#start-without-credentials) instead. |
 | `cloudApiKey` | `String?` | Optional | Required only for: **keyed entry operations** (`motoSale`, `motoRefund`, etc.), **SDK-initiated transaction recovery** (`getTransactionStatus()`), and **cloud channel** (receiving Pusher-initiated transactions in integrated mode). Not required for card-present operations. |
 
 `HandpointCredentials` can be constructed with one or two arguments:
 - `HandpointCredentials(sharedSecret)` — card-present only; keyed entry and cloud channel are disabled.
 - `HandpointCredentials(sharedSecret, cloudApiKey)` — enables keyed entry operations, SDK transaction recovery, and cloud channel.
+
+On PAX terminals with SDK 7.1015.0 or later, you can also [start without credentials](#start-without-credentials).
+
+## Start without credentials {#start-without-credentials}
+
+<span class="badge badge--success">New in 7.1015.0</span> PAX SmartPOS only. HiLite (Bluetooth) still needs `HandpointCredentials`.
+
+The SDK can start without `HandpointCredentials`. It downloads the terminal's configuration from Handpoint and uses the shared secret and Cloud API key of the merchant the terminal is assigned to in TMS. Your app doesn't need to store or ship a shared secret, so one build can run on terminals of different merchants.
+
+```kotlin
+val settings = com.handpoint.api.shared.Settings().apply {
+    automaticReconnection = true
+}
+
+// No HandpointCredentials: the SDK uses the merchant the terminal is assigned to in TMS.
+api = HapiFactory.getAsyncInterface(
+    this,      // delegate (the Events.SmartposRequired implementor)
+    this,      // context
+    settings
+)
+api.registerEventsDelegate(this)
+api.connect(Device("PAX A920", "", "", ConnectionMethod.ANDROID_PAYMENT))
+// Wait for StatusInfo.Status.InitialisationComplete as usual.
+```
+
+From Java, pass all four arguments: `HapiFactory.getAsyncInterface(this, this, new Settings(), null)`. The last one is the optional `TransactionResultEnricher`.
+
+| | With `HandpointCredentials` | Without credentials |
+|---|---|---|
+| Shared secret | Your app supplies it. If it doesn't match the terminal's configuration, operations fail with `INVALID_SHARED_SECRET`. | Taken from the terminal's configuration. |
+| Cloud API key (keyed entry / MOTO) | Your app supplies it. | Taken from the terminal's configuration, when the merchant has one. Keyed-entry operations are available once the configuration has loaded. |
+| Terminal moved to another merchant in TMS | The transaction that detects the move fails with `MERCHANT_CHANGED`. Every later operation is refused with `MERCHANT_CHANGED` until your app starts the SDK again with the new merchant's credentials. | The transaction that detects the move fails with `MERCHANT_CHANGED`. Later operations run for the new merchant, without a restart. |
+
+### Handle a merchant change
+
+Without credentials, the merchant is decided in TMS, not by your app: if the terminal is reassigned in TMS, its payments go to the new merchant. Watch for the change:
+
+- `currentTransactionStatus()` delivers `StatusInfo.Status.MerchantChanged` when a configuration update moves the terminal to another merchant.
+- The transaction that was in progress ends with `finStatus` `FAILED` and the `MERCHANT_CHANGED` message. It was not sent for authorization, so nothing was charged. Start it again if the new merchant is the right one.
+- `MerchantChanged` can arrive before or after `UpdateConfigFinished` and the failed transaction's `endOfTransaction`. Don't rely on their order.
+
+Keep `HandpointCredentials` if your app must guarantee which merchant it processes for.
 
 ## Common SDK types
 
@@ -791,10 +837,10 @@ No card interaction. Operate on a previously completed transaction by its ID, GU
 | Sale reversal | `saleReversal(amount, currency, originalTransactionID)` | Reverses a completed sale — no card presented |
 | Refund (linked) | `refund(amount, currency, originalTransactionID)` | Linked refund against original transaction |
 | Refund reversal | `refundReversal(amount, currency, originalTransactionID)` | Reverses a previously issued refund |
-| Pre-auth capture | `preAuthorizationCapture(amount, currency, originalTransactionID)` or `preAuthorizationCapture(amount, currency, originalTransactionID, options: PreAuthorizationCaptureOptions)` | Captures a previously authorized hold. `PreAuthorizationCaptureOptions` adds `taxInformation`/`purchaseOrderNumber` (`@HapiExperimental`, SDK 7.1015.0+ — pending release; needs `@OptIn(HapiExperimental::class)` or expect a compiler warning). See [Release Notes](/release-notes) for the deprecated `options: Options` overload. |
+| Pre-auth capture | `preAuthorizationCapture(amount, currency, originalTransactionID)` or `preAuthorizationCapture(amount, currency, originalTransactionID, options: PreAuthorizationCaptureOptions)` | Captures a previously authorized hold. See [Release Notes](/release-notes) for the deprecated `options: Options` overload. |
 | Pre-auth increase | `preAuthorizationIncrease(amount, currency, originalTransactionID)` | Increases an existing pre-auth hold before capture |
 | Pre-auth reversal | `preAuthorizationReversal(originalTransactionID)` or `preAuthorizationReversal(amount, currency, originalTransactionID)` | Cancels an uncaptured pre-auth hold. Amount and currency are optional — omit to cancel the full hold; include for a partial release. |
-| Tip adjustment | `tipAdjustment(tipAmount, currency, originalTransactionID): Boolean` or `tipAdjustment(tipAmount, currency, originalTransactionID, options: TipAdjustmentOptions): Boolean` | See note below. `TipAdjustmentOptions` adds `taxInformation` (`@HapiExperimental`, SDK 7.1015.0+ — pending release; no `purchaseOrderNumber` field; needs `@OptIn(HapiExperimental::class)` or expect a compiler warning). See [Release Notes](/release-notes) for the deprecated `options: Options` overload. |
+| Tip adjustment | `tipAdjustment(tipAmount, currency, originalTransactionID): Boolean` or `tipAdjustment(tipAmount, currency, originalTransactionID, options: TipAdjustmentOptions): Boolean` | See note below. See [Release Notes](/release-notes) for the deprecated `options: Options` overload. |
 | Automatic refund | `automaticRefund(originalTransactionID)` | Full refund by original transaction ID — no card interaction, no amount required. Useful for post-transaction refunds from a back-office flow. Result delivered via `endOfTransaction`. |
 
 ### Keyed entry operations
@@ -803,7 +849,7 @@ The cardholder keys their card details directly into the PAX terminal — no phy
 
 | Operation | Signature | Notes |
 |---|---|---|
-| Keyed entry sale | `motoSale(amount, currency, options: MoToSaleOptions)` | Card details entered on terminal keypad. `MoToSaleOptions` (extends `MoToOptions`) adds `taxInformation`/`purchaseOrderNumber` (`@HapiExperimental`, SDK 7.1015.0+ — pending release; needs `@OptIn(HapiExperimental::class)` or expect a compiler warning). See [Release Notes](/release-notes) for the deprecated `options: MoToOptions` overload. |
+| Keyed entry sale | `motoSale(amount, currency, options: MoToSaleOptions)` | Card details entered on terminal keypad. See [Release Notes](/release-notes) for the deprecated `options: MoToOptions` overload. |
 | Keyed entry refund | `motoRefund(amount, currency, originalTransactionID, options: MoToOptions)` | Refund against a prior keyed entry sale |
 | Keyed entry reversal | `motoReversal(originalTransactionID)` or `motoReversal(originalTransactionID, options: MoToOptions)` or `motoReversal(amount: String?, currency: String?, originalTransactionID)` (partial) | Reverses a keyed entry sale. ⚠️ **The partial-amount overload uses `String?` for amount and `String?` for currency** — not `BigInteger`/`Currency` like every other operation. Example: `motoReversal("100", "USD", originalId)` for a $1.00 partial reversal. Passing `BigInteger`/`Currency` types will cause a compile error or overload resolution failure. |
 | Keyed entry pre-auth | `motoPreauthorization(amount, currency)` or `motoPreauthorization(amount, currency, options: MoToOptions)` | Note: lowercase 'a' — `motoPreauthorization`, not `motoPreAuthorization`. |
@@ -828,7 +874,7 @@ The `originalTransactionID` parameter in reversal, refund, and capture operation
 :::
 
 :::note `tipAdjustment` return type and concurrent safety
-`tipAdjustment` returns `Boolean` directly (the underlying SDK method) — not `OperationStartResult`. It does **not** interact with the card, but it **does** still fire `endOfTransaction`: `TipAdjustmentResponseCallback` builds a `TransactionResult` (with `taxInformation` populated when sent) and delivers it via `EventHandler.endOfTransaction`, same as other financial operations. The synchronous `Boolean` only tells you whether the SDK accepted and sent the request (`false` means it was rejected before sending, e.g. unsupported by acquirer, wrong transaction reference) — it does not tell you whether the tip was recorded by the gateway. Read the eventual `endOfTransaction` result for that. No recovery polling is needed. **Note:** wrapper implementations that gate behind `requireInit()` (as HpSdk.kt does) will return `Boolean?` — callers should use `== true` rather than trusting a non-null return.
+`tipAdjustment` returns `Boolean` directly (the underlying SDK method) — not `OperationStartResult`. It does **not** interact with the card, but it **does** still fire `endOfTransaction`: `TipAdjustmentResponseCallback` builds a `TransactionResult` and delivers it via `EventHandler.endOfTransaction`, same as other financial operations. The synchronous `Boolean` only tells you whether the SDK accepted and sent the request (`false` means it was rejected before sending, e.g. unsupported by acquirer, wrong transaction reference) — it does not tell you whether the tip was recorded by the gateway. Read the eventual `endOfTransaction` result for that. No recovery polling is needed. **Note:** wrapper implementations that gate behind `requireInit()` (as HpSdk.kt does) will return `Boolean?` — callers should use `== true` rather than trusting a non-null return.
 
 Unlike all other financial operations, **`tipAdjustment` does not need to be blocked during active recovery** — it adjusts a previously completed transaction and does not risk double-charge. If you implement a `requireNoRecovery()` guard in your wrapper, do not apply it to `tipAdjustment`.
 :::
@@ -1074,7 +1120,7 @@ val settings = com.handpoint.api.Settings()
 ```
 W SDK-Detailed-Logger: --> GET https://cloud.handpoint.io/init
 W SDK-Detailed-Logger: timestamp: 20260903093653
-W SDK-Detailed-Logger: CrKeyCloud: 0821599465_PAXA920_98161...
+W SDK-Detailed-Logger: CrKeyCloud: 082104578_PAXA920_98161...
 W SDK-Detailed-Logger: <-- 400 https://cloud.handpoint.io/init (1618ms)
 W SDK-Detailed-Logger: CLOUD - CloudApiService failed to start
 ```

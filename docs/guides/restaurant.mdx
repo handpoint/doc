@@ -2,33 +2,222 @@
 id: restaurant-guide
 title: Restaurant
 sidebar_label: Restaurant
-description: Build tableside ordering, tab management, and tip workflows for restaurant merchants — covering integration options, pre-auth for tabs, tip collection, and end-of-day close.
+description: How restaurant POS and ordering platforms use Handpoint to deliver counter, tableside, bar, kiosk, delivery and catering payments — integration paths, hardware, capabilities, and implementation reference.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Restaurant payments
+# Build restaurant payments that streamline operations, speed turns, and delight diners
 
-Restaurants have more moving parts than a standard retail checkout: tabs that stay open across a meal, tips that may be entered after the guest leaves, and staff who need to move around the room without returning to a counter terminal. This guide covers the Handpoint features that match those workflows.
+Build a restaurant POS or ordering platform with payments embedded in your own experience. Support counter checkout, traditional full-service dining, tableside ordering and payments, bar tabs, kiosks, delivery and catering through Cloud API, Android SDK or a hybrid integration. Use this guide to evaluate Handpoint and scope your solution; follow the linked documentation to implement it.
+
+:::info Summary
+Handpoint is a payment gateway and terminal platform for restaurant software providers (ISVs) in Europe and North America. Restaurant platforms integrate in one of three ways:
+
+- **Cloud API (REST).** Your existing POS, kiosk or back office drives a Handpoint-powered PAX terminal.
+- **Android SDK.** Your restaurant app runs on a PAX Android terminal, with payments embedded in your own UI.
+- **Hybrid.** Your POS runs on any platform, and your own customer-display app with embedded payments runs on a PAX device such as the A3700.
+
+All paths share the same gateway services: tipping and tip adjustment, preauthorization for tabs, tokens for returning guests and walkout recovery, MOTO and card-on-file payments, transaction recovery, reversals and refunds without the terminal, and the Transaction Feed API for unified real-time reporting.
+
+**Used by restaurant platforms including** TableTurn and YCR.
+:::
 
 ---
 
-## Integration path: counter POS or tableside all-in-one
+## Why restaurant platforms choose Handpoint
 
-| | Cloud API + PAX terminal | Android SDK on PAX |
+- **You own the merchant experience.** Payments, corrections and reporting all surface in your POS and your back office. Your merchants don't need a Handpoint login.
+- **The payment lifecycle continues after the terminal.** Tip adjustments, incremental authorizations, captures, partial reversals and refunds all run by transaction ID from any screen you build. A manager can fix a check from the office, and a bar can grow a tab without bringing the card back.
+- **Three paths, one platform.** Add payments to an existing POS quickly with the Cloud API. Go hybrid with your own branded customer display at the counter. Or build a full ordering-and-payment app on a handheld with the Android SDK. All three use the same gateway, tokens and reporting.
+- **One real-time view of every payment.** Query the Transaction Feed API to bring transactions and back-office corrections into your reporting and reconciliation.
+- **Enterprise-grade tableside without enterprise scale.** Ordering, kitchen send, split checks and payment on one ruggedized handheld — the Android SDK embeds the payment experience directly in your app with no app switching.
+- **Hardware and acquirer choice.** A range of PAX counter, handheld, kiosk and mobile devices, plus support for multiple acquirers, so you can serve merchants across markets without rebuilding.
+
+---
+
+## Help your merchants win
+
+### Turn more tables
+
+- **Pay at the table** on a handheld, so guests don't wait for the check to travel back and forth.
+- **Split checks** by guest, item or amount. Your POS calculates each split, initiates its payment, records successful payments and tracks the remaining balance if a card declines.
+- **Self-ordering kiosks and fast counter checkout** keep peak-hour lines moving.
+
+### Grow tips
+
+- **On-screen tip prompts** with your choice of percentages, a custom amount or skip.
+- **Tip on the receipt, adjusted later** for traditional full-service workflows, submitted before the batch closes.
+- **Tip routing and attribution.** Tips are attributed to servers through extra transaction fields. Multi-MID routes tips to a separate merchant account where needed.
+
+### Expand sales
+
+- **Bar tabs.** Preauthorize the card, increase the authorization as guests order, and capture at close.
+- **Recover walkouts.** Attempt to capture the tab first. If capture is declined, do not retry that capture; a separate eligible token-based payment may help recover the unpaid balance.
+- **Upsell at the counter.** A branded customer display shows the order, add-ons and loyalty offers before the guest pays on the same device.
+- **Phone orders, delivery and catering** with MOTO and card-on-file payments, including token-based preauthorization for returning catering clients.
+- **Curbside, delivery, patios and food trucks** on handhelds or a phone/tablet with a HiLite reader. Devices switch to cellular when Wi-Fi is weak, and configured store-and-forward lets restaurants attempt transactions during an outage for later forwarding, subject to approval.
+
+### Streamline operations
+
+- **No double charges.** When a response is lost, your POS checks the gateway for the real outcome before trying again.
+- **Corrections from anywhere.** Reversals, partial reversals, refunds and tip fixes run from your back office, without the terminal.
+- **Unified, real-time reporting.** Query the Transaction Feed API for sales, tips and corrections across terminals and locations; reconcile those records to orders in your platform.
+- **Never stop selling.** Devices fall back to the SIM seamlessly when Wi-Fi is weak. If connectivity drops entirely, configured store-and-forward can collect a transaction offline for forwarding when connectivity returns; approval is not guaranteed.
+
+### Build a better business
+
+- **Recognize returning guests** with payment tokens linked to your customer profiles, with no card numbers stored.
+- **Branded receipts**, printed or emailed to opted-in guests, carrying the restaurant's logo and a reason to come back.
+
+---
+
+## Solutions by restaurant format
+
+| Format | Recommended path | Typical hardware | Key capabilities |
+|---|---|---|---|
+| **Quick service / fast casual** | Cloud API from your POS | PAX A35 at the counter | Sale with tip, status recovery, back-office corrections, tokens, Transaction Feed |
+| **Branded counter / customer display** | Hybrid: your POS plus your customer-display app with embedded payments | PAX A3700 customer display, with your POS on any platform | Order review, upsell and loyalty, tipping and payment in your own UI, tokens |
+| **Full-service / tableside** | Android SDK for all-in-one ordering and payment; Cloud API for a waitstand | A920 Pro (printer) or A6650 (ruggedized, larger screen); A35 at a waitstand | Embedded payments, split checks, tip at the table or on the receipt, tip adjustment, server attribution |
+| **Bars and tabs** | Cloud API, with gateway operations after the first swipe | PAX countertop at the bar, or a PAX handheld | Preauthorization, incremental authorization, capture, tip adjustment, token-based walkout recovery |
+| **Self-ordering kiosks** | Cloud API from your kiosk app | IM30 / IM25 (high IP rating), A35 (keypad, mounting) | Release the order only after a confirmed payment, status recovery, corrections from your portal |
+| **Curbside and delivery** | Android SDK on a handheld, or the SDK with a paired reader | PAX Android handheld, or phone/tablet with a HiLite reader | Card-present at the door, remote payment before dispatch |
+| **Food trucks and events** | Either path | Compact PAX device, Android handheld, or HiLite | Seamless SIM fallback, store-and-forward, digital receipts, real-time reporting |
+| **Phone orders and catering** | Cloud API; no terminal needed for card-on-file | Optional terminal for keyed MOTO | MOTO sale and preauthorization, token-based card-on-file, capture of the final amount |
+
+A kiosk with staff nearby to help is _semi-attended_, so it doesn't automatically need unattended payment certification.
+
+---
+
+## Choose your integration path
+
+| | Cloud API (REST) | Hybrid | Android SDK |
+|---|---|---|---|
+| Best for | You have a POS and want to add payments fast | You keep your POS and want a branded customer display with integrated payments | You want ordering and payment on one handheld |
+| Where your app runs | Your POS, kiosk, server or back office | POS on any platform; customer-display app on a PAX device such as the A3700 | A PAX Android payment terminal |
+| Payment experience | Your app starts a transaction on a connected terminal | The guest reviews the order, sees offers, tips and pays inside your display app | Payments are embedded in your own UI (P2PE), with no app switching |
+| Relative effort | Lighter — add checkout, result handling and operational workflows | Moderate — build the display app and its link to your POS | Larger — build and deploy an Android restaurant app plus backend sync |
+| Strategic advantage | Speed to market without redesigning your POS | Own the counter experience, including upsell, loyalty and branding | A differentiated, fully owned tableside experience |
+| After the card interaction | All paths share the same gateway operations, tokens, recovery and Transaction Feed |||
+
+Many platforms combine them: the Cloud API in the back office, hybrid at the counter, and the Android SDK for tableside.
+
+---
+
+## Choose the hardware
+
+| Device | Form factor | Notable features | Best for |
+|---|---|---|---|
+| PAX A35 | Counter, customer-facing | Brandable screen, physical keypad, SIM slot, mounting options, no printer | QSR counters, waitstands, kiosks |
+| PAX A920 Pro | Android handheld | Integrated printer | Tableside with printed receipts |
+| PAX A6650 | Ruggedized Android handheld | Larger screen, electronic receipts | High-volume tableside, patios, delivery |
+| PAX A3700 | Customer display | Runs your customer-display app with embedded payments; pairs with your POS | Hybrid branded counter experiences |
+| PAX IM30 / IM25 | Kiosk module | High IP rating | Self-ordering kiosks |
+| HiLite | Card reader paired with a phone or tablet | Compact and mobile | Curbside, delivery, food trucks |
+
+Handpoint payment functionality is consistent across PAX Android models. Devices differ in physical features and connectivity. Acquirers may offer a subset of devices. See [Supported terminals](/reference/devices).
+
+---
+
+## Restaurant capabilities
+
+Availability depends on the acquirer and integration path. See the [Functionality by acquirer matrix](/reference/acquirer-capabilities-matrix) for the definitive list.
+
+| Capability | What it does for a restaurant | Docs |
 |---|---|---|
-| **Where your software runs** | Your server, any language | On the PAX terminal itself |
-| **Physical setup** | Counter POS with terminal alongside | One device: terminal is the POS |
-| **Tip adjustment** | Yes — back-office API call | Yes — back-office API call |
-| **Pre-auth (tab)** | Yes | Yes |
-| **Best for** | Existing POS software, web-based systems | Tableside ordering, all-in-one builds |
-
-If your POS is a server-side application (Python, PHP, Node.js, .NET), use the **Cloud API** — see [Cloud API Integration Guide](/reference/cloud-api-integration-guide). If you're building an application that lives on the PAX terminal itself, embed the **Android SDK** — see [Android SDK (PAX) Integration Guide](/reference/android-pax-integration-guide).
+| Sale and status | Take payment and know the true outcome, even when the response is lost | [Cloud API](/reference/cloud-api-integration-guide) · [Recovery](/reference/transaction-recovery-cloud-api) |
+| Tipping | On-screen tip prompts during payment | [Tipping guide](/reference/tipping-guide) |
+| Tip adjustment | Add or change the tip after the card is presented, before the batch closes | [Tipping guide](/reference/tipping-guide) |
+| Preauthorization, increment, capture | Bar tabs, deposits and catering totals that change | [Operations](/reference/backoffice-integration-guide) |
+| Reversal, partial reversal, refund | Corrections by transaction ID, without the terminal | [Operations](/reference/backoffice-integration-guide) |
+| Tokens | Recognize returning guests, pay with a card on file, and recover walkouts after a failed capture | [Tokenization](/reference/cloud-api-operations) |
+| MOTO | Phone and catering orders, keyed on the terminal or by token | [MOTO guide](/reference/moto-guide) |
+| Receipts | Terminal-printed, POS-generated or emailed receipts | [Receipt compliance](/reference/receipt-compliance) |
+| Transaction Feed API | Unified, real-time reporting across every terminal and location, plus reconciliation tied to your orders | [Transaction Feed API](/back-office/transaction-feed-api) |
+| Multi-MID | Route payments or tips to different merchant accounts | [Multi-MID](/reference/multi-mid) |
+| Connectivity and store-and-forward | Seamless switch from Wi-Fi to SIM, plus offline acceptance that forwards payments on reconnect. Your POS should track stored payments until they're confirmed. | [Store-and-forward](/reference/android-pax-integration-guide) · [Connectivity](/reference/devices) |
+| Device management | Configuration and remote management | [Device Control](/back-office/device-commands) |
 
 ---
 
-## Pre-authorization for tabs
+## Scope your integration
+
+### Who builds what
+
+| Handpoint provides | Your platform builds |
+|---|---|
+| Secure card interaction on certified terminals (P2PE), the gateway, the transaction lifecycle (tips, authorizations, captures, reversals, refunds), tokens, store-and-forward and SIM fallback, transaction status and recovery, the Transaction Feed, and device management | Menus, orders, tables, kitchen workflows, check splitting, staff and tip allocation, customer profiles and consent, receipt design and delivery, the merchant-facing back office, and mapping payments to orders |
+
+### Build in phases
+
+| Phase | Scope | Result |
+|---|---|---|
+| 1. Core payments | Sale, confirmed result, status recovery, refund | A production-safe counter checkout |
+| 2. Restaurant essentials | Tipping and tip adjustment, receipts, split checks, back-office corrections | Full-service ready |
+| 3. Revenue features | Tabs (preauthorization, increment, capture), walkout recovery with tokens, MOTO, card-on-file, loyalty hooks, customer display | Bars, catering, upsell and repeat guests |
+| 4. Operations | Real-time reporting and reconciliation with the Transaction Feed API, Multi-MID, device management | Scales across many merchants |
+
+The Android SDK path adds app build, device deployment and backend synchronization to each phase.
+
+### Questions to answer before you start
+
+1. Which restaurant formats and markets do your merchants operate in?
+2. Which acquirer(s) will your merchants use? Check the [functionality matrix](/reference/acquirer-capabilities-matrix) for your must-haves.
+3. Do you need payments inside your own handheld app (Android SDK), or from an existing POS (Cloud API)?
+4. Which terminals does your acquirer offer, and do you need a printer, keypad or ruggedized device?
+5. Who owns receipts, and how are tips allocated to staff?
+6. When does the merchant's batch close? Tip adjustments must be completed before the cutoff.
+
+---
+
+## A day in the restaurant: EPI fast-casual pizza on the Cloud API
+
+A pizza restaurant runs two counters, each with a PAX A35, plus a catering office.
+
+**1. Counter sale with a tip.** The POS sends a sale with tip options to the A35. The guest picks a tip and taps. The POS polls for the final result, then marks the order paid and prints a branded receipt on its own printer (the A35 has no printer). → [Cloud API operations](/reference/cloud-api-operations) · [Tipping guide](/reference/tipping-guide)
+
+**2. The response is lost.** The POS doesn't start another sale. It asks the gateway for the outcome of the original transaction. If the payment was approved, the order completes. If it was declined, the guest pays again. If the outcome is still unknown, the order is held. The POS resolves the original outcome before initiating another payment, reducing duplicate-charge risk. → [Transaction recovery](/reference/transaction-recovery-cloud-api)
+
+**3. Phone order for delivery.** Staff key the card on the A35 as a MOTO sale, so card numbers never enter the POS. The electronic receipt goes to the guest through the restaurant's own email service. → [MOTO guide](/reference/moto-guide)
+
+**4. A missing salad.** The manager finds the sale in the back office and makes the correction by transaction ID: a partial reversal for the salad, in the required sequence — zero the tip, partially reverse the salad amount, then reapply the tip. Nobody goes back to the counter. After settlement, the same screen issues a refund instead. → [Operations](/reference/backoffice-integration-guide)
+
+**5. Corporate catering.** A returning corporate client books a large order. The catering team selects the client's stored token and places a token-based MOTO preauthorization, without asking for the card again and without a terminal. When the final headcount is in, they capture the actual amount. → [MOTO guide](/reference/moto-guide) · [Tokenization](/reference/cloud-api-operations)
+
+**6. End of shift.** The owner sees sales, tips and corrections from both counters and the catering office live in the POS provider's reporting, using data from the Transaction Feed API. The POS matches sales, tips, MOTO orders, corrections and open authorizations to orders, then allocates tips to staff. Tip adjustments are finished before the automatic batch cutoff. → [Transaction Feed API](/back-office/transaction-feed-api)
+
+---
+
+## Tableside on a handheld: the Android SDK
+
+A server opens a table in your app on an A920 Pro or A6650, takes the order and sends it to the kitchen. At the end of the meal, the server splits the check and takes each payment on the same device, with tipping in your UI. Your backend updates the table, the server's sales and the tip records. Later corrections, tip adjustments and reporting use the same gateway operations as the Cloud API, from the handheld or your back office.
+
+**Before you start:** validate the devices your acquirer offers, app deployment and updates on PAX, and your acquirer's tipping and receipt behavior. → [Android SDK getting started](/reference/android-pax-integration-guide)
+
+---
+
+## Hybrid: a branded customer display with integrated payments
+
+A QSR keeps its POS on the counter workstation and adds a PAX A3700 facing the guest, running your customer-display app. As the cashier rings up the order, the display shows the basket, suggests add-ons and recognizes loyalty members. When the order is final, the guest tips and pays inside the same app, with the payment embedded through Handpoint. The confirmed result flows back to your POS, and corrections and reporting use the same gateway operations as every other path.
+
+**Before you start:** validate how your POS and display app communicate, app deployment on the A3700, and your acquirer's tipping and receipt behavior. → [Android SDK getting started](/reference/android-pax-integration-guide)
+
+---
+
+## A night at the bar: tabs and walkout recovery
+
+A guest opens a tab. Your bar POS preauthorizes the card on the terminal and requests a payment token. As rounds are added, the POS increases the authorization through the gateway, with no need to bring the card back. At close, the POS captures the final amount, including the tip.
+
+If a guest walks out, the POS first attempts to capture the authorized tab. If capture is declined, it cannot retry that capture. After checking the original transaction state and remaining balance, it can attempt an eligible new card-on-file payment using the stored token. Approval is not guaranteed, but this gives the restaurant another opportunity to recover an unpaid tab.
+
+→ [Operations](/reference/backoffice-integration-guide) · [Tokenization](/reference/cloud-api-operations)
+
+---
+
+## Implementation reference
+
+### Pre-authorization for tabs
 
 Use pre-authorization when a guest opens a tab and the final amount is unknown. The card is authorized for an estimated hold at the start; you capture the actual total — including tip — when the tab closes.
 
@@ -75,13 +264,13 @@ Pre-auth is available on **EPI**, **EmerchantPay**, and **Paystrax**. See [Pre-A
 
 ---
 
+### Tip collection: two approaches
+
 :::info
 For the complete tip strategy reference — acquirer support, mutual exclusivity rules, and how to undo a tip adjustment — see the [Tipping Guide](/reference/tipping-guide).
 :::
 
-## Tip collection: two approaches
-
-### Sale with Tip — guest selects at the terminal
+#### Sale with Tip — guest selects at the terminal
 
 The tip prompt is part of the checkout flow. The terminal presents percentage and custom tip options before the card is processed. The total (base + tip) is authorized in a single step.
 
@@ -102,7 +291,7 @@ Use this when guests pay at a counter or handheld where they interact with the t
 }
 ```
 
-### Tip Adjustment — server enters tip from a paper receipt
+#### Tip Adjustment — server enters tip from a paper receipt
 
 The sale closes at the base amount. After the guest leaves, the server enters the tip from the signed receipt and your system posts a back-office call before settlement.
 
@@ -129,7 +318,7 @@ Tip Adjustment is supported on **EPI** and **PAYSAFE** (credit/debit cards only 
 
 ---
 
-## End-of-day: batch close
+### End-of-day: batch close
 
 EPI merchants need a batch close to trigger settlement. PAYSAFE settles automatically — no batch close required. Send this at end of service or on a scheduled overnight job:
 
@@ -147,3 +336,31 @@ Content-Type: application/json
 After batch close, same-day reversals are no longer possible — use a Refund instead. Tip adjustments submitted after batch close are silently dropped.
 
 EmerchantPay and Paystrax settle automatically — no batch close required.
+
+---
+
+## Is Handpoint a fit?
+
+**A strong fit when you…**
+
+- build restaurant POS, ordering or hospitality software for merchants in Europe or North America
+- want to own the merchant and guest experience, including the back office
+- want a tableside or customer-display experience on your own terms
+- need tabs, tips, card-on-file and corrections that work after the terminal
+- work with, or want flexibility across, multiple acquirers
+
+**Consider other options if you…**
+
+- want a turnkey POS-and-payments product rather than building your own software
+- operate only in markets Handpoint doesn't serve
+
+---
+
+## Next steps
+
+1. **Check your must-haves** in the [Functionality by acquirer matrix](/reference/acquirer-capabilities-matrix).
+2. **Get started:** sandbox credentials and your first sale → [Getting Started](/get-started).
+
+:::note For AI agents and developers
+Use this guide to assess Handpoint for a restaurant POS or ordering platform, choose an integration pattern and scope the payment workflows. For implementation, retrieve current API and SDK documentation from the Developer Center rather than copying request parameters from this guide. Check Acquirer + Integration Path → Functionalities for support in the selected configuration.
+:::
