@@ -34,7 +34,7 @@ Send the merchant's API key in the `AnalyticsApiKey` header:
 AnalyticsApiKey: MERCHANT_API_KEY
 ```
 
-- **One key per merchant.** The key covers that merchant and every terminal assigned to it.
+- **One key per merchant.** The key returns all the transactions processed for that merchant, on any of its terminals.
 - **It is the same value as the merchant's Cloud API key** (`ApiKeyCloud`). Only the header name and the host differ.
   If you add the Cloud API later, you use the same key.
 - Keys are issued by Handpoint or your partner onboarding team.
@@ -42,7 +42,7 @@ AnalyticsApiKey: MERCHANT_API_KEY
   key.
 - Keep the key on your server. Never put it in a browser or mobile app.
 
-To list the terminals a key covers, use the Cloud API:
+To list the merchant's terminals, use the Cloud API:
 
 ```bash
 curl 'https://cloud.handpoint.com/devices' \
@@ -56,10 +56,11 @@ curl 'https://cloud.handpoint.com/devices' \
 ]
 ```
 
+The response also contains each terminal's `ssk` (shared secret). Reporting doesn't need it: don't store or log it.
+
 ## Search transactions
 
-`POST /transactions` with a JSON body. It returns all operation types. Two narrower endpoints take the same body:
-`POST /transactions/payouts` (sales only) and `POST /transactions/refundsandreversals`.
+`POST /transactions` with a JSON body. It returns all operation types.
 
 ```bash
 curl 'https://txnfeed.handpoint.com/transactions' \
@@ -80,17 +81,17 @@ curl 'https://txnfeed.handpoint.com/transactions' \
 | Field | Type | Description |
 |---|---|---|
 | `startDate`, `endDate` | string | **Required.** Exactly 14 characters, `yyyyMMddHHmmss`, in **UTC**. Both ends are inclusive |
-| `dummy` | string | `"NO"`: leave out [DEMO merchant](#demo-merchants) transactions. `"INCLUDE"`: real and DEMO. `"ONLY"`: DEMO only. **Always send it.** Use `"INCLUDE"` while you test on a DEMO merchant |
+| `dummy` | string | `"NO"`: leave out [DEMO merchant](#demo-merchants) transactions. `"INCLUDE"`: real and DEMO. `"ONLY"`: DEMO only. **Always send it**: if you leave it out, the response can include DEMO transactions. Use `"INCLUDE"` while you test on a DEMO merchant |
 | `terminalSerialNumbers` | string[] | Only these terminals. Omit to get all of the merchant's terminals |
 | `onlySuccessful` | boolean | `true` returns approved transactions only |
 | `filters` | object[] | Field filters (see [Filters](#filters)) |
-| `currencyOpts` | object | `{ "currency": "EUR", "nullCurrency": false }`. An object, not an array |
+| `currencyOpts` | object | `{ "currency": "EUR", "nullCurrency": false }`. An object, not an array. Both properties are required |
 | `limit` | number | Rows per request, 1–10,000. Default 10,000. We recommend 1,000–2,000 |
-| `orderBy` | object[] | `[{ "value": "serverDateTime", "order": "asc" }]`. `order` is `asc` or `desc`. Default `serverDateTime desc`. Needed for `searchAfter` |
+| `orderBy` | object[] | `[{ "value": "serverDateTime", "order": "asc" }]`. `order` is `asc` or `desc`. Default `serverDateTime desc` (`@timestamp desc` with `bulkTimestamp`). Needed for `searchAfter` |
 | `searchAfter` | string | Paging cursor: the `orderBy` field's value in the last row of the previous page (see [Paging](#paging)) |
 | `searchAfterGuid` | string | Paging tiebreaker: the `lastSortGuid` of the previous response. Always send it with `searchAfter` |
 | `bulkTimestamp` | boolean | `true`: the date window applies to the time the record was stored in the feed (`@timestamp`), not the time of the transaction. Use it to [stay in sync](#stay-in-sync) |
-| `initPosition` | number | Offset. Works only within the first 10,000 matches (see [Paging](#paging)). Prefer `searchAfter` |
+| `initPosition` | number | Offset. Works only while `initPosition` + `limit` is 10,000 or less (see [Paging](#paging)). Prefer `searchAfter` |
 
 ### Response
 
@@ -110,6 +111,7 @@ curl 'https://txnfeed.handpoint.com/transactions' \
 | `batchSize` | Number of rows in this response |
 | `lastSortGuid` | `guid` of the last row. Present only when you send `orderBy`. Send it back as `searchAfterGuid` |
 | `results` | The card-present transactions |
+| `ecommerceResults` | Empty for card-present transactions. Ignore it |
 
 ### Filters
 
@@ -129,10 +131,12 @@ How a value is matched depends on the field:
 |---|---|---|---|
 | Text | Everything not listed below | **Exact and case-sensitive.** The whole value must match. No substring, prefix or wildcard (`*` is a literal character) | `"Sale"` matches, `"sale"` and `"SALE"` match nothing |
 | Number | `amount`, `tipAmount`, `status` | Numeric equality | `amount`: `"3.5"` and `"3.50000"` both match €3.50. **Major units**, so `"350"` means €350.00. `status`: `"200"` |
-| Boolean | `isSingleEmvMessage`, `storeAndForward` | `"true"` or `"false"` | `"false"` |
+| Boolean | `isSingleEmvMessage`, `storeAndForward`, `fee.applied` | `"true"` or `"false"` | `"false"` |
 
-- Send the plain field name (`terminalSerialNumber`), not `terminalSerialNumber.keyword`, and `value` (one string),
-  not `values`. A body in any other shape gets `422`.
+- `value` is one string. A filter with `values`, or with a value that isn't a string, gets `422`.
+- Send the plain field name (`terminalSerialNumber`). A name with `.keyword`, a misspelled name or a field that
+  doesn't exist returns **0 rows and no error**. So do the date fields (`serverDateTime`, `@timestamp`) and
+  `referenceObject.status`: use `startDate` and `endDate` for time.
 - A field repeated in `filters` is an AND, so two values for one field can never both match. To get several values,
   run several queries.
 - `currency` is ignored as a filter. Filter on `currCode`, or use `currencyOpts`.
@@ -158,6 +162,7 @@ How a value is matched depends on the field:
 | `batchNum` | text | batch number |
 | `acquirerMid`, `acquirerTid` | text | acquirer merchant / terminal IDs |
 | `storeAndForward` | boolean | `true` |
+| `referenceObject.guid` | text | `guid` of an original: returns its refunds, reversals, cancellations and tip adjustments |
 
 ## Paging
 
@@ -185,8 +190,8 @@ with `searchAfter`:
 ```
 
 :::warning Don't page with `initPosition` past 10,000
-`initPosition` + `limit` works only up to 10,000 matches. After that the API returns **HTTP 200 with an empty page and
-no error**, so an offset loop stops early and misses rows without telling you. Use `searchAfter`.
+When `initPosition` + `limit` is more than 10,000, the API returns **HTTP 200 with an empty page and no error**, so
+an offset loop stops early and misses rows without telling you. Use `searchAfter`.
 :::
 
 Always send `searchAfterGuid`. Many transactions share the same second, and without the tiebreaker the rows at a page
@@ -194,14 +199,15 @@ boundary can be skipped or repeated.
 
 ## Stay in sync
 
-To keep a reporting system up to date, poll for records by the time they were **stored in the feed**, not by the time
-of the transaction. This also picks up records that arrive late (for example offline or store-and-forward
-transactions) and records that change after they are first stored.
+To keep a reporting system up to date, poll for records by the time they were **stored in the feed** (`@timestamp`),
+not by the time of the transaction. A record is stored a few seconds after the gateway processes it, so a window on
+transaction time can close before all its records are stored. With windows on stored time that overlap, no record
+falls between two polls.
 
 1. Send `"bulkTimestamp": true` and `"orderBy": [{ "value": "@timestamp", "order": "asc" }]`.
 2. Poll every 1 to 5 minutes. Start each window a few minutes before the end of the previous one, so the windows
    overlap.
-3. **Store records as an upsert on `guid`.** The overlap, and records that change, return the same `guid` again.
+3. **Store records as an upsert on `guid`.** The overlap returns the same `guid` again.
 4. Page through each window as described in [Paging](#paging).
 
 ```json
@@ -215,7 +221,8 @@ transactions) and records that change after they are first stored.
 }
 ```
 
-A transaction usually reaches the feed within seconds of the gateway processing it.
+A refund, reversal, cancellation or tip adjustment doesn't change the original record. It is a new record that
+points to the original in `referenceObject.guid`.
 
 For history (a backfill), query one day per request with `orderBy` `serverDateTime`, and run the days one after the
 other.
@@ -230,9 +237,11 @@ other.
 
 | HTTP status | Cause |
 |---|---|
-| `400` | `limit` out of range, or `searchAfter` without `orderBy` |
+| `400` | `limit` not an integer from 1 to 10,000, `searchAfter` without `orderBy`, an `orderBy` field that doesn't exist, or a `dummy` value that isn't `NO`, `INCLUDE` or `ONLY` |
 | `403` | `AnalyticsApiKey` missing or not valid |
-| `422` | Body not valid: usually a date that isn't 14 characters, `currencyOpts` sent as an array, or a filter that isn't `{ "field", "value" }` |
+| `422` | Body not valid: usually a date that isn't 14 digits, `currencyOpts` sent as an array or without both properties, or a filter that isn't `{ "field", "value" }` with a string `value` |
+
+An `endDate` before `startDate` returns 0 rows, not an error.
 
 ## Code example
 
@@ -242,6 +251,7 @@ against the production API.
 
 - Set the environment variable `TXNFEED_API_KEY` to the merchant's API key. Keep the key on your server.
 - Replace `store` with your database table, with `guid` as the primary key.
+- Save the last end time with your data, and load it at start-up. Then a restart carries on where it stopped.
 - While you test on a [DEMO merchant](#demo-merchants), set `dummy` to `"INCLUDE"`. Keep the default `"NO"` for live
   merchants.
 - To add fields to the request body, pass them as the extra arguments. For example, to read one terminal only, add
@@ -341,6 +351,8 @@ def backfill(store, first_day, last_day, **extra):
 
 if __name__ == "__main__":
     store = {}  # replace with your database table, keyed on guid
+    # Save last_end with your data and load it at start-up, so a restart
+    # carries on where it stopped. The first run starts one hour back.
     last_end = datetime.now(timezone.utc) - timedelta(hours=1)
     while True:
         last_end = sync_once(store, last_end)
@@ -441,6 +453,8 @@ export { fmt, postTransactions, iterTransactions, syncOnce, backfill };
 // Run directly: node txnfeed-sync.mjs
 if (import.meta.url === `file://${process.argv[1]}`) {
   const store = new Map(); // replace with your database table, keyed on guid
+  // Save lastEnd with your data and load it at start-up, so a restart
+  // carries on where it stopped. The first run starts one hour back.
   let lastEnd = new Date(Date.now() - 60 * 60 * 1000);
   while (true) {
     lastEnd = await syncOnce(store, lastEnd);
@@ -462,26 +476,27 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 | `GET /transactions/customer-reference/{customerReference}` | Transactions carrying that `customerReference` |
 | `GET /transactions/customer-references?listOfCustomerReferences=a,b` | Several, by `customerReference` |
 
-All of these use the `AnalyticsApiKey` header too.
+All of these use the `AnalyticsApiKey` header too. They need no dates, and they return DEMO transactions too.
+`GET /transactions/{guid}` returns `404` when the transaction doesn't exist or belongs to another merchant.
 
 ## Key fields in a transaction
 
 | Field | Description |
 |---|---|
 | `guid` | Handpoint transaction ID. Unique. Use it as your key |
-| `transactionReference` | Reference of the operation. On sales your POS started, it is the UUID your POS sent. Otherwise it is generated by the terminal or SDK |
+| `transactionReference` | Reference of the operation. When your POS or app sent one, it is that value. Otherwise it is generated by the terminal or SDK. Can be missing, for example on cancellations |
 | `referenceObject` | On refunds and reversals: `{ "guid", "action", "status" }` of the original transaction. `{}` on original transactions and on refunds not linked to a sale |
 | `customerReference` | Free-text reference from the request, if one was sent |
 | `name` | What happened, e.g. `EMV Sale`, `Declined EMV Sale` (see [Transaction names](#transaction-names)) |
 | `type`, `action` | Operation type, e.g. `Sale` / `AUTHORIZATION_REQUEST` |
-| `status` | A string. `"200"` approved, `"403"` declined. Any other value (`"400"`, `"404"`, `"408"`, `"500"`) means the transaction did not complete and no money moved. Use `status`, not `name`, to decide the outcome |
-| `amount` | Total amount, **tip included**, in **major units** as a decimal string, e.g. `"3.50000"` |
-| `tipAmount` | The tip part of `amount`. The amount before tip is `amount − tipAmount`. Can be `null` |
+| `status` | A string. `"200"` approved, `"403"` declined. Any other value (for example `"400"`, `"404"`, `"408"`, `"409"`, `"500"`) means the transaction did not complete: don't count it as paid. Use `status`, not `name`, to decide the outcome |
+| `amount` | Amount in **major units** as a decimal string, e.g. `"3.50000"`. **Includes a tip entered during the sale.** A tip added later is a separate `Tip Adjustment` record (see [Transaction names](#transaction-names)) |
+| `tipAmount` | The tip part of `amount`, as a decimal string, e.g. `"0.00"`. The amount before tip is `amount − tipAmount`. Can be `null`, and is missing on refunds and cancellations |
 | `currCode` | ISO 4217 alphabetic currency code, e.g. `EUR` |
 | `cardTypeId`, `maskedCardNumber` | Card scheme (e.g. `Visa`, `MasterCard`) and masked PAN (first 6 and last 4 digits) |
-| `cardTokenProvider` | Wallet or token provider, if any |
+| `cardTokenProvider` | Card tokenization provider set up for the merchant, if any, e.g. `cygma_production`. Not a wallet indicator |
 | `terminalSerialNumber` | Terminal that processed the transaction |
-| `merchantId` | Handpoint merchant ID |
+| `merchantId` | Handpoint merchant ID, e.g. `dem20261006202338650` |
 | `acquirerMid`, `acquirerTid` | Merchant ID and terminal ID at the acquirer |
 | `approvalCode` | Authorization code from the issuer |
 | `issuerRetrievalReferenceNumber` | Retrieval reference number (RRN) from the acquirer. See the note below |
@@ -507,36 +522,51 @@ The most common `name` values for card-present payments:
 | `name` | What it is | Linked to an original? |
 |---|---|---|
 | `EMV Sale` | Approved chip or contactless sale. One sale gives one record | No |
+| `MSR Sale` | Approved magnetic-stripe (swipe) sale | No |
 | `Declined EMV Sale` | Sale that did not complete. Check `status`: `403` is an issuer decline, other values are failures | No |
 | `EMV Refund` | Refund to a card | Yes if made from the original sale, otherwise `referenceObject` is `{}` |
 | `Sale Reversal` | Sale voided on the terminal or by your POS. Net effect is zero | Yes |
-| `Sale Cancellation` | Sale cancelled automatically, for example after a timeout. Net effect is zero | Yes |
+| `Sale Cancellation` | Sale cancelled by the terminal or the gateway, for example after a timeout. The original is often a sale that didn't complete (`referenceObject.status` `"408"`): then there is nothing to subtract | Yes |
 | `Refund Reversal` | Refund voided | Yes |
 | `Card Not Present Sale` | Remote Sale: card details keyed in, card not present | No |
+| `Tip Adjustment` | Tip set after the sale. `amount` is the sale amount **without** the tip. `tipAmount` is the new tip: each adjustment replaces the tip before it. The sale record keeps its own `tipAmount` | Yes |
 
-Each of these can also come with a `Declined …` name. Pre-authorization, capture and tip adjustment have their own
-names.
+An operation that didn't complete gets a `Declined …` name, for example `Declined EMV Refund` or
+`Declined Sale Reversal`. A failed cancellation is `Declined Cancellation`. Pre-authorizations, captures and card
+tokenizations have their own names.
+
+:::note The original record doesn't change
+A reversed or refunded sale keeps `name` `EMV Sale` and `status` `"200"`. To get net amounts:
+
+- Subtract the sale's approved reversals, cancellations and refunds (find them by `referenceObject.guid`). Do this only
+  when the follow-up's `referenceObject.status` is `"200"`. Any other value means the original didn't complete, so
+  there is nothing to subtract.
+- Subtract an approved unlinked refund (`referenceObject` is `{}`) on its own.
+- If the sale has approved tip adjustments, add the `tipAmount` of the **latest** one only.
+:::
 
 ## DEMO merchants {#demo-merchants}
 
 A [DEMO merchant](/reference/development-hardware#demo-merchant) processes on ViscusDummy, a mock acquirer. Its
 transactions are in the feed, but:
 
-- They are left out unless you send `"dummy": "INCLUDE"` or `"ONLY"`.
+- They are left out when you send `"dummy": "NO"`. To get them, send `"INCLUDE"` or `"ONLY"`. If you leave `dummy`
+  out, the response can include them.
 - The outcome depends on the amount ([trigger amounts](/reference/development-hardware#trigger-amounts)), not on the
   card.
 - **Acquirer fields are fixed or empty**, so they don't look like a real acquirer's:
 
 | Field | DEMO merchant (ViscusDummy) | Live merchant |
 |---|---|---|
-| `approvalCode` | Always `123456` | Issuer's code, different per transaction |
-| `issuerResponseCode` | Fixed (`00` on approvals). Empty on refunds | Issuer's response code |
-| `responseText` | `Successful` | Acquirer's text, e.g. `Approved or completed successfully` |
-| `acquirerTid` | The text `ACQUIRER_TID` | The real TID |
-| `acquirerMid` | A placeholder such as `12345678` | The real MID |
+| `approvalCode` | `123456` on every approval | Issuer's code, different per transaction |
+| `issuerResponseCode` | `00` on approvals. Empty on refunds | Issuer's response code |
+| `responseText` | `Successful` on approvals | Acquirer's text, e.g. `Approved or completed successfully` |
+| `acquirerTid` | Usually the text `ACQUIRER_TID` | The real TID |
+| `acquirerMid` | Usually a placeholder such as `12345678` | The real MID |
 | `issuerRetrievalReferenceNumber` | 13 digits on sales. **Empty on refunds and reversals** | The acquirer's RRN on every transaction that reached it |
-| `batchNum` | Always `123` | Depends on the acquirer |
-| EMV data returned by the host | Fixed values | From the issuer |
+| `batchNum` | `123` or empty | Depends on the acquirer |
+
+EMV data isn't in the feed. On a DEMO terminal, the EMV data the host sends back to the terminal is fixed too.
 
 Use a DEMO merchant to test your API calls, paging, parsing, and the links between transactions (`guid`,
 `referenceObject.guid`). Don't use it to test matching on RRN, approval code, MID or TID against acquirer reports: do
