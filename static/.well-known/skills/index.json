@@ -113,7 +113,7 @@
       {
         "id": "transaction-feed",
         "title": "Transaction Feed API — recovery, reconciliation, reporting",
-        "description": "Load when the task involves UNDEFINED transaction recovery, reconciliation, transaction history queries, or the Transaction Feed API.",
+        "description": "Load when the task involves reporting, syncing transactions into another system, paging through transaction history, reconciliation, UNDEFINED transaction recovery, or the Transaction Feed API.",
         "path": "optional/transaction-feed.md",
         "tags": ["transaction-feed", "recovery", "undefined", "reconciliation", "reporting"]
       },
