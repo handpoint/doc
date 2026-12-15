@@ -84,6 +84,7 @@ Content-Type: application/json
 {
   "startDate": "20261029080000",
   "endDate": "20261029120000",
+  "dummy": "NO",
   "onlySuccessful": true,
   "orderBy": [{ "value": "serverDateTime", "order": "asc" }],
   "limit": 1000
@@ -103,7 +104,7 @@ The response holds the matching transactions in `results`. Use these fields:
 | `maskedCardNumber`, `cardTypeId` | Show these to staff when they match payments to orders |
 | `customerReference` | The free-text reference your POS sent, if any |
 | `terminalSerialNumber` | Which terminal took the payment |
-| `amount`, `tipAmount` | Amount and tip in **major units** as decimal strings, e.g. `"5.00000"` |
+| `amount`, `tipAmount` | Amount and tip in **major units** as decimal strings, e.g. `"5.00000"`. `amount` includes the tip |
 | `currCode` | Currency, ISO 4217 alphabetic code, e.g. `EUR`, `USD` |
 | `type` | Operation type, e.g. `Sale` |
 | `serverDateTime` | When the gateway processed it, `yyyyMMddHHmmss` in **UTC** |
@@ -138,12 +139,15 @@ for merchant in pos.merchants():
 - **Amounts are in major units** (`"3.50000"`), unlike most Handpoint request APIs, which use minor units.
 - **Filters are exact matches only.** `filters: [{ "field": "...", "value": "..." }]` must match the whole value,
   and multiple filters are combined with AND. There is no substring or wildcard search.
-- **Keep the window small** (for example one hour) rather than paging deep into a large result. `limit` is at most
-  10,000 per request.
+- **Keep the window small** (for example one hour). `limit` is at most 10,000 per request. If a window has more
+  matches than `limit`, page with `searchAfter` and `searchAfterGuid`, not `initPosition` (see
+  [Paging](/back-office/transaction-feed-api#paging)).
+- **Always send `"dummy": "NO"`** for live merchants, and `"INCLUDE"` while you test on a DEMO merchant.
 - **Look up specific payments:** `GET /transactions/{guid}`, `GET /transactions/guids?listOfGuids=a,b`, and
   `GET /transactions/customer-reference/{customerReference}`.
 - **Refunds and reversals** taken in Standalone mode also appear (`type` `Refund`, `Reversal`,
   `Card Not Present Refund`). Process the feed oldest first, so an original payment is linked before its follow-ups.
+  A refund not made from the original sale has `referenceObject` `{}`.
 - The feed is **read-only reporting**. It can't start, reverse or change a transaction.
 
 ---

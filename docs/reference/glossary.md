@@ -224,7 +224,7 @@ A handle returned in the immediate `202 Accepted` response to `POST /transaction
 
 ### Transaction Feed API
 
-A separate reporting and reconciliation API backed by an Elasticsearch index. Used for historical transaction queries — find transactions by merchant, time window, card scheme, finStatus, etc. **Not** the primary result delivery mechanism — use polling or callbackUrl for real-time results. Use the Transaction Feed for UNDEFINED recovery when `transactionReference` recovery is unavailable.
+A separate reporting and reconciliation API backed by an Elasticsearch index. Used for historical transaction queries — find transactions by merchant, time window, terminal, card scheme, status, etc. **Not** the primary result delivery mechanism — use polling or callbackUrl for real-time results. Use the Transaction Feed for UNDEFINED recovery when `transactionReference` recovery is unavailable.
 
 ---
 

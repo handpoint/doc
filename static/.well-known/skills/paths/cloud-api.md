@@ -519,14 +519,18 @@ if fin_status is None:
    - Note: if `transactionReference` was not echoed (e.g. on-terminal MOTO, known bug CUS-837), skip to step 2.
 
 2. **Wait an additional 30 seconds** before querying the feed — allow the terminal's own settlement to complete.
-3. **Query the Transaction Feed API** by terminal `serialNumber` + time window (±5 minutes around the original request):
+3. **Query the Transaction Feed API** by terminal serial number + time window (±5 minutes around the original request, in UTC):
    ```
-   GET https://txnfeed.handpoint.com/transactions?serialNumber={serial}&from={iso_timestamp}&to={iso_timestamp}
+   POST https://txnfeed.handpoint.com/transactions
+   AnalyticsApiKey: {ApiKeyCloud}
+   Content-Type: application/json
+
+   {"startDate": "yyyyMMddHHmmss", "endDate": "yyyyMMddHHmmss", "dummy": "INCLUDE", "terminalSerialNumbers": ["{serial}"]}
    ```
 4. **Match by `transactionReference`** (UUID v4 you generated and persisted before sending). Do NOT match by amount alone — multiple transactions may share the same amount.
 5. **Act on the feed result:**
-   - Result found with `finStatus: "AUTHORISED"` → the transaction succeeded. Store the `transactionID` from the feed entry and fulfil the order.
-   - Result found with `finStatus: "DECLINED"` / `"CANCELLED"` → failed cleanly. Safe to retry.
+   - Sale found with `status: "200"` and no `Sale Reversal` / `Sale Cancellation` pointing to it (`referenceObject.guid`) → the transaction succeeded. Store its `guid` (the transaction ID) and fulfil the order.
+   - Sale found with any other `status`, or reversed / cancelled → failed cleanly. Safe to retry.
    - No result found in feed → genuinely no transaction. Safe to retry.
 
 Load optional skill `optional/transaction-feed.md` for full feed API details and field reference.
