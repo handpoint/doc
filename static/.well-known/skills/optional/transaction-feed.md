@@ -66,6 +66,111 @@ boundary can be skipped or repeated.
 - Backfill: one day per request with `orderBy` `serverDateTime`, one request after the other.
 - One request at a time per key. Client timeout ≥ 30 s; retry timeouts and `5xx` with back-off.
 
+## Sync loop — reference code
+
+Tested against production. Python 3.9+ with `requests`. A Node.js 18+ version with the same structure (built-in
+`fetch`, no packages) is on the full page under "Code example". Key from env `TXNFEED_API_KEY`, server-side only.
+Pass `dummy="INCLUDE"` while testing on a DEMO merchant, and extra body fields (for example `filters`) as keyword
+arguments.
+
+```python
+"""Keep a reporting store in sync with the Handpoint Transaction Feed API.
+
+Requires Python 3.9+ and `pip install requests`.
+"""
+import os
+import time
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+BASE_URL = "https://txnfeed.handpoint.com"
+API_KEY = os.environ["TXNFEED_API_KEY"]  # the merchant's API key; keep it on your server
+PAGE_SIZE = 1000
+OVERLAP = timedelta(minutes=5)
+
+
+def fmt(dt):
+    """UTC datetime -> yyyyMMddHHmmss, the only date format the API accepts."""
+    return dt.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S")
+
+
+def post_transactions(body, attempts=4):
+    """POST /transactions. Retries timeouts and 5xx with back-off; raises on 4xx."""
+    for attempt in range(attempts):
+        try:
+            r = requests.post(
+                f"{BASE_URL}/transactions",
+                json=body,
+                headers={"AnalyticsApiKey": API_KEY},
+                timeout=30,
+            )
+            if r.status_code < 500:
+                r.raise_for_status()  # 400 / 403 / 422: fix the request, don't retry
+                return r.json()
+        except (requests.Timeout, requests.ConnectionError):
+            pass
+        time.sleep(2 ** attempt)
+    raise RuntimeError("Transaction Feed API unavailable")
+
+
+def iter_transactions(start, end, by_stored_time, dummy="NO", **extra):
+    """Yield every transaction in [start, end], following searchAfter pages.
+
+    by_stored_time=True filters and sorts on the time the record was stored in the
+    feed (@timestamp): use it for incremental sync. False uses the transaction time
+    (serverDateTime): use it for backfills.
+    """
+    sort_field = "@timestamp" if by_stored_time else "serverDateTime"
+    body = {
+        "startDate": fmt(start),
+        "endDate": fmt(end),
+        "dummy": dummy,  # "INCLUDE" while you test on a DEMO merchant
+        "bulkTimestamp": by_stored_time,
+        "limit": PAGE_SIZE,
+        "orderBy": [{"value": sort_field, "order": "asc"}],
+        **extra,
+    }
+    while True:
+        page = post_transactions(body)
+        rows = page.get("results", [])
+        yield from rows
+        if len(rows) < PAGE_SIZE:
+            return
+        # Next page: the sort value of the last row plus the guid tiebreaker.
+        # Never page with initPosition: past 10,000 rows it returns an empty page.
+        body["searchAfter"] = rows[-1][sort_field]
+        body["searchAfterGuid"] = page["lastSortGuid"]
+
+
+def sync_once(store, last_end, **extra):
+    """Read records stored since last_end (minus an overlap). Returns the new last_end."""
+    end = datetime.now(timezone.utc)
+    for txn in iter_transactions(last_end - OVERLAP, end, by_stored_time=True, **extra):
+        store[txn["guid"]] = txn  # upsert on guid: overlaps and updates repeat a guid
+    return end
+
+
+def backfill(store, first_day, last_day, **extra):
+    """Load history one UTC day per request, one day after the other."""
+    day = first_day
+    while day <= last_day:
+        start = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+        end = start + timedelta(days=1) - timedelta(seconds=1)
+        for txn in iter_transactions(start, end, by_stored_time=False, **extra):
+            store[txn["guid"]] = txn
+        day += timedelta(days=1)
+
+
+if __name__ == "__main__":
+    store = {}  # replace with your database table, keyed on guid
+    last_end = datetime.now(timezone.utc) - timedelta(hours=1)
+    while True:
+        last_end = sync_once(store, last_end)
+        print(f"{len(store)} transactions stored")
+        time.sleep(120)  # poll every 1 to 5 minutes
+```
+
 ## Key response fields
 
 | Field | Meaning |

@@ -4,6 +4,9 @@ sidebar_position: 2
 description: Query processed card-present transactions for a merchant — search by date, terminal and field filters, page through large results, keep a reporting system in sync, look up by ID or reference.
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
 # Transaction Feed API
 
 :::info Available with any integration path
@@ -230,6 +233,225 @@ other.
 | `400` | `limit` out of range, or `searchAfter` without `orderBy` |
 | `403` | `AnalyticsApiKey` missing or not valid |
 | `422` | Body not valid: usually a date that isn't 14 characters, `currencyOpts` sent as an array, or a filter that isn't `{ "field", "value" }` |
+
+## Code example
+
+This example puts [Paging](#paging), [Stay in sync](#stay-in-sync) and [Load and errors](#load-and-errors) together.
+It keeps a store up to date by polling every 2 minutes, and it can backfill history one day at a time. It was tested
+against the production API.
+
+- Set the environment variable `TXNFEED_API_KEY` to the merchant's API key. Keep the key on your server.
+- Replace `store` with your database table, with `guid` as the primary key.
+- While you test on a [DEMO merchant](#demo-merchants), set `dummy` to `"INCLUDE"`. Keep the default `"NO"` for live
+  merchants.
+- To add fields to the request body, pass them as the extra arguments. For example, to read one terminal only, add
+  `"filters": [{ "field": "terminalSerialNumber", "value": "0821000000" }]`.
+
+<Tabs groupId="txnfeed-language">
+<TabItem value="python" label="Python 3.9+" default>
+
+```python
+"""Keep a reporting store in sync with the Handpoint Transaction Feed API.
+
+Requires Python 3.9+ and `pip install requests`.
+"""
+import os
+import time
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+BASE_URL = "https://txnfeed.handpoint.com"
+API_KEY = os.environ["TXNFEED_API_KEY"]  # the merchant's API key; keep it on your server
+PAGE_SIZE = 1000
+OVERLAP = timedelta(minutes=5)
+
+
+def fmt(dt):
+    """UTC datetime -> yyyyMMddHHmmss, the only date format the API accepts."""
+    return dt.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S")
+
+
+def post_transactions(body, attempts=4):
+    """POST /transactions. Retries timeouts and 5xx with back-off; raises on 4xx."""
+    for attempt in range(attempts):
+        try:
+            r = requests.post(
+                f"{BASE_URL}/transactions",
+                json=body,
+                headers={"AnalyticsApiKey": API_KEY},
+                timeout=30,
+            )
+            if r.status_code < 500:
+                r.raise_for_status()  # 400 / 403 / 422: fix the request, don't retry
+                return r.json()
+        except (requests.Timeout, requests.ConnectionError):
+            pass
+        time.sleep(2 ** attempt)
+    raise RuntimeError("Transaction Feed API unavailable")
+
+
+def iter_transactions(start, end, by_stored_time, dummy="NO", **extra):
+    """Yield every transaction in [start, end], following searchAfter pages.
+
+    by_stored_time=True filters and sorts on the time the record was stored in the
+    feed (@timestamp): use it for incremental sync. False uses the transaction time
+    (serverDateTime): use it for backfills.
+    """
+    sort_field = "@timestamp" if by_stored_time else "serverDateTime"
+    body = {
+        "startDate": fmt(start),
+        "endDate": fmt(end),
+        "dummy": dummy,  # "INCLUDE" while you test on a DEMO merchant
+        "bulkTimestamp": by_stored_time,
+        "limit": PAGE_SIZE,
+        "orderBy": [{"value": sort_field, "order": "asc"}],
+        **extra,
+    }
+    while True:
+        page = post_transactions(body)
+        rows = page.get("results", [])
+        yield from rows
+        if len(rows) < PAGE_SIZE:
+            return
+        # Next page: the sort value of the last row plus the guid tiebreaker.
+        # Never page with initPosition: past 10,000 rows it returns an empty page.
+        body["searchAfter"] = rows[-1][sort_field]
+        body["searchAfterGuid"] = page["lastSortGuid"]
+
+
+def sync_once(store, last_end, **extra):
+    """Read records stored since last_end (minus an overlap). Returns the new last_end."""
+    end = datetime.now(timezone.utc)
+    for txn in iter_transactions(last_end - OVERLAP, end, by_stored_time=True, **extra):
+        store[txn["guid"]] = txn  # upsert on guid: overlaps and updates repeat a guid
+    return end
+
+
+def backfill(store, first_day, last_day, **extra):
+    """Load history one UTC day per request, one day after the other."""
+    day = first_day
+    while day <= last_day:
+        start = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+        end = start + timedelta(days=1) - timedelta(seconds=1)
+        for txn in iter_transactions(start, end, by_stored_time=False, **extra):
+            store[txn["guid"]] = txn
+        day += timedelta(days=1)
+
+
+if __name__ == "__main__":
+    store = {}  # replace with your database table, keyed on guid
+    last_end = datetime.now(timezone.utc) - timedelta(hours=1)
+    while True:
+        last_end = sync_once(store, last_end)
+        print(f"{len(store)} transactions stored")
+        time.sleep(120)  # poll every 1 to 5 minutes
+```
+
+</TabItem>
+<TabItem value="node" label="Node.js 18+">
+
+```javascript
+// Keep a reporting store in sync with the Handpoint Transaction Feed API.
+// Requires Node.js 18+ (built-in fetch). No packages needed.
+
+const BASE_URL = "https://txnfeed.handpoint.com";
+const API_KEY = process.env.TXNFEED_API_KEY; // the merchant's API key; keep it on your server
+const PAGE_SIZE = 1000;
+const OVERLAP_MS = 5 * 60 * 1000;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Date -> yyyyMMddHHmmss in UTC, the only date format the API accepts.
+const fmt = (d) => d.toISOString().replace(/[-:T]/g, "").slice(0, 14);
+
+// POST /transactions. Retries timeouts and 5xx with back-off; throws on 4xx.
+async function postTransactions(body, attempts = 4) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const res = await fetch(`${BASE_URL}/transactions`, {
+        method: "POST",
+        headers: { AnalyticsApiKey: API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (res.ok) return await res.json();
+      if (res.status < 500) {
+        // 400 / 403 / 422: fix the request, don't retry
+        throw Object.assign(new Error(`HTTP ${res.status}: ${await res.text()}`), { fatal: true });
+      }
+    } catch (err) {
+      if (err.fatal) throw err; // otherwise a timeout or network error: retry
+    }
+    await sleep(2 ** attempt * 1000);
+  }
+  throw new Error("Transaction Feed API unavailable");
+}
+
+// Yield every transaction in [start, end], following searchAfter pages.
+// byStoredTime = true filters and sorts on the time the record was stored in the feed
+// (@timestamp): use it for incremental sync. false uses the transaction time
+// (serverDateTime): use it for backfills.
+async function* iterTransactions(start, end, byStoredTime, dummy = "NO", extra = {}) {
+  const sortField = byStoredTime ? "@timestamp" : "serverDateTime";
+  const body = {
+    startDate: fmt(start),
+    endDate: fmt(end),
+    dummy, // "INCLUDE" while you test on a DEMO merchant
+    bulkTimestamp: byStoredTime,
+    limit: PAGE_SIZE,
+    orderBy: [{ value: sortField, order: "asc" }],
+    ...extra,
+  };
+  while (true) {
+    const page = await postTransactions(body);
+    const rows = page.results ?? [];
+    yield* rows;
+    if (rows.length < PAGE_SIZE) return;
+    // Next page: the sort value of the last row plus the guid tiebreaker.
+    // Never page with initPosition: past 10,000 rows it returns an empty page.
+    body.searchAfter = rows[rows.length - 1][sortField];
+    body.searchAfterGuid = page.lastSortGuid;
+  }
+}
+
+// Read records stored since lastEnd (minus an overlap). Returns the new lastEnd.
+async function syncOnce(store, lastEnd, dummy = "NO", extra = {}) {
+  const end = new Date();
+  const start = new Date(lastEnd.getTime() - OVERLAP_MS);
+  for await (const txn of iterTransactions(start, end, true, dummy, extra)) {
+    store.set(txn.guid, txn); // upsert on guid: overlaps and updates repeat a guid
+  }
+  return end;
+}
+
+// Load history one UTC day per request, one day after the other.
+async function backfill(store, firstDay, lastDay, dummy = "NO", extra = {}) {
+  for (let day = new Date(firstDay); day <= lastDay; day.setUTCDate(day.getUTCDate() + 1)) {
+    const start = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()));
+    const end = new Date(start.getTime() + 86_400_000 - 1000);
+    for await (const txn of iterTransactions(start, end, false, dummy, extra)) {
+      store.set(txn.guid, txn);
+    }
+  }
+}
+
+export { fmt, postTransactions, iterTransactions, syncOnce, backfill };
+
+// Run directly: node txnfeed-sync.mjs
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const store = new Map(); // replace with your database table, keyed on guid
+  let lastEnd = new Date(Date.now() - 60 * 60 * 1000);
+  while (true) {
+    lastEnd = await syncOnce(store, lastEnd);
+    console.log(`${store.size} transactions stored`);
+    await sleep(120_000); // poll every 1 to 5 minutes
+  }
+}
+```
+
+</TabItem>
+</Tabs>
 
 ## Look up specific transactions
 
