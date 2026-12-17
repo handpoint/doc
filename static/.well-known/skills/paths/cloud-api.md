@@ -29,7 +29,7 @@ Verify assigned terminals before first transaction:
 GET https://cloud.handpoint.com/devices
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
-Returns array of objects. Each entry includes at minimum `"serial_number"`, `"terminal_type"`, `"merchant_id_alpha"`. Merchants with MOTO enabled also receive `"ssk"` (the merchant's shared-secret key — only used for Android/iOS SDK authentication, not required for Cloud API or back-office calls) and a `"VT"` (Virtual Terminal) entry. The `VT` is a gateway-side construct for MOTO processing — you never send transactions directly to a VT serial number; it is used internally for reconciliation and the transaction feed. A physical terminal absent from this list returns error 1004 on any transaction attempt.
+Returns array of objects. Each entry includes at minimum `"serial_number"`, `"terminal_type"`, `"merchant_id_alpha"`. Merchants with MOTO enabled also receive `"ssk"` (the merchant's shared-secret key — only used for Android/iOS SDK authentication, not required for Cloud API or back-office calls) and a `"VT"` (Virtual Terminal) entry. The `VT` is a gateway-side construct for MOTO processing — you never send transactions directly to a VT serial number; it is used internally for reconciliation and the transaction feed. A physical terminal absent from this list returns `403 Invalid device` on any transaction attempt (error 1004 before Cloud API 2.35.0).
 
 ## Sale
 
@@ -71,7 +71,8 @@ Content-Type: application/json
 |---|---|---|
 | 400 | `{"error":1001,"message":"Device is busy"}` | Wait 2–5s, retry |
 | 400 | `{"error":1002,"message":"No device listening at the other end of the secure channel"}` | Terminal is not connected — powered off, not on Wi-Fi, or Payments App not running. Check terminal and retry. |
-| 400 | `{"error":1004,"message":"Auth not available: ..."}` | `serial_number` or `terminal_type` not assigned to this merchant/API key. Call `GET /devices` to see valid serials for this API key. |
+| 403 | `Invalid device` | From Cloud API 2.35.0: `serial_number` or `terminal_type` not assigned to this merchant/API key; nothing was sent to a terminal. Call `GET /devices` to see valid serials for this API key. |
+| 400 | `{"error":1004,"message":"Auth not available: ..."}` | The Handpoint Cloud could not reach the terminal's channel — retry. Before 2.35.0, also returned for a terminal not assigned to this merchant/API key. |
 | 400 | `TransactionReference with wrong uuidv4 format` | Use a valid UUID v4 |
 | 403 | `No valid key found in header` | Check `ApiKeyCloud` value |
 | 422 | `{"error":{"statusCode":422,"name":"UnprocessableEntityError","message":"...","code":"VALIDATION_FAILED","details":[{"path":"/amount","code":"type","message":"must be string"}]}}` | Request body failed schema validation — check the `details` array for the specific field and rule |
@@ -438,6 +439,8 @@ Content-Type: application/json
 
 Async — 202 → poll. On success, the polled result will contain a status indicating the device responded. On failure (device offline), you will receive error `1002` on the initial request or on the polled result.
 
+For a terminal connected over MQTT (Android SDK 7.1016.0+, upcoming), the Cloud API answers `pingDevice` from the terminal's cloud connection, without a round trip to the terminal. With `returnDeviceInfo`, the `deviceInfo` in the response can be the status the terminal last reported rather than a live reading. See `/reference/mqtt-cloud-migration#cloud-api`.
+
 **When to use:**
 - After receiving a 1002 error, before retrying a transaction — confirm the terminal is back before sending
 - As a pre-flight health check in environments with unstable Wi-Fi
@@ -617,6 +620,7 @@ These are returned synchronously on the initial `POST /transactions`. The termin
 | `400` | `{"error": N, "message": "..."}` | Terminal-level error (see below) | See error codes |
 | `400` | `{"message": "TransactionReference with wrong uuidv4 format"}` | `transactionReference` is not a valid UUID v4 | Generate a proper UUID v4 and retry |
 | `403` | `{"error": {"statusCode": 403, "name": "ForbiddenError", "message": "No valid key found in header"}}` | Invalid API key | Check `ApiKeyCloud` header value |
+| `403` | `{"error": {"statusCode": 403, "name": "ForbiddenError", "message": "Invalid device"}}` | From Cloud API 2.35.0: terminal not assigned to this API key's merchant | Call `GET /devices` to confirm valid serials; check you're using the correct API key for this terminal |
 | `422` | `{"error": {"statusCode": 422, "name": "UnprocessableEntityError", "code": "VALIDATION_FAILED", "details": [{"path": "/field", "code": "type", "message": "must be string"}]}}` | Request body failed schema validation | Check `details` array — it names the specific field and rule |
 
 **Terminal error codes (400 responses):**
@@ -625,7 +629,7 @@ These are returned synchronously on the initial `POST /transactions`. The termin
 |---|---|---|---|
 | `1001` | `Device is busy` | A transaction is already in progress on the terminal | **Wait** — do not send another transaction until the current one completes. Poll the in-progress `transactionResultId` if you have it, or wait for the operation to finish. Do not retry immediately. |
 | `1002` | `No device listening at the other end of the secure channel` | Terminal is offline — powered off, not on Wi-Fi, or Payments App not running. Can also appear transiently due to network instability. Send a `pingDevice` operation (see below) to confirm connectivity before retrying. For reversals, `POST /reversal` never sends anything to the terminal and is immune to 1002. |
-| `1004` | `Auth not available: ...` | `serial_number` or `terminal_type` not assigned to this API key | Call `GET /devices` to confirm valid serials; check you're using the correct API key for this terminal |
+| `1004` | `Auth not available: ...` | The Handpoint Cloud could not reach the terminal's channel. Before Cloud API 2.35.0, also returned for a terminal not assigned to this API key (2.35.0 returns `403 Invalid device` instead) | Retry; contact Handpoint Integration Support if it persists. Before 2.35.0, also call `GET /devices` to confirm valid serials |
 
 **Error body shape for terminal errors (400):**
 ```json

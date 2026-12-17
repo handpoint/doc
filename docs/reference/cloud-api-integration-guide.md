@@ -87,7 +87,7 @@ To verify which terminals are assigned to your API key:
 curl https://cloud.handpoint.com/devices \
   -H "ApiKeyCloud: YOUR_MERCHANT_API_KEY"
 ```
-Returns an array of `{ "serial_number", "terminal_type", "merchant_id_alpha" }`. If a terminal serial is absent from this list, requests to it will fail with error 1004.
+Returns an array of `{ "serial_number", "terminal_type", "merchant_id_alpha" }`. If a terminal serial is absent from this list, requests to it fail with `403 Invalid device` (error 1004 before Cloud API 2.35.0).
 
 ## Environments & credentials
 
@@ -463,17 +463,21 @@ Terminal is processing another operation. Wait 2–5 seconds and retry. Generate
 ```
 The terminal is powered off, not on Wi-Fi, or the Handpoint Payments App is not running. Check terminal status and retry once the device is back online.
 
-**400 — terminal not assigned to this merchant (error 1004):**
+**403 — terminal not assigned to this merchant:**
 ```json
 {
   "error": {
-    "statusCode": 400,
-    "name": "BadRequestError",
-    "message": "{\"error\":1004,\"message\":\"Auth not available: [object Object]\"}"
+    "statusCode": 403,
+    "name": "ForbiddenError",
+    "message": "Invalid device"
   }
 }
 ```
-The `serial_number` and `terminal_type` combination is not assigned to the merchant account associated with the `ApiKeyCloud` value. Call `GET /devices` to see which serials are valid for your API key. If the terminal is missing, contact Handpoint Integration Support.
+The `serial_number` and `terminal_type` combination is not assigned to the merchant account associated with the `ApiKeyCloud` value. The Cloud API checks this before it contacts any terminal. Call `GET /devices` to see which serials are valid for your API key. If the terminal is missing, contact Handpoint Integration Support.
+
+:::note Before Cloud API 2.35.0
+Cloud API 2.35.0 (upcoming) returns this `403` for an unassigned terminal. Earlier versions return `400` with error `1004` (`Auth not available`). From 2.35.0, error `1004` means the Handpoint Cloud could not reach the terminal's channel: retry, and contact Handpoint Integration Support if it persists.
+:::
 
 These are distinct from `finStatus: FAILED` in the result — an HTTP error means the terminal **never received** the command.
 

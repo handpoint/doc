@@ -91,7 +91,7 @@ These occur when the merchant account or request is misconfigured — the termin
 |---|---|---|---|
 | Terminal offline | `400` | `error 1002: No device listening` | Check device is powered on, connected to Wi-Fi, and the Handpoint Payments App is open |
 | Terminal busy | `400` | `error 1001: Device is busy` | Wait 2–5 seconds and retry; another operation is in progress |
-| Terminal not assigned | `400` | `error 1004: Auth not available` | Verify the terminal serial is assigned to this merchant in Handpoint Portal; use `GET /devices` to list valid serials |
+| Terminal not assigned | `403` | `Invalid device` (before Cloud API 2.35.0: `400`, `error 1004: Auth not available`) | Verify the terminal serial is assigned to this merchant in Handpoint Portal; use `GET /devices` to list valid serials |
 
 ### Request validation
 

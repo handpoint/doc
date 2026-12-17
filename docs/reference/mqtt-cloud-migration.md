@@ -120,6 +120,10 @@ These classes were internal to the SDK but public by mistake. They are removed o
 
 The terminal delivers the transaction result to the request's [`callbackUrl`](/reference/callback-url) only over **HTTPS**. A `callbackUrl` with `http://` no longer receives results, unless its host resolves to a private-network address. This applies to the first delivery and to every retry.
 
+For a terminal connected over MQTT, the Cloud API answers [`pingDevice`](/reference/cloud-api-operations) from the terminal's cloud connection, without a round trip to the terminal. With `returnDeviceInfo`, the `deviceInfo` in the response can be the status the terminal last reported rather than a live reading.
+
 :::note Terminals taken off the cloud
 A terminal taken off the cloud (unassigned, cloud mode disabled, or a merchant without an API key) stops trying to connect over MQTT. After you assign it again, it reconnects the next time the app or the SDK starts, or the terminal receives a configuration update or moves to another merchant.
+
+When a terminal's cloud mode is disabled, the Handpoint cloud also closes its MQTT connection within a few minutes. From then on, Cloud API requests to it fail with error `1002` until its cloud mode is on again and it reconnects. Requests to an unassigned terminal get `403 Invalid device`.
 :::
