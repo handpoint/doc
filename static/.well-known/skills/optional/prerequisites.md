@@ -42,6 +42,7 @@ The partner provides staging credentials for development and production credenti
 
 **What the ISV needs:**
 - A PAX SmartPOS terminal with the Handpoint Payments App installed, connected to Wi-Fi
+- From Android SDK 7.1016.0 (upcoming): the terminal's network allows outbound TCP 8883 (MQTT to AWS IoT Core, no 443 fallback). See `/reference/mqtt-cloud-migration`
 - The `cloudApiKey` in the `ApiKeyCloud` header — no other setup required
 
 The terminal and Payments App setup is handled by the partner. The ISV only needs the API key.

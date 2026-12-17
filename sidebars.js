@@ -71,6 +71,7 @@ const sidebars = {
             'reference/android-pax-integration-guide',
             'reference/android-hilite-integration-walkthrough',
             'reference/android-cloud-api-integration-guide',
+            'reference/mqtt-cloud-migration',
             'reference/android-demo-app',
             'reference/javascript-sdk-setup',
             'reference/cloud-api-integration-guide',

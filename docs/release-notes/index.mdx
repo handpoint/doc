@@ -29,6 +29,14 @@ Select your integration path to see the relevant changelog. Selecting a path her
 
 Your server connects to a PAX SmartPOS terminal through the Handpoint Cloud — no Android development required. Send an HTTP request to start a transaction; receive the result in real time.
 
+:::caution Upcoming: terminals need outbound TCP 8883
+From Android SDK 7.1016.0, PAX terminals also receive Cloud API requests over MQTT (AWS IoT Core). [Cloud Channel Migration to MQTT](/reference/mqtt-cloud-migration) has the details.
+
+- **Network**: the terminal needs outbound **TCP 8883**. There is no fallback to port 443. See [Network](/reference/mqtt-cloud-migration#network).
+- **Pending results**: the terminal carries Cloud API results still waiting for delivery over the upgrade on a best-effort basis. Some results are dropped, for example those stored more than 2 days earlier, and a result can arrive more than once. Upgrade terminals while they are online and recover any missing result through [transaction recovery](/reference/transaction-recovery). See [Pending results on upgrade](/reference/mqtt-cloud-migration#pending-results).
+- **Callbacks**: results are delivered to a `callbackUrl` over HTTPS only, unless its host resolves to a private-network address. See [Cloud API partners](/reference/mqtt-cloud-migration#cloud-api).
+:::
+
 ### 2.30.0
 **Features:**
 
@@ -141,6 +149,33 @@ Your Android application and the Handpoint SDK run directly on the PAX SmartPOS 
 
 :::info Latest version
 **7.1014.0** — requires a PAX debug device for unsigned APK development. See [Development hardware](/get-started/development-hardware).
+:::
+
+### 7.1016.0 (upcoming)
+
+:::danger Some pending Cloud API results can be lost on upgrade
+SDK 7.1016.0 moves the store of undelivered Cloud API transaction results to a new database. The first time the upgraded terminal connects to the cloud, the SDK makes a **best effort** to carry over the results still waiting for delivery and send them to their `callbackUrl`.
+
+It drops these results, which your server never receives through the callback:
+
+- results stored more than 2 days earlier;
+- results of requests sent without a `callbackUrl`, such as JavaScript SDK requests;
+- results it can't read back.
+
+A result that is carried over can also arrive more than once. The transaction itself is not affected.
+
+Upgrade terminals while they are online, with your callback endpoint reachable and no Cloud API transaction in progress. Recover any missing result through [transaction recovery](/reference/transaction-recovery). See [Pending results on upgrade](/reference/mqtt-cloud-migration#pending-results).
+:::
+
+:::caution Breaking change — MQTT cloud channel
+SDK 7.1016.0 adds an MQTT (AWS IoT Core) cloud channel next to Pusher. Before you upgrade, check each change. [Cloud Channel Migration to MQTT](/reference/mqtt-cloud-migration) has the details and what to do.
+
+- **Network**: the terminal needs outbound **TCP 8883**. There is no fallback to port 443, and Cloud API and Pusher access must stay open. See [Network](/reference/mqtt-cloud-migration#network).
+- **Manifest**: the SDK merges the `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SPECIAL_USE` permissions and a `specialUse` foreground service. The service shows an ongoing "Connected to Handpoint cloud" notification and holds a partial wake lock. Google Play apps must justify the `specialUse` type, and apps that never use the cloud can remove all three. See [Android manifest and foreground service](/reference/mqtt-cloud-migration#manifest).
+- **Build**: compile with `compileSdk 35` or higher. New dependencies are Paho MQTTv5, BouncyCastle `bcpkix-jdk18on` and WorkManager, and `*-jdk15on` BouncyCastle artifacts conflict with them. See [Build requirements](/reference/mqtt-cloud-migration#build).
+- **Cloud connection events**: `CloudConnected` and `CloudDisconnected` now cover Pusher and MQTT together, and stopping a connected cloud now sends `CloudDisconnected`. See [Cloud connection events](/reference/mqtt-cloud-migration#events).
+- **Public API**: internal AWS IoT and end-of-transaction storage classes that were public are removed, and `CertificateData`'s constructor changed. See [Removed and changed public API](/reference/mqtt-cloud-migration#removed-api).
+- **Cloud API callbacks**: results are delivered to a `callbackUrl` over HTTPS only, unless its host resolves to a private-network address. See [Cloud API partners](/reference/mqtt-cloud-migration#cloud-api).
 :::
 
 ### 7.1014.0
@@ -734,6 +769,15 @@ The Handpoint Payments App is distributed by Handpoint. Contact your Handpoint i
 
 :::info Latest version
 **4.14.0** — uses Android SDK **7.1014.0**
+:::
+
+:::caution Upcoming: terminals need outbound TCP 8883
+App versions built on Android SDK 7.1016.0 also receive Cloud API requests over MQTT (AWS IoT Core). [Cloud Channel Migration to MQTT](/reference/mqtt-cloud-migration) has the details.
+
+- **Network**: the terminal needs outbound **TCP 8883**. There is no fallback to port 443. See [Network](/reference/mqtt-cloud-migration#network).
+- **Pending results**: the app carries Cloud API results still waiting for delivery over the update on a best-effort basis. Some results are dropped, for example those stored more than 2 days earlier, and a result can arrive more than once. Update the app while the terminal is online and no Cloud API transaction is in progress. See [Pending results on upgrade](/reference/mqtt-cloud-migration#pending-results).
+- **Notification**: the app shows an ongoing "Connected to Handpoint cloud" notification. See [Android manifest and foreground service](/reference/mqtt-cloud-migration#manifest).
+- **Callbacks**: results are delivered to a `callbackUrl` over HTTPS only, unless its host resolves to a private-network address. See [Cloud API partners](/reference/mqtt-cloud-migration#cloud-api).
 :::
 
 ### 4.14.0
