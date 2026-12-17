@@ -37,6 +37,19 @@ From Android SDK 7.1016.0, PAX terminals also receive Cloud API requests over MQ
 - **Callbacks**: results are delivered to a `callbackUrl` over HTTPS only, unless its host resolves to a private-network address. See [Cloud API partners](/reference/mqtt-cloud-migration#cloud-api).
 :::
 
+### 2.35.0 (upcoming)
+
+:::caution Breaking change — unassigned terminals
+`POST /transactions` for a terminal that is not assigned to the merchant of the API key now returns `403` with the message `Invalid device`, before any terminal is contacted. Before, it returned `400` with error `1004` (`Auth not available`). Error `1004` now means that the Handpoint Cloud could not reach the terminal's channel. See [error codes](/reference/error-codes#immediate-errors--with-reader-operations).
+:::
+
+**Terminals connected over MQTT** (Android SDK 7.1016.0, upcoming):
+
+- `pingDevice` is answered from the terminal's cloud connection, without a round trip to the terminal. With `returnDeviceInfo`, the `deviceInfo` in the response can be the status the terminal last reported rather than a live reading.
+- A terminal whose cloud mode is disabled is disconnected within a few minutes, and Cloud API requests to it fail with error `1002`.
+
+See [Cloud API partners](/reference/mqtt-cloud-migration#cloud-api).
+
 ### 2.30.0
 **Features:**
 
