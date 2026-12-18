@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 # Multi-MID
 
-Multi-MID lets a single Handpoint Integration Support multiple merchant accounts (MIDs) from one credential. Any terminal assigned to the merchant can process against any of the configured sub-MIDs — the ISV selects which account to route to by including an `externalId` on each transaction request.
+Multi-MID lets a single Handpoint integration support multiple merchant accounts (MIDs) from one credential. Any terminal assigned to the merchant can process against any of the configured sub-MIDs — the ISV selects which account to route to by including an `externalId` on each transaction request.
 
 :::info Availability
 Multi-MID is available via the **Cloud API**, **Android PAX**, and **iOS SDK (HiLite)**. Contact your Handpoint Integration Engineer to enable sub-MIDs for a merchant.
