@@ -1,4 +1,4 @@
-### Refund Reversal
+### Refund reversal
 
 Cancels a refund before settlement. Used when a refund was issued in error and needs to be voided before it reaches the cardholder.
 
@@ -100,9 +100,9 @@ handpoint.refundReversal(
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes | Must be `"refundReversal"` |
-| `amount` | string | Yes | Amount in minor currency units — must match original refund exactly |
+| `amount` | string | Yes | Amount in minor units — must match original refund exactly |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original refund |
-| `terminal_type` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `serial_number` | string | Yes | Terminal serial number |
 | `originalTransactionId` | string | Yes | `transactionID` from the refund result |
 
@@ -118,7 +118,7 @@ handpoint.refundReversal(
 
 | Parameter | Type | Description |
 |---|---|---|
-| `amount` | `NSInteger` | Amount in minor currency units — must match original refund |
+| `amount` | `NSInteger` | Amount in minor units — must match original refund |
 | `currency` | `NSString *` | ISO 4217 currency code string |
 | `transaction` | `NSString *` | `eFTTransactionID` from the refund result |
 
@@ -126,7 +126,7 @@ handpoint.refundReversal(
 
 | Field | Type | Description |
 |---|---|---|
-| `amount` | number | Amount in minor currency units |
+| `amount` | number | Amount in minor units |
 | `currency` | number | `handpoint.Currency.USD` (or other currency enum) |
 | `originalTransactionID` | string | `transactionID` from the refund result |
 
@@ -137,8 +137,8 @@ handpoint.refundReversal(
 
 | Scenario | How to trigger |
 |---|---|
-| Void a refund | Issue a refund → `hapi.refundReversal(amount, currency, refundTransactionID)` — verify `AUTHORISED` |
-| After settlement | Close batch → attempt refund reversal — verify `DECLINED` |
+| Refund reversal | Issue a refund → `hapi.refundReversal(amount, currency, refundTransactionID)` — verify `AUTHORISED` |
+| After settlement | Batch close → attempt refund reversal — verify `DECLINED` |
 
 </TabItem>
 </Tabs>

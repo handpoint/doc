@@ -24,7 +24,7 @@ await hp.init(API_KEY, isDev, (pendingEoT) => {
 });
 ```
 
-`isDev: true` routes to `cloud.handpoint.io` (debug devices). `isDev: false` routes to `cloud.handpoint.com` (production/DEMO).
+`isDev: true` routes to `cloud.handpoint.io` (debug terminals). `isDev: false` routes to `cloud.handpoint.com` (production/DEMO).
 
 ## Connect
 
@@ -47,12 +47,12 @@ const result = await transactionResult;
 
 | Value | Meaning | Action |
 |---|---|---|
-| `'AUTHORISED'` | Approved | Store `transactionID`, fulfil order |
+| `'AUTHORISED'` | Authorized | Store `transactionID`, fulfil order |
 | `'DECLINED'` | Declined | Clear pending |
-| `'CANCELLED'` | Cardholder cancelled | Clear pending |
+| `'CANCELLED'` | Cardholder canceled | Clear pending |
 | `'FAILED'` | Technical failure | Clear pending |
 | `'PARTIAL_APPROVAL'` | Partial amount approved | Wait 60 s — split tender or reverse |
-| `'IN_PROGRESS'` / `'UNDEFINED'` | No final status yet | Poll `getTransactionStatus` |
+| `'IN_PROGRESS'` / `'UNDEFINED'` | No final financial status yet | Poll `getTransactionStatus` |
 
 ## Recovery
 

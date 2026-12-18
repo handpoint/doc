@@ -2,9 +2,9 @@
 
 **Europe only** — EEA, UK, and Monaco. Not available to US or non-European merchants.
 
-SmartBoard is Handpoint's Card-Not-Present (CNP) gateway for online payments. It runs on the CardStream/P3 platform and is entirely separate from the card-present SDK stack. No `sharedSecret` or `cloudApiKey` — eCommerce uses its own `merchantID` and `merchantSecret`.
+SmartBoard is Handpoint's card-not-present (CNP) gateway for online payments. It runs on the CardStream/P3 platform and is entirely separate from the card-present SDK stack. No `sharedSecret` or `cloudApiKey` — eCommerce uses its own `merchantID` and `merchantSecret`.
 
-Also load your acquirer skill if the merchant also uses a card-present acquirer (EmerchantPay, Paystrax, etc.) — SmartBoard does not replace it.
+Also load your acquirer skill if the merchant also uses a card-present acquirer (emerchantpay, Paystrax, etc.) — SmartBoard does not replace it.
 
 Full API reference: https://developer-ecomm.handpoint.com
 
@@ -342,9 +342,9 @@ function callbackHandler(req, res) {
 
 ---
 
-## Node.js — Direct request (SALE + 3DS)
+## Node.js — Direct request (`SALE` + 3DS)
 
-Use Direct when you need REFUND, CANCEL, QUERY, or full recurring MIT control. Card data passes through your server — ensure PCI DSS compliance or use HPF instead.
+Use Direct when you need `REFUND`, CANCEL, QUERY, or full recurring MIT control. Card data passes through your server — ensure PCI DSS compliance or use HPF instead.
 
 ```javascript
 async function directRequest(fields) {
@@ -426,7 +426,7 @@ app.post('/checkout/3ds', express.urlencoded({ extended: false }), async (req, r
 
 ---
 
-## PHP — Direct request (SALE + 3DS)
+## PHP — Direct request (`SALE` + 3DS)
 
 ```php
 <?php
@@ -504,13 +504,13 @@ if ((int)$response['responseCode'] === 0) {
 
 Test `merchantID` and `merchantSecret` are provided during onboarding. They connect to a simulator — no real acquiring.
 
-| Scheme | Card number | CVV |
+| Scheme | PAN | CVV |
 |---|---|---|
 | Mastercard Debit | `5573 4712 3456 7898` | `159` |
 | Visa Credit | `4929 4212 3460 0821` | `356` |
 | Amex | `3742 454554 00001` | `4887` |
 
-Use any future expiry. Amount ranges: 100–2499 = approved; 10000–14999 = declined; 20000–24999 = SCA soft-decline then approved after 3DS.
+Use any future expiry. Amount ranges: 100–2499 = authorized; 10000–14999 = declined; 20000–24999 = SCA soft-decline then authorized after 3DS.
 
 3DS simulation via expiry month: `01` = frictionless, `12` = challenge (full redirect flow).
 

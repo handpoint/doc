@@ -17,7 +17,7 @@ This feature requires **Android SDK 7.1014.0** / **App 4.14.0** / **REST API 2.2
 Add a percentage fee to credit card transactions to recover the cost of card acceptance, using a rate configured on the terminal.
 
 :::info Availability
-Available via **Cloud API** and **Android SDK (PAX)**. For now, only on **EPI**.
+Available via **Cloud API** and **Android PAX**. For now, only on **EPI**.
 :::
 
 ## Overview
@@ -35,7 +35,7 @@ Three parties each own part of the outcome:
 Handpoint has no visibility of your tax or tip figures, so you calculate the surcharge and send it. The gateway validates it, applies it if the card qualifies, and reports back what it did.
 
 :::warning Tell the cardholder first
-Card scheme rules and, in the US, state regulations require the cardholder to be told that a surcharge may apply **before** the transaction is processed. Show a clear notice at the point of sale, or make sure visible signage is in place. This is your responsibility as the integrator — neither the SDK nor the terminal displays it for you.
+Card network rules and, in the US, state regulations require the cardholder to be told that a surcharge may apply **before** the transaction is processed. Show a clear notice at the point of sale, or make sure visible signage is in place. This is your responsibility as the integrator — neither the SDK nor the terminal displays it for you.
 :::
 
 ## Prerequisites
@@ -287,7 +287,7 @@ Store the following so a later refund can be calculated correctly.
 
 | Field to store | Source | Notes |
 |---|---|---|
-| `originalTransactionId` | `TransactionResult.transactionId` / API transaction id | Required to link the refund. |
+| `originalTransactionId` | `TransactionResult.transactionId` / API GUID | Required to link the refund. |
 | `baseAmount` | Your local variable at sale time | The sale amount before tax, tip and surcharge. |
 | `taxAmount` / `tipAmount` | Your local variables at sale time | Needed to reproduce the surcharge base. |
 | `appliedSurchargeAmount` | The surcharge amount from the result | Gateway-confirmed value, in major units — convert on storage. |

@@ -1,39 +1,39 @@
 ---
-title: Transaction Recovery — Cordova SDK
+title: Transaction recovery — Cordova SDK
 sidebar_position: 2
 description: How to implement robust transaction recovery in the Handpoint Cordova SDK using transactionReference.
 ---
 
-# Transaction Recovery — Cordova SDK
+# Transaction recovery — Cordova SDK
 
-In the Cordova SDK, all device events — including transaction results — are delivered through a single `eventHandler` callback. If the connection between your app and the device is interrupted after the card is tapped but before the `endOfTransaction` event arrives, the result may not reach your application.
+In the Cordova SDK, all terminal events — including transaction results — are delivered through a single `eventHandler` listener. If the connection between your app and the terminal is interrupted after the card is tapped but before the `endOfTransaction` event arrives, the result may not reach your application.
 
 The `transactionReference` exposed via the `transactionStarted` event can be used at any later point to query the transaction outcome.
 
 :::info Applicable operations
-This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **Pre-Auth**.
+This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **pre-authorization**.
 
-It does **not** apply to: reversals, tip adjustment, pre-auth capture, or pre-auth increase. If a result is lost for those operations, it is safe to retry them — no card is charged on your behalf without an explicit authorization.
+It does **not** apply to: reversals, tip adjustment, pre-authorization capture, or pre-authorization increase. If a result is lost for those operations, it is safe to retry them — no card is charged on your behalf without an explicit authorization.
 :::
 
 ## How results are normally delivered
 
-All device-originated events come through `handpoint.eventHandler()`. The `transactionStarted` event fires as soon as the device accepts the operation and includes the `transactionReference`. The `endOfTransaction` event fires when the payment completes.
+All terminal-originated events come through `handpoint.eventHandler()`. The `transactionStarted` event fires as soon as the terminal accepts the operation and includes the `transactionReference`. The `endOfTransaction` event fires when the payment completes.
 
 ## finStatus values
 
 | `finStatus` | Meaning | What to do |
 |---|---|---|
-| `IN_PROGRESS` | Transaction still processing on device or host | Keep polling |
-| `UNDEFINED` | Result received but status could not be resolved | Keep polling |
-| `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
+| `IN_PROGRESS` | Transaction in progress on terminal or host | Keep polling |
+| `UNDEFINED` | Result received but financial status could not be resolved | Keep polling |
+| `AUTHORISED` | Authorized — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
-| `CANCELLED` | Cancelled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
+| `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
 | `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
-| `CAPTURED` | Pre-authorisation captured | **Final.** Do not retry. |
+| `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
 
 ## Recovery flow
 
@@ -181,7 +181,7 @@ function sendReversal(originalTransactionID) {
 
 ### Step 4 — Surface a cancel option to clerks
 
-If the spinner is still running and the clerk needs to act, expose `stopCurrentTransaction`. If it fails, the transaction is still being processed by the device or host.
+If the spinner is still running and the clerk needs to act, expose `stopCurrentTransaction`. If it fails, the transaction is still being processed by the terminal or host.
 
 ```javascript
 cancelButton.onclick = function () {
@@ -196,7 +196,7 @@ cancelButton.onclick = function () {
 
 ## Recovering on app restart
 
-If the app restarts before `endOfTransaction` arrived, query any saved pending reference on startup:
+If the app restarts before `endOfTransaction` arrived, query any saved pending transaction reference on startup:
 
 ```javascript
 var savedRef = db.getPendingTransaction()
@@ -206,5 +206,5 @@ if (savedRef) {
 ```
 
 :::note Partial approvals (US only)
-If `finStatus` is `PARTIAL_APPROVAL`, the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the background recovery above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse.
+If `finStatus` is `PARTIAL_APPROVAL`, the terminal may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the background recovery above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse.
 :::

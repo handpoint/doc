@@ -1,6 +1,6 @@
 ## Batch Operations {#batching}
 
-Three Backoffice REST API endpoints for batch management — calls go directly to the payment gateway, no terminal or SDK involved.
+Three back-office REST API endpoints for batch management — calls go directly to the payment gateway, no terminal or SDK involved.
 
 #### When to use it
 Use when you need to settle at a specific time rather than waiting for automatic batch close. Most TSYS US merchants use automatic batch close (~11pm EST) — manual close is only needed for specific settlement timing requirements.
@@ -13,7 +13,7 @@ Use when you need to settle at a specific time rather than waiting for automatic
 
 {/* ACQUIRER_NOTE_INJECTION_POINT */}
 
-### Batch Close {#batch-close}
+### Batch close {#batch-close}
 
 Closes the current open batch and triggers settlement with the acquirer. Omit `batchNumber` to close the currently open batch.
 
@@ -83,8 +83,8 @@ Content-Type: application/json
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `serialNumber` | string | Yes | Terminal serial number |
-| `deviceType` | string | Yes | Terminal model, e.g. `"PAXA920"` |
-| `batchNumber` | string | No (Batch Close) / Yes (Summary, Detail) | Batch number to close or query. Omit on Batch Close to target the currently open batch |
+| `deviceType` | string | Yes | Terminal type, e.g. `"PAXA920"` |
+| `batchNumber` | string | No (batch close) / Yes (Summary, Detail) | Batch number to close or query. Omit on batch close to target the currently open batch |
 
 #### Errors
 
@@ -94,4 +94,4 @@ Content-Type: application/json
 | `NO_TRANSACTIONS` | No transactions in current batch | No action needed |
 
 #### Testing
-Test batch close on the staging device (PAX debug). Batch operations are server-side REST API calls — no card interaction required.
+Test batch close on the debug terminal. Batch operations are server-side REST API calls — no card interaction required.

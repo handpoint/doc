@@ -6,7 +6,7 @@ description: How to authenticate with the Handpoint Cloud API.
 
 # Authentication
 
-## REST API — API Keys
+## REST API — API keys
 
 The REST API integration commands a PAX terminal running the Handpoint Android SDK in **cloud/integrated mode**. Your POS application calls the Handpoint Cloud API, which forwards the command to the terminal. For card-present operations the PAX terminal must be connected and initialised.
 
@@ -23,20 +23,20 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 
 ## REST API — Base URL
 
-The base URL is determined by the **PAX device type** — debug or production:
+The base URL is determined by the **PAX terminal** — debug or production:
 
-| Device type | Base URL | Notes |
+| Terminal | Base URL | Notes |
 |---|---|---|
-| PAX debug device | `https://cloud.handpoint.io` | Staging environment only |
-| PAX production device | `https://cloud.handpoint.com` | Production environment — DEMO or live merchant |
+| Debug terminal | `https://cloud.handpoint.io` | Staging environment only |
+| Production terminal | `https://cloud.handpoint.com` | Production environment — DEMO or live merchant |
 
-Your POS application should include logic to select the correct base URL based on the device in use. This mapping is typically done at configuration time, not at runtime.
+Your POS application should include logic to select the correct base URL based on the terminal in use. This mapping is typically done at configuration time, not at runtime.
 
 ### Production environment — DEMO vs live merchants
 
 The production environment (`https://cloud.handpoint.com`) supports **two merchant types**:
 
-- **DEMO merchant** — uses a test acquirer that mocks real acquirer responses. REST API integrators use this during development on a production PAX device. Credentials are provided by Handpoint Integration Support.
+- **DEMO merchant** — uses ViscusDummy, which mocks real acquirer responses. REST API integrators use this during development on a production terminal. Credentials are provided by Handpoint Integration Support.
 - **Live merchant** — processes real transactions against the configured acquirer. Each live merchant receives their own unique credentials when they go live. These are **not shared** with any other merchant, including the DEMO merchant used during development.
 
 :::caution
@@ -59,10 +59,10 @@ Authentication for iOS HiLite integrations uses the same merchant-scoped credent
 
 ## Summary — environments and credentials
 
-| Integration path | Endpoint | Device | Merchant type |
+| Integration path | Endpoint | Terminal | Merchant type |
 |---|---|---|---|
-| REST API — staging | `https://cloud.handpoint.io` | PAX debug device | DEMO only |
-| REST API — production | `https://cloud.handpoint.com` | PAX production device | DEMO or live |
+| REST API — staging | `https://cloud.handpoint.io` | Debug terminal | DEMO only |
+| REST API — production | `https://cloud.handpoint.com` | Production terminal | DEMO or live |
 | Android / iOS SDK (BT) | Bluetooth — no HTTP endpoint | HiLite (any) | DEMO or live |
 
 **HiLite devices** (Android BT and iOS BT) connect via Bluetooth to the native SDK — they do not use the REST API or any HTTP endpoint. The merchant context (DEMO or live) is determined by the SSK/credentials configured in the SDK. There is no staging path for HiLite — testing is done against the DEMO merchant on production.
@@ -78,6 +78,6 @@ This means:
 - A sale from a **Cloud API** integration can have a partial reversal submitted via the same endpoint, even if the merchant also uses Android SDK terminals for other operations.
 - **Multi-MID** back-office operations use the same API key with `externalId` to route to the correct sub-merchant account — see [Multi-MID](/reference/multi-mid).
 
-The only requirement is that the back-office operation is supported by the acquirer for that transaction type. See the [Acquirer Capabilities Matrix](/reference/acquirer-capabilities-matrix) for per-acquirer support.
+The only requirement is that the back-office operation is supported by the acquirer for that transaction type. See the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) for per-acquirer support.
 
 **See also:** [Multi-MID](/reference/multi-mid) — route transactions to different merchant accounts from a single credential, across any terminal assigned to the merchant.

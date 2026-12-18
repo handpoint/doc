@@ -1,12 +1,12 @@
-### Capture Reversal {#pre-auth-capture-reversal}
+### Capture reversal {#pre-auth-capture-reversal}
 
-#### Pre-Authorization Capture Reversal
+#### Pre-authorization capture reversal
 
 Reverses a completed pre-authorization capture — releasing the funds withheld and returning the transaction to `AUTHORISED` state.
 
-**When to use:** When a pre-auth was captured in error and the merchant needs to fully cancel the capture before overnight settlement.
+**When to use:** When a pre-authorization was captured in error and the merchant needs to fully cancel the capture before overnight settlement.
 
-**How it differs from Pre-Auth Reversal:** Pre-Auth Reversal releases the *hold* before capture. Capture Reversal cancels the *capture* after it has been accepted.
+**How it differs from pre-authorization reversal:** Pre-authorization reversal releases the *hold* before capture. Capture reversal cancels the *capture* after it has been accepted.
 
 **Implementation notes:**
 1. Must be sent before the batch closes / overnight settlement. After settlement, only a Refund is possible.
@@ -33,7 +33,7 @@ Content-Type: application/json
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
-The same `preAuthorizationReversal()` method is used regardless of whether the original pre-auth has been captured or not — the SDK/gateway determines the correct operation:
+The same `preAuthorizationReversal()` method is used regardless of whether the original pre-authorization has been captured or not — the SDK/gateway determines the correct operation:
 
 ```kotlin
 // Works for both: releasing a hold (pre-capture) AND reversing a capture (post-capture)
@@ -77,13 +77,13 @@ hapi.preAuthorizationReversal("01236fc0-8192-11eb-9aca-ad4b0e95f241", options)
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-The HTTP 202 is always returned immediately — errors appear only in the polled result. Do not parse `statusMessage` for programmatic logic — it can be localized; check `finStatus`.
+The HTTP 202 is always returned immediately — errors appear only in the transaction result. Do not parse `statusMessage` for programmatic logic — it can be localized; check `finStatus`.
 
 | `finStatus` | `statusMessage` | Meaning | What to do |
 |---|---|---|---|
-| `DECLINED` | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE.` | `originalTransactionId` not found, already reversed, or capture already settled | Verify the GUID is the `transactionID` from the pre-auth capture result; if already settled, issue a Refund instead |
+| `DECLINED` | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE.` | `originalTransactionId` not found, already reversed, or capture already settled | Verify the GUID is the `transactionID` from the pre-authorization capture result; if already settled, issue a Refund instead |
 | `DECLINED` | `ALREADY_REVERSED` | Capture was already reversed | No further action; confirm via `GET /transaction-result/{transactionResultId}` |
-| `FAILED` | `Transaction failed, error: Error getting advanced transaction status (transaction not found)...` | Gateway could not locate the original transaction | Verify `originalTransactionId` — use the `transactionID` from the capture result, not the pre-auth create |
+| `FAILED` | `Transaction failed, error: Error getting advanced transaction status (transaction not found)...` | Gateway could not locate the original transaction | Verify `originalTransactionId` — use the `transactionID` from the capture result, not the pre-authorization create |
 | `FAILED` | *(other)* | Gateway or terminal error | Call `GET /transaction-result/{transactionResultId}` for the full `errorMessage`; retry if transient |
 
 **Immediate HTTP errors** (returned before the 202):
@@ -103,7 +103,7 @@ Errors arrive in `endOfTransaction`. Do not parse `statusMessage` — check `fin
 
 | `finStatus` | Typical `errorMessage` | Meaning | What to do |
 |---|---|---|---|
-| `DECLINED` | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE` | `originalTransactionId` not found or capture already settled | Verify the GUID is the `transactionID` from the pre-auth capture result; if settled, issue a Refund |
+| `DECLINED` | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE` | `originalTransactionId` not found or capture already settled | Verify the GUID is the `transactionID` from the pre-authorization capture result; if settled, issue a Refund |
 | `DECLINED` | `ALREADY_REVERSED` | Capture already reversed | No further action needed |
 | `FAILED` | Connectivity / timeout message | Result unknown — connection lost mid-operation | Call `hapi.getTransactionStatus(originalTransactionID)` to check the actual state; retry only if not found |
 | `FAILED` | Other gateway message | Gateway rejected the operation | Check `result.errorMessage`; if transient, retry after verifying terminal is reachable |
@@ -121,7 +121,7 @@ Not supported on iOS HiLite.
 </TabItem>
 <TabItem value="cordova" label="Cordova">
 
-Not confirmed — use the Cloud API or Android SDK (PAX) path.
+Not confirmed — use the Cloud API or Android PAX path.
 
 </TabItem>
 </Tabs>

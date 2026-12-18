@@ -1,6 +1,6 @@
 ---
-title: "Fee Mitigation Use Cases"
-sidebar_label: "Fee Mitigation Use Cases"
+title: "Fee mitigation use cases"
+sidebar_label: "Fee mitigation use cases"
 description: "Every fee mitigation case with its amounts: surcharge, dual pricing, cash discount and admin fee, the operations that carry a fee, and the edge cases."
 last-reviewed: "2026-11-27"
 ---
@@ -10,9 +10,9 @@ Fee mitigation is available in Android SDK 7.1015.0 on a PAX terminal. Cloud API
 soon. The rules that are not built yet say so where they appear.
 :::
 
-# Fee Mitigation Use Cases
+# Fee mitigation use cases
 
-This page lists each case with its amounts. Read [Fee Mitigation](fee-mitigation.mdx) first for the
+This page lists each case with its amounts. Read [fee mitigation](fee-mitigation.mdx) first for the
 contract, the fields and the calculation rule.
 
 **Rule for every row:** the gateway only receives amounts. It reads the funding type (credit, debit
@@ -85,7 +85,7 @@ fee. The tip is asked before the price and fee screens, so the customer sees the
 | DP-4 | `FEE_ON_BASE_TAXED_FEE` | Credit | 3.00 | 0.30 | 113.30 | Fee kept |
 | DP-5 | `FEE_ON_BASE` | Credit | 3.00 | 0.00 | 128.00 | With a tip of 15.00. The tip is not in the base of the fee. Fee kept |
 | DP-6 | `FEE_ON_BASE` | Debit, `paymentPath` is `CREDIT` | 3.00 | 0.00 | 113.00 | Declined, `FEE_CARD_TYPE_MISMATCH` |
-| DP-7 | None | Debit, `paymentPath` is `DEBIT_AS_CASH` | None | 0.00 | 110.00 | Approved at the cash price, no fee |
+| DP-7 | None | Debit, `paymentPath` is `DEBIT_AS_CASH` | None | 0.00 | 110.00 | Authorized at the cash price, no fee |
 | DP-8 | None | Credit, `paymentPath` is `DEBIT_AS_CASH` | None | 0.00 | 110.00 | Declined, `FEE_CARD_TYPE_MISMATCH` |
 | DP-9 | Any | `paymentPath` with another program | | | | Refused, `FEE_PAYMENT_PATH_INVALID` |
 | DP-10 | Any | `DEBIT_AS_CASH` on a MOTO sale | | | | Refused, `FEE_PAYMENT_PATH_INVALID` |
@@ -113,7 +113,7 @@ calculates the discount that your application shows.
 | CD-1 | `FEE_ON_BASE` | Card | 3.00 on `B` | 110.00 (listed price) | A normal sale. Send no `fee`. No component removes it for you. A `fee` that reaches the gateway is refused with error `4272` |
 | CD-2 | `FEE_ON_BASE_TAX` | Card | 3.30 on `B + X` | 110.00 | Same as CD-1 |
 | CD-3 | `FEE_ON_BASE` | Cash | 3.00 | 106.70 (tax recalculated on 97.00 = 9.70) | No gateway call |
-| CD-4 | Any | The customer cancels at the SDK dialog | | | The transaction is cancelled with a reason. No receipt |
+| CD-4 | Any | The customer cancels at the SDK dialog | | | The transaction is canceled with a reason. No receipt |
 
 ## Admin fee
 
@@ -189,8 +189,8 @@ The hold is 113.00.
 | X-9 | `taxOnFee` is above `taxInformation.taxAmount` | Rejected with error `4269` |
 | X-10 | `fee.amount` is missing | Refused with error `4273` `FEE_AMOUNT_MISSING` (coming soon, GW-877: today the gateway drops the fee). With neither `amount` nor `taxOnFee`: `FEE_AMOUNT_AND_TAX_ON_FEE_MISSING`. To charge no fee, send no `fee` object |
 | X-11 | The program is not enabled for the merchant | `PROGRAM_NOT_ENABLED` |
-| X-12 | The customer cancels at a fee dialog | The transaction is cancelled with a reason. No gateway call |
-| X-13 | The fee dialog times out | The transaction is cancelled with the reason `TIMEOUT`. The terminal uses the same timeout as for its other customer prompts |
+| X-12 | The customer cancels at a fee dialog | The transaction is canceled with a reason. No gateway call |
+| X-13 | The fee dialog times out | The transaction is canceled with the reason `TIMEOUT`. The terminal uses the same timeout as for its other customer prompts |
 | X-14 | Partial approval and a fee | See SC-11 |
 | X-15 | Rounding: the parts differ by one cent from the rounded sum | Round each part once. Add the rounded parts |
 | X-16 | An acquirer other than EPI | Not supported |
@@ -201,7 +201,7 @@ The hold is 113.00.
 
 ## Related pages
 
-- [Fee Mitigation](fee-mitigation.mdx) — the contract, the fields and the calculation rule
+- [Fee mitigation](fee-mitigation.mdx) — the contract, the fields and the calculation rule
 - [Surcharging](surcharging.mdx) — the surcharge settings and the refund calculation
 - [Error codes](error-codes.md) — every code the platform returns
 - [Receipt Compliance](receipt-compliance.md) — what a receipt must show
