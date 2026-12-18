@@ -272,7 +272,7 @@ class MyDelegate : Events.SmartposRequired, Events.ReceiptEvent {
 }
 ```
 
-`receiptIsReady()` fires even when `receiptsAsURLs = true`. In that case, the HTML strings it delivers may differ slightly from the hosted versions — use this path only if you do not need the hosted URL itself (e.g. for email delivery or a hosted URL).
+`receiptIsReady()` fires even when `receiptsAsURLs = true`. In that case, the HTML strings it delivers may differ slightly from the hosted versions — use this path only if you do not need the hosted URL itself (e.g. for email delivery or a link to the receipt).
 
 ---
 

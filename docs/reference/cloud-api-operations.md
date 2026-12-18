@@ -1017,7 +1017,7 @@ Each `Credential` object:
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `externalId` | string | Conditional | Handpoint external merchant ID. If set, no other field may be present. Max 23 chars. |
-| `acquirer` | string | Conditional | Acquirer tag string — e.g. `"TSYS"`, `"TNS"` (Interac), `"ViscusDummy"` (staging). Required if `externalId` is absent. |
+| `acquirer` | string | Conditional | Acquirer tag string — e.g. `"TSYS"`, `"TNS"` (Interac), `"ViscusDummy"` (testing). Required if `externalId` is absent. |
 | `mid` | string | Conditional | Merchant ID at the acquirer. Max 23 chars. |
 | `tid` | string | No | Terminal ID at the acquirer. Max 23 chars. |
 | `mcc` | string | No | Merchant Category Code. |

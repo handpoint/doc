@@ -48,7 +48,7 @@ db.savePendingTransaction(ref)
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
 | `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
-| `PARTIAL_APPROVAL` | Partial amount authorized *(US only)* | **Final.** Wait 60 s before acting — see note below. |
+| `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
 | `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
 

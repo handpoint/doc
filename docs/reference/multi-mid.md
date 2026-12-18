@@ -123,7 +123,7 @@ curl -X POST https://cloud.handpoint.com/transactions \
   }'
 ```
 
-`acquirer` must match one of the configured acquirer tag strings (`"TSYS"`, `"TNS"`, `"ViscusDummy"` for staging). At least one of `mid`, `tid`, or `mcc` must accompany it.
+`acquirer` must match one of the configured acquirer tag strings (`"TSYS"`, `"TNS"`, `"ViscusDummy"` for testing). At least one of `mid`, `tid`, or `mcc` must accompany it.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
