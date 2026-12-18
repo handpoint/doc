@@ -536,7 +536,7 @@ curl https://transactions.handpoint.com/transactions/2bfde1fc-23b1-4c67-93d9-1d4
 
 The **last operation** in the chain reflects the current state. Use the `totalAmount` of the most recent `AUTHORISED` operation to determine the net amount charged.
 
-See [transaction recovery & Status](/reference/transaction-recovery) for full documentation on selectors (`all`, `first`, `last`, `{n}`).
+See [transaction recovery & status](/reference/transaction-recovery) for full documentation on selectors (`all`, `first`, `last`, `{n}`).
 
 ---
 
