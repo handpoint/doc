@@ -723,7 +723,7 @@ Logging is required for integration validation. Capture every request you send, 
 | `transactionReference` | Your idempotency key — links request to result |
 | `statusMessage` | Human-readable detail; non-empty on `DECLINED` or `FAILED`. May be localized — display only, never parse. |
 
-### Back-office (no-reader) endpoints {#backoffice-no-reader-endpoints}
+### Back-office (no-reader) endpoints
 
 Synchronous — log the full request body and the complete response body immediately:
 
