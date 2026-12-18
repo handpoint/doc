@@ -1,10 +1,10 @@
 ---
-title: Transaction Recovery — Cloud REST API
+title: Transaction recovery — Cloud REST API
 sidebar_position: 4
 description: How to implement robust transaction recovery when integrating directly with the Handpoint Cloud REST API using transactionReference.
 ---
 
-# Transaction Recovery — Cloud REST API
+# Transaction recovery — Cloud REST API
 
 When integrating directly with the Handpoint Cloud REST API, results are delivered to your `callbackUrl`. If your server is temporarily unreachable, or the device loses connectivity before the result arrives, the callback may never fire.
 
@@ -40,15 +40,15 @@ curl -X POST https://cloud.handpoint.com/transactions \
 | `finStatus` | Meaning | What to do |
 |---|---|---|
 | `IN_PROGRESS` | Transaction still processing on device or host | Keep polling |
-| `UNDEFINED` | Terminal sent the request to the gateway but did not receive a response before the connection timed out. The transaction **may or may not** have been authorised. | **Not final.** Stop polling this endpoint. Call `GET /transactions/{ref}/status` on `transactions.handpoint.com` to recover the acquirer outcome — see [UNDEFINED recovery](#undefined-network-loss-during-authorisation) below. |
+| `UNDEFINED` | Terminal sent the request to the gateway but did not receive a response before the connection timed out. The transaction **may or may not** have been authorized. | **Not final.** Stop polling this endpoint. Call `GET /transactions/{ref}/status` on `transactions.handpoint.com` to recover the acquirer outcome — see [`UNDEFINED` recovery](#undefined-network-loss-during-authorisation) below. |
 | `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
-| `CANCELLED` | Cancelled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
+| `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
 | `PARTIAL_APPROVAL` | Gateway approved a partial amount *(US only)*. Seen from the terminal result channel: terminal is showing an accept/decline prompt. Seen from the `/status` recovery endpoint: gateway processed the partial, but the terminal may still be handling the prompt — the terminal result has not yet been delivered. | **Not final in either channel.** Keep polling the terminal result channel. Do not treat a `/status` `PARTIAL_APPROVAL` as settled — see [Partial approvals](#partial-approvals-us-only) below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
-| `CAPTURED` | Pre-authorisation captured | **Final.** Do not retry. |
+| `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
 
 ## Recovery flow
 
@@ -292,9 +292,9 @@ def recover_on_startup():
         threading.Thread(target=poll_acquirer_status, args=(ref, tt, sn), daemon=True).start()
 ```
 
-## UNDEFINED — network loss during authorisation {#undefined-network-loss-during-authorisation}
+## `UNDEFINED` — network loss during authorization {#undefined-network-loss-during-authorisation}
 
-`finStatus: UNDEFINED` means the terminal sent the authorisation request to the gateway but did not receive a response before the connection timed out. The acquirer may or may not have processed the transaction.
+`finStatus: UNDEFINED` means the terminal sent the authorization request to the gateway but did not receive a response before the connection timed out. The acquirer may or may not have processed the transaction.
 
 ### Why it happens
 
@@ -338,11 +338,11 @@ def recover_undefined_in_background(ref):
 
 **Part 2 — Accept the delayed callback**
 
-When the terminal's internet connection restores, the SDK automatically retries delivering the result to your `callbackUrl`. This delivery may arrive **minutes or hours** after the UNDEFINED was first reported and will contain the actual `finStatus` (`AUTHORISED`, `DECLINED`, etc.) — not UNDEFINED.
+When the terminal's internet connection restores, the SDK automatically retries delivering the result to your `callbackUrl`. This delivery may arrive **minutes or hours** after the `UNDEFINED` was first reported and will contain the actual `finStatus` (`AUTHORISED`, `DECLINED`, etc.) — not `UNDEFINED`.
 
 Your callback handler must therefore:
 1. Be idempotent (deduplicate on `transactionReference`).
-2. Accept a callback for a reference previously marked UNDEFINED and update the record accordingly — do **not** silently drop callbacks for references already in your database.
+2. Accept a callback for a reference previously marked `UNDEFINED` and update the record accordingly — do **not** silently drop callbacks for references already in your database.
 
 ```python
 @app.route('/handpoint/result', methods=['POST'])
@@ -375,14 +375,14 @@ If the status endpoint is unreachable (network error on your side), do **not** r
 
 ## Partial approvals (US only) {#partial-approvals-us-only}
 
-`PARTIAL_APPROVAL` means the gateway authorised a lesser amount than requested (e.g. the card had insufficient balance). **It is not final in either the terminal result channel or the `/status` recovery channel.**
+`PARTIAL_APPROVAL` means the gateway authorized a lesser amount than requested (e.g. the card had insufficient balance). **It is not final in either the terminal result channel or the `/status` recovery channel.**
 
 ### What each channel means
 
 | Channel | `PARTIAL_APPROVAL` means | Action |
 |---|---|---|
 | Terminal result (`/transaction-result`) | Terminal is showing an accept/decline prompt to the cardholder | Keep polling — the cardholder has ~60 s to decide |
-| Acquirer status (`/transactions/{ref}/status`) | Gateway authorised a partial amount; terminal still handling the prompt | Do **not** treat as final. Keep Thread A running |
+| Acquirer status (`/transactions/{ref}/status`) | Gateway authorized a partial amount; terminal still handling the prompt | Do **not** treat as final. Keep Thread A running |
 
 ### How the terminal resolves it
 

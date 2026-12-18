@@ -80,7 +80,7 @@ Fires when a financial operation completes. Use this as the primary result handl
 }
 ```
 
-The `transactionResult` object is the full [Transaction Result](/reference/transaction-result-object). The `device` field is included on Android only.
+The `transactionResult` object is the full [transaction result](/reference/transaction-result-object). The `device` field is included on Android only.
 
 ---
 

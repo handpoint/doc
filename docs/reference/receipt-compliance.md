@@ -28,7 +28,7 @@ Include all of the following in every customer-facing receipt. Fields marked **C
 | Amount charged | `totalAmount` + `currency` | Always | Use `totalAmount` — not `requestedAmount`. On partial approvals these differ. |
 | Card scheme | `cardSchemeName` or `cardTypeName` | Always | e.g. "Visa", "Mastercard" |
 | Masked card number | `maskedCardNumber` | Always | Last 4 digits minimum |
-| Authorisation code | `authorisationCode` | Always | Required for disputes |
+| Authorization code | `authorisationCode` | Always | Required for disputes |
 | Issuer response | `issuerResponseCode` + `issuerResponseText` | Always | e.g. "00 / Successful" |
 | Transaction ID | `transactionID` | Always | Required for Handpoint Support escalation |
 | Retrieval reference | `rrn` | Conditional | Numeric string, up to 13 chars. Present on card-present sales (CHIP, contactless, swipe); empty on refunds, reversals, and MOTO. Required for chargebacks when present. |
@@ -54,7 +54,7 @@ On partial approvals, `requestedAmount` is what the customer owed and `totalAmou
 
 A transaction that carried a fee needs one more line, and the rule differs by program. Read
 `fee.mitigationProgram` and `fee.applied` on the result, then apply the matching row. See
-[Fee Mitigation](/reference/fee-mitigation) for the full contract.
+[Fee mitigation](/reference/fee-mitigation) for the full contract.
 
 | Program | The receipt shows | Condition |
 |---|---|---|
@@ -155,8 +155,8 @@ Apply your standard receipt template and populate it from the response fields. F
 | Acquirer | Notes |
 |---|---|
 | EPI | Hosted receipt URL returned for card-present. Raw HTML for MOTO on-terminal. |
-| EmerchantPay / Paystrax | Hosted receipt URL returned. Check whether `merchantReceipt` / `customerReceipt` are present — may vary by transaction type. |
-| PAYSAFE | Receipt field behaviour follows the same pattern — URL when upload succeeds, raw HTML as fallback. |
+| emerchantpay / Paystrax | Hosted receipt URL returned. Check whether `merchantReceipt` / `customerReceipt` are present — may vary by transaction type. |
+| Paysafe | Receipt field behaviour follows the same pattern — URL when upload succeeds, raw HTML as fallback. |
 
 ---
 
@@ -185,7 +185,7 @@ Historical analytics data (Transaction Feed API) has no specified retention limi
 ## Related pages
 
 - [Validate your Integration](/reference/validate-integration) — pre-certification receipt compliance checklist
-- [MOTO — Card Not Present](/reference/moto-guide) — receipt format differences for MOTO paths
-- [Transaction Recovery — Cloud API](/reference/transaction-recovery-cloud-api) — recovery flow when no receipt URL is available
-- [Transaction Result Object](/reference/transaction-result-object) — full field schema
-- [Fee Mitigation](/reference/fee-mitigation) — the fee line each program requires
+- [MOTO — Card-not-present](/reference/moto-guide) — receipt format differences for MOTO paths
+- [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api) — recovery flow when no receipt URL is available
+- [Transaction result object](/reference/transaction-result-object) — full field schema
+- [Fee mitigation](/reference/fee-mitigation) — the fee line each program requires

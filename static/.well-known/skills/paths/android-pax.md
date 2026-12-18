@@ -94,7 +94,7 @@ hapi.reversal("transactionID-from-sale")
 hapi.reversal("transactionID", BigInteger("500"), Currency.USD, ReversalOptions())
 ```
 
-## Pre-authorization (EPI, EmerchantPay, Paystrax)
+## Pre-authorization (EPI, emerchantpay, Paystrax)
 
 ```kotlin
 // Create pre-auth
@@ -116,7 +116,7 @@ hapi.preAuthorizationReversal("transactionID", PreAuthOptions())
 hapi.tipAdjustment(BigInteger("200"), "transactionID-from-sale", TipOptions())
 ```
 
-Do not call for EmerchantPay / Paystrax — include tipAmount in SaleOptions at sale time.
+Do not call for emerchantpay / Paystrax — include tipAmount in SaleOptions at sale time.
 
 ## Batch close (EPI only)
 
@@ -125,9 +125,9 @@ hapi.endOfDay()
 // Result arrives in endOfDayResult callback
 ```
 
-Do not call for EmerchantPay or Paystrax.
+Do not call for emerchantpay or Paystrax.
 
-## Remote sale / MOTO (EPI, EmerchantPay, Paystrax — on-terminal)
+## Remote sale / MOTO (EPI, emerchantpay, Paystrax — on-terminal)
 
 ```kotlin
 val options = MoToOptions()
@@ -139,7 +139,7 @@ hapi.motoRefund(BigInteger("1000"), Currency.USD, options)
 
 Requires remote sale enablement. Load `optional/back-office.md` for back-office (card token) remote sale.
 
-## Money remittance (EmerchantPay)
+## Money remittance (emerchantpay)
 
 ```kotlin
 hapi.moneyRemittance(BigInteger("1000"), Currency.EUR, MoneyRemittanceOptions())
@@ -192,7 +192,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 |---|---|---|
 | `FinancialStatus.AUTHORISED` | Approved. Edge case: if card was removed mid-chip-processing, the SDK may send a forced-reversal and a subsequent `endOfTransaction` with `DECLINED` may arrive — always wait for `endOfTransaction` rather than acting on intermediate status. | Store `transactionID`, fulfil order |
 | `FinancialStatus.DECLINED` | Declined | Do not retry same card |
-| `FinancialStatus.CANCELLED` | Cardholder cancelled | Allow retry |
+| `FinancialStatus.CANCELLED` | Cardholder canceled | Allow retry |
 | `FinancialStatus.FAILED` | Terminal error | Check `statusMessage` |
 | `FinancialStatus.UNDEFINED` | No result — do not retry | Query feed for recovery |
 | `FinancialStatus.PARTIAL_APPROVAL` | Partial amount approved (US only) | Fulfil at `totalAmount`; prompt for remaining balance or send reversal |
@@ -267,13 +267,13 @@ override fun endOfDayResult(result: String, device: Device) {
 |---|---|
 | `finStatus` | Outcome — must be `AUTHORISED` to fulfil order |
 | `transactionID` | Required for reversal and refund |
-| `amount` | Actual authorised amount in minor units |
+| `amount` | Actual authorized amount in minor units |
 | `currency` | Currency |
 | `maskedCardNumber` | Cardholder match for recovery |
 | `cardSchemeName` | Visa / Mastercard / Amex / etc. |
 | `customerReference` | Links to your order |
-| `transactionReference` | Returned by the gateway in the result — store for `hapi.getTransactionStatus()` UNDEFINED recovery. Applies to all original operations: sale, pre-auth, unlinked refund |
-| `errorMessage` | Non-empty on DECLINED or FAILED |
+| `transactionReference` | Returned by the gateway in the result — store for `hapi.getTransactionStatus()` `UNDEFINED` recovery. Applies to all original operations: sale, pre-auth, unlinked refund |
+| `errorMessage` | Non-empty on `DECLINED` or `FAILED` |
 | `device.name` / `device.serialNumber` | Terminal that processed the transaction |
 
 ## Partial approval — ISV requirements (US only)
@@ -285,7 +285,7 @@ override fun endOfDayResult(result: String, device: Device) {
 
 **Option 2 — Do not support partial approvals**:
 1. Call `hapi.saleReversal(result.authorisedAmount, currency, result.transactionID)` using `totalAmount` (the authorized amount — **never** `requestedAmount`).
-2. Display "Insufficient funds — transaction cancelled" or equivalent.
+2. Display "Insufficient funds — transaction canceled" or equivalent.
 3. Log **both** transactions: the `PARTIAL_APPROVAL` sale and the reversal. Both receipts must be accessible.
 4. Prompt for an alternative payment method.
 

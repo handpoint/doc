@@ -28,7 +28,7 @@ Handpoint has two separate environments, each requiring different hardware, cred
 | **TMS environment** | Staging (`.io` domain) | Production (`.com` domain) |
 | **SDK version** | **RC build** (e.g. `7.1014.0-RC.72-SNAPSHOT`) | **Stable build** (e.g. `7.1012.3`) |
 | **App distribution** | Side-loaded via ADB | Deployed via PAXStore |
-| **Credentials** | Staging SSK + staging Cloud API Key | Production SSK + production Cloud API Key |
+| **Credentials** | Staging SSK + staging Cloud API key | Production SSK + production Cloud API key |
 
 **The two environments are not interchangeable.** A production device enrolled in production TMS will not accept staging credentials, and an RC SDK build should never be submitted to PAXStore.
 
@@ -67,13 +67,13 @@ Use the checklist below as your reference throughout. If anything is unclear, as
 ### Staging (development)
 
 - [ ] **Supported PAX model in DEBUG mode** — obtain a debug device from Handpoint. Only debug-mode hardware can accept manually injected staging keys.
-- [ ] **Keys injected via hiKeyLoader** — install the hiKeyLoader app on the device and inject your staging SSK and Cloud API Key. This enrolls the device in TMS Staging.
-- [ ] **Serial number assigned in TMS Staging** — Handpoint must assign the device's serial number under a test/demo merchant in TMS Staging with the transaction types you need enabled (MOTO, Pre-Auth, Interac, etc.).
+- [ ] **Keys injected via hiKeyLoader** — install the hiKeyLoader app on the device and inject your staging SSK and Cloud API key. This enrolls the device in TMS Staging.
+- [ ] **Serial number assigned in TMS Staging** — Handpoint must assign the device's serial number under a test/DEMO merchant in TMS Staging with the transaction types you need enabled (MOTO, Pre-Auth, Interac, etc.).
 - [ ] **RC SDK version** — use the RC version provided by Handpoint (not a stable release). RC builds target staging infrastructure.
 - [ ] **Nexus credentials** — required to resolve the RC dependency. Store as `nexusUsername` / `nexusPassword` in `local.properties` (never in source files).
 - [ ] **Merchant credentials**:
   - **SSK** (required for all card-present operations)
-  - **Cloud API Key** (only needed for Keyed Entry / MOTO or Cloud REST API calls through the SDK)
+  - **Cloud API key** (only needed for keyed entry / MOTO or Cloud REST API calls through the SDK)
 
 ### Production (go-live)
 
@@ -81,7 +81,7 @@ Use the checklist below as your reference throughout. If anything is unclear, as
 - [ ] **Keys injected via PAXStore RKI** — production keys are injected remotely through the PAXStore portal (Remote Key Injection). No manual hiKeyLoader step.
 - [ ] **Serial number assigned in TMS Production** — device must be assigned to a production merchant at `tms.handpoint.com`.
 - [ ] **Stable SDK version** — use the latest stable release, not an RC. Nexus credentials are still required (same credentials as staging).
-- [ ] **Production merchant credentials** — SSK and (if applicable) Cloud API Key from the production TMS merchant record.
+- [ ] **Production merchant credentials** — SSK and (if applicable) Cloud API key from the production TMS merchant record.
 - [ ] **Upload APK to PAXStore** — no APK signing is required by PAXStore. Upload the release APK directly:
   - EMEA: [paxemea.whatspos.com/developer](https://paxemea.whatspos.com/developer#/home)
   - US: [paxstore.us/developer](https://www.paxstore.us/developer)
@@ -340,7 +340,7 @@ Your activity or delegate class must implement one of the following interfaces d
 **Required methods for `SmartposRequired`** (confirmed from SDK source — exactly these four, no others):
 
 :::info
-`Events.SmartposRequired` is for `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS integrated terminals) only. For Bluetooth external terminals (HILITE / Datecs), implement `Events.MposRequired` instead — see the [HILITE Integration Guide](android-hilite-integration-walkthrough).
+`Events.SmartposRequired` is for `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS integrated terminals) only. For Bluetooth external terminals (HiLite / Datecs), implement `Events.MposRequired` instead — see the [HiLite Integration Guide](android-hilite-integration-walkthrough).
 :::
 
 | Method | Description |
@@ -620,7 +620,7 @@ Beyond the required interface, the SDK exposes additional event interfaces you c
 | `Events.ReceiptEvent` | `receiptIsReady(guid: String, merchantReceipt: String, customerReceipt: String)` | Fires ~1.5 s after `endOfTransaction` with the full receipt HTML as inline strings. Fires even when `receiptsAsURLs = true`. **Recommended for lowest-latency receipt printing** — no URL fetch, no S3 wait, just pass `customerReceipt` directly to `printReceipt()`. Note: when `receiptsAsURLs = true`, the inline HTML may differ slightly from the hosted version — if you need the exact hosted copy (e.g. for email delivery), use `Events.ReceiptUploadingEvent` instead. |
 | `Events.ReceiptUploadingEvent` | `receiptsUploaded(guid: String, merchantUrl: String, customerUrl: String)` | Fires ~4–8 s after `endOfTransaction` once both receipts finish uploading to S3. The URLs returned here are immediately accessible (HTTP 200). Only needed when `settings.receiptsAsURLs = true` and you must use the hosted URL (e.g. for email delivery or a web receipt page). Do not fetch `result.customerReceipt` from `endOfTransaction` directly — it returns 404 until this event fires. |
 
-For PAX SmartPOS, `Events.SignatureRequired` is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the [HILITE guide](android-hilite-integration-walkthrough)).
+For PAX SmartPOS, `Events.SignatureRequired` is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the [HiLite guide](android-hilite-integration-walkthrough)).
 :::
 
 For HiLite / Bluetooth, trigger discovery instead of calling `connect()` directly:
@@ -725,9 +725,9 @@ Your acquirer determines which currencies are active on your merchant account. U
 | Value | Meaning |
 |---|---|
 | `AUTHORISED` | Approved — settlement occurs at batch close (typically end-of-day) |
-| `PROCESSED` | Approved (some acquirers use this instead of AUTHORISED) |
+| `PROCESSED` | Approved (some acquirers use this instead of `AUTHORISED`) |
 | `DECLINED` | Card declined by acquirer |
-| `CANCELLED` | Cancelled by terminal or cardholder |
+| `CANCELLED` | Canceled by terminal or cardholder |
 | `FAILED` | Terminal-level error |
 | `PARTIAL_APPROVAL` | Partial approval (e.g. prepaid card with insufficient balance). Use `FinancialStatus.PARTIAL_APPROVAL`. |
 | `REFUNDED` | Refund processed |
@@ -1081,7 +1081,7 @@ W SDK-Detailed-Logger: CLOUD - CloudApiService failed to start
 
 **What this affects:** Only MOTO (mail-order / telephone-order) and cloud-initiated operations. **Card-present terminal operations (sale, refund, reversal, pre-auth) are not affected** — the terminal initializes via the PAX JNI path, independently of the cloud service.
 
-**Authentication mechanism:** `cloud.handpoint.io/init` authenticates via the `ApiKeyCloud` header (the merchant's Cloud API Key). It does **not** use `CrKeyCloud`. The correct request looks like:
+**Authentication mechanism:** `cloud.handpoint.io/init` authenticates via the `ApiKeyCloud` header (the merchant's Cloud API key). It does **not** use `CrKeyCloud`. The correct request looks like:
 ```
 GET https://cloud.handpoint.io/init
 ApiKeyCloud: <your-cloud-api-key>
@@ -1099,7 +1099,7 @@ val credentials = HandpointCredentials(SHARED_SECRET)
 val credentials = HandpointCredentials(SHARED_SECRET, CLOUD_API_KEY)
 ```
 
-For MOTO operations to work, the Cloud API Key **must** be passed as the second argument to `HandpointCredentials`. Without it, the SDK cannot authenticate to `cloud.handpoint.io` even when the RC authentication bug is fixed in a stable build.
+For MOTO operations to work, the Cloud API key **must** be passed as the second argument to `HandpointCredentials`. Without it, the SDK cannot authenticate to `cloud.handpoint.io` even when the RC authentication bug is fixed in a stable build.
 
 **Diagnostic steps for other 400 causes:**
 
@@ -1113,7 +1113,7 @@ For MOTO operations to work, the Cloud API Key **must** be passed as the second 
    | Staging | `cloud.handpoint.io` | RC build |
    | Production | `cloud.handpoint.com` | Stable build |
    
-   A staging Cloud API Key will not work against the production cloud endpoint, and vice versa.
+   A staging Cloud API key will not work against the production cloud endpoint, and vice versa.
 
 4. **Check merchant TMS config:** Call `GET /partner/{partnerId}/merchant/{merchantId}?detail=merchantobject` to confirm the merchant is active and has the correct acquirer configured for MOTO.
 

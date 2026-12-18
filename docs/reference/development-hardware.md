@@ -25,7 +25,7 @@ PAX production firmware **rejects unsigned APKs**. A debug device accepts unsign
 
 :::info PAX debug vs production devices
 See the full guide on debug terminal injection and behaviour differences:
-[Manual Injection — PAX Debug Terminals](/reference/manual-injection)
+[Manual Injection — PAX debug terminals](/reference/manual-injection)
 :::
 
 :::caution
@@ -43,7 +43,7 @@ A production PAX device can also be used for development. It processes real tran
 HiLite devices connect via Bluetooth. Request a HiLite device from your **referring partner**.
 
 :::info HiLite vs PAX capabilities
-HiLite supports a subset of PAX terminal operations. See [HiLite vs PAX — Capability Comparison](/reference/hilite-vs-pax) for the full matrix of what's available per SDK path and how Back Office operations can fill the gaps.
+HiLite supports a subset of PAX terminal operations. See [HiLite vs PAX — Capability Comparison](/reference/hilite-vs-pax) for the full matrix of what's available per SDK path and how back-office operations can fill the gaps.
 :::
 
 HiLite devices connect via **Bluetooth** to the native Android or iOS SDK — they do not use the REST API. There is no staging path for HiLite; testing is done against a **TEST/DEMO merchant** configured in production, which uses a test acquirer that mocks real acquirer responses.
@@ -82,7 +82,7 @@ ViscusDummy does not support Interac. Interac testing uses **TNSDummy**, a separ
 
 ## Testing with trigger amounts {#trigger-amounts}
 
-When testing against the **TEST/DEMO merchant** (HiLite devices) or a PAX device on the **staging environment**, use the following amounts (in **minor units** — cents/pence) to simulate specific gateway responses. These are powered by **Viscus-Dummy**, the Handpoint mock server used in staging.
+When testing against the **TEST/DEMO merchant** (HiLite devices) or a PAX device on the **staging environment**, use the following amounts (in **minor units** — cents/pence) to simulate specific gateway responses. These are powered by **ViscusDummy**, the Handpoint mock server used in staging.
 
 All other amounts process as approved transactions. ViscusDummy does not validate card numbers — any physical card or test card that can present chip, contactless, or magstripe to the terminal will be approved. The outcome is determined by the amount only.
 
@@ -97,7 +97,7 @@ All other amounts process as approved transactions. ViscusDummy does not validat
 | `3768` | Request timeout | `FAILED` | `"Error connecting to authorization provider"` |
 | `3741` | Processing error / unauthorized | `FAILED` | `"Processing error"` |
 
-### Tip Adjustment
+### Tip adjustment
 
 | Amount | Behaviour |
 |---|---|
@@ -106,7 +106,7 @@ All other amounts process as approved transactions. ViscusDummy does not validat
 
 ### SCA / Strong Customer Authentication
 
-These amounts simulate issuer SCA challenges and withdrawal-limit responses. The test case code column maps to specific Viscus-Dummy test scenarios.
+These amounts simulate issuer SCA challenges and withdrawal-limit responses. The test case code column maps to specific ViscusDummy test scenarios.
 
 :::info SCA triggers do not necessarily decline the transaction
 These amounts cause the mock issuer to return a challenge response code (`61`, `65`, or `70`) to the terminal. The terminal then either:

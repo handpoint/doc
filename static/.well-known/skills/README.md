@@ -15,7 +15,7 @@ Every Handpoint integration fact exists in **two places** that must stay in sync
 | **MDX docs** | Human developers on the docs site | `docs/acquirers/*.mdx`, `docs/reference/*.md`, `docs/guides/*.mdx` |
 | **Agent skill files** | AI coding agents (fetched via `/.well-known/skills/`) | `static/.well-known/skills/acquirers/*.md`, `paths/*.md`, `optional/*.md` |
 
-A third layer exists for Handpoint staff only — the internal reference files in `docs-internal/` (never merged to dev/main). These describe processor-level details (TSYS, TNS, OMNIPAY) that ISVs don't need.
+A third layer exists for Handpoint staff only — the internal reference files in `docs-internal/` (never merged to dev/main). These describe processor-level details (TSYS, TNS, Omnipay) that ISVs don't need.
 
 ---
 
@@ -67,7 +67,7 @@ Run through this list after every change before marking it done. This is the fas
 - [ ] MDX section added to the acquirer page
 - [ ] `acquirerCaps.js` capability flag added
 - [ ] Skill file: new row in capability table + new `##` section with request/response/errors
-- [ ] If it's a Back Office operation: `optional/back-office.md` updated
+- [ ] If it's a back-office operation: `optional/back-office.md` updated
 - [ ] Guide added or updated if the feature has a usage pattern (`docs/guides/`)
 - [ ] Build passes
 
@@ -150,7 +150,7 @@ Run `grep -r "OldName" docs/ static/ src/` before touching anything. The grep ou
 **Capability table** — always the first section after the header block, always this column order:
 
 ```
-| Capability | Cloud API | Android PAX | Android HiLite | iOS HiLite | Cordova | Back Office |
+| Capability | Cloud API | Android PAX | Android HiLite | iOS HiLite | Cordova | Back office |
 ```
 
 Use `✅*` with a footnote for capabilities that are supported but with conditions (e.g. iOS HiLite tip adjustment requires `HapiRemoteService`, not a direct SDK call).
@@ -161,7 +161,7 @@ Use `✅*` with a footnote for capabilities that are supported but with conditio
 
 **Code examples** — fenced blocks with language hint (`json`, `kotlin`, `swift`, `javascript`). Minimal but runnable. Show the Cloud API body first, then the Android SDK call.
 
-**Acquirer name rule** — skill files use the acquirer name only (EPI, PAYSAFE, EmerchantPay, Paystrax). Do not mention processor names (TSYS, TNS, OMNIPAY) — those are internal. ISVs configure acquirers, not processors.
+**Acquirer name rule** — skill files use the acquirer name only (EPI, Paysafe, emerchantpay, Paystrax). Do not mention processor names (TSYS, TNS, Omnipay) — those are internal. ISVs configure acquirers, not processors.
 
 **Cross-references** — link to optional skills at the end of any section that touches back-office or transaction feed topics. Do not copy content from those files.
 

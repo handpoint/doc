@@ -45,7 +45,7 @@ Error shape:
 ```
 Read `error.code` for programmatic error identification. `error.message` is human-readable but may be localized.
 
-### Pattern C — Synchronous nested error (Get Card Token)
+### Pattern C — Synchronous nested error (Get card token)
 
 Applies to: `GET /transactions/{id}/token`
 
@@ -108,7 +108,7 @@ Read `error.details.body.error.errorCode` for programmatic identification. Do no
 :::note
 On `POST /preauthorization/increase` the amount field is `increaseAmount` (not `amount`) and takes a decimal major-unit string, e.g. `"20.00"`. Sending `amount` returns `422 VALIDATION_FAILED`.
 
-For how increases and decreases accumulate, which GUID to reference, and the per-path decrease signal, see the [Pre-Authorization Guide](/reference/pre-authorization-guide#increase-decrease).
+For how increases and decreases accumulate, which GUID to reference, and the per-path decrease signal, see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease).
 :::
 
 ## Transaction result `finStatus` values — with-reader operations
@@ -120,19 +120,19 @@ These appear in the polled `GET /transaction-result/{id}` response. `statusMessa
 | `finStatus` | Final? | Meaning |
 |---|---|---|
 | `IN_PROGRESS` | No | Still processing on the terminal or gateway. Keep polling. |
-| `UNDEFINED` | No* | Terminal sent the transaction but no result was received. Follow [UNDEFINED recovery](#undefined-status). |
+| `UNDEFINED` | No* | Terminal sent the transaction but no result was received. Follow [`UNDEFINED` recovery](#undefined-status). |
 | `AUTHORISED` | **Yes** | Approved. |
 | `DECLINED` | **Yes** | Declined by gateway or acquirer. |
 | `FAILED` | **Yes** | Technical failure. Card may or may not have been charged — follow recovery flow before retry. |
 | `PARTIAL_APPROVAL` | **No†** | Approved for less than the requested amount (US acquirers only). Terminal is showing an accept/decline prompt — result is not final until cardholder responds. |
-| `CANCELLED` | **Yes** | Cardholder or merchant cancelled at terminal. |
+| `CANCELLED` | **Yes** | Cardholder or merchant canceled at terminal. |
 | `PROCESSED` | **Yes** | Completed for non-financial operations (`tokenizeCard`, MOTO tokenization). |
 | `REFUNDED` | **Yes** | Refund processed successfully. |
 | `CAPTURED` | **Yes** | Pre-authorization captured. |
 
 `*UNDEFINED` is treated as non-final until the recovery flow produces a definitive result.
 
-`†PARTIAL_APPROVAL` is not final when returned from `/status`. The terminal is showing an accept/decline prompt to the cardholder — the result can change to `CANCELLED` if they decline (SDK auto-reverses). Continue polling `transaction-result` for at least 60 seconds or until the final result is delivered. See [Partial Approval — timing edge case](/reference/partial-approval#the-status-timing-trap).
+`†PARTIAL_APPROVAL` is not final when returned from `/status`. The terminal is showing an accept/decline prompt to the cardholder — the result can change to `CANCELLED` if they decline (SDK auto-reverses). Continue polling `transaction-result` for at least 60 seconds or until the final result is delivered. See [partial approval — timing edge case](/reference/partial-approval#the-status-timing-trap).
 
 **Common `DECLINED` patterns with diagnostic signals:**
 
@@ -165,9 +165,9 @@ These are returned in the initial POST before the 202 is issued:
 | `400` | `{"error":1004,"message":"Auth not available: ..."}` | Terminal serial or `terminal_type` is not assigned to the merchant account for this API key | Verify the terminal is assigned in Handpoint Portal; check `GET /devices` to see which serials are valid for this API key |
 | `400` | `{"error":1003,"message":"Cancel operation not allowed"}` | `cancelRequest` was sent when no cancellable operation is in progress | Only call `cancelRequest` while an operation is actively running on the terminal |
 | `400` | `{"error":1005,"message":"No transaction to cancel"}` | `cancelRequest` was received but no transaction is active on the terminal | Verify the terminal state before sending a cancel |
-| `400` | `TransactionReference with wrong uuidv4 format ...` | `transactionReference` is not a valid UUID v4 | Generate a compliant UUID v4 — version digit (position 13) must be `4`, variant digit (position 17) must be `8`, `9`, `a`, or `b`. See [transactionReference usage](/reference/transaction-reference) |
+| `400` | `TransactionReference with wrong uuidv4 format ...` | `transactionReference` is not a valid UUID v4 | Generate a compliant UUID v4 — version digit (position 13) must be `4`, variant digit (position 17) must be `8`, `9`, `a`, or `b`. See [`transactionReference` usage](/reference/transaction-reference) |
 
-## Error codes — Remote Sale back-office endpoints
+## Error codes — Remote sale back-office endpoints
 
 These errors are returned synchronously by the remote sale back-office endpoints (`POST /moto/sale`, `POST /moto/refund`). All return HTTP `400 Bad Request` with a structured error body:
 
@@ -192,7 +192,7 @@ These errors are returned synchronously by the remote sale back-office endpoints
 
 | `code` | `message` | Meaning | What to do |
 |---|---|---|---|
-| `3107` | `CVV required` | The merchant account has "CVV/CV2 input mandatory" configured for Card Not Present, but the remote sale no-reader endpoint cannot accept a CVV. | Contact Handpoint to disable mandatory CVV for this merchant's remote sale configuration, or use a terminal-based (on-terminal) remote sale flow instead. |
+| `3107` | `CVV required` | The merchant account has "CVV/CV2 input mandatory" configured for card-not-present, but the remote sale no-reader endpoint cannot accept a CVV. | Contact Handpoint to disable mandatory CVV for this merchant's remote sale configuration, or use a terminal-based (on-terminal) remote sale flow instead. |
 | `5252` | `Card token failure` | The card token provider (ProCharge, etc.) is temporarily down or unreachable. The stored `cardToken` is valid — tokens do not expire. (`details.httpStatus` is `404` internally.) | Retry the charge when the provider recovers. If persistent (>5 min), contact Handpoint to verify token provider availability. |
 
 ### `POST /moto/refund` errors
@@ -202,22 +202,22 @@ These errors are returned synchronously by the remote sale back-office endpoints
 | `3209` | `The requested refund amount is greater than the initial sale amount` | `amount` in the refund request exceeds the amount of the original sale referenced by `originalGuid`. | Reduce the refund amount to at most the original sale amount. |
 | `3210` | `Original and linked currency do not match` | The `currency` in the refund request does not match the currency recorded on the original sale. | Use the same currency as the original sale. |
 
-## Error codes — Get Card Token (`GET /transactions/{id}/token`)
+## Error codes — Get card token (`GET /transactions/{id}/token`)
 
 Error shape: **Pattern C** (nested — read `error.details.body.error.errorCode`).
 
-EPI only. Requires a SALE `transactionID` — not a reversal ID, not a pre-auth ID.
+EPI only. Requires a `SALE` `transactionID` — not a reversal ID, not a pre-auth ID.
 
 | `errorCode` | `reason` | Meaning | What to do |
 |---|---|---|---|
-| `3112` | `Transaction type is not eligible for deferred tokenization` | The `transactionID` in the URL is not a SALE. Common cause: using the reversal's `transactionID` after a partial-approval → cancel flow. | Use the SALE `transactionID`. On a partial-approval → cancel, the polled result's `transactionID` is the reversal — use `originalEFTTransactionID` from that result instead, or call `GET https://cloud.handpoint.com/{transactionReference}/status/all` and pick the entry where `type == "SALE"`. |
+| `3112` | `Transaction type is not eligible for deferred tokenization` | The `transactionID` in the URL is not a `SALE`. Common cause: using the reversal's `transactionID` after a partial-approval → cancel flow. | Use the `SALE` `transactionID`. On a partial-approval → cancel, the polled result's `transactionID` is the reversal — use `originalEFTTransactionID` from that result instead, or call `GET https://cloud.handpoint.com/{transactionReference}/status/all` and pick the entry where `type == "SALE"`. |
 | `TOKENIZATION_NOT_ENABLED` | `Not configured for this merchant` | Merchant does not have card tokenization enabled. | Contact Handpoint Integration Support to enable tokenization on the merchant account. |
 
-:::note Cancelled and reversed transactions are tokenizable
-A SALE that was later reversed or cancelled (e.g. partial approval declined by cardholder) can still be tokenized — the card was read and encrypted during EMV processing before the reversal. Use the original SALE `transactionID`, not the reversal's.
+:::note Canceled and reversed transactions are tokenizable
+A `SALE` that was later reversed or canceled (e.g. partial approval declined by cardholder) can still be tokenized — the card was read and encrypted during EMV processing before the reversal. Use the original `SALE` `transactionID`, not the reversal's.
 :::
 
-## Error codes — Tip Adjustment (`POST /transactions/{id}/tip-adjustment`)
+## Error codes — Tip adjustment (`POST /transactions/{id}/tip-adjustment`)
 
 Error shape: **Pattern B** (flat — read `error.code`). EPI only. Tip adjustment is available before the current batch closes.
 
@@ -229,7 +229,7 @@ Error shape: **Pattern B** (flat — read `error.code`). EPI only. Tip adjustmen
 
 On success: HTTP `200` with body `{"statusMessage": "tip adjusted"}`.
 
-## Error codes — Fee Mitigation
+## Error codes — Fee mitigation
 
 :::info Availability
 Fee mitigation is available in Android SDK 7.1015.0 on a PAX terminal. Cloud API support is coming
@@ -238,7 +238,7 @@ soon.
 
 The gateway refuses these requests **before** the authorization, so the transaction never reaches
 the acquirer. They apply to a sale, a MOTO sale and a pre-authorization capture that carries a
-`fee` object. See [Fee Mitigation](fee-mitigation.mdx) for the contract.
+`fee` object. See [fee mitigation](fee-mitigation.mdx) for the contract.
 
 | Code | Meaning | Recovery |
 |---|---|---|
@@ -261,7 +261,7 @@ A fee that the gateway **drops** is not an error. The transaction continues, and
 The Android SDK checks the first three rules before it sends, and raises a verification error
 instead of starting a transaction.
 
-## UNDEFINED status
+## `UNDEFINED` status
 
 `finStatus: UNDEFINED` means the terminal sent the transaction to the gateway but no result was received. The transaction **may or may not have been processed** — do not retry.
 
@@ -277,8 +277,8 @@ instead of starting a transaction.
 
 3. **Android SDK alternative:** `hapi.getTransactionStatus(transactionReference)` wraps step 1 without a direct HTTP call.
 
-→ Full recovery flow with code examples: [Transaction Recovery — Cloud API](/reference/transaction-recovery-cloud-api)
+→ Full recovery flow with code examples: [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api)
 
 :::caution PAX terminals only
-UNDEFINED recovery applies to PAX terminals. HiLite BT handles disconnection differently — the SDK buffers and retries delivery automatically.
+`UNDEFINED` recovery applies to PAX terminals. HiLite BT handles disconnection differently — the SDK buffers and retries delivery automatically.
 :::

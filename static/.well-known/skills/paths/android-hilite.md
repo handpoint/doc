@@ -111,7 +111,7 @@ hapi.endOfDay()
 |---|---|---|
 | `FinancialStatus.AUTHORISED` | Approved | Store `transactionID`, fulfil order |
 | `FinancialStatus.DECLINED` | Declined | Do not retry same card |
-| `FinancialStatus.CANCELLED` | Cardholder cancelled | Allow retry |
+| `FinancialStatus.CANCELLED` | Cardholder canceled | Allow retry |
 | `FinancialStatus.FAILED` | Terminal error | Check `statusMessage` |
 | `FinancialStatus.UNDEFINED` | No result received | Do not retry — recover via status call |
 | `FinancialStatus.PARTIAL_APPROVAL` | Partial amount approved (US only) | Fulfil at `totalAmount`; prompt for remaining balance or send reversal. Required for US MCCs — see partial approval guide. |
@@ -119,7 +119,7 @@ hapi.endOfDay()
 | `FinancialStatus.REFUNDED` | Transaction refunded | Record refund |
 | `FinancialStatus.CAPTURED` | Pre-auth captured | Record capture |
 
-## UNDEFINED recovery
+## `UNDEFINED` recovery
 
 `UNDEFINED` means no result was received. **Do not retry** — the transaction may have processed.
 
@@ -197,14 +197,14 @@ override fun transactionResultReady(result: TransactionResult, device: Device) {
 |---|---|
 | `finStatus` | Outcome — must be `AUTHORISED` to fulfil order |
 | `transactionID` | Required for reversal and refund |
-| `amount` | Actual authorised amount in minor units |
+| `amount` | Actual authorized amount in minor units |
 | `currency` | Currency |
-| `maskedCardNumber` | Cardholder match for UNDEFINED recovery |
+| `maskedCardNumber` | Cardholder match for `UNDEFINED` recovery |
 | `cardSchemeName` | Visa / Mastercard / Amex / etc. |
 | `customerReference` | Links to your order |
-| `errorMessage` | Non-empty on DECLINED or FAILED |
+| `errorMessage` | Non-empty on `DECLINED` or `FAILED` |
 | `device.name` / `device.address` | Which HiLite processed the transaction |
-| ~~`transactionReference`~~ | **Not available on HiLite** — `hapi.getTransactionStatus()` and `/status/{transactionReference}` are not supported. Use Transaction Feed API for UNDEFINED recovery instead |
+| ~~`transactionReference`~~ | **Not available on HiLite** — `hapi.getTransactionStatus()` and `/status/{transactionReference}` are not supported. Use Transaction Feed API for `UNDEFINED` recovery instead |
 
 ## Fee mitigation
 

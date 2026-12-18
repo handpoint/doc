@@ -94,7 +94,7 @@ HAPI.reversal({
 }, successCallback, errorCallback)
 ```
 
-## Pre-authorization (EPI, EmerchantPay, Paystrax — PAX only)
+## Pre-authorization (EPI, emerchantpay, Paystrax — PAX only)
 
 ```javascript
 HAPI.preAuthorization({ amount: 1000, currency: 'USD' }, success, error)
@@ -124,13 +124,13 @@ HAPI.endOfDay(successCallback, errorCallback)
 |---|---|---|
 | `'AUTHORISED'` | Approved | Store `transactionID`, fulfil order |
 | `'DECLINED'` | Declined | Do not retry same card |
-| `'CANCELLED'` | Cardholder cancelled | Allow retry |
+| `'CANCELLED'` | Cardholder canceled | Allow retry |
 | `'FAILED'` | Terminal error | Check `statusMessage` |
 | `'UNDEFINED'` | No result received | Do not retry — recover via status call |
 | `'PARTIAL_APPROVAL'` | Partial amount approved (US only) | Fulfil at `totalAmount`; prompt for remaining balance or send reversal |
 | `'IN_PROGRESS'` | Still processing | Keep polling via `getTransactionStatus` |
 
-## UNDEFINED recovery
+## `UNDEFINED` recovery
 
 `UNDEFINED` means no result was received. **Do not retry** — the transaction may have processed.
 
@@ -245,13 +245,13 @@ HAPI.sale({ amount: 1000, currency: 'USD', customerReference: 'ORDER-123' }, suc
 |---|---|
 | `finStatus` | Outcome — must be `AUTHORISED` to fulfil order |
 | `transactionID` | Required for reversal and refund |
-| `amount` | Actual authorised amount (minor units) |
+| `amount` | Actual authorized amount (minor units) |
 | `currency` | Currency |
-| `maskedCardNumber` | Cardholder match for UNDEFINED recovery |
+| `maskedCardNumber` | Cardholder match for `UNDEFINED` recovery |
 | `cardSchemeName` | Visa / Mastercard / Amex / etc. |
 | `customerReference` | Links to your order |
-| `errorMessage` | Non-empty on DECLINED or FAILED |
-| `transactionReference` | Returned by the gateway in the result — store for `getTransactionStatus()` UNDEFINED recovery (sale, pre-auth, unlinked refund). **PAX path only** — not available on HiLite Bluetooth path; use Transaction Feed API there |
+| `errorMessage` | Non-empty on `DECLINED` or `FAILED` |
+| `transactionReference` | Returned by the gateway in the result — store for `getTransactionStatus()` `UNDEFINED` recovery (sale, pre-auth, unlinked refund). **PAX path only** — not available on HiLite Bluetooth path; use Transaction Feed API there |
 
 ### errorCallback strings (immediate — before any event fires)
 

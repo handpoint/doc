@@ -1,7 +1,7 @@
 ---
 # Transaction Feed API — optional skill
 
-Load this skill when the user's task involves UNDEFINED transaction recovery, reconciliation, reporting, transaction history queries, or reading raw transaction data.
+Load this skill when the user's task involves `UNDEFINED` transaction recovery, reconciliation, reporting, transaction history queries, or reading raw transaction data.
 
 ## When to use
 
@@ -12,7 +12,7 @@ Load this skill when the user's task involves UNDEFINED transaction recovery, re
 | Lost `transactionResultId` before polling | Query feed by `transactionReference` |
 | Verify batch settlement | Query feed for settled transactions |
 
-## UNDEFINED recovery — step by step
+## `UNDEFINED` recovery — step by step
 
 `UNDEFINED` means the terminal communicated with the gateway but no result was received. **Do not retry the transaction — you may double-charge.**
 
@@ -91,18 +91,18 @@ GET https://transactions.handpoint.com/transactions/{transactionReference}/statu
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-## transactionReference — the idempotency key
+## `transactionReference` — the idempotency key
 
 Always generate a UUID v4 `transactionReference` and persist it to your database **before** sending the transaction request. This is your only reliable recovery key if the network drops mid-poll.
 
 UUID v4 format: `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx` where y ∈ `{8,9,a,b}`.  
 Invalid format → HTTP 400 from the Cloud API.
 
-`transactionReference` is accepted on: Sale, MOTO Sale, Pre-Authorization, unlinked Refund.  
-It is ignored on: Reversal, linked Refund.
+`transactionReference` is accepted on: Sale, MOTO Sale, pre-authorization, unlinked refund.  
+It is ignored on: Reversal, linked refund.
 
 ## See also
 
 - Transaction Feed API full reference: https://txnfeedapi.handpoint.io
 - Transaction recovery guide: https://developer.handpoint.com/reference/transaction-recovery
-- UNDEFINED status: https://developer.handpoint.com/reference/error-codes#undefined-status
+- `UNDEFINED` status: https://developer.handpoint.com/reference/error-codes#undefined-status

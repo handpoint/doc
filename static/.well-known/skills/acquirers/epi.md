@@ -6,7 +6,7 @@
 
 ## Supported capabilities
 
-| Capability | Cloud API | Android PAX | Android HiLite | iOS HiLite | Cordova | Back Office |
+| Capability | Cloud API | Android PAX | Android HiLite | iOS HiLite | Cordova | Back office |
 |---|---|---|---|---|---|---|
 | Sale | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Refund | ✅ | ✅ | ✅ | ✅ | ✅ | — |
@@ -32,7 +32,7 @@ EPI merchants **must** perform a batch close at the end of every business day. M
 
 - Cloud API: `POST https://cloud.handpoint.com/batch/close` with `{"deviceType": "PAXA920", "serialNumber": "082104578"}` — field names are `deviceType`/`serialNumber` (camelCase), NOT `terminal_type`/`serial_number`. For ViscusDummy/staging testing add `"batchNumber": "123"` to the body.
 - Android SDK: `hapi.endOfDay()` — result in `endOfDayResult` callback
-- Do not batch close for EmerchantPay or Paystrax — they settle automatically
+- Do not batch close for emerchantpay or Paystrax — they settle automatically
 
 Batch close timing: end of business hours. Do not batch close mid-day unless specifically required.
 
@@ -45,7 +45,7 @@ EPI tip is added **after** the sale completes, not in the sale request body. Nev
 
 ## Partial reversal
 
-EPI supports partial reversal (reduce the authorised amount before settlement). Two paths — different endpoints with different amount formats:
+EPI supports partial reversal (reduce the authorized amount before settlement). Two paths — different endpoints with different amount formats:
 
 **Remote reversal (`POST /reversal`, no reader) — preferred:**
 ```json
@@ -143,7 +143,7 @@ A card token is returned in `TransactionResult.cardToken` when tokenization is e
 ## See also
 
 - Load path skill for your integration: `paths/cloud-api.md` or `paths/android-pax.md` etc.
-- Remote sale and back-office: `optional/back-office.md`
+- Remote sale and back office: `optional/back-office.md`
 - EPI full docs: https://developer.handpoint.com/acquirers/epi
 - Error codes: https://developer.handpoint.com/reference/error-codes
 - Validate integration: https://developer.handpoint.com/reference/validate-integration

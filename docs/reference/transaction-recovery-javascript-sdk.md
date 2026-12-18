@@ -1,10 +1,10 @@
 ---
-title: Transaction Recovery — JavaScript SDK
+title: Transaction recovery — JavaScript SDK
 sidebar_position: 1
 description: How to implement robust transaction recovery in the Handpoint JavaScript SDK using transactionReference.
 ---
 
-# Transaction Recovery — JavaScript SDK
+# Transaction recovery — JavaScript SDK
 
 When using the JavaScript SDK, transaction results are delivered to the browser over the Pusher WebSocket connection established by `hp.connect()`. If that connection drops between the card tap and the result arriving, the result is lost — the device has processed the payment but your application has no confirmation.
 
@@ -35,10 +35,10 @@ The `callback` parameter of `hp.sale()` is a **status update callback** — it f
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
-| `CANCELLED` | Cancelled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
+| `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
 | `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
-| `CAPTURED` | Pre-authorisation captured | **Final.** Do not retry. |
+| `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
 
 ## Recovery flow
 

@@ -1,7 +1,7 @@
-Configure a **tip prompt on the terminal** as part of the sale — the cardholder selects a tip amount before completing payment. This is distinct from Tip Adjustment (which adds a tip after the sale is authorised).
+Configure a **tip prompt on the terminal** as part of the sale — the cardholder selects a tip amount before completing payment. This is distinct from tip adjustment (which adds a tip after the sale is authorized).
 
 #### When to use it
-Use in hospitality environments (restaurants, taxis, salons) where tipping is expected at point of sale. The tip is collected at the terminal, included in the authorised amount, and settled together with the base sale — no second operation is needed.
+Use in hospitality environments (restaurants, taxis, salons) where tipping is expected at point of sale. The tip is collected at the terminal, included in the authorized amount, and settled together with the base sale — no second operation is needed.
 
 #### Code
 
@@ -116,8 +116,8 @@ handpoint.sale(
 | Field | Description |
 |---|---|
 | `tipAmount` | Tip amount chosen by the cardholder (minor units) |
-| `totalAmount` | Base amount + tip — what was authorised and will settle |
+| `totalAmount` | Base amount + tip — what was authorized and will settle |
 
-:::note Tip Adjustment vs Sale with Tip
-**Sale with Tip** collects the tip at the terminal before authorisation — the total (base + tip) is authorised in one step. **Tip Adjustment** adds a tip _after_ an already-authorised sale, updating the settlement amount. Use Sale with Tip when the cardholder is at the terminal; use Tip Adjustment for tip-at-table flows where you capture a signature and enter the tip later.
+:::note Tip adjustment vs sale with tip
+**Sale with tip** collects the tip at the terminal before authorization — the total (base + tip) is authorized in one step. **Tip adjustment** adds a tip _after_ an already-authorized sale, updating the settlement amount. Use sale with tip when the cardholder is at the terminal; use tip adjustment for tip-at-table flows where you capture a signature and enter the tip later.
 :::

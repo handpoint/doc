@@ -6,7 +6,7 @@ description: How to authenticate with the Handpoint Cloud API.
 
 # Authentication
 
-## REST API — API Keys
+## REST API — API keys
 
 The REST API integration commands a PAX terminal running the Handpoint Android SDK in **cloud/integrated mode**. Your POS application calls the Handpoint Cloud API, which forwards the command to the terminal. For card-present operations the PAX terminal must be connected and initialised.
 
@@ -78,6 +78,6 @@ This means:
 - A sale from a **Cloud API** integration can have a partial reversal submitted via the same endpoint, even if the merchant also uses Android SDK terminals for other operations.
 - **Multi-MID** back-office operations use the same API key with `externalId` to route to the correct sub-merchant account — see [Multi-MID](/reference/multi-mid).
 
-The only requirement is that the back-office operation is supported by the acquirer for that transaction type. See the [Acquirer Capabilities Matrix](/reference/acquirer-capabilities-matrix) for per-acquirer support.
+The only requirement is that the back-office operation is supported by the acquirer for that transaction type. See the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) for per-acquirer support.
 
 **See also:** [Multi-MID](/reference/multi-mid) — route transactions to different merchant accounts from a single credential, across any terminal assigned to the merchant.

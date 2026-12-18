@@ -1,10 +1,10 @@
 ---
-title: Interac VOID — implementation guide
+title: Interac void — implementation guide
 sidebar_position: 5
 description: How to implement Void for Interac card transactions via the TNS protocol. The Android SDK refund() method is mapped by the gateway to a TNS VOID.
 ---
 
-# Interac VOID — implementation guide
+# Interac void — implementation guide
 
 Interac card transactions processed via the TNS protocol have a unique void behaviour that differs from standard reversals. This guide explains the correct implementation.
 
@@ -104,4 +104,4 @@ Content-Type: application/json
 
 This behaviour applies to any Handpoint integration where the merchant's acquirer configuration includes TNS routing for Interac:
 
-- [PAYSAFE — Interac](/acquirers/paysafe#interac) — PAYSAFE merchants with Interac enabled (provisioned by Handpoint)
+- [Paysafe — Interac](/acquirers/paysafe#interac) — Paysafe merchants with Interac enabled (provisioned by Handpoint)

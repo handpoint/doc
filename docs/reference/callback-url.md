@@ -48,7 +48,7 @@ Content-Type: application/json
 
 **The `Authorization` header value is exactly the `token` you sent in the original request.** Validate it server-side to verify the delivery is genuine and matches the transaction you expect.
 
-**The payload is identical to the polling result** — the same `TransactionResult` JSON object you would receive from `GET /transaction-result/{transactionResultId}`. See [Transaction Result Object](/reference/transaction-result-object) for the full field reference.
+**The payload is identical to the polling result** — the same `TransactionResult` JSON object you would receive from `GET /transaction-result/{transactionResultId}`. See [transaction result object](/reference/transaction-result-object) for the full field reference.
 
 ## Token requirements
 
@@ -66,7 +66,7 @@ curl https://cloud.handpoint.com/transactions/{transactionReference}/status/all 
   -H "ApiKeyCloud: YOUR_MERCHANT_API_KEY"
 ```
 
-This returns the full status chain for the `transactionReference` you sent in the original request, regardless of whether you used polling or callback delivery. See [Transaction Recovery](/reference/transaction-recovery) for the complete recovery guide and per-SDK equivalents (`getTransactionStatus()` on Android PAX).
+This returns the full status chain for the `transactionReference` you sent in the original request, regardless of whether you used polling or callback delivery. See [transaction recovery](/reference/transaction-recovery) for the complete recovery guide and per-SDK equivalents (`getTransactionStatus()` on Android PAX).
 
 :::info Retry schedule
 If your endpoint returns a non-2xx, the terminal retries: every 5 seconds for the first 100 seconds, then exponential backoff (4s → 8s → 16s → … capped at 15 minutes), for up to 2 days. Any `2xx` stops retries. See [Callback retry schedule](/reference/cloud-api-integration-guide#callback-retry-schedule) for the full table and per-attempt timeout values.
@@ -77,7 +77,7 @@ If your endpoint returns a non-2xx, the terminal retries: every 5 seconds for th
 | | Callback URL | Polling |
 |---|---|---|
 | **Best for** | Server-side integrations with a stable HTTPS endpoint | Mobile apps, frontends, simpler server setups |
-| **Requires** | Public HTTPS endpoint reachable from Handpoint cloud | Nothing extra — just call the poll endpoint |
+| **Requires** | Public HTTPS endpoint reachable from Handpoint Cloud | Nothing extra — just call the poll endpoint |
 | **Recovery** | Same `{txnRef}/status` flow | Same `{txnRef}/status` flow |
 | **Result payload** | Identical to polling | — |
 

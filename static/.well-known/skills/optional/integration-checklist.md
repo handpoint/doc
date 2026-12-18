@@ -30,7 +30,7 @@ Every card transaction requires a receipt available to the cardholder on demand.
 | Amount | `totalAmount` + `currency` | Always — use `totalAmount`, not `requestedAmount` |
 | Card scheme | `cardSchemeName` or `cardTypeName` | Always |
 | Masked PAN | `maskedCardNumber` | Always |
-| Authorisation code | `authorisationCode` | Always |
+| Authorization code | `authorisationCode` | Always |
 | Issuer response | `issuerResponseCode` + `issuerResponseText` | Always |
 | Transaction ID | `transactionID` | Always |
 | Retrieval reference | `retrievalReferenceNumber` | Always |
@@ -155,7 +155,7 @@ When using `GET /status` for recovery and the result shows `finStatus: AUTHORISE
 
 Timeline: cardholder has ~30s to accept/decline; SDK timeout adds another ~20–30s. Total window = 60s.
 
-**Safe rule:** When recovering via `/status`, always re-query after 60s before saving a partial AUTHORISED as final.
+**Safe rule:** When recovering via `/status`, always re-query after 60s before saving a partial `AUTHORISED` as final.
 
 ---
 
@@ -193,7 +193,7 @@ async function reconcile(storedTransactions, apiKey) {
 | Mismatch | Likely cause | Action |
 |---|---|---|
 | Stored `DECLINED`, live `AUTHORISED` | Recovery flow missed the result | Correct record; verify fulfilment |
-| Stored `AUTHORISED`, live `CANCELLED` | Partial approval cardholder-cancelled | Correct record; verify no charge |
+| Stored `AUTHORISED`, live `CANCELLED` | Partial approval cardholder-canceled | Correct record; verify no charge |
 | Stored `AUTHORISED`, live `UNDEFINED` | Wrong reference or gateway issue | Re-query after 24h; escalate if persistent |
 
 ---
@@ -218,7 +218,7 @@ For SCA triggers and Interac test card numbers, see `development-hardware.md`.
 - Approved (any non-trigger amount) — verify `AUTHORISED`, `transactionID` non-empty, receipt present
 - Decline (`3784`) — verify `DECLINED`, `transactionID` is empty string, no charge
 - Partial approval (`3757`) — verify `PARTIAL_APPROVAL`, 60s timing guard applied if using `/status`, `totalAmount` used for reversal not `requestedAmount`
-- FAILED (`3768`) — verify `FAILED`, logged, not auto-retried
+- `FAILED` (`3768`) — verify `FAILED`, logged, not auto-retried
 - Connection drop mid-transaction — verify recovery flow resolves correctly
 - Page refresh / app crash mid-poll — verify `recoverOnStartup()` finds state and resolves
 

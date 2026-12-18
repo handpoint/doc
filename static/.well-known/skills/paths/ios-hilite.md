@@ -97,11 +97,11 @@ hapiManager.endOfDay()
 |---|---|---|
 | `.authorised` | Approved | Store `transactionID`, fulfil order |
 | `.declined` | Declined | Do not retry same card |
-| `.cancelled` | Cardholder cancelled | Allow retry |
+| `.cancelled` | Cardholder canceled | Allow retry |
 | `.failed` | Terminal error | Check `statusMessage` |
 | `.undefined` | No result received | Do not retry — recover via status call |
 
-## UNDEFINED recovery
+## `UNDEFINED` recovery
 
 `UNDEFINED` means no result was received. **Do not retry** — the transaction may have processed.
 
@@ -212,13 +212,13 @@ NSString  *statusMsg    = info.statusMessage;       // human-readable result tex
 // not supported. Use the Transaction Feed API for UNDEFINED recovery on this path.
 ```
 
-### FinancialStatus values
+### `FinancialStatus` values
 
 | `finStatus` string | `financialResult` int | Meaning |
 |---|---|---|
 | `"AUTHORISED"` | `1` | Approved — fulfil order |
 | `"DECLINED"` | `2` | Declined by issuer |
-| `"CANCELLED"` | `5` | Cardholder or operator cancelled |
+| `"CANCELLED"` | `5` | Cardholder or operator canceled |
 | `"FAILED"` | `4` | Processing error — check `errorMessage` |
 | `"PARTIAL"` | `6` | Partial approval — check `authorisedAmount` vs `requestedAmount` |
 

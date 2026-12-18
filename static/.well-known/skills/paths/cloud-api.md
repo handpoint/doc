@@ -29,7 +29,7 @@ Verify assigned terminals before first transaction:
 GET https://cloud.handpoint.com/devices
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
-Returns array of objects. Each entry includes at minimum `"serial_number"`, `"terminal_type"`, `"merchant_id_alpha"`. Merchants with MOTO enabled also receive `"ssk"` (the merchant's shared-secret key — only used for Android/iOS SDK authentication, not required for Cloud API or back-office calls) and a `"VT"` (Virtual Terminal) entry. The `VT` is a gateway-side construct for MOTO processing — you never send transactions directly to a VT serial number; it is used internally for reconciliation and the transaction feed. A physical terminal absent from this list returns error 1004 on any transaction attempt.
+Returns array of objects. Each entry includes at minimum `"serial_number"`, `"terminal_type"`, `"merchant_id_alpha"`. Merchants with MOTO enabled also receive `"ssk"` (the merchant's shared-secret key — only used for Android/iOS SDK authentication, not required for Cloud API or back-office calls) and a `"VT"` (virtual terminal) entry. The `VT` is a gateway-side construct for MOTO processing — you never send transactions directly to a VT serial number; it is used internally for reconciliation and the transaction feed. A physical terminal absent from this list returns error 1004 on any transaction attempt.
 
 ## Sale
 
@@ -57,7 +57,7 @@ Content-Type: application/json
 | `serial_number` | string | Yes | Terminal serial number |
 | `transactionReference` | string | Recommended | UUID v4 you generate. Persist before sending. Required for recovery. Never include on subsequent operations (reversal, refund). |
 | `customerReference` | string | No | Free-text order reference stored with the result |
-| `tipAmount` | integer | EmerchantPay / Paystrax only | Tip in minor units at sale time — include in sale body, not via tip-adjustment |
+| `tipAmount` | integer | emerchantpay / Paystrax only | Tip in minor units at sale time — include in sale body, not via tip adjustment |
 
 **202 response (accepted):**
 ```json
@@ -95,16 +95,16 @@ Check `finStatus` on HTTP 200:
 |---|---|---|
 | `AUTHORISED` | Approved — **only final when from `GET /transaction-result`**. Do NOT treat `GET /status` → `AUTHORISED` as final: in the EMV forced-reversal edge case (card removed mid-chip), `/status` briefly shows `AUTHORISED` while the SDK is sending an automatic reversal; the final `transaction-result` will be `DECLINED`. | Store result, fulfil order |
 | `DECLINED` | Issuer declined | Do not retry same card |
-| `CANCELLED` | Cardholder cancelled, or SDK auto-reversed (e.g. partial approval declined, or EMV forced-reversal completed) | Allow retry |
+| `CANCELLED` | Cardholder canceled, or SDK auto-reversed (e.g. partial approval declined, or EMV forced-reversal completed) | Allow retry |
 | `FAILED` | Terminal/network error | Log `statusMessage` |
-| `UNDEFINED` | No result received | See UNDEFINED handling — do not retry |
+| `UNDEFINED` | No result received | See `UNDEFINED` handling — do not retry |
 | `PARTIAL_APPROVAL` | Partial amount approved (US only) — terminal showing accept/decline prompt | **Not final.** Keep polling (up to 60 s+) — cardholder may accept or decline; if declined the SDK auto-reverses and final becomes `CANCELLED` |
 | `IN_PROGRESS` | Still processing | Keep polling — do not stop |
 | `PROCESSED` | Non-financial operation completed (e.g. tokenizeCard) | Treat as success |
 | `REFUNDED` | Transaction was refunded | Record refund |
 | `CAPTURED` | Pre-authorization captured | Record capture |
 
-Polling cadence: wait 3s after 202, then poll every 4s, up to 30 polls (120s total). Timeout → treat as UNDEFINED (see recovery flow below).
+Polling cadence: wait 3s after 202, then poll every 4s, up to 30 polls (120s total). Timeout → treat as `UNDEFINED` (see recovery flow below).
 
 ```python
 # Correct polling loop — handles 204 and 200
@@ -306,7 +306,7 @@ Content-Type: application/json
 
 `currency` is required (unlike plain `reversal`). Asynchronous — 202 → poll.
 
-## Pre-authorization (EPI, EmerchantPay, Paystrax)
+## Pre-authorization (EPI, emerchantpay, Paystrax)
 
 ```json
 // Create — include transactionReference for recovery
@@ -458,9 +458,9 @@ Content-Type: application/json
 `transactionID` in the URL is the `transactionID` from the original sale result.  
 `amount` is in **major currency units** — `8` = $8.00, `2.50` = $2.50.
 
-**Batch cut-off:** tip-adjustment must be called before the batch closes. Cut-off time is set by the acquirer during merchant onboarding and is typically specified in the merchant's onboarding documents — Handpoint does not control it. Call tip-adjustment close to the original transaction (not end-of-day) to stay safely within the window. The batch close response will confirm whether the adjustment was included or return an error if the batch had already closed.
+**Batch cut-off:** tip adjustment must be called before the batch closes. Cut-off time is set by the acquirer during merchant onboarding and is typically specified in the merchant's onboarding documents — Handpoint does not control it. Call tip adjustment close to the original transaction (not end-of-day) to stay safely within the window. The batch close response will confirm whether the adjustment was included or return an error if the batch had already closed.
 
-EPI only — for EmerchantPay/Paystrax include `tipAmount` in the sale body at transaction time instead.
+EPI only — for emerchantpay/Paystrax include `tipAmount` in the sale body at transaction time instead.
 
 **Success response (HTTP 200):** `{"statusMessage": "tip adjusted"}`
 
@@ -512,11 +512,11 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 
 Use when you have a `transactionReference` but lost the `transactionResultId`. Also available: `GET https://cloud.handpoint.com/{transactionReference}/status/all` for the full transaction chain (create + increase + capture).
 
-## UNDEFINED handling — mandatory recovery flow
+## `UNDEFINED` handling — mandatory recovery flow
 
 Any card-present operation via `POST /transactions` (sale, refund, reversal, pre-auth) can produce `UNDEFINED` when the network drops between the terminal completing and the ISV receiving the result. **This is not an edge case — any production integration must implement recovery.**
 
-### What UNDEFINED means
+### What `UNDEFINED` means
 
 The terminal may have completed the transaction successfully on the card and at the acquirer, but the ISV never received a definitive `AUTHORISED` or `DECLINED`. If you retry, you risk a double charge. If you abandon, a real auth may go unsettled.
 
@@ -524,7 +524,7 @@ The terminal may have completed the transaction successfully on the card and at 
 
 Poll with a timeout of **120 seconds** after the 202 (30 polls × 4s each). This exceeds the maximum terminal and app processing time, so any result that exists will have arrived by then.
 
-If the poll loop exhausts without a definitive `finStatus`, or if your server process dies mid-poll and the `transactionResultId` is lost, treat the transaction as UNDEFINED and start recovery.
+If the poll loop exhausts without a definitive `finStatus`, or if your server process dies mid-poll and the `transactionResultId` is lost, treat the transaction as `UNDEFINED` and start recovery.
 
 ```python
 # Recovery trigger — add after your poll loop
@@ -601,8 +601,8 @@ No terminal required. Synchronous. Load `optional/back-office.md` for full detai
 
 Note: MOTO on-terminal uses `serial_number` / `terminal_type`; MOTO remote uses card tokens and has no terminal fields.
 
-**Critical — MOTO on-terminal timeout:** A `moToSale` (or any keyed-entry operation) waits for a human to enter card details on the terminal. If no operator is present, the poll loop will exhaust (120s → UNDEFINED) but **the terminal remains stuck in the active keyed-entry operation**. Every subsequent on-terminal transaction will return error 1001 "Device is busy" until the operation is completed or cancelled. After a MOTO on-terminal poll timeout:
-1. Trigger UNDEFINED recovery via the Transaction Feed (see recovery flow below)
+**Critical — MOTO on-terminal timeout:** A `moToSale` (or any keyed-entry operation) waits for a human to enter card details on the terminal. If no operator is present, the poll loop will exhaust (120s → `UNDEFINED`) but **the terminal remains stuck in the active keyed-entry operation**. Every subsequent on-terminal transaction will return error 1001 "Device is busy" until the operation is completed or canceled. After a MOTO on-terminal poll timeout:
+1. Trigger `UNDEFINED` recovery via the Transaction Feed (see recovery flow below)
 2. Send `POST /transactions` with `"operation": "stopCurrentTransaction"` to free the terminal
 3. Poll the cancel until `finStatus: "CANCELLED"` before sending any further on-terminal request
 
@@ -639,9 +639,9 @@ Note: this is a flat object with `"error"` as an integer key — different from 
 |---|---|---|
 | `AUTHORISED` | Approved | Store result, fulfil order |
 | `DECLINED` | Issuer declined | Show decline reason from `statusMessage`; do not retry same card automatically |
-| `CANCELLED` | Cardholder cancelled on terminal | Allow retry — the cardholder chose to cancel |
+| `CANCELLED` | Cardholder canceled on terminal | Allow retry — the cardholder chose to cancel |
 | `FAILED` | Terminal or network error during processing | Log `statusMessage` and `errorMessage`; do not retry without investigating |
-| `UNDEFINED` | No definitive result received | **Do not retry.** Trigger the recovery flow (see UNDEFINED handling section) |
+| `UNDEFINED` | No definitive result received | **Do not retry.** Trigger the recovery flow (see `UNDEFINED` handling section) |
 
 ### Errors on synchronous back-office endpoints
 
@@ -721,9 +721,9 @@ Logging is required for integration validation. Capture every request you send, 
 | `cardSchemeName` | Card brand (Visa / Mastercard / Amex / etc.) |
 | `maskedCardNumber` | Cardholder match for recovery |
 | `transactionReference` | Your idempotency key — links request to result |
-| `statusMessage` | Human-readable detail; non-empty on DECLINED or FAILED. May be localized — display only, never parse. |
+| `statusMessage` | Human-readable detail; non-empty on `DECLINED` or `FAILED`. May be localized — display only, never parse. |
 
-### Backoffice (no-reader) endpoints
+### Back-office (no-reader) endpoints {#backoffice-no-reader-endpoints}
 
 Synchronous — log the full request body and the complete response body immediately:
 
@@ -741,7 +741,7 @@ Synchronous — log the full request body and the complete response body immedia
 
 **Option 2 — Do not support partial approvals**:
 1. Immediately reverse with `POST /reversal` using `originalGuid` = `transactionID` from the result.
-2. Display "Insufficient funds — transaction cancelled" or equivalent.
+2. Display "Insufficient funds — transaction canceled" or equivalent.
 3. Log **both** transactions: the original `PARTIAL_APPROVAL` sale and the reversal. Both receipts must be accessible.
 4. Prompt for an alternative payment method.
 
@@ -796,7 +796,7 @@ Use cases: https://developer.handpoint.com/reference/fee-mitigation-use-cases
 ## See also
 
 - Acquirer constraints: load `acquirers/{acquirer}.md`
-- Remote sale / back-office: `optional/back-office.md`
-- Transaction recovery / UNDEFINED: `optional/transaction-feed.md`
+- Remote sale / back office: `optional/back-office.md`
+- Transaction recovery / `UNDEFINED`: `optional/transaction-feed.md`
 - Error codes: https://developer.handpoint.com/reference/error-codes
-- Back Office REST reference: https://developer.handpoint.com/back-office/rest-api-no-reader
+- Back-office REST reference: https://developer.handpoint.com/back-office/rest-api-no-reader

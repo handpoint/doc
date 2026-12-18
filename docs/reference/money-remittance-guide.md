@@ -1,14 +1,14 @@
 ---
-title: Money Remittance Guide
+title: Money remittance guide
 sidebar_position: 12
-description: Flag a sale as a cross-border money transfer on EmerchantPay. MasterCard only — Visa processes as a normal sale with no extra fields.
+description: Flag a sale as a cross-border money transfer on emerchantpay. MasterCard only — Visa processes as a normal sale with no extra fields.
 ---
 
-# Money Remittance Guide
+# Money remittance guide
 
 Money remittance flags a card-present sale as a cross-border money transfer under network rules for MCC 4829 (Wire Transfer) or MCC 6540 (POI Funding). It is **not for standard retail transactions**.
 
-**Supported acquirer: EmerchantPay only.**
+**Supported acquirer: emerchantpay only.**
 
 ## The card-brand requirement
 
@@ -72,14 +72,14 @@ curl -X POST https://cloud.handpoint.com/transactions \
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `"No device listening"` instead of validation error | Invalid or unsupported `countryCode` | Use a valid ISO 3166-1 alpha-3 code; verify with EmerchantPay that the destination is supported |
-| Transaction declined with acquirer response | Card not eligible for remittance or merchant not configured for MCC 4829/6540 | Contact Handpoint integration support to verify merchant setup |
+| `"No device listening"` instead of validation error | Invalid or unsupported `countryCode` | Use a valid ISO 3166-1 alpha-3 code; verify with emerchantpay that the destination is supported |
+| Transaction declined with acquirer response | Card not eligible for remittance or merchant not configured for MCC 4829/6540 | Contact Handpoint Integration Support to verify merchant setup |
 
 ## SDK support
 
 Money remittance is available from **Android SDK v7.1004.1** and later. iOS HiLite does not currently support `moneyRemittanceOptions` — contact the Handpoint integration team if you need iOS support.
 
-For Android PAX and other integration paths, see the [EmerchantPay acquirer page](/acquirers/emerchantpay#money-remittance) for full SDK code examples.
+For Android PAX and other integration paths, see the [emerchantpay acquirer page](/acquirers/emerchantpay#money-remittance) for full SDK code examples.
 
 ## Testing
 

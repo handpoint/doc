@@ -1,7 +1,7 @@
 Standard chip or contactless card-present payment — the cardholder taps, inserts, or swipes their card at the terminal. The terminal handles card entry mode automatically.
 
 #### When to use it
-Use for standard retail and hospitality transactions where the cardholder is physically present and the amount is fixed before checkout. For a final amount that may change after authorisation (e.g. restaurant tab), use Pre-Authorization instead.
+Use for standard retail and hospitality transactions where the cardholder is physically present and the amount is fixed before checkout. For a final amount that may change after authorization (e.g. restaurant tab), use pre-authorization instead.
 
 #### Code
 
@@ -161,6 +161,6 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | Code | Meaning | Recovery |
 |---|---|---|
 | `DECLINED` | Issuer declined | Ask cardholder to try another card |
-| `CANCELLED` | Cardholder cancelled at terminal | No action required |
+| `CANCELLED` | Cardholder canceled at terminal | No action required |
 | `TIMEOUT` | Terminal did not respond | Check connection; retry |
 | `COMMUNICATION_ERROR` | Network failure | Verify connectivity; retry |

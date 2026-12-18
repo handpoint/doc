@@ -127,7 +127,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700677769 \
 | `callbackUrl` | string | No | — | HTTPS endpoint. Result POSTed here when complete. |
 | `token` | string | No | — | Sent as `Authorization` header on the callback POST. Use a unique value per request. |
 | `customerReference` | string | No | — | Free-text order reference stored with the transaction. |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal screen — the merchant must accept or decline. **Accept** → a new authorisation request is sent to the gateway; the final result is delivered normally. **Decline** → `finStatus: CANCELLED` is delivered immediately; no card charge. Set `false` only when you are intentionally replaying a reference (e.g. after recovering an UNDEFINED result and confirming the transaction was not charged). |
+| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal screen — the merchant must accept or decline. **Accept** → a new authorization request is sent to the gateway; the final result is delivered normally. **Decline** → `finStatus: CANCELLED` is delivered immediately; no card charge. Set `false` only when you are intentionally replaying a reference (e.g. after recovering an `UNDEFINED` result and confirming the transaction was not charged). |
 | `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` — see [bypassOptions](#bypassoptions) |
 | `tipConfiguration` | object | No | — | Tip selection screen — see [tipConfiguration](#tipconfiguration) |
 | `fee` | object | No | — | **Coming soon.** Fee mitigation fee — see [fee](#fee). `amount` stays the base amount. Replaces the deprecated `surchargeAmount`. |
@@ -135,12 +135,12 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700677769 \
 | `purchaseOrderNumber` | string | With `taxInformation` | — | **Coming soon.** Level 2 purchase order number. |
 | `merchantAuth` | array | No | — | Multi-MID credential override — see [merchantAuth](#merchantauth) |
 | `metadata` | object | No | — | `{ "metadata1": "…", …, "metadata5": "…" }` — max 250 chars each |
-| `moneyRemittanceOptions` | object | No | — | EmerchantPay only — see [moneyRemittanceOptions](#moneyremittanceoptions) |
+| `moneyRemittanceOptions` | object | No | — | emerchantpay only — see [moneyRemittanceOptions](#moneyremittanceoptions) |
 | `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }` |
 
 ---
 
-## Sale and Tokenize
+## Sale and tokenize
 
 Simultaneously runs a sale and tokenizes the card for future MOTO/back-office use. Requires a card token provider configured on the merchant.
 
@@ -220,7 +220,7 @@ All other Sale parameters apply.
 
 ---
 
-## Pre-Authorization
+## Pre-authorization
 
 Places a hold on funds without capturing them. Requires `preAuthAllowed = true` on the merchant.
 
@@ -271,7 +271,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700629963 \
 | `callbackUrl` | string | No | — | HTTPS webhook endpoint |
 | `token` | string | No | — | Callback auth token |
 | `customerReference` | string | No | — | Free-text reference |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an `UNDEFINED` recovery. |
 | `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` |
 | `merchantAuth` | array | No | — | Multi-MID override — see [merchantAuth](#merchantauth) |
 | `metadata` | object | No | — | Up to 5 string fields, max 250 chars each |
@@ -299,7 +299,7 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `originalGuid` | string | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
+| `originalGuid` | string | **Yes** | — | `transactionID` from the pre-authorization create result. Max 64 chars. |
 | `capturedAmount` | string | **Yes** | — | Amount to capture. **Major-unit** decimal string — `"95.00"` = $95.00. No more decimals than the currency of the pre-authorization has. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
 | `tipAmount` | string | No | — | Optional tip to add to the capture. Same unit as `capturedAmount`. Max 32 chars. |
 | `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
@@ -345,7 +345,7 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `originalGuid` | string | **Yes** | — | `transactionID` from the Pre-Authorization create result. Max 64 chars. |
+| `originalGuid` | string | **Yes** | — | `transactionID` from the pre-authorization create result. Max 64 chars. |
 | `increaseAmount` | string | **Yes** | — | Delta to add (or subtract). Always a positive value. **Major-unit** decimal string, like `capturedAmount`. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
 | `subtract` | string | No | — | Pass `"1"` to decrease the hold instead of increase. `"1"` is the only accepted value. |
 | `tipAmount` | string | No | — | Tip amount adjustment. Same unit as `increaseAmount`. Max 32 chars. |
@@ -461,7 +461,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700667457 \
 | `callbackUrl` | string | No | — | HTTPS webhook endpoint |
 | `token` | string | No | — | Callback auth token |
 | `customerReference` | string | No | — | Free-text reference |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an `UNDEFINED` recovery. |
 | `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` |
 | `merchantAuth` | array | No | — | Multi-MID override |
 | `metadata` | object | No | — | Up to 5 string fields, max 250 chars each |
@@ -559,7 +559,7 @@ Omit `amount` (or pass the full original amount) for a full reversal. For a part
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `originalGuid` | string | **Yes** | — | `transactionID` from the original AUTHORISED sale result |
+| `originalGuid` | string | **Yes** | — | `transactionID` from the original `AUTHORISED` sale result |
 | `amount` | string | No | Full original amount | Major-unit decimal — `"50.04"` = $50.04. Omit for full reversal. Required for partial reversal. |
 | `currency` | string | No | — | ISO 4217. Required when `amount` is provided. |
 
@@ -633,7 +633,7 @@ curl -X POST https://cloud.handpoint.com/reversal \
 
 ---
 
-## MOTO / Card-Not-Present
+## MOTO / Card-not-present
 
 MOTO uses a stored card token. Requires `supportsMoto = true` on the merchant.
 
@@ -743,7 +743,7 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
 | `customerReference` | string | No | — | Free-text reference. Max 50 chars. |
 | `channel` | string | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
 | `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }`. Postal code and optional street address forwarded to the acquirer for address verification. Requires `avsForMoto` enabled for the merchant. See [AVS](/reference/avs). |
-| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an `UNDEFINED` recovery. |
 | `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `amount`, in the format of `amount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
 | `purchaseOrderNumber` | string | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
 | `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
@@ -792,7 +792,7 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 | `transactionReference` | string | No | — | UUID v4 recommended. Max 50 chars. |
 | `customerReference` | string | No | — | Free-text reference. Max 50 chars. |
 | `channel` | string | No | — | `"MO"` or `"TO"` |
-| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorisation, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an UNDEFINED recovery. |
+| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an `UNDEFINED` recovery. |
 
 ### Error — MOTO not enabled (keyed entry path)
 
@@ -922,7 +922,7 @@ HiLite / DATECS devices (`HILITE`, `MPED400`, etc.) use Bluetooth and do not wor
 | `moToRefund` | MOTO refund on terminal |
 | `moToPreAuthorization` | MOTO pre-auth on terminal |
 | `moToReversal` | MOTO reversal on terminal |
-| `preAuthorization` | Pre-auth hold (card present) |
+| `preAuthorization` | Pre-auth hold (card-present) |
 | `preAuthorizationIncrease` | Adjust hold amount |
 | `preAuthorizationCapture` | Capture hold (also: dedicated `POST /preauthorization/capture`) |
 | `preAuthorizationReversal` | Void / release hold |
@@ -1040,7 +1040,7 @@ Use either `externalId` alone, or `acquirer` + at least one of `mid`/`tid`/`mcc`
 
 ### `moneyRemittanceOptions`
 
-EmerchantPay only. Required for MasterCard remittance transactions (MCC 4829 / MCC 6540). Omit entirely for Visa — Visa handles remittance at the network level without extra fields.
+emerchantpay only. Required for MasterCard remittance transactions (MCC 4829 / MCC 6540). Omit entirely for Visa — Visa handles remittance at the network level without extra fields.
 
 | Field | Type | Required | Constraints | Description |
 |---|---|---|---|---|

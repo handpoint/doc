@@ -1,16 +1,16 @@
 ---
-title: Android SDK — HILITE Integration Walkthrough
+title: Android SDK — HiLite Integration Walkthrough
 sidebar_position: 4
-description: Production-ready integration requirements for the Handpoint Android SDK on HILITE (Datecs) Bluetooth terminals — connection management, device discovery, signature handling, transaction lifecycle, recovery, and error handling.
+description: Production-ready integration requirements for the Handpoint Android SDK on HiLite (Datecs) Bluetooth terminals — connection management, device discovery, signature handling, transaction lifecycle, recovery, and error handling.
 ---
 
-# Android SDK — HILITE Integration Walkthrough
+# Android SDK — HiLite Integration Walkthrough
 
 :::note For PAX / SmartPOS terminals
 For ANDROID_PAYMENT (PAX SmartPOS integrated terminal), see [Android SDK Integration Walkthrough](android-integration-walkthrough).
 :::
 
-A production-ready HILITE integration has five non-negotiable requirements that must all be implemented before go-live:
+A production-ready HiLite integration has five non-negotiable requirements that must all be implemented before go-live:
 
 1. **Initialization** — create the SDK instance, select a paired device, connect explicitly, and gate all operations behind `InitialisationComplete`
 2. **Device management** — discover and persist the chosen device; restore it on app restart
@@ -24,18 +24,18 @@ The sections below walk through each requirement with complete implementation pa
 
 ## Overview
 
-The HILITE (Datecs) is an external Bluetooth card terminal that pairs with your Android POS device. Unlike PAX SmartPOS terminals — where your app runs directly on the terminal hardware — the HILITE communicates with your Android app over Bluetooth and handles its own EMV kernel and display.
+The HiLite (Datecs) is an external Bluetooth card terminal that pairs with your Android POS device. Unlike PAX SmartPOS terminals — where your app runs directly on the terminal hardware — the HiLite communicates with your Android app over Bluetooth and handles its own EMV kernel and display.
 
 This external device model changes the integration in several important ways:
 
-| Concern | PAX SmartPOS (`ANDROID_PAYMENT`) | HILITE (`BLUETOOTH`) |
+| Concern | PAX SmartPOS (`ANDROID_PAYMENT`) | HiLite (`BLUETOOTH`) |
 |---|---|---|
 | Connection | Auto-connect at SDK init | Explicit `connect(device)` call required |
 | Delegate interface | `Events.SmartposRequired` (4 methods) | `Events.MposRequired` (6 methods) |
 | Device discovery | Not needed — one device, one app | `searchDevices()` / `getPairedDevices()` required |
 | Signature | Never fires | `signatureRequired` fires for signature-CVM transactions |
 | `ConnectionStatus` values | `Connected`, `CloudConnected`, `Disconnected`, `NotConfigured` | `Connected`, `Connecting`, `Disconnected`, `Disconnecting`, `NotConfigured` |
-| Credentials | Shared secret + cloud API key | Shared secret + cloud API key (no hiKeyLoader step) |
+| Credentials | Shared secret + Cloud API key | Shared secret + Cloud API key (no hiKeyLoader step) |
 | Gradle dependencies | Same — no additional dependencies needed |
 
 The SDK itself is identical — the same Gradle dependency, same `Hapi` interface, same financial operation methods. Only the connection path and delegate interface differ.
@@ -46,14 +46,14 @@ The SDK itself is identical — the same Gradle dependency, same `Hapi` interfac
 
 Before writing any code:
 
-- **HILITE terminal powered on and paired** via the Android Bluetooth settings (one-time physical setup). The terminal must appear in the device's paired devices list before the SDK can connect to it.
+- **HiLite terminal powered on and paired** via the Android Bluetooth settings (one-time physical setup). The terminal must appear in the device's paired devices list before the SDK can connect to it.
 - **Shared secret key (SSK)** from Handpoint — unique per merchant, obtained from your Handpoint integration team.
 - **Cloud API key** from Handpoint — required for recovery polling via `getTransactionStatus`.
 - **Gradle build configuration** — exactly the same as for PAX SmartPOS. See the [Android SDK Setup guide](android-sdk-setup) for the full dependency, Maven repository, and packaging configuration. No additional dependencies are needed for Bluetooth terminals.
 - **Bluetooth permissions** declared in `AndroidManifest.xml` (shown below).
 
-:::info HILITE terminal setup
-Unlike PAX SmartPOS, HILITE terminals do not use the hiKeyLoader app for key injection. The shared secret is provided to the SDK at runtime via `HandpointCredentials` — no terminal-side key injection step is required during development.
+:::info HiLite terminal setup
+Unlike PAX SmartPOS, HiLite terminals do not use the hiKeyLoader app for key injection. The shared secret is provided to the SDK at runtime via `HandpointCredentials` — no terminal-side key injection step is required during development.
 :::
 
 ---
@@ -757,12 +757,12 @@ All financial operations share the same guard pattern: verify initialization, ve
 
 ## Device selection flow
 
-The HILITE requires the user to select a terminal before the first connection. The recommended pattern is:
+The HiLite requires the user to select a terminal before the first connection. The recommended pattern is:
 
 1. On app launch, call `HpSdk.getSavedDevice()`. If a device was saved from a previous session, offer to reconnect immediately — no picker required.
 2. A "Select Device" button opens a picker. Call `HpSdk.getPairedDevices()` first:
    - **Non-empty list** — show the paired devices in an `AlertDialog`. The user taps a device to connect.
-   - **Empty list** — the HILITE must be paired via Android Settings → Bluetooth before the SDK can connect. Show instructions, not an error.
+   - **Empty list** — the HiLite must be paired via Android Settings → Bluetooth before the SDK can connect. Show instructions, not an error.
 3. Optionally, offer a "Scan for devices" path via `HpSdk.searchDevices()`. This requires `BLUETOOTH_SCAN` at runtime on API 31+ and triggers `onDevicesDiscovered` when the scan completes.
 4. On device selection, call `HpSdk.connect(device)`.
 5. Monitor progress via `onConnectionChanged` and `onInitialized`.
@@ -866,7 +866,7 @@ override fun onDevicesDiscovered(devices: List<Device>) {
 ```
 
 :::tip Already-paired devices may not appear in active scans
-On some Android versions, devices that are already bonded do not appear in the results of an active Bluetooth scan (`searchDevices`). If the HILITE is already paired, use `getPairedDevices()` to find it instead of relying on `searchDevices()`.
+On some Android versions, devices that are already bonded do not appear in the results of an active Bluetooth scan (`searchDevices`). If the HiLite is already paired, use `getPairedDevices()` to find it instead of relying on `searchDevices()`.
 :::
 
 ---
@@ -879,7 +879,7 @@ On some Android versions, devices that are already bonded do not appear in the r
 - Mag-stripe fallback transactions on some acquirer configurations
 - Some legacy card programs
 
-When `signatureRequired` fires, the HILITE terminal displays the transaction amount and waits. The merchant checks the cardholder's signature and indicates acceptance. **You must call `HpSdk.signatureResult(accepted)` in response** — the terminal waits indefinitely without it. Never implement `signatureRequired` as an empty method.
+When `signatureRequired` fires, the HiLite terminal displays the transaction amount and waits. The merchant checks the cardholder's signature and indicates acceptance. **You must call `HpSdk.signatureResult(accepted)` in response** — the terminal waits indefinitely without it. Never implement `signatureRequired` as an empty method.
 
 ### Production implementation — show signature UI
 
@@ -964,9 +964,9 @@ log("[APP] sale accepted | ref=${result.transactionReference} | amount=$amountMi
 | finStatus | Meaning | Recommended action |
 |---|---|---|
 | `AUTHORISED` | Approved and settled | Fulfil the order; print receipt from `customerReceipt` |
-| `PROCESSED` | Approved (some acquirers use this instead of AUTHORISED) | Same as `AUTHORISED` |
+| `PROCESSED` | Approved (some acquirers use this instead of `AUTHORISED`) | Same as `AUTHORISED` |
 | `DECLINED` | Declined by acquirer | Display `finStatus` + `errorMessage` to the merchant. The merchant decides whether it is a soft decline worth retrying — do not make this decision in code. |
-| `CANCELLED` | Cancelled by terminal or cardholder | Display the reason; safe to offer a retry |
+| `CANCELLED` | Canceled by terminal or cardholder | Display the reason; safe to offer a retry |
 | `FAILED` | Terminal-level error | Display `errorMessage`; log the full result; do not retry automatically |
 | `PARTIAL_APPROVAL` | Partial approval — acquirer approved less than the requested amount | Show the approved amount; collect the remaining balance by other means |
 | `AUTHORISED_DEFERRED` | Offline auth stored for later submission | Log and track; the result will be submitted when the terminal comes back online |
@@ -974,7 +974,7 @@ log("[APP] sale accepted | ref=${result.transactionReference} | amount=$amountMi
 | `UNDEFINED` | Outcome unknown — connection may have been lost | **Do not show a payment result.** Start recovery — see below. |
 | `IN_PROGRESS` | Transaction still processing | Continue recovery polling |
 
-### UNDEFINED — what to show the merchant
+### `UNDEFINED` — what to show the merchant
 
 ```
 The result of this transaction is unknown.
@@ -995,7 +995,7 @@ Never display `AUTHORISED` or `DECLINED` when `finStatus` is `UNDEFINED`. The ou
 
 ### Receipt printing
 
-`customerReceipt` in `TransactionResult` contains inline HTML or a hosted URL (depending on the `getReceiptsAsURLs` setting in `Settings`). Pass it to `HpSdk.printReceipt()` — the SDK sends it to the HILITE terminal's printer:
+`customerReceipt` in `TransactionResult` contains inline HTML or a hosted URL (depending on the `getReceiptsAsURLs` setting in `Settings`). Pass it to `HpSdk.printReceipt()` — the SDK sends it to the HiLite terminal's printer:
 
 ```kotlin
 if (result.finStatus == FinancialStatus.AUTHORISED || result.finStatus == FinancialStatus.PROCESSED) {
@@ -1030,13 +1030,13 @@ app restarts → HpSdk.init() → loadRecoveryState() reads the saved ref
 
 `getTransactionStatus` runs **alongside** the SDK's own result delivery via `endOfTransaction` — it does not replace it. Both paths are active simultaneously:
 
-- **Normal path**: `endOfTransaction` fires with a terminal `finStatus` (AUTHORISED, DECLINED, etc.) — this is the primary delivery. When it arrives, cancel any in-flight recovery polling.
+- **Normal path**: `endOfTransaction` fires with a terminal `finStatus` (`AUTHORISED`, `DECLINED`, etc.) — this is the primary delivery. When it arrives, cancel any in-flight recovery polling.
 - **Recovery path**: `endOfTransaction` fires with `UNDEFINED` — start polling `getTransactionStatus`. The result arrives via `transactionResultReady`.
 
 Whichever path delivers a terminal result first is the result. Both paths must be implemented, and the app must handle both without processing the same result twice.
 
 :::tip Field data — how fast does the cloud resolve?
-In a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud 15 seconds later. The ISV's app failed to receive it, retried on a second terminal, and reversed the original. `getTransactionStatus` polling at 5-second intervals would have found the AUTHORISED result on the second or third poll — no reversal needed.
+In a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud 15 seconds later. The ISV's app failed to receive it, retried on a second terminal, and reversed the original. `getTransactionStatus` polling at 5-second intervals would have found the `AUTHORISED` result on the second or third poll — no reversal needed.
 
 In connectivity-loss cases, the terminal retries pushing the result after it comes back online. Once the result is in the cloud, a single `getTransactionStatus` call resolves it regardless of the original delivery failure.
 :::
@@ -1054,7 +1054,7 @@ The 90-second value is a conservative buffer. Under normal conditions, results a
 | Condition | Action |
 |---|---|
 | `finStatus == IN_PROGRESS` | Always retry (within backoff window) |
-| `finStatus == UNDEFINED` AND within 90s of first UNDEFINED | Retry — gateway may still be processing |
+| `finStatus == UNDEFINED` AND within 90s of first `UNDEFINED` | Retry — gateway may still be processing |
 | `finStatus == UNDEFINED` AND past 90s AND **online** | Stop retrying. Outcome unknown — surface to merchant for acquirer verification |
 | `finStatus == UNDEFINED` AND **offline** | Keep retrying until the device comes back online |
 
@@ -1096,7 +1096,7 @@ If you are adding recovery to an existing integration, existing queued transacti
 
 ## Disconnection handling
 
-The HILITE connects over Bluetooth. Drops are more likely than on a wired ANDROID_PAYMENT terminal — the user may walk out of range, the terminal may power off, or the Android OS may terminate the BT connection.
+The HiLite connects over Bluetooth. Drops are more likely than on a wired ANDROID_PAYMENT terminal — the user may walk out of range, the terminal may power off, or the Android OS may terminate the BT connection.
 
 ### `automaticReconnection = true` (default)
 
@@ -1154,7 +1154,7 @@ override fun onInitialized() {
 | `Connected` | Transport layer established | Continue waiting — enable buttons only after `InitialisationComplete` |
 | `Disconnected` | Connection lost | Set `initialized = false`; disable buttons; show reconnecting message; SDK auto-reconnects if `automaticReconnection = true` |
 | `Disconnecting` | Orderly disconnect in progress (after `disconnect()` call) | Set `initialized = false`; disable buttons; wait for `Disconnected` |
-| `NotConfigured` | Device not recognized as a supported HILITE terminal | Log; show error; verify the selected device is a Datecs/HILITE terminal and BT pairing was successful |
+| `NotConfigured` | Device not recognized as a supported HiLite terminal | Log; show error; verify the selected device is a Datecs/HiLite terminal and BT pairing was successful |
 
 :::note `CloudConnected` does not apply to Bluetooth
 `CloudConnected` is only used by `ANDROID_PAYMENT` (PAX SmartPOS) in cloud-relay mode. The Bluetooth connection path uses only the five statuses listed above.
@@ -1230,7 +1230,7 @@ When sending logs to Handpoint support, include output from all of these tags:
 adb logcat -s HpSdk HP-SDK-Detail SDK-Detailed-Logger > sdk_logs.txt
 ```
 
-Include the Android device model, HILITE terminal serial number, SDK version (`BuildConfig.HP_SDK_VERSION`), and the approximate time of the issue when filing a support request.
+Include the Android device model, HiLite terminal serial number, SDK version (`BuildConfig.HP_SDK_VERSION`), and the approximate time of the issue when filing a support request.
 
 ---
 
@@ -1238,15 +1238,15 @@ Include the Android device model, HILITE terminal serial number, SDK version (`B
 
 | Issue | Cause | Fix |
 |---|---|---|
-| `getPairedDevices()` returns empty list | HILITE not paired in Android Bluetooth settings | Pair via Settings → Connected devices → Bluetooth first |
-| App stuck at "Connecting" indefinitely | HILITE powered off, out of range, or BT refused | Power on HILITE; move closer; toggle Bluetooth off/on on the Android device |
-| `connectionStatusChanged(NotConfigured)` fires | Wrong device selected (non-Datecs hardware) or Bluetooth init failed | Verify the device is a HILITE terminal; unpair and re-pair if needed |
+| `getPairedDevices()` returns empty list | HiLite not paired in Android Bluetooth settings | Pair via Settings → Connected devices → Bluetooth first |
+| App stuck at "Connecting" indefinitely | HiLite powered off, out of range, or BT refused | Power on HiLite; move closer; toggle Bluetooth off/on on the Android device |
+| `connectionStatusChanged(NotConfigured)` fires | Wrong device selected (non-Datecs hardware) or Bluetooth init failed | Verify the device is a HiLite terminal; unpair and re-pair if needed |
 | `connectionStatusChanged` never fires after `connect()` | Missing `BLUETOOTH_CONNECT` runtime permission on API 31+ | Add the runtime permission request before calling `connect()` |
 | `CommandNotAllowed` in `currentTransactionStatus` | Operation called before `InitialisationComplete` | Gate all operations behind `onInitialized()`; never enable buttons on `Connected` alone |
 | `operationStarted == false` after a successful prior transaction | A previous recovery is still active | Wait for `onTransactionResult` or `onRecoveryFailed` before starting a new operation |
 | `getTransactionStatus` returns `false` on first recovery attempt | SDK not yet initialized when `recoverIfPending` runs | Built-in retry handles this — `scheduleRecovery(immediate = false)` retries after backoff until the SDK accepts the request |
 | `signatureRequired` fires but transaction stalls on terminal | `api.signatureResult()` was never called | Always call `HpSdk.signatureResult(true or false)` — the terminal waits indefinitely without it |
-| `deviceDiscoveryFinished` returns empty list | HILITE is already paired (bonded devices may not appear in active scans on some Android versions) | Use `getPairedDevices()` instead of `searchDevices()` for devices that are already bonded |
+| `deviceDiscoveryFinished` returns empty list | HiLite is already paired (bonded devices may not appear in active scans on some Android versions) | Use `getPairedDevices()` instead of `searchDevices()` for devices that are already bonded |
 | Duplicate `onTransactionResult` delivered | Both `endOfTransaction` and `transactionResultReady` resolved independently | Idempotency guard in `transactionResultReady` (`if (recoveryRef == null && !recoveryActive) return`) prevents double-processing — verify it is present |
 
 ---

@@ -1,10 +1,10 @@
 ---
 id: transaction-recovery
-title: Transaction Recovery & Status
+title: Transaction recovery & status
 description: How to recover transaction results after network failures and query transaction status using transactionReference.
 ---
 
-# Transaction Recovery & Status
+# Transaction recovery & status
 
 This guide covers how to handle the case where your POS application misses a transaction result — either because the network was unavailable, the callback URL was unreachable, or the application restarted — and how to use the `transactionReference` to query the current status of any transaction and its full operation chain.
 
@@ -16,20 +16,20 @@ When you send a transaction to `POST /transactions`, the terminal processes the 
 
 1. **Terminal auto-recovery loop** — the terminal automatically retries delivery to your `callbackUrl`
 2. **Server-side polling** — you poll `GET /transaction-result/{transactionResultId}` until the result arrives
-3. **Status query by transactionReference** — you query `GET /transactions/{transactionReference}/status` at any time to retrieve the current outcome
+3. **Status query by `transactionReference`** — you query `GET /transactions/{transactionReference}/status` at any time to retrieve the current outcome
 
 ---
 
 ## How `transactionReference` works
 
-`transactionReference` is a UUID v4 that **you generate and include in original transaction requests** (Sale, Remote Sale, Pre-Authorization, unlinked Refund). It acts as a stable key that:
+`transactionReference` is a UUID v4 that **you generate and include in original transaction requests** (Sale, remote sale, pre-authorization, unlinked refund). It acts as a stable key that:
 
 - Links all subsequent operations (Reversal, Capture, Refund) to the original transaction
 - Enables status queries at any time via the `transactions.handpoint.com` API
 - Returns all operations in the chain with `status/all`, so you can sum amounts to determine the net amount charged
 
 :::warning Only on original transactions
-Include `transactionReference` **only** on original operations. Do not send it on subsequent operations (Reversal, linked Refund, Pre-Auth Capture, Pre-Auth Void, Tip Adjustment). The gateway reads it from the original transaction and uses it to group subsequent operations automatically.
+Include `transactionReference` **only** on original operations. Do not send it on subsequent operations (Reversal, linked refund, Pre-Auth Capture, Pre-Auth Void, tip adjustment). The gateway reads it from the original transaction and uses it to group subsequent operations automatically.
 
 HiLite integration paths (Android HiLite, iOS HiLite) do not support `transactionReference`.
 :::
@@ -57,7 +57,7 @@ The recovery loop restarts whenever the Handpoint application is restarted or `s
 
 ### Push-notification payload schema
 
-The terminal POSTs the full **Transaction Result** object as JSON to your `callbackUrl`. The body is identical to the `200 OK` body from `GET /transaction-result/{transactionResultId}` — no fields are added or removed.
+The terminal POSTs the full **transaction result** object as JSON to your `callbackUrl`. The body is identical to the `200 OK` body from `GET /transaction-result/{transactionResultId}` — no fields are added or removed.
 
 ```http
 POST https://your-server.example.com/handpoint/callback
@@ -85,7 +85,7 @@ Two points specific to the push delivery:
 - **`token` is in headers, not in the body.** The `token` value from your original transaction request is echoed back in two HTTP request headers: `AUTH-TOKEN` and `AUTH_TOKEN` (both carry the same value). Use either header to authenticate the incoming request on your server — verify it matches the token you sent.
 - **`recoveredTransaction`** is `true` when the result was delivered via the auto-recovery loop (the terminal could not reach your server on the first attempt). On first-attempt delivery it is `false`.
 
-For the full list of fields in the Transaction Result object, see [Transaction Result Object](/reference/transaction-result-object).
+For the full list of fields in the transaction result object, see [transaction result object](/reference/transaction-result-object).
 
 ---
 
@@ -111,14 +111,14 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 | Response | Meaning |
 |---|---|
 | `204 No Content` | Transaction still in progress — retry |
-| `200 OK` | Transaction complete — body contains the full [Transaction Result](/reference/transaction-result-object) |
+| `200 OK` | Transaction complete — body contains the full [transaction result](/reference/transaction-result-object) |
 | `404 Not Found` | Unknown ID |
 
 **Recommended polling interval:** 3–5 seconds. The typical card-present transaction completes in 10–30 seconds.
 
 ---
 
-## 3 — Query by transactionReference
+## 3 — Query by `transactionReference`
 
 Use the `transactions.handpoint.com` API (note: different base domain from `cloud.handpoint.com`) to query the status of any transaction at any time using its `transactionReference`.
 

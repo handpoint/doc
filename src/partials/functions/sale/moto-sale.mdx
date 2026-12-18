@@ -7,14 +7,14 @@ Use for recurring billing, subscription charges, or any scenario where you hold 
 
 | Method | How | When to use |
 |---|---|---|
-| **Sale & Tokenize** (`saleAndTokenizeCard`) | Charges the card and issues a token in one step | Only when getting the token alongside the sale is a hard requirement — if the tokenization step fails, the entire authorisation also fails |
+| **Sale & Tokenize** (`saleAndTokenizeCard`) | Charges the card and issues a token in one step | Only when getting the token alongside the sale is a hard requirement — if the tokenization step fails, the entire authorization also fails |
 | **Tokenize Only** (`tokenizeCard`) | No charge — reads the card and stores a token | Loyalty enrolment, "save my card" flows, or any time you need a token without a payment |
-| **Deferred — GET token after sale** (recommended) | Do a regular sale, then call `GET /transactions/{id}/token` (Backoffice REST, no terminal needed) | Preferred for recurring billing — decouples the token from the sale; a tokenisation failure doesn't affect the transaction result |
+| **Deferred — GET token after sale** (recommended) | Do a regular sale, then call `GET /transactions/{id}/token` (back-office REST, no terminal needed) | Preferred for recurring billing — decouples the token from the sale; a tokenization failure doesn't affect the transaction result |
 
-The deferred approach is recommended because the card-present sale completes independently. You call the backoffice token endpoint afterwards and store the token for future card-not-present charges.
+The deferred approach is recommended because the card-present sale completes independently. You call the back-office token endpoint afterwards and store the token for future card-not-present charges.
 
 :::info No raw card data — tokens only
-Handpoint back-office MOTO does not accept raw PAN, expiry, or CVV from the ISV. All charges use a `cardToken` issued by a supported provider (e.g. TSYS, Paysafe, Tokenex). The token provider de-tokenizes at processing time — the ISV never handles card data.
+Handpoint back-office MOTO does not accept raw PAN, expiry, or CVV from the ISV. All charges use a `cardToken` issued by a supported provider (e.g. TSYS, Paysafe, TokenEx). The token provider de-tokenizes at processing time — the ISV never handles card data.
 :::
 
 {/* AVS_FOR_MOTO_INJECTION_POINT */}
@@ -39,7 +39,7 @@ Content-Type: application/json
 }
 ```
 
-Pre-Authorization (back-office):
+Pre-authorization (back office):
 
 ```http
 POST https://cloud.handpoint.com/moto/preauthorization
@@ -92,7 +92,7 @@ handpoint.motoSale(
 
 #### Parameters
 
-**Backoffice** (`POST /moto/sale`, `/moto/preauthorization`):
+**Back office** (`POST /moto/sale`, `/moto/preauthorization`):
 
 | Name | Type | Required | Description |
 |---|---|---|---|

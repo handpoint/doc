@@ -30,7 +30,7 @@ No mobile SDK is required. No card data ever reaches your server unmasked — Ha
 | You already have a web-based POS and want to avoid shipping a mobile app | — |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## How it works
@@ -105,7 +105,7 @@ Benefits over the staging (`.io`) environment:
 - Uses production PAX terminals (no watermark)
 - Full EMV transaction flow — accurate behaviour
 - Any card works safely (your own personal cards, expired cards, etc.)
-- Trigger amounts available to force specific outcomes (DECLINED, CANCELLED, partial approval, etc.) — see [Test amounts](/reference/development-hardware#test-amounts)
+- Trigger amounts available to force specific outcomes (`DECLINED`, `CANCELLED`, partial approval, etc.) — see [Test amounts](/reference/development-hardware#test-amounts)
 
 :::info Tokenization on DEMO merchant
 To test MOTO/remote sale (card token), ask your Handpoint Integration Support engineer to enable tokenization on your DEMO merchant. This is a one-time Handpoint-side setup — no ISV or merchant action required. In production, EPI manages token provider assignment for live merchants.
@@ -132,7 +132,7 @@ Two collections are available depending on your integration path:
 | Collection | Use when |
 |---|---|
 | **[Handpoint_Cloud_API.postman_collection.json](/files/Handpoint_Cloud_API.postman_collection.json)** | You are integrating via the Cloud API — covers the full ISV-facing surface: card-present transactions, polling, pre-auth, back-office, and reporting. |
-| **[Handpoint_BackOffice.postman_collection.json](/files/Handpoint_BackOffice.postman_collection.json)** | You already integrate via Android SDK, iOS SDK, PAX, or Hilite and want to add back-office capabilities. All requests go directly to the gateway — no reader or cardholder interaction required, compatible with any integration path. |
+| **[Handpoint_BackOffice.postman_collection.json](/files/Handpoint_BackOffice.postman_collection.json)** | You already integrate via Android SDK, iOS SDK, PAX, or HiLite and want to add back-office capabilities. All requests go directly to the gateway — no reader or cardholder interaction required, compatible with any integration path. |
 
 Import the collection, then set the collection variables `api_key`, `serial_number`, `terminal_type`, and `currency`. The `env` variable controls the environment: `com` (default) targets production (`cloud.handpoint.com`), `io` targets staging (`cloud.handpoint.io`). Run **List Devices** to confirm your credentials.
 
@@ -188,7 +188,7 @@ curl -X POST https://cloud.handpoint.com/transactions \
 
 The terminal processes the transaction. When complete, Handpoint POSTs the `TransactionResult` to your `callbackUrl` with the `AUTH-TOKEN` header set to your `token` value. Respond with any `2xx` to acknowledge receipt.
 
-**Callback payload — AUTHORISED:**
+**Callback payload — `AUTHORISED`:**
 
 ```json
 {
@@ -213,7 +213,7 @@ The terminal processes the transaction. When complete, Handpoint POSTs the `Tran
 }
 ```
 
-**Callback payload — DECLINED:**
+**Callback payload — `DECLINED`:**
 
 ```json
 {
@@ -233,7 +233,7 @@ The terminal processes the transaction. When complete, Handpoint POSTs the `Tran
 }
 ```
 
-Store `transactionID` from every AUTHORISED result — you'll need it for reversals and tip adjustments. Use `transactionReference` to correlate with your own system's record. For the full schema (70+ fields including EMV data, tokenization, and device status): [Transaction result object →](/reference/transaction-result-object)
+Store `transactionID` from every `AUTHORISED` result — you'll need it for reversals and tip adjustments. Use `transactionReference` to correlate with your own system's record. For the full schema (70+ fields including EMV data, tokenization, and device status): [Transaction result object →](/reference/transaction-result-object)
 
 :::warning SSL certificate requirement for callbacks
 Your `callbackUrl` must use a TLS certificate from a CA supported by Android 5–10 (the OS range running on PAX terminals). Self-signed certificates will not work. Standard certificates from Let's Encrypt, DigiCert, and similar CAs are supported.
@@ -286,13 +286,13 @@ result = resp.json()  # only on 200
 | `AUTHORISED` | Approved — card charged | Wait for `transaction-result` delivery before saving as final. In rare cases (chip card removed mid-processing, internal card app decline), the SDK sends a forced-reversal and the final `transaction-result` resolves to `DECLINED`. Always poll until the result is delivered — do not act on a `/status` `AUTHORISED` alone. |
 | `DECLINED` | Declined by issuer or gateway | Final. Card not charged. Safe to retry after cardholder action. |
 | `FAILED` | Technical failure | Final. Run [recovery flow](/reference/transaction-recovery-cloud-api) before retrying. |
-| `CANCELLED` | Cancelled at terminal | Final. Card not charged. Safe to retry. |
-| `PARTIAL_APPROVAL` | Partial amount approved (US only). Terminal is showing accept/decline prompt — **not final**. | Keep polling `transaction-result` for at least 60 s. If cardholder declines, SDK auto-reverses and result changes to `CANCELLED`. See [Partial Approvals](/reference/partial-approval). |
+| `CANCELLED` | Canceled at terminal | Final. Card not charged. Safe to retry. |
+| `PARTIAL_APPROVAL` | Partial amount approved (US only). Terminal is showing accept/decline prompt — **not final**. | Keep polling `transaction-result` for at least 60 s. If cardholder declines, SDK auto-reverses and result changes to `CANCELLED`. See [partial approvals](/reference/partial-approval). |
 | `REFUNDED` | Refund processed | Final. |
 | `CAPTURED` | Pre-auth captured | Final. |
 | `PROCESSED` | Completed (tokenization, MOTO) | Final. |
 
-**Polling response — AUTHORISED:**
+**Polling response — `AUTHORISED`:**
 
 ```json
 {
@@ -324,7 +324,7 @@ The recovery pattern:
 3. On `AUTHORISED` with no prior record: send an automatic reversal (`POST /transactions` with `operation: saleReversal`) to prevent a double-charge.
 4. On any other final status: clear the pending record.
 
-→ Full implementation with code examples: [Transaction Recovery — Cloud API](/reference/transaction-recovery-cloud-api)
+→ Full implementation with code examples: [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api)
 
 ## Edge cases
 
@@ -364,11 +364,11 @@ curl -X POST https://cloud.handpoint.com/reversal \
 
 `originalGuid` is the `transactionID` from the partial approval result. This endpoint is synchronous — HTTP 200 means the reversal was accepted; no polling needed.
 
-Use `totalAmount` (the approved partial) as the basis for the reversal — not `requestedAmount`. The issuer only authorized the partial amount. → See [Partial Approvals](/reference/partial-approval) for full details.
+Use `totalAmount` (the approved partial) as the basis for the reversal — not `requestedAmount`. The issuer only authorized the partial amount. → See [partial approvals](/reference/partial-approval) for full details.
 
 When the cardholder **declines**, `transaction-result` resolves with `finStatus: CANCELLED` and the SDK automatically sends a reversal for `totalAmount`. No further action is required; do not save the transaction as a sale.
 
-→ Full flow diagrams, decision tree, and `/status/all` chain reference: [Partial Approvals](/reference/partial-approval)
+→ Full flow diagrams, decision tree, and `/status/all` chain reference: [Partial approvals](/reference/partial-approval)
 
 ### EMV forced reversal — chip card removed mid-processing
 
@@ -534,22 +534,22 @@ The table below covers all payment operations supported on the Cloud API path. C
 
 | Operation | Description | Acquirer pages |
 |---|---|---|
-| **Sale** | Card-present EMV sale, MOTO sale, sale with tip, sale and tokenize | [EPI](/acquirers/epi#sale) · [PAYSAFE](/acquirers/paysafe#sale) · [EmerchantPay](/acquirers/emerchantpay#sale) · [Paystrax](/acquirers/paystrax#sale) |
-| **Refund** | On-device EMV refund, MOTO refund | [EPI](/acquirers/epi#refund) · [PAYSAFE](/acquirers/paysafe#refund) · [EmerchantPay](/acquirers/emerchantpay#refund) · [Paystrax](/acquirers/paystrax#refund) |
-| **Reversal** | On-device reversal (same-day, pre-settlement) | [EPI](/acquirers/epi#reversal) · [PAYSAFE](/acquirers/paysafe#reversal) · [EmerchantPay](/acquirers/emerchantpay#reversal) · [Paystrax](/acquirers/paystrax#reversal) |
-| **Remote Reversal** | Back-office reversal via Cloud API (no terminal required) | [EPI](/acquirers/epi#remote-reversal) · [PAYSAFE](/acquirers/paysafe#remote-reversal) · [EmerchantPay](/acquirers/emerchantpay#remote-reversal) · [Paystrax](/acquirers/paystrax#remote-reversal) |
-| **Tip Adjustment** | Adjust tip after sale, before batch close | [EPI](/acquirers/epi#tip-adjustment) · [PAYSAFE](/acquirers/paysafe#tip-adjustment) |
-| **Pre-Authorization** | Create hold (card-present); capture, increase/decrease, reversal, capture reversal are back-office (no terminal interaction) | [EPI](/acquirers/epi#pre-authorization) · [EmerchantPay](/acquirers/emerchantpay#pre-authorization) · [Paystrax](/acquirers/paystrax#pre-authorization) |
-| **MOTO (Remote Sale)** | Card-not-present sale using a stored token | [EPI](/acquirers/epi#remote-sale) · [EmerchantPay](/acquirers/emerchantpay#remote-sale) |
-| **Tokenization** | Store card for future charges, deferred token retrieval | [EPI](/acquirers/epi#tokenization) · [PAYSAFE](/acquirers/paysafe#tokenization) · [EmerchantPay](/acquirers/emerchantpay#tokenization) · [Paystrax](/acquirers/paystrax#tokenization) |
-| **Batch Operations** | Batch close, summary, detail — Backoffice path | [EPI](/acquirers/epi#batch-close) |
+| **Sale** | Card-present EMV sale, MOTO sale, sale with tip, sale and tokenize | [EPI](/acquirers/epi#sale) · [Paysafe](/acquirers/paysafe#sale) · [emerchantpay](/acquirers/emerchantpay#sale) · [Paystrax](/acquirers/paystrax#sale) |
+| **Refund** | On-device EMV refund, MOTO refund | [EPI](/acquirers/epi#refund) · [Paysafe](/acquirers/paysafe#refund) · [emerchantpay](/acquirers/emerchantpay#refund) · [Paystrax](/acquirers/paystrax#refund) |
+| **Reversal** | On-device reversal (same-day, pre-settlement) | [EPI](/acquirers/epi#reversal) · [Paysafe](/acquirers/paysafe#reversal) · [emerchantpay](/acquirers/emerchantpay#reversal) · [Paystrax](/acquirers/paystrax#reversal) |
+| **Remote reversal** | Back-office reversal via Cloud API (no terminal required) | [EPI](/acquirers/epi#remote-reversal) · [Paysafe](/acquirers/paysafe#remote-reversal) · [emerchantpay](/acquirers/emerchantpay#remote-reversal) · [Paystrax](/acquirers/paystrax#remote-reversal) |
+| **Tip adjustment** | Adjust tip after sale, before batch close | [EPI](/acquirers/epi#tip-adjustment) · [Paysafe](/acquirers/paysafe#tip-adjustment) |
+| **Pre-authorization** | Create hold (card-present); capture, increase/decrease, reversal, capture reversal are back-office (no terminal interaction) | [EPI](/acquirers/epi#pre-authorization) · [emerchantpay](/acquirers/emerchantpay#pre-authorization) · [Paystrax](/acquirers/paystrax#pre-authorization) |
+| **MOTO (remote sale)** | Card-not-present sale using a stored token | [EPI](/acquirers/epi#remote-sale) · [emerchantpay](/acquirers/emerchantpay#remote-sale) |
+| **Tokenization** | Store card for future charges, deferred token retrieval | [EPI](/acquirers/epi#tokenization) · [Paysafe](/acquirers/paysafe#tokenization) · [emerchantpay](/acquirers/emerchantpay#tokenization) · [Paystrax](/acquirers/paystrax#tokenization) |
+| **Batch Operations** | Batch close, summary, detail — back-office path | [EPI](/acquirers/epi#batch-close) |
 
 For the full acquirer × feature matrix across all integration paths: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix).
 
 :::tip Pre-authorization: only Create requires the terminal
-The initial Pre-Authorization Create goes through the PAX terminal — the cardholder presents their card and a hold is placed. Every subsequent operation in the lifecycle (increase/decrease, capture, pre-auth reversal, capture reversal) is a **back-office operation** submitted directly to the Handpoint API from your server. The cardholder does not need to be present and the terminal does not need to be actively attended. You can capture or release a hold hours or days later with a single API call.
+The initial pre-authorization Create goes through the PAX terminal — the cardholder presents their card and a hold is placed. Every subsequent operation in the lifecycle (increase/decrease, capture, pre-auth reversal, capture reversal) is a **back-office operation** submitted directly to the Handpoint API from your server. The cardholder does not need to be present and the terminal does not need to be actively attended. You can capture or release a hold hours or days later with a single API call.
 
-→ [Pre-Authorization Guide](/reference/pre-authorization-guide) — full lifecycle, code examples for all steps, and acquirer support matrix.
+→ [Pre-authorization guide](/reference/pre-authorization-guide) — full lifecycle, code examples for all steps, and acquirer support matrix.
 :::
 
 ## Rate limits

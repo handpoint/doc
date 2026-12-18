@@ -455,7 +455,7 @@ Same via `handpoint.saleReversal()` after batch close.
 
 ---
 
-## Pre-Authorization lifecycle
+## Pre-authorization lifecycle
 
 ### Full lifecycle: create → capture
 
@@ -582,7 +582,7 @@ Triggered when Apple Pay / Google Pay / Samsung Pay requires on-device biometric
 1. Send `POST /transactions` with `transactionReference`.
 2. On the terminal, tap with a mobile wallet card that triggers on-device CVM.
 3. When the "See Phone" screen appears, **do not complete biometric auth** — wait and observe.
-4. Verify the screen times out after 120 seconds and the transaction is declined/cancelled.
+4. Verify the screen times out after 120 seconds and the transaction is declined/canceled.
 5. Verify your `callbackUrl` receives the result within your 6-minute recovery window.
 
 </TabItem>
@@ -621,11 +621,11 @@ Run these on any integration path that supports `transactionReference` (Cloud AP
 | Check | Expected result |
 |---|---|
 | Send `transactionReference` on a Sale | Accepted; queryable via `/status` |
-| Send `transactionReference` on a Remote Sale | Accepted; queryable via `/status` |
+| Send `transactionReference` on a remote sale | Accepted; queryable via `/status` |
 | Send `transactionReference` on a Pre-Auth create | Accepted; links all lifecycle operations |
-| Send `transactionReference` on an unlinked Refund | Accepted; queryable via `/status` |
+| Send `transactionReference` on an unlinked refund | Accepted; queryable via `/status` |
 | Send `transactionReference` on a Reversal | Should be ignored or rejected — do not send |
-| Send `transactionReference` on a linked Refund | Should be ignored or rejected — do not send |
+| Send `transactionReference` on a linked refund | Should be ignored or rejected — do not send |
 | Send `transactionReference` on a Pre-Auth Capture | Should be ignored or rejected — do not send |
 | Send `transactionReference` on a Pre-Auth Void | Should be ignored or rejected — do not send |
 | Query `/status/all` after a Sale + Refund | Both operations appear in the array |
@@ -691,7 +691,7 @@ Display the `statusMessage` to the merchant. The standard instruction is: re-ins
 
 ---
 
-## Partial Approval (US only) {#partial-approval}
+## Partial approval (US only) {#partial-approval}
 
 :::info US acquirers only
 Partial approvals only occur on US acquirer configurations (EPI, TSYS, TNS/Interac). The trigger amount `3757` is only active when the merchant is provisioned on the Simulator acquirer with a US MCC. Do not test this on EU or non-US configurations.
@@ -836,5 +836,5 @@ US acquirer required. Same steps.
 
 - [Development hardware](/reference/development-hardware) — trigger amounts, test card PANs, Interac test cards
 - [Validate integration](/reference/validate-integration) — pre-launch checklist covering the full integration surface
-- [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api) — implementation guide for UNDEFINED and network-drop recovery
+- [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api) — implementation guide for `UNDEFINED` and network-drop recovery
 - [Error codes](/reference/error-codes) — full error code reference with recovery steps

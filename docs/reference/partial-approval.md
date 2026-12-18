@@ -1,10 +1,10 @@
 ---
 id: partial-approval
-title: Partial Approvals
+title: Partial approvals
 description: How to handle partial approvals in the US — the /status timing trap, accept and decline flows, correct reversal amount (totalAmount not requestedAmount), and /status/all chain fetching.
 ---
 
-# Partial Approvals
+# Partial approvals
 
 ## Overview
 
@@ -33,7 +33,7 @@ Fulfil the order at `totalAmount`. Display `totalAmount` on the receipt. Prompt 
 Even when your solution does not accept partial amounts, you must handle the `PARTIAL_APPROVAL` result gracefully:
 
 1. **Immediately reverse** the partially approved amount — `POST /reversal` (Cloud API) or `hapi.saleReversal(totalAmount, …)` (Android/Windows/Cordova) using **`totalAmount`** (the authorized amount), not `requestedAmount`.
-2. **Display** a message such as *"Insufficient funds on this card — transaction cancelled"* or similar.
+2. **Display** a message such as *"Insufficient funds on this card — transaction canceled"* or similar.
 3. **Log both transactions** in your history: the original partial approval sale and the reversal. Both receipts must be available (one for each transaction), as required by card network rules.
 
 :::danger Never use `requestedAmount` for the reversal
@@ -54,7 +54,7 @@ Even if your merchants are not in an MCC that requires partial approval today, y
 :::warning
 `GET https://transactions.handpoint.io/transactions/{transactionReference}/status` returns `finStatus: AUTHORISED` as soon as the issuer responds — **before** the cardholder has accepted or declined the partial at the terminal. The cardholder has up to approximately 60 seconds to decide on the terminal (plus additional time if connectivity drops).
 
-An integration that reads `AUTHORISED` from `/status` at this point and marks the transaction as settled may later find the cardholder cancelled, triggering an SDK-initiated auto-reversal that contradicts the saved record.
+An integration that reads `AUTHORISED` from `/status` at this point and marks the transaction as settled may later find the cardholder canceled, triggering an SDK-initiated auto-reversal that contradicts the saved record.
 :::
 
 **Secondary signal from `/status`:** Even though `finStatus` is `AUTHORISED`, the amount fields reveal that a partial approval is in progress:
@@ -107,7 +107,7 @@ An integration that reads `AUTHORISED` from `/status` at this point and marks th
 
 Do not save the transaction as a sale. Prompt the cardholder to use a different payment method.
 
-To log the full chain (the CANCELLED partial + the SDK-generated reversal), fetch `/status/all`:
+To log the full chain (the `CANCELLED` partial + the SDK-generated reversal), fetch `/status/all`:
 
 ```http
 GET https://transactions.handpoint.io/transactions/{transactionReference}/status/all
@@ -164,7 +164,7 @@ For acquirers that require an explicit `amount` on the reversal (e.g. EPI), incl
 Check with your acquirer during onboarding whether `amount` is required.
 
 After a successful reversal (`finStatus: AUTHORISED`):
-- Display "Insufficient funds on this card — transaction cancelled" or equivalent.
+- Display "Insufficient funds on this card — transaction canceled" or equivalent.
 - Prompt the cardholder to use a different payment method.
 - **Log both transactions** in your history: the original `PARTIAL_APPROVAL` sale and the reversal. Card network rules require both receipts to be available.
 
@@ -198,6 +198,6 @@ transaction-result finStatus = PARTIAL_APPROVAL
 
 ## Related pages
 
-- [Transaction Recovery](/reference/transaction-recovery-cloud-api) — handling connectivity loss mid-transaction
+- [Transaction recovery](/reference/transaction-recovery-cloud-api) — handling connectivity loss mid-transaction
 - [Terminal Reversals](/reference/terminal-reversals) — when the terminal reverses automatically
-- [Transaction Result Object](/reference/transaction-result-object) — full schema for all result fields
+- [Transaction result object](/reference/transaction-result-object) — full schema for all result fields

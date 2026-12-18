@@ -1,7 +1,7 @@
 ---
 title: "AVS"
 sidebar_label: "AVS"
-description: "Attach the cardholder's billing address to a Remote Sale or Keyed Entry Sale so the acquirer can use it during authorization."
+description: "Attach the cardholder's billing address to a remote sale or keyed entry sale so the acquirer can use it during authorization."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 # AVS
 
-Attach the cardholder's billing address to a Remote Sale or Keyed Entry Pre-Authorization, so the acquirer can use it during authorization.
+Attach the cardholder's billing address to a remote sale or keyed entry pre-authorization, so the acquirer can use it during authorization.
 
 :::info Availability
 Available via **Android SDK** and **Cloud API**. For now, only on **EPI**.
@@ -17,22 +17,22 @@ Available via **Android SDK** and **Cloud API**. For now, only on **EPI**.
 
 ## Overview
 
-Remote Sale and Keyed Entry Sale transactions carry more fraud risk than card-present ones — there's no chip, no PIN, no physical card to inspect. Address Verification Service (AVS) is the acquirer's way of checking a piece of the cardholder's billing information against what the issuer has on file for that card, alongside the card number and CVV. It's one of the standard risk signals issuers and acquirers use when deciding whether to approve a card-not-present transaction, on top of the usual authorization checks.
+Remote sale and keyed entry sale transactions carry more fraud risk than card-present ones — there's no chip, no PIN, no physical card to inspect. Address Verification Service (AVS) is the acquirer's way of checking a piece of the cardholder's billing information against what the issuer has on file for that card, alongside the card number and CVV. It's one of the standard risk signals issuers and acquirers use when deciding whether to approve a card-not-present transaction, on top of the usual authorization checks.
 
-This feature adds a `Billing` object — a postal code and, optionally, a street address — to a Remote Sale or Remote Pre-Authorization. Handpoint doesn't validate the address or run any lookup: you (or the cardholder, via the on-device prompt) supply the data, and the gateway forwards it to the acquirer as part of the authorization request.
+This feature adds a `Billing` object — a postal code and, optionally, a street address — to a remote sale or Remote pre-authorization. Handpoint doesn't validate the address or run any lookup: you (or the cardholder, via the on-device prompt) supply the data, and the gateway forwards it to the acquirer as part of the authorization request.
 
-AVS applies to Remote Sale and Remote Pre-Authorization only. It doesn't apply to card-present transactions or Remote Refund, and remote sale must already be enabled for the merchant (see [Prerequisites](#prerequisites)).
+AVS applies to remote sale and remote pre-authorization only. It doesn't apply to card-present transactions or remote refund, and remote sale must already be enabled for the merchant (see [Prerequisites](#prerequisites)).
 
 ## Prerequisites
 
-- Handpoint Android SDK (hapi-android) **7.1014.0 or later** for `Billing`, `zipCode`, and `address` on Remote Sale.
+- Handpoint Android SDK (hapi-android) **7.1014.0 or later** for `Billing`, `zipCode`, and `address` on remote sale.
 - A more recent SDK release for the on-device prompt opt-in (`enableAvsFields` on `MoToOptions`) — this shipped recently; pin to the latest release rather than 7.1014.0 if you need it.
-- Remote Sale enabled for the merchant (`motoEnabled = true`), regardless of who supplies the billing data.
+- Remote sale enabled for the merchant (`motoEnabled = true`), regardless of who supplies the billing data.
 - Cloud API integrations target `POST /transactions` with `operation=moToSale` or `moToPreAuthorization`.
 
 ## Configuration
 
-AVS for Remote Sale is enabled per merchant on the backend by Handpoint — there's no self-service toggle for it today.
+AVS for remote sale is enabled per merchant on the backend by Handpoint — there's no self-service toggle for it today.
 
 | Key | Type | Description |
 |---|---|---|
@@ -57,11 +57,11 @@ Two ways to get `zipCode` / `address`, mutually exclusive on the same `MoToOptio
 | Have your own billing screen | Collect `zipCode` / `address` yourself and pass them via `Billing`. Don't set `enableAvsFields` — it's ignored once `billing` is already set. |
 | Don't want to build one | Set `enableAvsFields = true` and leave `billing` unset. The native card-entry screen asks for `zipCode` / `address` before sending the transaction. |
 
-This applies to Remote Sale and Remote Pre-Authorization only — AVS is not supported on Remote Refund or Keyed Entry Refund.
+This applies to remote sale and remote pre-authorization only — AVS is not supported on remote refund or keyed entry refund.
 
 ## Code {#code}
 
-### Remote Sale with billing
+### Remote sale with billing
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -104,7 +104,7 @@ Do not combine `enableAvsFields` with `billing` — they are mutually exclusive.
 </TabItem>
 </Tabs>
 
-### Remote Pre-Authorization with billing
+### Remote pre-authorization with billing
 
 Pre-Auth accepts the same `billing` / `enableAvsFields` options as Sale.
 
@@ -157,7 +157,7 @@ Use this to conditionally show or hide billing fields in your own UI — the `"A
 
 ## What comes back
 
-The issuer/acquirer returns an AVS result alongside the usual approve/decline outcome for a Remote Sale or Keyed Entry Sale with billing data attached, on both the native SDK and Cloud API.
+The issuer/acquirer returns an AVS result alongside the usual approve/decline outcome for a remote sale or keyed entry sale with billing data attached, on both the native SDK and Cloud API.
 
 ## Edge cases
 

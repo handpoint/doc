@@ -16,7 +16,7 @@ Handpoint Integration Support reviews your results before issuing a production A
 :::
 
 :::tip SDK-specific validation pages
-Android SDK (PAX) integrations have additional requirements: build process (RC vs production SDK), PAX Store submission, merchant credential mapping, UI screen requirements, logging, and receipt handling. See the **[Android SDK — Validation & Certification](/reference/validate-integration-android-sdk)** page for the full checklist.
+Android SDK (PAX) integrations have additional requirements: build process (RC vs production SDK), PAXStore submission, merchant credential mapping, UI screen requirements, logging, and receipt handling. See the **[Android SDK — Validation & Certification](/reference/validate-integration-android-sdk)** page for the full checklist.
 :::
 
 :::tip Before you start: test your edge cases first
@@ -35,7 +35,7 @@ These scenarios apply regardless of integration path or acquirer.
 3. If the outcome is unknown (`UNDEFINED` or no result), send an automatic reversal to avoid double-charges.
 4. Only present the "approved" or "declined" result to the cashier once you have a definitive outcome.
 
-**Why it is required:** A transaction that disappears mid-flight may have been authorised at the gateway. If you do not reverse it and the cardholder is not charged, you take a loss. If you retry without checking, you risk double-charging the cardholder.
+**Why it is required:** A transaction that disappears mid-flight may have been authorized at the gateway. If you do not reverse it and the cardholder is not charged, you take a loss. If you retry without checking, you risk double-charging the cardholder.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -135,7 +135,7 @@ async function recoverOnStartup() {
 ```
 
 :::warning Partial approval `/status` timing trap
-If `/status` returns `finStatus: AUTHORISED` and `totalAmount < requestedAmount`, the cardholder may still be deciding on-terminal whether to accept or cancel the partial amount. Do **not** save this as a final result immediately. Wait 60 seconds for the normal `transaction-result` polling to deliver the true final result. If no `transaction-result` arrives in that window, re-query `/status` — the cardholder's decision will then be reflected. See [Partial Approvals](/reference/partial-approval) for full details.
+If `/status` returns `finStatus: AUTHORISED` and `totalAmount < requestedAmount`, the cardholder may still be deciding on-terminal whether to accept or cancel the partial amount. Do **not** save this as a final result immediately. Wait 60 seconds for the normal `transaction-result` polling to deliver the true final result. If no `transaction-result` arrives in that window, re-query `/status` — the cardholder's decision will then be reflected. See [partial approvals](/reference/partial-approval) for full details.
 :::
 
 **Step 4 — Simulate failures**
@@ -152,7 +152,7 @@ The SDK surfaces the `transactionReference` synchronously via `OperationStartRes
 
 1. On `endOfTransaction` timeout or app kill: call `hapi.getTransactionStatus(transactionReference)`.
 2. If status is `UNDEFINED` or unavailable: call `hapi.saleReversal(amount, currency, originalTransactionID)`.
-3. Display the authorised or declined status once a definitive answer is received.
+3. Display the authorized or declined status once a definitive answer is received.
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
@@ -268,7 +268,7 @@ Some prepaid and debit cards are approved for less than the requested amount. Th
 **Option 2 — Do not support partial approvals**:
 - Detect `finStatus === "PARTIAL_APPROVAL"`.
 - Immediately reverse using `totalAmount` (the authorized amount) — **never** `requestedAmount`.
-- Display "Insufficient funds — transaction cancelled" or equivalent.
+- Display "Insufficient funds — transaction canceled" or equivalent.
 - **Log both transactions** in your history: the original `PARTIAL_APPROVAL` sale and the reversal. Both receipts must be accessible.
 - Prompt for an alternative payment method.
 
@@ -276,7 +276,7 @@ Some prepaid and debit cards are approved for less than the requested amount. Th
 After a partial approval, the terminal is showing the accept/decline prompt. The cardholder has up to 60 seconds to decide. If the cardholder declines, the SDK auto-reverses and the final result is `CANCELLED` — your reversal request may then fail as already-reversed (error 3051). Wait for a final `transaction-result` before sending your own reversal.
 :::
 
-→ Full implementation details: [Partial Approval guide](/reference/partial-approval)
+→ Full implementation details: [Partial approval guide](/reference/partial-approval)
 
 ---
 
@@ -312,7 +312,7 @@ Include the following in every customer receipt. Fields marked **conditional** a
 | Currency | `currency` | ISO 4217 code |
 | Card scheme | `cardSchemeName` or `cardTypeName` | e.g. "Visa", "Mastercard" |
 | Masked card number | `maskedCardNumber` | Last 4 digits minimum |
-| Authorisation code | `authorisationCode` | Required for disputes |
+| Authorization code | `authorisationCode` | Required for disputes |
 | Issuer response | `issuerResponseCode` + `issuerResponseText` | e.g. "00 / Successful" |
 | Transaction ID | `transactionID` | Required for support escalation |
 | Retrieval reference | `retrievalReferenceNumber` | Required for chargebacks |
@@ -430,7 +430,7 @@ if (issues.length > 0) {
 | Mismatch | Likely cause | Action |
 |---|---|---|
 | Stored `DECLINED`, live `AUTHORISED` | Recovery flow did not save the result | Correct the record; verify the cardholder was charged; check fulfilment |
-| Stored `AUTHORISED`, live `CANCELLED` | Partial approval cancelled by cardholder; not reflected in your DB | Correct the record; verify no fulfilment happened; check for chargeback risk |
+| Stored `AUTHORISED`, live `CANCELLED` | Partial approval canceled by cardholder; not reflected in your DB | Correct the record; verify no fulfilment happened; check for chargeback risk |
 | Stored `AUTHORISED`, live `UNDEFINED` | `/status` has no record (wrong reference, or gateway issue) | Re-query after 24h; escalate to Handpoint Support with the reference |
 
 ---
@@ -462,7 +462,7 @@ All staging / DEMO merchant testing uses **ViscusDummy** — a mock acquirer whe
 | Standard approved sale | Any non-trigger amount (e.g. `500`) | `AUTHORISED`; receipt URL or HTML present; `transactionID` stored |
 | Cardholder cancels at terminal | Any amount — press Cancel on terminal | `CANCELLED`; no charge; `transactionID` is empty string |
 | Issuer declines | `3784` | `DECLINED`; prompt for alternative card; `transactionID` is empty string |
-| Gateway timeout / FAILED | `3768` | `FAILED`; log `statusMessage`; do not retry automatically |
+| Gateway timeout / `FAILED` | `3768` | `FAILED`; log `statusMessage`; do not retry automatically |
 | Partial approval | `3757` | `PARTIAL_APPROVAL`; display `totalAmount`; prompt split tender or reverse |
 | Connection dropped mid-sale | Any amount — drop network after 202 | Recovery flow resolves to definitive outcome (see above) |
 | Page refresh mid-poll | Any amount — refresh browser after 202 | `recoverOnStartup()` finds pending state; resumes polling; correct result stored |
@@ -493,16 +493,16 @@ All staging / DEMO merchant testing uses **ViscusDummy** — a mock acquirer whe
 | Wrong `originalGuid` | Random UUID | Error `3153` or equivalent |
 | On-terminal reversal — batch open | `originalTransactionId` from same-day sale | `AUTHORISED` polled result; no card required |
 
-### Tip Adjustment
+### Tip adjustment
 
 | Scenario | Trigger | Expected outcome |
 |---|---|---|
-| Add tip on approved sale | `transactionID` from a `3784`-excluded sale; call tip-adjustment | `{"statusMessage": "tip adjusted"}` |
+| Add tip on approved sale | `transactionID` from a `3784`-excluded sale; call tip adjustment | `{"statusMessage": "tip adjusted"}` |
 | Amount `0` — void tip | `amount: 0` in body | Tip removed from transaction |
 | Attempt after batch close | Call after `POST /batch/close` | Rejected — issue a Refund for the tip amount instead |
 | EPI: sale with on-screen tip already set | Pre-auth with tip; then tip-adjust | Rejected — document in your UX; prevent staff from attempting |
 
-### Pre-Authorization
+### Pre-authorization
 
 Run the full pre-auth lifecycle — do not certify pre-auth without testing all sub-operations:
 
@@ -523,10 +523,10 @@ Run the full pre-auth lifecycle — do not certify pre-auth without testing all 
 | Scenario | Expected outcome |
 |---|---|
 | Tokenize-only (no charge) | Token returned in result |
-| Sale-and-tokenize | `AUTHORISED` + token returned |
-| Token provider failure during sale-and-tokenize | Entire transaction declined — verify no partial charge |
+| Sale and tokenize | `AUTHORISED` + token returned |
+| Token provider failure during sale and tokenize | Entire transaction declined — verify no partial charge |
 | Deferred token retrieval from past GUID | Token returned via `GET /transactions/{id}/token` |
-| Remote Sale using stored token | `AUTHORISED` without any terminal interaction |
+| Remote sale using stored token | `AUTHORISED` without any terminal interaction |
 
 ### Batch (EPI only)
 
@@ -571,7 +571,7 @@ Before switching to production credentials:
 - [ ] Acquirer-specific restrictions tested (e.g. EPI tip adjustment restrictions)
 
 **Receipt compliance**
-- [ ] Receipts include all required EMV fields (AID, TVR, IAD, ARC when non-empty; authorisation code; retrieval reference; merchant name/address/MID/TID)
+- [ ] Receipts include all required EMV fields (AID, TVR, IAD, ARC when non-empty; authorization code; retrieval reference; merchant name/address/MID/TID)
 - [ ] Receipt delivery tested for all your supported methods (email/SMS/print)
 - [ ] ISV-built receipt implemented for recovered transactions (no receipt URL on `/status` responses)
 - [ ] Receipt fields use `totalAmount` (not `requestedAmount`) as the displayed and settled amount

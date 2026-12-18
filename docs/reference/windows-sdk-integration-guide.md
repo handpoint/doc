@@ -215,7 +215,7 @@ hapi.GetTransactionStatus(transactionReference);
 | `DECLINED` / `FAILED` / `CANCELLED` | Clear pending record |
 | `PARTIAL_APPROVAL` | Wait 60 s, then handle split tender or reverse |
 
-→ Full implementation: [Transaction Recovery — Windows SDK](/reference/transaction-recovery-windows-sdk)
+→ Full implementation: [Transaction recovery — Windows SDK](/reference/transaction-recovery-windows-sdk)
 
 ## Operations available
 
@@ -224,16 +224,16 @@ hapi.GetTransactionStatus(transactionReference);
 | **Sale** | `hapi.Sale(amount, currency, options?)` |
 | **Refund** | `hapi.Refund(amount, currency, options?)` |
 | **Reversal** | `hapi.SaleReversal(amount, currency, options?)` |
-| **Pre-Authorization** | `hapi.PreAuthorization(amount, currency, options?)` |
+| **Pre-authorization** | `hapi.PreAuthorization(amount, currency, options?)` |
 | **Pre-Auth Capture** | `hapi.PreAuthorizationCapture(amount, currency, options?)` |
 | **Pre-Auth Increase** | `hapi.PreAuthorizationIncrease(amount, currency, options?)` |
 | **Pre-Auth Reversal** | `hapi.PreAuthorizationReversal(amount, currency, options?)` |
 | **MOTO Sale** | `hapi.MoToSale(amount, currency, options?)` |
 | **Tokenize Card** | `hapi.TokenizeCard(options?)` |
-| **Sale and Tokenize** | `hapi.SaleAndTokenizeCard(amount, currency, options?)` |
-| **Tip Adjustment** | `hapi.TipAdjustment(amount, originalTransactionId)` — returns `Task<FinancialStatus>` |
+| **Sale and tokenize** | `hapi.SaleAndTokenizeCard(amount, currency, options?)` |
+| **Tip adjustment** | `hapi.TipAdjustment(amount, originalTransactionId)` — returns `Task<FinancialStatus>` |
 | **Get Transaction Status** | `hapi.GetTransactionStatus(transactionReference)` |
-| **Stop Transaction** | `hapi.StopCurrentTransaction()` |
+| **Stop transaction** | `hapi.StopCurrentTransaction()` |
 
 Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `cloud-api` column (same underlying path as Cloud REST API for PAX).
 
@@ -247,9 +247,9 @@ Control the simulated response via the amount (3rd and 4th positions from the ri
 
 | Amount (last 4 digits) | Behaviour |
 |---|---|
-| `X00XX` | Signature — Authorised |
+| `X00XX` | Signature — Authorized |
 | `X01XX` | Signature — Declined |
-| `X10XX` | PIN — Authorised |
+| `X10XX` | PIN — Authorized |
 | `X11XX` | PIN — Declined |
 
 ## Validation & certification

@@ -168,7 +168,7 @@ async function handleFinalResult(result, ref) {
 }
 ```
 
-→ Full implementation: [Transaction Recovery — JavaScript SDK](/reference/transaction-recovery-javascript-sdk)
+→ Full implementation: [Transaction recovery — JavaScript SDK](/reference/transaction-recovery-javascript-sdk)
 
 ## Operations available
 
@@ -177,20 +177,20 @@ async function handleFinalResult(result, ref) {
 | **Sale** | `hp.sale(amount, currency, options?)` |
 | **Refund** | `hp.refund(amount, currency, options?)` |
 | **Reversal** | `hp.saleReversal(amount, currency, options?)` |
-| **Refund Reversal** | `hp.refundReversal(amount, currency, options?)` |
-| **Pre-Authorization** | `hp.preAuthorization(amount, currency, options?)` |
+| **Refund reversal** | `hp.refundReversal(amount, currency, options?)` |
+| **Pre-authorization** | `hp.preAuthorization(amount, currency, options?)` |
 | **Pre-Auth Capture** | `hp.preAuthorizationCapture(amount, currency, options?)` |
 | **Pre-Auth Increase** | `hp.preAuthorizationIncrease(amount, currency, options?)` |
 | **Pre-Auth Reversal** | `hp.preAuthorizationReversal(amount, currency, options?)` |
 | **MOTO Sale** | `hp.moToSale(amount, currency, options?)` |
 | **Tokenize Card** | `hp.tokenizeCard(options?)` |
-| **Sale and Tokenize** | `hp.saleAndTokenization(amount, currency, options?)` |
-| **Tip Adjustment** | `hp.tipAdjustment(amount, originalTransactionId)` |
+| **Sale and tokenize** | `hp.saleAndTokenization(amount, currency, options?)` |
+| **Tip adjustment** | `hp.tipAdjustment(amount, originalTransactionId)` |
 | **Get Transaction Status** | `hp.getTransactionStatus(transactionReference)` |
 | **Batch Summary** | `hp.batchSummary(serialNumber, deviceType, batchNumber)` |
 | **Batch Detail** | `hp.batchDetail(serialNumber, deviceType, batchNumber)` |
 | **Close Batch** | `hp.closeBatch(serialNumber, deviceType, batchNumber?)` |
-| **Stop Transaction** | `hp.stopCurrentTransaction()` |
+| **Stop transaction** | `hp.stopCurrentTransaction()` |
 
 Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `cloud-api` column.
 

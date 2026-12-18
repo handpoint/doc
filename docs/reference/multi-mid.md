@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 # Multi-MID
 
-Multi-MID lets a single Handpoint integration support multiple merchant accounts (MIDs) from one credential. Any terminal assigned to the merchant can process against any of the configured sub-MIDs — the ISV selects which account to route to by including an `externalId` on each transaction request.
+Multi-MID lets a single Handpoint Integration Support multiple merchant accounts (MIDs) from one credential. Any terminal assigned to the merchant can process against any of the configured sub-MIDs — the ISV selects which account to route to by including an `externalId` on each transaction request.
 
 :::info Availability
 Multi-MID is available via the **Cloud API**, **Android SDK (PAX)**, and **iOS SDK (HiLite)**. Contact your Handpoint Integration Engineer to enable sub-MIDs for a merchant.
@@ -238,7 +238,7 @@ The table below covers the Cloud API. For Android PAX and iOS HiLite, `MerchantA
 | Back-office MOTO refund | `POST /moto/refund` | ✅ (linked: optional) | Linked refunds inherit the MID from the original sale; include `merchantAuth` on unlinked refunds |
 | Reversal | `POST /reversal` | ❌ | Reversal is linked to the original transaction's MID via `originalGuid` — no routing override needed |
 | Tip adjustment | `POST /transactions/{id}/tip-adjustment` | ❌ | Inherits MID from the original sale `transactionID` |
-| Get Card Token | `GET /transactions/{id}/token` | ❌ | Token retrieval is by transaction ID, not by MID |
+| Get card token | `GET /transactions/{id}/token` | ❌ | Token retrieval is by transaction ID, not by MID |
 | Batch close | `POST /batch/close` | ❌ | Batch operations are per-terminal, not per sub-MID |
 
 **Key rule:** Include `merchantAuth` on every **originating** operation (sale, MOTO sale, pre-auth create, unlinked refund) for a given sub-MID. Subsequent operations (reversal, capture, linked refund) inherit the MID automatically from the original transaction.

@@ -46,7 +46,7 @@ Authorization: YOUR_API_KEY
 
 :::note Fee mitigation is not in the feed yet
 The feed carries no fee amount, no program, and no applied flag. Persist the `fee` object from the
-transaction result in your own records. See [Fee Mitigation](/reference/fee-mitigation).
+transaction result in your own records. See [fee mitigation](/reference/fee-mitigation).
 :::
 
 ## Elasticsearch index

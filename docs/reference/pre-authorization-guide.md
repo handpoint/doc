@@ -1,13 +1,13 @@
 ---
 id: pre-authorization-guide
-title: Pre-Authorization Guide
+title: Pre-authorization guide
 description: Complete guide to the pre-authorization lifecycle — create, increase, capture, void, and capture reversal — with code examples for every supported integration path.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Pre-Authorization Guide
+# Pre-authorization guide
 
 Pre-authorization places a temporary hold on a cardholder's funds without capturing them. The final amount is confirmed later — when the actual charge is known — through a Capture operation.
 
@@ -32,7 +32,7 @@ Do **not** use pre-auth for standard retail where the amount is known at the tim
 | Increase / Decrease | ✅ | ✅ | ❌ | ❌ | ✅ |
 | Capture | ✅ | ✅ | ❌ | ❌ | ✅ |
 | Pre-Auth Reversal | ✅ | ✅ | ❌ | ❌ | ✅ |
-| Capture Reversal | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Capture reversal | ✅ | ✅ | ❌ | ❌ | ❌ |
 
 HiLite paths (Android BT, iOS) do not support pre-authorization. Use the Cloud API from your server instead.
 
@@ -67,7 +67,7 @@ Create (AUTHORISED — hold placed)
 
 ---
 
-## Step 1 — Create a Pre-Authorization
+## Step 1 — Create a pre-authorization
 
 The cardholder presents their card. A hold is placed for the estimated amount.
 
@@ -156,7 +156,7 @@ Increase / Decrease is not available on every acquirer. Confirm support for your
 
 Two card-brand rules apply on every route, whatever the headline acquirer:
 
-- **Interac** (Canadian debit) never supports increase or decrease. Interac authorizations are routed to a debit-only protocol that rejects the operation — see [Interac VOID](/reference/interac-void).
+- **Interac** (Canadian debit) never supports increase or decrease. Interac authorizations are routed to a debit-only protocol that rejects the operation — see [Interac void](/reference/interac-void).
 - **Amex** cards do not support increase or decrease when the merchant holds a separate Amex agreement, because the card is routed to the Amex protocol.
 :::
 
@@ -360,12 +360,12 @@ handpoint.preAuthorizationCapture(
 
 ## Step 3b — Pre-Auth Reversal (release without capturing) {#pre-auth-reversal}
 
-Releases the hold without charging the cardholder. Use when a booking is cancelled or the pre-auth is no longer needed.
+Releases the hold without charging the cardholder. Use when a booking is canceled or the pre-auth is no longer needed.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Sent straight to the gateway — **no terminal involved, result returned synchronously.** Use POST /reversal from your server when you want to void the hold without involving the terminal — for example, after a booking is cancelled or a guest checks out early.
+Sent straight to the gateway — **no terminal involved, result returned synchronously.** Use POST /reversal from your server when you want to void the hold without involving the terminal — for example, after a booking is canceled or a guest checks out early.
 
 **Full reversal (release the entire hold):**
 
@@ -408,7 +408,7 @@ The result is returned synchronously (HTTP 200) — no polling needed:
 }
 ```
 
-`originalGuid` is the `transactionID` from the Pre-Authorization Create result. The gateway determines whether this is a void (Step 3b) or a capture reversal (Step 4) based on the current state of the original transaction.
+`originalGuid` is the `transactionID` from the pre-authorization Create result. The gateway determines whether this is a void (Step 3b) or a capture reversal (Step 4) based on the current state of the original transaction.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -443,16 +443,16 @@ handpoint.preAuthorizationReversal(
 
 ---
 
-## Step 4 — Capture Reversal (cancel a capture, pre-settlement) {#capture-reversal}
+## Step 4 — Capture reversal (cancel a capture, pre-settlement) {#capture-reversal}
 
 Cancels a capture that was sent in error — **before the batch closes and funds settle**. After settlement, only a Refund is possible.
 
-The same `preAuthorizationReversal` operation is used for both Void hold (Step 3b) and Capture Reversal. The gateway determines the correct action based on the current state of the original transaction.
+The same `preAuthorizationReversal` operation is used for both Void hold (Step 3b) and capture reversal. The gateway determines the correct action based on the current state of the original transaction.
 
 **Partial capture reversal (EPI only):** EPI supports reversing part of a capture — for example, if you captured $95 but only $70 should have been charged, you can reverse $25 rather than the full capture amount. On other acquirers, capture reversal is full-amount only.
 
 :::info Acquirer support
-Not all acquirers support Capture Reversal. Check the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) for current support per acquirer and integration path.
+Not all acquirers support capture reversal. Check the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) for current support per acquirer and integration path.
 :::
 
 <Tabs groupId="integration-path">
@@ -536,7 +536,7 @@ curl https://transactions.handpoint.com/transactions/2bfde1fc-23b1-4c67-93d9-1d4
 
 The **last operation** in the chain reflects the current state. Use the `totalAmount` of the most recent `AUTHORISED` operation to determine the net amount charged.
 
-See [Transaction Recovery & Status](/reference/transaction-recovery) for full documentation on selectors (`all`, `first`, `last`, `{n}`).
+See [transaction recovery & Status](/reference/transaction-recovery) for full documentation on selectors (`all`, `first`, `last`, `{n}`).
 
 ---
 
@@ -552,7 +552,7 @@ See [Transaction Recovery & Status](/reference/transaction-recovery) for full do
 | Partial capture is usually allowed | Capture less than the hold amount when the final charge is lower — no need to void and re-charge |
 | Increase before capturing more than the hold | A capture above the current hold total is rejected — raise the hold first |
 | Release a hold with a reversal, not a decrease | A decrease to zero is rejected; only a Pre-Auth Reversal releases the hold in full |
-| After settlement, use Refund — not Capture Reversal | Capture Reversal only works before the batch closes |
+| After settlement, use Refund — not capture reversal | Capture reversal only works before the batch closes |
 
 ---
 
@@ -568,7 +568,7 @@ Capture           → originalGuid = "A"
 Pre-Auth Reversal → originalTransactionId = "A"
 ```
 
-Capture Reversal is the one exception: it references the `transactionID` of the **Capture** result — see [Step 4](#capture-reversal).
+Capture reversal is the one exception: it references the `transactionID` of the **Capture** result — see [Step 4](#capture-reversal).
 
 ---
 
@@ -636,4 +636,4 @@ Discover follows card-not-present authorization hold rules similar to Visa. Stan
 
 - [Operations Reference](/reference/cloud-api-operations#pre-authorization) — curl examples for pre-auth create, capture, and error responses
 - [Error Handling Guide](/reference/error-handling-guide) — pre-auth capability errors (`preAuthAllowed = false`), capture error shapes
-- [Transaction Reference](/reference/transaction-reference) — how `transactionReference` links the full pre-auth chain and enables `/status/all` queries
+- [Transaction reference](/reference/transaction-reference) — how `transactionReference` links the full pre-auth chain and enables `/status/all` queries

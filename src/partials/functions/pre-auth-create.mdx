@@ -1,4 +1,4 @@
-## Pre-Authorization
+## Pre-authorization
 
 #### What this does
 Places a hold on funds without capturing them, allowing the final amount to be adjusted before settlement.
@@ -13,17 +13,17 @@ Supporting pre-auth means supporting the full lifecycle:
 | Operation | Description |
 |---|---|
 | **Create** | Place the initial hold |
-| **Increase / Decrease** | Adjust the held amount before capture — see the [Pre-Authorization Guide](/reference/pre-authorization-guide#increase-decrease) |
+| **Increase / Decrease** | Adjust the held amount before capture — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease) |
 | **Capture** | Finalise and charge the held amount |
 | **Pre-Auth Reversal** | Release the hold without charging (pre-capture) |
-| **Capture Reversal** | Cancel a completed capture (pre-settlement) — see separate section |
+| **Capture reversal** | Cancel a completed capture (pre-settlement) — see separate section |
 
 #### Implementation notes
 
-1. A pre-auth creates an authorisation hold on the cardholder's account. Funds are not captured until you send a Capture.
+1. A pre-auth creates an authorization hold on the cardholder's account. Funds are not captured until you send a Capture.
 2. The hold typically expires after 7–30 days depending on the card network and issuer. Always capture or void before expiry.
-3. Increase / Decrease adjusts the hold with a **delta**, not a new total, and always references the original pre-auth `transactionID`. Not available on every acquirer — see the [Pre-Authorization Guide](/reference/pre-authorization-guide#increase-decrease).
-4. Always reverse unused pre-authorisations — unreleased holds affect the cardholder's available credit.
+3. Increase / Decrease adjusts the hold with a **delta**, not a new total, and always references the original pre-auth `transactionID`. Not available on every acquirer — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease).
+4. Always reverse unused pre-authorizations — unreleased holds affect the cardholder's available credit.
 
 {/* ACQUIRER_NOTE_INJECTION_POINT */}
 
@@ -85,7 +85,7 @@ handpoint.preAuthorization(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | Must be `"preAuthorization"` |
-| `amount` | string | Yes | Authorisation amount in smallest currency unit as a string |
+| `amount` | string | Yes | Authorization amount in smallest currency unit as a string |
 | `currency` | string | Yes | ISO 4217 currency code |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
 | `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |

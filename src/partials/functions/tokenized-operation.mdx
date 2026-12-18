@@ -1,4 +1,4 @@
-## Tokenized Operation
+## Tokenized operation
 
 #### What this does
 
@@ -21,7 +21,7 @@ For MOTO back-office charges using a stored token (no terminal), see [MOTO](/fun
 #### Implementation notes
 
 1. **Android SDK two-phase flow** — `tokenizedOperation(amount, currency)` triggers Phase 1. The SDK reads the card and fires the `Events.CardTokenization.cardTokenized()` callback with a `ResumeCallback` and the card's `CardTokenizationData`. Call `callback.resume(operationDto)` to proceed with the Sale in Phase 2, or `callback.cancel()` to abort.
-2. **Android SDK seamless variant** — `tokenizedOperation(currency, operation)` runs tokenization and the operation back-to-back with no pause. No `cardTokenized` event fires. Supported operations: SaleReversal, Refund, RefundReversal.
+2. **Android SDK seamless variant** — `tokenizedOperation(currency, operation)` runs tokenization and the operation back-to-back with no pause. No `cardTokenized` event fires. Supported operations: SaleReversal, Refund, `RefundReversal`.
 3. **`tokenizeCard()` only** — to tokenize without any follow-up operation (pure card-on-file storage), use `hapi.tokenizeCard()` from the [Tokenization](/functions/tokenization) page.
 4. **Cloud API token charge** — uses `POST /moto/sale` with the `cardToken` field. The token can come from a prior `tokenizeCard`/`saleAndTokenizeCard` operation, or from a deferred tokenization call (`GET /transactions/{guid}/token`) on a transaction where tokenization was not enabled at the time. See [Tokenization](/functions/tokenization) for how to obtain a token.
 

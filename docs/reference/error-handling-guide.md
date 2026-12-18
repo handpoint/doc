@@ -26,7 +26,7 @@ See [Error codes — three patterns](/reference/error-codes#how-errors-are-surfa
 
 ## Gateway errors vs acquirer responses
 
-Not all DECLINED transactions are the same. Understanding the source of a decline determines how your application should respond.
+Not all `DECLINED` transactions are the same. Understanding the source of a decline determines how your application should respond.
 
 ### Gateway errors
 
@@ -60,12 +60,12 @@ Set by the card issuer or acquirer after the transaction is processed. The `stat
 | `finStatus` | Final? | Meaning | Recommended ISV action |
 |---|---|---|---|
 | `IN_PROGRESS` | No | Still processing on the terminal or gateway | Keep polling. Do not act. |
-| `UNDEFINED` | No* | Terminal sent the transaction but no result was received | Do **not** retry. Follow the [UNDEFINED recovery flow](/reference/error-codes#undefined-status). *Treat as non-final until the recovery flow resolves it. |
+| `UNDEFINED` | No* | Terminal sent the transaction but no result was received | Do **not** retry. Follow the [`UNDEFINED` recovery flow](/reference/error-codes#undefined-status). *Treat as non-final until the recovery flow resolves it. |
 | `AUTHORISED` | **Yes‡** | Approved | Wait for `transaction-result` delivery before recording as final — see note below. |
 | `DECLINED` | **Yes** | Declined by gateway or acquirer | Display `statusMessage` to the merchant. No silent retry — only retry after cardholder action (new card, contact bank). |
 | `FAILED` | **Yes** | Technical failure — acquirer may or may not have been reached | Do **not** retry without recovery. Follow the [recovery flow](/reference/transaction-recovery-cloud-api) first to determine if the transaction completed. |
 | `PARTIAL_APPROVAL` | **No†** | Approved for less than the requested amount (US only). Terminal is still showing an accept/decline prompt — result can change. | **Do not save as final.** Continue polling `transaction-result` for at least 60 s or until a final result is delivered. If cardholder declines, the SDK auto-reverses and the result changes to `CANCELLED`. If accepted, present the partial amount and offer split tender for the remainder. |
-| `CANCELLED` | **Yes** | Cardholder or merchant cancelled at terminal | No action required. Present the checkout UI again if needed. |
+| `CANCELLED` | **Yes** | Cardholder or merchant canceled at terminal | No action required. Present the checkout UI again if needed. |
 | `PROCESSED` | **Yes** | Completed for non-financial operations (tokenization, `tokenizeCard`) | Record the result. No further action needed. |
 | `REFUNDED` | **Yes** | Refund processed successfully | Record the result. Do not retry. |
 | `CAPTURED` | **Yes** | Pre-authorization captured | Record the result. Do not retry. |
@@ -77,7 +77,7 @@ Set by the card issuer or acquirer after the transaction is processed. The `stat
 2. **Internal card application decline** — the card's on-chip application rejected the transaction after gateway authorization (e.g. IAD mismatch or internal card logic). Same forced-reversal flow.
 In both cases the fix is the same: never save a `/status` `AUTHORISED` as final — always wait for `transaction-result` delivery or poll for at least 60 s.
 
-`†PARTIAL_APPROVAL` — the terminal is showing an accept/decline prompt to the cardholder. The result is not final. Continue polling `transaction-result` for at least 60 seconds, or until a final result is delivered. If the cardholder declines, the SDK auto-reverses and the result changes to `CANCELLED`. See [Partial Approval](/reference/partial-approval#the-status-timing-trap).
+`†PARTIAL_APPROVAL` — the terminal is showing an accept/decline prompt to the cardholder. The result is not final. Continue polling `transaction-result` for at least 60 seconds, or until a final result is delivered. If the cardholder declines, the SDK auto-reverses and the result changes to `CANCELLED`. See [partial approval](/reference/partial-approval#the-status-timing-trap).
 
 ---
 
@@ -217,7 +217,7 @@ When a transaction declines unexpectedly, work through these checks in order:
 1. **Is `finStatus` = `DECLINED` and `arc` = `1000`?** → Gateway error (likely setup). Check [setup errors](#setup-and-configuration-errors).
 2. **Is `finStatus` = `FAILED`?** → Technical failure. Do not retry — follow the [recovery flow](/reference/transaction-recovery-cloud-api).
 3. **Does `statusMessage` look like an issuer message?** (e.g. "Insufficient funds", "Expired card", "Refer to card issuer") → Acquirer pass-through. Display as-is to the merchant.
-4. **Is `finStatus` = `UNDEFINED`?** → Follow the [UNDEFINED recovery flow](/reference/error-codes#undefined-status).
+4. **Is `finStatus` = `UNDEFINED`?** → Follow the [`UNDEFINED` recovery flow](/reference/error-codes#undefined-status).
 5. **Did you receive HTTP 422?** → Request validation failed. Read `error.details` for the specific field that was rejected.
 
 ---
@@ -237,6 +237,6 @@ When a transaction declines unexpectedly, work through these checks in order:
 | `REFUNDED` | Never | Already refunded |
 | `CAPTURED` | Never | Pre-auth already captured |
 
-:::caution Never retry FAILED or UNDEFINED without recovery
+:::caution Never retry `FAILED` or `UNDEFINED` without recovery
 Both `FAILED` and `UNDEFINED` mean the acquirer may have processed the transaction without your client receiving a result. Retrying without checking creates duplicate charges.
 :::

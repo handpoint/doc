@@ -1,6 +1,6 @@
 ---
 id: paysafe
-title: "PAYSAFE"
+title: "Paysafe"
 description: "US and Canada card-present acquirer. Supports: sale, refund, reversal, tip-adjustment, moto, tokenization, Interac void."
 geography: "US · Canada"
 status: active
@@ -47,7 +47,7 @@ import FlavorSection from '@site/src/components/FlavorSection';
 Standard chip or contactless card-present payment — the cardholder taps, inserts, or swipes their card at the terminal. The terminal handles card entry mode automatically.
 
 #### When to use it
-Use for standard retail and hospitality transactions where the cardholder is physically present and the amount is fixed before checkout. For a final amount that may change after authorisation (e.g. restaurant tab), use Pre-Authorization instead.
+Use for standard retail and hospitality transactions where the cardholder is physically present and the amount is fixed before checkout. For a final amount that may change after authorization (e.g. restaurant tab), use pre-authorization instead.
 
 #### Code
 
@@ -207,7 +207,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | Code | Meaning | Recovery |
 |---|---|---|
 | `DECLINED` | Issuer declined | Ask cardholder to try another card |
-| `CANCELLED` | Cardholder cancelled at terminal | No action required |
+| `CANCELLED` | Cardholder canceled at terminal | No action required |
 | `TIMEOUT` | Terminal did not respond | Check connection; retry |
 | `COMMUNICATION_ERROR` | Network failure | Verify connectivity; retry |
 
@@ -240,14 +240,14 @@ On `DECLINED`: `finStatus` is `"DECLINED"`, `totalAmount` is `0`, `authorisation
 </FlavorSection>
 
 
-### Sale with Tip {#sale-with-tip}
+### Sale with tip {#sale-with-tip}
 
 <FlavorSection description="On-device · tip collected at checkout" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova"]}>
 
-Configure a **tip prompt on the terminal** as part of the sale — the cardholder selects a tip amount before completing payment. This is distinct from Tip Adjustment (which adds a tip after the sale is authorised).
+Configure a **tip prompt on the terminal** as part of the sale — the cardholder selects a tip amount before completing payment. This is distinct from tip adjustment (which adds a tip after the sale is authorized).
 
 #### When to use it
-Use in hospitality environments (restaurants, taxis, salons) where tipping is expected at point of sale. The tip is collected at the terminal, included in the authorised amount, and settled together with the base sale — no second operation is needed.
+Use in hospitality environments (restaurants, taxis, salons) where tipping is expected at point of sale. The tip is collected at the terminal, included in the authorized amount, and settled together with the base sale — no second operation is needed.
 
 #### Code
 
@@ -369,10 +369,10 @@ handpoint.sale(
 | Field | Description |
 |---|---|
 | `tipAmount` | Tip amount chosen by the cardholder (minor units) |
-| `totalAmount` | Base amount + tip — what was authorised and will settle |
+| `totalAmount` | Base amount + tip — what was authorized and will settle |
 
-:::note Tip Adjustment vs Sale with Tip
-**Sale with Tip** collects the tip at the terminal before authorisation — the total (base + tip) is authorised in one step. **Tip Adjustment** adds a tip _after_ an already-authorised sale, updating the settlement amount. Use Sale with Tip when the cardholder is at the terminal; use Tip Adjustment for tip-at-table flows where you capture a signature and enter the tip later. The two methods are **mutually exclusive** on the same transaction. See the [Tipping Guide](/reference/tipping-guide) for full details.
+:::note Tip adjustment vs sale with tip
+**Sale with tip** collects the tip at the terminal before authorization — the total (base + tip) is authorized in one step. **Tip adjustment** adds a tip _after_ an already-authorized sale, updating the settlement amount. Use sale with tip when the cardholder is at the terminal; use tip adjustment for tip-at-table flows where you capture a signature and enter the tip later. The two methods are **mutually exclusive** on the same transaction. See the [Tipping Guide](/reference/tipping-guide) for full details.
 :::
 
 </FlavorSection>
@@ -534,10 +534,10 @@ handpoint.refund(
 <FlavorSection description="On-device · no card required" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova"]}>
 
 #### What this does
-Cancels an unsettled transaction before settlement — the full authorised amount is released to the cardholder without interchange fees. No card present required.
+Cancels an unsettled transaction before settlement — the full authorized amount is released to the cardholder without interchange fees. No card present required.
 
 #### When to use it
-Use when a transaction needs to be cancelled before settlement. This is always preferable to a post-settlement Refund — faster and fee-free. Do NOT use after settlement — send a Refund instead.
+Use when a transaction needs to be canceled before settlement. This is always preferable to a post-settlement Refund — faster and fee-free. Do NOT use after settlement — send a Refund instead.
 
 :::note Interac transactions
 For Interac cards, use **Void** instead of Reversal — the Interac network does not support standard reversal. See [Void](#void).
@@ -629,7 +629,7 @@ handpoint.saleReversal(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | Must be `"saleReversal"` |
-| `amount` | string | Yes | Same as original authorised amount (minor units) |
+| `amount` | string | Yes | Same as original authorized amount (minor units) |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original sale |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
 | `terminal_type` | string | Yes (Cloud API) | Terminal model |
@@ -648,15 +648,15 @@ handpoint.saleReversal(
 
 
 
-### Remote Reversal {#remote-reversal}
+### Remote reversal {#remote-reversal}
 
 <FlavorSection description="Back-office · no reader required" paths={["cloud-api","backoffice"]}>
 
-:::note Cloud API vs. Backoffice — what's the difference?
+:::note Cloud API vs. back office — what's the difference?
 | Path | How it works | Transaction history |
 |---|---|---|
 | **Cloud API** | Routes through the connected terminal SDK — the device processes the reversal | Appears in device app transaction history |
-| **Backoffice** | Sends directly to the payment gateway — no terminal or SDK involved | Appears in your POS/solution only — **not** in the device app |
+| **Back office** | Sends directly to the payment gateway — no terminal or SDK involved | Appears in your POS/solution only — **not** in the device app |
 
 Both paths use the same `ApiKeyCloud` credential.
 :::
@@ -666,11 +666,11 @@ Cancels any unsettled transaction — sale, MOTO, pre-auth capture, or refund �
 
 #### When to use it
 - **Cloud API path:** Use when you have a terminal online and want the reversal recorded in the device transaction history.
-- **Backoffice path:** Use when the terminal is unavailable, or when the original transaction was fully server-side (MOTO, pre-auth via Cloud API). No MOTO or TMS enablement required for full reversals.
+- **Back-office path:** Use when the terminal is unavailable, or when the original transaction was fully server-side (MOTO, pre-auth via Cloud API). No MOTO or TMS enablement required for full reversals.
 
 #### Implementation notes
 
-1. **Backoffice** amount is in **major units** (decimal string) — e.g. `"11.00"` for $11.00. Cloud API uses minor units (integer string).
+1. **Back-office** amount is in **major units** (decimal string) — e.g. `"11.00"` for $11.00. Cloud API uses minor units (integer string).
 2. Omit `amount` and `currency` for a full reversal. Include them only for a partial reversal (EPI only — requires TMS enablement per merchant).
 3. Do NOT include a `transactionReference` on either path — this is a subsequent operation linked to the original.
 4. **Interac cards:** Remote reversal is not available for Interac debit transactions. Interac requires card-present at terminal — use the on-device Void flow instead. Non-Interac cards work normally.
@@ -738,7 +738,7 @@ curl --location --request POST 'https://cloud.handpoint.com/reversal' \
 }'
 ```
 
-`amount` is the new final charge — not a delta. Must be less than the original authorised amount. Non-cumulative: you cannot chain partial reversals.
+`amount` is the new final charge — not a delta. Must be less than the original authorized amount. Non-cumulative: you cannot chain partial reversals.
 
 **Response — 200 OK:**
 ```json
@@ -769,7 +769,7 @@ curl --location --request POST 'https://cloud.handpoint.com/reversal' \
 
 **Cloud API** — `POST /transactions`: see [Reversal](#reversal) section for the full parameter list.
 
-**Backoffice** — `POST /reversal`:
+**Back office** — `POST /reversal`:
 
 | Name | Type | Required | Description |
 |---|---|---|---|
@@ -841,10 +841,10 @@ Synchronous — errors are returned immediately in the response body:
 </FlavorSection>
 
 
-## Tip Adjustment
+## Tip adjustment
 
-:::note Tip Adjustment vs Sale with Tip
-**Sale with Tip** collects the tip at the terminal before authorisation — the total (base + tip) is authorised in one step. **Tip Adjustment** adds a tip _after_ an already-authorised sale, updating the settlement amount. The two methods are **mutually exclusive** on the same transaction. See the [Tipping Guide](/reference/tipping-guide) for full details.
+:::note Tip adjustment vs sale with tip
+**Sale with tip** collects the tip at the terminal before authorization — the total (base + tip) is authorized in one step. **Tip adjustment** adds a tip _after_ an already-authorized sale, updating the settlement amount. The two methods are **mutually exclusive** on the same transaction. See the [Tipping Guide](/reference/tipping-guide) for full details.
 :::
 
 #### What this does
@@ -857,7 +857,7 @@ Use in restaurant/hospitality flows where the cardholder adds a tip after the in
 
 1. **Last adjustment wins.** Each call replaces the previous tip value — there is no accumulation. If the cardholder adds $2 and then changes it to $5, send $5 as the full tip. To void a tip that was already set, send `amount: 0`.
 2. **Deadline: before batch close.** The cut-off time is determined by your acquirer and the merchant's onboarding configuration, not by a fixed clock time. Contact your Handpoint integration engineer for the exact cut-off for your merchant. After close, the transaction has settled and only a post-settlement Refund is possible.
-3. **Acquirer restriction:** tip adjustment is only available on transactions where **no tip was collected on-screen during the original sale** (tip-at-table flow). If the original sale included an on-screen tip prompt, PAYSAFE will reject the tip adjustment — use tip adjustment only when the sale was processed without a tip prompt.
+3. **Acquirer restriction:** tip adjustment is only available on transactions where **no tip was collected on-screen during the original sale** (tip-at-table flow). If the original sale included an on-screen tip prompt, Paysafe will reject the tip adjustment — use tip adjustment only when the sale was processed without a tip prompt.
 4. **No card required.** The terminal must be connected and idle. The cardholder does not need to be present.
 5. **Math:** the cardholder is charged `original_sale_amount + tip_amount` at settlement. Tip adjustment does not replace the original transaction amount.
 6. **Back-office path works cross-SDK:** a sale made via Android SDK can have its tip adjusted via Cloud API. The integration path used for the sale does not constrain the tip adjustment path.
@@ -967,7 +967,7 @@ Test tip adjustment on the TEST/DEMO merchant or staging device. TMS enablement 
 
 ## Tokenization {#tokenization}
 
-### Paysafe Single-Use Token {#paysafe-token}
+### Paysafe single-use token {#paysafe-token}
 
 <FlavorSection description="Paysafe · single-use token — for use on Paysafe APIs; consult Paysafe team" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova"]}>
 
@@ -1125,7 +1125,7 @@ Reads the card at the terminal and stores it in the **TokenEx token vault** — 
 Use for **loyalty programs** and **card-matching** flows — identifying that the same card is being used across multiple visits or transactions. TokenEx tokens let you correlate card-present transactions to a loyalty account or stored profile without ever handling PAN data.
 
 :::caution No detokenization — not for MOTO / remote charging
-TokenEx tokens cannot be detokenized through Handpoint. They **cannot** be used for back-office MOTO charges or remote sales. If you need card-not-present charging from a stored token, see the proCharge flavor (EPI acquirer) or Paysafe Single-Use Token flavor (Paysafe acquirer).
+TokenEx tokens cannot be detokenized through Handpoint. They **cannot** be used for back-office MOTO charges or remote sales. If you need card-not-present charging from a stored token, see the proCharge flavor (EPI acquirer) or Paysafe single-use token flavor (Paysafe acquirer).
 :::
 
 #### Implementation notes
@@ -1256,7 +1256,7 @@ Use specifically for Interac card transactions via TNS. The card must be physica
 4. **ISV UI note:** label this button **"VOID"** in your application — never "Refund" or "Reverse". This is an Interac network requirement.
 5. **SDK behaviour:** the Android SDK method called is `refund()`. The Handpoint gateway detects that the original transaction was processed via TNS (Interac) and automatically maps the refund request to a TNS VOID internally. You do not call a separate void function.
 
-See also: [Interac VOID — implementation guide](/reference/interac-void)
+See also: [Interac void — implementation guide](/reference/interac-void)
 
 #### Code
 
@@ -1357,7 +1357,7 @@ Test void (Interac/TNS) on the TEST/DEMO merchant. A physical card must be prese
 ## Interac Card Transactions {#interac}
 
 :::info Interac merchants only
-This section applies when the merchant has Interac processing enabled. Interac cards are automatically routed to TNS — no ISV-side routing configuration is required beyond the standard PAYSAFE integration.
+This section applies when the merchant has Interac processing enabled. Interac cards are automatically routed to TNS — no ISV-side routing configuration is required beyond the standard Paysafe integration.
 :::
 
 If you are building for merchants that process **Interac card** transactions, this section is your integration reference. Interac cards are routed to the TNS processor automatically — no special configuration is required by the ISV beyond what is already set up for Paysafe.
@@ -1373,11 +1373,11 @@ If you are building for merchants that process **Interac card** transactions, th
 |---|---|---|
 | **EMV Sale** | ✅ | All integration paths — [see Sale section](#sale) |
 | **EMV VOID** | ✅ | Same-day, before settlement cut-off, card must be present — [see below](#interac-void) |
-| Remote Reversal | ❌ | Not available — card must be present at terminal; no back-office void path |
-| MOTO / Remote Sale | ❌ | Interac network does not support card-not-present |
+| Remote reversal | ❌ | Not available — card must be present at terminal; no back-office void path |
+| MOTO / Remote sale | ❌ | Interac network does not support card-not-present |
 | Credit Refund | ❌ | Not available for Interac — use VOID (same-day) instead |
-| Pre-Authorization | ❌ | Explicitly rejected by Interac network |
-| Tip Adjustment | ❌ | Not supported |
+| Pre-authorization | ❌ | Explicitly rejected by Interac network |
+| Tip adjustment | ❌ | Not supported |
 | Key Entry Sale | ❌ | Not supported on Interac |
 
 ### EMV VOID {#interac-void}
@@ -1395,7 +1395,7 @@ Call `refund()` — the Handpoint gateway detects that the original transaction 
 :::
 
 :::note txnFeed / Analytics
-A completed Interac VOID appears in the transaction feed and analytics as **Reversal**, not Refund. Filter by `type: reversal` and `cardBrand: Interac` to identify them.
+A completed Interac void appears in the transaction feed and analytics as **Reversal**, not Refund. Filter by `type: reversal` and `cardBrand: Interac` to identify them.
 :::
 
 <Tabs groupId="integration-path">
@@ -1467,4 +1467,4 @@ handpoint.saleReversal(
 </TabItem>
 </Tabs>
 
-See also: [Interac VOID — implementation guide](/reference/interac-void)
+See also: [Interac void — implementation guide](/reference/interac-void)

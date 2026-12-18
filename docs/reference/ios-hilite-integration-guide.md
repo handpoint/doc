@@ -25,7 +25,7 @@ Choose this path for mobile merchants on iPhone or iPad who need to accept payme
 | You want a compact, battery-powered reader | — |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## Capabilities not available on HiLite
@@ -260,7 +260,7 @@ When testing with the SDK simulator (`libheft.a` from `HeftSimulatorLibrary`):
 | Amount | Behaviour |
 |---|---|
 | `1000` | Declined |
-| `2000` | User Cancelled |
+| `2000` | User canceled |
 | `3000` | Signature Requested |
 | Any other | Approved |
 
@@ -274,10 +274,10 @@ For production trigger amounts (DEMO terminal), see [Development Hardware: Testi
 | **Refund** | ✅ |
 | **Reversal** | ✅ |
 | **Tokenization** | ✅ |
-| **Pre-Authorization** | ❌ |
-| **Tip Adjustment** | ✅\* remote API call (no device required) |
+| **Pre-authorization** | ❌ |
+| **Tip adjustment** | ✅\* remote API call (no device required) |
 
-\* `tipAdjustment()` in `HapiRemoteService` calls the Handpoint cloud API directly — not a device command. Requires `setupHandpointApiConnection(sharedSecret:)` to be called first. Alternatively, use the [Back Office integration guide](/reference/backoffice-integration-guide) server-side with `ApiKeyCloud`. Acquirers: EPI, PAYSAFE (non-Interac cards only).
+\* `tipAdjustment()` in `HapiRemoteService` calls the Handpoint Cloud API directly — not a device command. Requires `setupHandpointApiConnection(sharedSecret:)` to be called first. Alternatively, use the [back-office integration guide](/reference/backoffice-integration-guide) server-side with `ApiKeyCloud`. Acquirers: EPI, Paysafe (non-Interac cards only).
 
 Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `ios-hilite` column.
 
@@ -289,7 +289,7 @@ Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquir
 - [ ] `didConnect` gate verified — no financial operations before callback fires
 - [ ] `responseFinanceStatus` handles all `statusMessage` values correctly
 - [ ] `transactionReference` generated and persisted to server before every call — required for server-side recovery (no `getTransactionStatus` on iOS SDK)
-- [ ] Server-side UNDEFINED recovery implemented and tested — `GET /transactions/{ref}/status` + auto-reversal
+- [ ] Server-side `UNDEFINED` recovery implemented and tested — `GET /transactions/{ref}/status` + auto-reversal
 - [ ] Background mode configured and app tested with screen locked during transaction
 
 → Full scenario checklist: [Validate your integration](/reference/validate-integration)

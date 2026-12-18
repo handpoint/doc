@@ -1,11 +1,11 @@
 ---
-title: Manual Injection — PAX Debug Terminals
+title: Manual Injection — PAX debug terminals
 sidebar_label: Manual Injection (PAX Debug)
 sidebar_position: 4
 description: How to sideload an unsigned APK onto a PAX debug terminal for development and testing.
 ---
 
-# Manual Injection — PAX Debug Terminals
+# Manual Injection — PAX debug terminals
 
 PAX production terminals run hardened firmware that rejects any APK not signed with a PAX-issued key. **Manual injection** is the process of installing an unsigned debug APK onto a specially provisioned **PAX debug terminal** via ADB (Android Debug Bridge).
 

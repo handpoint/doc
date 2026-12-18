@@ -23,7 +23,7 @@ Source: [github.com/handpoint/cloud-js-sdk](https://github.com/handpoint/cloud-j
 | Requirement | Detail |
 |---|---|
 | Node.js | 16.0 or higher |
-| Cloud API Key | Obtain from the Handpoint TMS or your Handpoint integration engineer |
+| Cloud API key | Obtain from the Handpoint TMS or your Handpoint integration engineer |
 | PAX SmartPOS terminal | Registered and connected to Wi-Fi, running the Handpoint Payments App |
 
 ---
@@ -146,9 +146,9 @@ switch (result.finStatus) {
 }
 ```
 
-### Why save transactionReference before awaiting?
+### Why save `transactionReference` before awaiting?
 
-`transactionReference` is generated client-side before the card is presented. If your process crashes or the network drops after the card is tapped but before the result arrives, you can recover the final status by polling `getTransactionStatus(transactionReference)`. See [Transaction Recovery — JavaScript SDK](transaction-recovery-javascript-sdk.md).
+`transactionReference` is generated client-side before the card is presented. If your process crashes or the network drops after the card is tapped but before the result arrives, you can recover the final status by polling `getTransactionStatus(transactionReference)`. See [transaction recovery — JavaScript SDK](transaction-recovery-javascript-sdk.md).
 
 ---
 
@@ -167,7 +167,7 @@ const { transactionReference, transactionResult } = hp.sale(
 );
 ```
 
-The status callback is **not** the final result. Always await `transactionResult` for the authorisation outcome.
+The status callback is **not** the final result. Always await `transactionResult` for the authorization outcome.
 
 ---
 
@@ -212,11 +212,11 @@ hp.tokenizeCard();
 hp.saleAndTokenization(1250, 'USD');
 ```
 
-Pre-auth adjustments are cumulative deltas and always reference the original pre-auth ID — see the [Pre-Authorization Guide](/reference/pre-authorization-guide#increase-decrease).
+Pre-auth adjustments are cumulative deltas and always reference the original pre-auth ID — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease).
 
 ### Tip adjustment
 
-`tipAdjustment()` returns a Promise directly (no `transactionReference`), since the tip is adjusted post-authorisation via the REST back-office API:
+`tipAdjustment()` returns a Promise directly (no `transactionReference`), since the tip is adjusted post-authorization via the REST back-office API:
 
 ```javascript
 // Adjust settled amount — tipAmount in smallest currency unit
@@ -233,7 +233,7 @@ const status = await hp.getTransactionStatus('transactionReference-uuid');
 console.log(status.finStatus); // 'AUTHORISED', 'DECLINED', 'IN_PROGRESS', ...
 ```
 
-See [Transaction Recovery — JavaScript SDK](transaction-recovery-javascript-sdk.md) for the full recovery algorithm.
+See [transaction recovery — JavaScript SDK](transaction-recovery-javascript-sdk.md) for the full recovery algorithm.
 
 ---
 
@@ -322,6 +322,6 @@ runPayment().catch(console.error);
 
 ## Next steps
 
-- [Transaction Recovery — JavaScript SDK](transaction-recovery-javascript-sdk.md) — handling dropped connections and late results
+- [Transaction recovery — JavaScript SDK](transaction-recovery-javascript-sdk.md) — handling dropped connections and late results
 - [Authentication](authentication.md) — API key setup and scopes
 - [Testing edge cases](testing-edge-cases.md) — simulating declines, timeouts, and reversals

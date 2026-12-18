@@ -14,7 +14,7 @@ Fetch the integration-path skill for machine-readable setup guidance and code ex
 :::
 
 :::info Cloud API integrated mode
-Need the terminal to also accept transactions triggered by a back-office server or a separate POS? See [Android SDK (PAX) — Cloud API Integrated Mode](/reference/android-cloud-api-integration-guide).
+Need the terminal to also accept transactions triggered by a back-office server or a separate POS? See [Android SDK (PAX) — Cloud API integrated mode](/reference/android-cloud-api-integration-guide).
 :::
 
 ## What is this integration path?
@@ -32,7 +32,7 @@ Choose this path when your POS UI, checkout logic, and payment terminal are all 
 | You're targeting PAX A920, A920 Pro, A77, or similar SmartPOS devices | You need iOS support — use the [iOS HiLite path](/reference/ios-hilite-integration-guide) |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## How it works
@@ -234,7 +234,7 @@ hapi.getTransactionStatus(ref)
 | `DECLINED` / `FAILED` / `CANCELLED` | Clear pending record — card not charged |
 | `PARTIAL_APPROVAL` | Wait 60 s, then collect split tender or reverse |
 
-→ Full implementation with code examples: [Transaction Recovery — Android SDK](/reference/transaction-recovery-android-sdk)
+→ Full implementation with code examples: [Transaction recovery — Android SDK](/reference/transaction-recovery-android-sdk)
 
 ## Operations available
 
@@ -243,10 +243,10 @@ hapi.getTransactionStatus(ref)
 | **Sale** | [Acquirer matrix](/reference/acquirer-capabilities-matrix) — `android-pax` column |
 | **Refund** | |
 | **Reversal / Void** | |
-| **Pre-Authorization** (create, capture, increase, reverse) | |
-| **MOTO Sale** | EPI, EmerchantPay |
+| **Pre-authorization** (create, capture, increase, reverse) | |
+| **MOTO Sale** | EPI, emerchantpay |
 | **Tokenization** | EPI (proCharge), Paysafe, TokenEx |
-| **Tip Adjustment** | EPI, PAYSAFE (non-Interac cards only) |
+| **Tip adjustment** | EPI, Paysafe (non-Interac cards only) |
 | **Get Transaction Status** | All (PAX only) |
 
 ## Utility methods — verified return values (PAX A920)

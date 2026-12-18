@@ -1,10 +1,10 @@
 ---
-title: Transaction Recovery — Windows SDK
+title: Transaction recovery — Windows SDK
 sidebar_position: 5
 description: How to implement robust transaction recovery in the Handpoint Windows SDK using transactionReference and GetTransactionStatus.
 ---
 
-# Transaction Recovery — Windows SDK
+# Transaction recovery — Windows SDK
 
 In the Windows SDK, the final transaction result is delivered via the `EndOfTransaction` callback on your `Events.Required` implementation. If the connection between your application and the device is interrupted after the card is tapped but before `EndOfTransaction` fires, the result may not arrive.
 
@@ -48,10 +48,10 @@ await db.SavePendingTransactionAsync(transactionRef);
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
-| `CANCELLED` | Cancelled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
+| `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
 | `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
-| `CAPTURED` | Pre-authorisation captured | **Final.** Do not retry. |
+| `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
 
 ## Recovery flow
 

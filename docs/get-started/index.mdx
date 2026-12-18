@@ -29,7 +29,7 @@ More than start a transaction. Handpoint gives your software ways to stay involv
 | **Transaction feed** | Query and stream transaction data for reporting, reconciliation, and support tools |
 | **Payment tokens** | Return a token from an in-person transaction for eligible recurring or back-office workflows |
 
-For the full list of what each acquirer supports, see the [Acquirer Capabilities Matrix](/reference/acquirer-capabilities-matrix). For a list of supported hardware, see [Supported Devices](/reference/devices).
+For the full list of what each acquirer supports, see the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix). For a list of supported hardware, see [Supported Devices](/reference/devices).
 
 ---
 
@@ -218,7 +218,7 @@ Handpoint offers standalone payment applications for merchants who need to take 
 
 <div className="integration-type-card">
 <div className="integration-type-card__img">
-<img src="/img/integration-types/standalone-smartpos-app.png" alt="Handpoint Payments App — standalone amount entry, card prompt, processing, authorised, and transaction history screens" />
+<img src="/img/integration-types/standalone-smartpos-app.png" alt="Handpoint Payments App — standalone amount entry, card prompt, processing, authorized, and transaction history screens" />
 </div>
 
 ### Standalone SmartPOS — Handpoint Payments App
@@ -275,7 +275,7 @@ SmartBoard is Handpoint's online payment gateway for EU merchants. It supports s
 | **Direct Integration** | **In scope** | You manage the 3DS redirect; website captures card data |
 | **Pay By Link** | Out of scope | Link / QR / button with pre-filled amount and product info |
 | **Shopping Carts** | Out of scope | Drop-in modules for WooCommerce, Magento, Zencart, and more |
-| **Mobile SDKs** | Out of scope | Native Android / iOS in-app payments with card tokenisation |
+| **Mobile SDKs** | Out of scope | Native Android / iOS in-app payments with card tokenization |
 
 </div>
 
@@ -302,12 +302,12 @@ Fetch `/llms.txt` first — it contains the machine-readable acquirer × feature
 | Clinic / Healthcare | Cloud API or Android PAX + Multi-MID | `externalId` routing, MOTO for phone payments | [/guides/clinic](/guides/clinic) |
 | Field service (mobile) | Android or iOS SDK (HiLite) | Bluetooth reader, transaction recovery | [/guides/field-service](/guides/field-service) |
 | Retail / Counter POS | Cloud API, JavaScript SDK, or Windows SDK | Standard sale/refund/reversal | [/reference/cloud-api-integration-guide](/reference/cloud-api-integration-guide) |
-| Events / Stadium | Android SDK (PAX) | High-volume, Interac, multi-MID, UNDEFINED recovery, batch close | [/guides/events](/guides/events) |
+| Events / Stadium | Android SDK (PAX) | High-volume, Interac, multi-MID, `UNDEFINED` recovery, batch close | [/guides/events](/guides/events) |
 | Back office / MOTO | Cloud API back-office endpoints | No terminal needed | [/reference/backoffice-integration-guide](/reference/backoffice-integration-guide) |
 
 **Integration paths are not mutually exclusive.** A single ISV can implement multiple paths under one Handpoint account. Example: Cloud API at the counter + Android HiLite for field staff + back-office MOTO for phone orders — all sharing the same merchant credentials and transaction feed.
 
-**Back-office operations are always available regardless of integration path.** Tip adjustment, reversal, refund, MOTO, pre-auth capture, and deferred tokenization are server-side REST calls that work alongside any card-present integration. Subject to acquirer support — see the [Acquirer Capabilities Matrix](/reference/acquirer-capabilities-matrix).
+**Back-office operations are always available regardless of integration path.** Tip adjustment, reversal, refund, MOTO, pre-auth capture, and deferred tokenization are server-side REST calls that work alongside any card-present integration. Subject to acquirer support — see the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix).
 
 ---
 

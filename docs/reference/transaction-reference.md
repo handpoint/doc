@@ -32,7 +32,7 @@ Include `transactionReference` on every **originating** operation. Never include
 | Linked refund (has `originalGuid`) | ❌ No | `originalGuid` |
 | Tip adjustment | ❌ No | `transactionID` in the URL path |
 | Batch close | ❌ No | Not applicable |
-| Get Card Token | ❌ No | `transactionID` in the URL path |
+| Get card token | ❌ No | `transactionID` in the URL path |
 
 ---
 

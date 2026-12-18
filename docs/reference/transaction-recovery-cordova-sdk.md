@@ -1,10 +1,10 @@
 ---
-title: Transaction Recovery — Cordova SDK
+title: Transaction recovery — Cordova SDK
 sidebar_position: 2
 description: How to implement robust transaction recovery in the Handpoint Cordova SDK using transactionReference.
 ---
 
-# Transaction Recovery — Cordova SDK
+# Transaction recovery — Cordova SDK
 
 In the Cordova SDK, all device events — including transaction results — are delivered through a single `eventHandler` callback. If the connection between your app and the device is interrupted after the card is tapped but before the `endOfTransaction` event arrives, the result may not reach your application.
 
@@ -30,10 +30,10 @@ All device-originated events come through `handpoint.eventHandler()`. The `trans
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
-| `CANCELLED` | Cancelled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
+| `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
 | `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
-| `CAPTURED` | Pre-authorisation captured | **Final.** Do not retry. |
+| `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
 
 ## Recovery flow
 

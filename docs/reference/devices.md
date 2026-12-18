@@ -67,7 +67,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 | **Connectivity** | Wi-Fi 2.4GHz, 4G, Bluetooth |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
 | **Handpoint Android SDK** | v6.6.7+ |
-| **Deployed with** | Paysafe (US), EmerchantPay (EU) |
+| **Deployed with** | Paysafe (US), emerchantpay (EU) |
 
 ---
 
@@ -83,7 +83,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Bluetooth |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
 | **Handpoint Android SDK** | v6.6.7+ |
-| **Deployed with** | Paysafe (US), EmerchantPay (EU) |
+| **Deployed with** | Paysafe (US), emerchantpay (EU) |
 
 ---
 
@@ -229,7 +229,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 | **Connectivity** | Wi-Fi 2.4GHz, Bluetooth |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
 | **Handpoint Android SDK** | v6.7.0+ |
-| **Deployed with** | EPI (US), EmerchantPay (EU) |
+| **Deployed with** | EPI (US), emerchantpay (EU) |
 
 ---
 
@@ -319,11 +319,11 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 ---
 
-### PAX E800 *(End of Life)*
+### PAX E800 *(end of life)*
 
 ![PAX E800](pathname:///img/devices/PAXE800.png)
 
-:::danger End of Life
+:::danger End of life
 The PAX E800 has reached end of life. Now is the perfect time to upgrade to PAX's innovative **Elys Workstation** — the PAX A3700 combined with the L1400 tablet. Please reference the [PCI SSC website](https://www.pcisecuritystandards.org) to adhere to all PCI and card brand guidelines.
 :::
 
@@ -350,7 +350,7 @@ The PAX E800 has reached end of life. Now is the perfect time to upgrade to PAX'
 | **Connectivity** | IM25: Wi-Fi 2.4GHz, 4G · IM30: Wi-Fi 2.4GHz, Ethernet |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
 | **Handpoint Android SDK** | IM25: v7.1009.5+ |
-| **Deployed with** | IM30: EmerchantPay (EU) |
+| **Deployed with** | IM30: emerchantpay (EU) |
 
 ---
 

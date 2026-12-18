@@ -1,12 +1,12 @@
-### Capture Reversal {#pre-auth-capture-reversal}
+### Capture reversal {#pre-auth-capture-reversal}
 
-#### Pre-Authorization Capture Reversal
+#### Pre-authorization capture reversal
 
 Reverses a completed pre-authorization capture — releasing the funds withheld and returning the transaction to `AUTHORISED` state.
 
 **When to use:** When a pre-auth was captured in error and the merchant needs to fully cancel the capture before overnight settlement.
 
-**How it differs from Pre-Auth Reversal:** Pre-Auth Reversal releases the *hold* before capture. Capture Reversal cancels the *capture* after it has been accepted.
+**How it differs from Pre-Auth Reversal:** Pre-Auth Reversal releases the *hold* before capture. Capture reversal cancels the *capture* after it has been accepted.
 
 **Implementation notes:**
 1. Must be sent before the batch closes / overnight settlement. After settlement, only a Refund is possible.

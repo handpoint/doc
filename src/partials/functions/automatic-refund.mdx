@@ -1,4 +1,4 @@
-## Automatic Refund (no card present)
+## Automatic refund (no card present)
 
 ### What this does
 Refunds a transaction back to the original card without requiring the cardholder to present their card. The gateway uses the original transaction reference to route the credit directly to the card used in the original sale.
@@ -7,7 +7,7 @@ Refunds a transaction back to the original card without requiring the cardholder
 Use when the cardholder is not present (call centre, e-commerce, back-office reconciliation). No terminal is required. The original transaction must be a card-present sale where Handpoint processed the transaction — the gateway retrieves the PAN internally using the original transaction ID.
 
 :::info Not the same as MOTO refund
-Automatic Refund uses the Handpoint gateway's stored transaction record to identify the card. You do not need a card token from a token provider. The original transaction must have been processed through Handpoint.
+Automatic refund uses the Handpoint gateway's stored transaction record to identify the card. You do not need a card token from a token provider. The original transaction must have been processed through Handpoint.
 :::
 
 ### Implementation notes

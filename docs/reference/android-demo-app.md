@@ -1,16 +1,16 @@
 ---
-title: Android Demo App
+title: Android demo app
 sidebar_position: 2
-description: A reference demo application for the Handpoint Android SDK covering credential setup, per-acquirer capability flags, transaction recovery, and the Interac VOID pattern.
+description: A reference demo application for the Handpoint Android SDK covering credential setup, per-acquirer capability flags, transaction recovery, and the Interac void pattern.
 ---
 
-# Android Demo App
+# Android demo app
 
-The Handpoint Android Demo is a ready-to-run reference application for PAX SmartPOS terminals that demonstrates every SDK operation, all five acquirer configurations, automatic transaction recovery, and the Interac VOID flow.
+The Handpoint Android Demo is a ready-to-run reference application for PAX SmartPOS terminals that demonstrates every SDK operation, all five acquirer configurations, automatic transaction recovery, and the Interac void flow.
 
 :::info What you need
 - A PAX **debug device** with staging keys injected via the **hiKeyLoader** app (for development) — or a production device enrolled via PAXStore RKI (for production)
-- Your **Shared Secret Key** (SSK) and **Cloud API Key** from the appropriate TMS environment (staging or production)
+- Your **Shared Secret Key** (SSK) and **Cloud API key** from the appropriate TMS environment (staging or production)
 - Android Studio with Kotlin 2.1+ or Gradle from the command line
 - **RC SDK version** for staging/debug device testing; **stable SDK version** for production PAXStore builds — see [Development vs production environments](./android-sdk-setup.md#development-vs-production-environments)
 :::
@@ -22,7 +22,7 @@ The Handpoint Android Demo is a ready-to-run reference application for PAX Smart
 ## Credential setup
 
 :::caution Never commit real credentials
-Treat your SSK and Cloud API Key as passwords. Do not hardcode them in source files.  
+Treat your SSK and Cloud API key as passwords. Do not hardcode them in source files.  
 The demo app ships with placeholder values — replace them with your own.
 :::
 
@@ -101,9 +101,9 @@ The demo includes ready-made configs for each active Handpoint acquirer:
 | Constant | Acquirer | Region | MOTO | Pre-Auth | Tip Adj | Interac |
 |---|---|---|---|---|---|---|
 | `AcquirerConfigs.EPI` | EPI | US / Canada | ✓ | ✓ | ✓ | — |
-| `AcquirerConfigs.PAYSAFE_INTERAC` | PAYSAFE (Interac enabled) | US · Canada | ✓ | ✓ | ✓ | ✓ |
-| `AcquirerConfigs.PAYSAFE_US` | PAYSAFE (credit/debit) | US · Canada | — | — | ✓ | — |
-| `AcquirerConfigs.EMERCHANTPAY` | EmerchantPay | EU | ✓ | ✓ | — | — |
+| `AcquirerConfigs.PAYSAFE_INTERAC` | Paysafe (Interac enabled) | US · Canada | ✓ | ✓ | ✓ | ✓ |
+| `AcquirerConfigs.PAYSAFE_US` | Paysafe (credit/debit) | US · Canada | — | — | ✓ | — |
+| `AcquirerConfigs.EMERCHANTPAY` | emerchantpay | EU | ✓ | ✓ | — | — |
 | `AcquirerConfigs.PAYSTRAX` | Paystrax | EU | ✓ | ✓ | — | — |
 
 ### Wiring config to the UI
@@ -135,16 +135,16 @@ The currency flows automatically from `config.currency` to every SDK call — no
 
 ---
 
-## Interac VOID
+## Interac void
 
 :::note Applies to acquirers with `supportsInterac = true`
-PAYSAFE merchants with Interac enabled route Interac debit transactions through a separate network (TNS) that has different reversal rules from Visa/Mastercard/Amex/Discover.  
-Full protocol details: [Interac VOID — implementation guide](./interac-void.md)
+Paysafe merchants with Interac enabled route Interac debit transactions through a separate network (TNS) that has different reversal rules from Visa/Mastercard/Amex/Discover.  
+Full protocol details: [Interac void — implementation guide](./interac-void.md)
 :::
 
 Interac debit does not support traditional card-present refunds or partial reversals. The only available corrective operation is a **VOID**: a full-amount linked refund that must be submitted before the batch is closed, while the card is still present at the terminal.
 
-In the SDK, an Interac VOID is implemented as a standard `refund()` call with the original `transactionID` passed as the link:
+In the SDK, an Interac void is implemented as a standard `refund()` call with the original `transactionID` passed as the link:
 
 ```kotlin
 // This is what btnVoid does — it is NOT a separate SDK operation.
@@ -187,7 +187,7 @@ The VOID button remains visible until the next transaction runs — at that poin
 
 ## Transaction recovery
 
-The demo implements the full recovery pattern documented in [Transaction Recovery — Android SDK](./transaction-recovery-android-sdk.md). Key implementation notes:
+The demo implements the full recovery pattern documented in [transaction recovery — Android SDK](./transaction-recovery-android-sdk.md). Key implementation notes:
 
 ### Record the reference *before* the result arrives
 
@@ -260,13 +260,13 @@ Each merchant enrolled with Handpoint receives a unique pair of credentials:
 | Credential | What it identifies | Where it lives |
 |---|---|---|
 | **Shared Secret Key (SSK)** | A single merchant in TMS. The Payments App on the device is enrolled with this value — it is the link between your app and that merchant's terminal. | TMS merchant record (`sharedSecret` field) |
-| **Cloud API Key** | The same merchant in the Handpoint Cloud (for MOTO / cloud-payment mode). Required for cloud-mode operations; SDK still initializes without it. | TMS merchant record (`cloudApiKey` field) |
+| **Cloud API key** | The same merchant in the Handpoint Cloud (for MOTO / cloud-payment mode). Required for cloud-mode operations; SDK still initializes without it. | TMS merchant record (`cloudApiKey` field) |
 
 Two different merchants always have different SSKs. There is no ISV-level SSK.
 
 ### TMS as the credential source of truth
 
-When Handpoint provisions a new merchant for you, that merchant is created in the TMS Partner Portal under your partner account. The SSK and Cloud API Key are stored on the merchant object and can be retrieved at any time:
+When Handpoint provisions a new merchant for you, that merchant is created in the TMS Partner Portal under your partner account. The SSK and Cloud API key are stored on the merchant object and can be retrieved at any time:
 
 ```
 GET /partner/partner/{partnerId}/merchant/{merchantId}?detail=merchantobject
@@ -324,7 +324,7 @@ If your app switches between merchants at runtime, you must call the SDK initial
 | **SDK version** | **RC build** | **Stable build** |
 | **App install** | `adb install` | PAXStore deployment |
 
-**Staging credentials only work against staging infrastructure.** Presenting a staging SSK or Cloud API Key on a production-gateway-connected device will fail, and vice versa.
+**Staging credentials only work against staging infrastructure.** Presenting a staging SSK or Cloud API key on a production-gateway-connected device will fail, and vice versa.
 
 :::info Debug devices always stay in staging
 Debug devices are intended for development and RC validation only. Never enroll a debug device in production TMS or route live transactions through it.
@@ -352,6 +352,6 @@ This error means the Payments App on the terminal could not sync its configurati
 | **Pending reference** | Persist `transactionReference` to `SharedPreferences` or a DB *before* waiting for the result; clear it only when a terminal `finStatus` is received. |
 | **`operationStarted`** | Check this field before recording any pending reference. If `false`, the SDK rejected the call — there is nothing to recover. |
 | **`UNDEFINED` finStatus** | Poll again. Do not treat it as a failure. Do not show the merchant a result until you have a terminal finStatus. |
-| **Interac VOID** | Use a standard linked `refund()` call — there is no separate VOID operation. Card must be present. Perform before batch close. |
+| **Interac void** | Use a standard linked `refund()` call — there is no separate VOID operation. Card must be present. Perform before batch close. |
 | **Signature** | `signatureRequired` is called by the SDK when the card requires manual signature. In production, display a signature pad and call `api.signatureResult(accepted)`. Auto-accepting (as the demo does) is only appropriate for testing. |
 | **Recovery window** | 90 seconds is a reasonable upper bound. If no terminal status after that time, halt and contact the acquirer — do not retry the original operation. |

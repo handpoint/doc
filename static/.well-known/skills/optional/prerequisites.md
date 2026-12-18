@@ -6,7 +6,7 @@ Load this skill when the user asks how to get set up, what credentials they need
 
 ## Who handles what
 
-The referral partner or acquirer (EPI, PAYSAFE, EmerchantPay, Paystrax) is responsible for:
+The referral partner or acquirer (EPI, Paysafe, emerchantpay, Paystrax) is responsible for:
 - Merchant onboarding with the acquirer
 - Creating and configuring merchant records in TMS
 - Enabling capabilities (remote sale, tokenization, pre-auth) per merchant
@@ -59,9 +59,9 @@ The terminal and Payments App setup is handled by the partner. The ISV only need
 
 The ISV requires a **debug PAX device** — production terminals cannot load sideloaded apps. A debug unit is sourced through the partner or Handpoint.
 
-**1. Inject staging keys — hiKeyloader**
+**1. Inject staging keys — hiKeyLoader**
 
-Use the **hiKeyloader** app to inject Handpoint staging payment keys onto the debug PAX device. Without this the Payments App cannot process test transactions. The hiKeyloader APK and staging key package are provided by the partner or Handpoint Support.
+Use the **hiKeyLoader** app to inject Handpoint staging payment keys onto the debug PAX device. Without this the Payments App cannot process test transactions. The hiKeyLoader APK and staging key package are provided by the partner or Handpoint Support.
 
 **2. Verify key injection — Payments App RC**
 

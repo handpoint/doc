@@ -20,7 +20,7 @@ The Handpoint Windows SDK (`HandpointSDK` on NuGet) provides a strongly-typed C#
 |---|---|
 | .NET / .NET Framework | Check the NuGet package page for the supported target framework |
 | NuGet package | `HandpointSDK` — available on [nuget.org](https://www.nuget.org) |
-| Cloud API Key | Required for PAX SmartPOS (Cloud connection) — obtain from the Handpoint TMS |
+| Cloud API key | Required for PAX SmartPOS (Cloud connection) — obtain from the Handpoint TMS |
 | Shared Secret (SSK) | Required for HiLite Bluetooth — obtain from setup.handpoint.com per reader |
 | Bluetooth pairing | HiLite readers must be paired in Windows Bluetooth settings before connecting |
 
@@ -271,11 +271,11 @@ hapi.TokenizeCard();
 hapi.SaleAndTokenizeCard(amount, Currency.USD);
 ```
 
-Pre-auth adjustments are cumulative deltas and always reference the original pre-auth ID — see the [Pre-Authorization Guide](/reference/pre-authorization-guide#increase-decrease).
+Pre-auth adjustments are cumulative deltas and always reference the original pre-auth ID — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease).
 
 ### Tip adjustment
 
-`TipAdjustment` adjusts the settled amount after authorisation and returns a `Task<FinancialStatus>`:
+`TipAdjustment` adjusts the settled amount after authorization and returns a `Task<FinancialStatus>`:
 
 ```csharp
 BigInteger tipAmount = new BigInteger(200);   // $2.00
@@ -293,7 +293,7 @@ TransactionResult status = hapi.GetTransactionStatus("transactionReference-uuid"
 Console.WriteLine("Status: " + status.FinStatus);
 ```
 
-See [Transaction Recovery — Windows SDK](transaction-recovery-windows-sdk.md) for the full recovery algorithm.
+See [transaction recovery — Windows SDK](transaction-recovery-windows-sdk.md) for the full recovery algorithm.
 
 ---
 
@@ -398,6 +398,6 @@ public class Program : Events.Required
 
 ## Next steps
 
-- [Transaction Recovery — Windows SDK](transaction-recovery-windows-sdk.md) — handling dropped connections
+- [Transaction recovery — Windows SDK](transaction-recovery-windows-sdk.md) — handling dropped connections
 - [Authentication](authentication.md) — API key and SSK setup
 - [Testing edge cases](testing-edge-cases.md) — simulating declines, timeouts, and reversals

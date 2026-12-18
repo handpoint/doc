@@ -1,10 +1,10 @@
 ---
-title: Transaction Recovery — Android SDK
+title: Transaction recovery — Android SDK
 sidebar_position: 3
 description: How to implement robust transaction recovery in the Handpoint Android SDK (PAX) using transactionReference and getTransactionStatus.
 ---
 
-# Transaction Recovery — Android SDK
+# Transaction recovery — Android SDK
 
 :::note PAX devices only
 This guide applies to the Android SDK used with PAX hardware. DATECS-based devices (HiLite) do not support `transactionReference` and cannot use this recovery pattern.
@@ -47,10 +47,10 @@ db.savePendingTransaction(ref)
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
-| `CANCELLED` | Cancelled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
+| `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
 | `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
-| `CAPTURED` | Pre-authorisation captured | **Final.** Do not retry. |
+| `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
 
 ## Recovery flow
 

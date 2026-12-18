@@ -18,7 +18,7 @@ The sections below walk through each requirement with the implementation pattern
 ---
 
 :::info This guide covers `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS integrated terminals)
-**This guide covers `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS integrated terminals).** For HILITE Bluetooth terminals, implement `Events.MposRequired` instead — see the [HILITE Integration Guide](android-hilite-integration-walkthrough).
+**This guide covers `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS integrated terminals).** For HiLite Bluetooth terminals, implement `Events.MposRequired` instead — see the [HiLite Integration Guide](android-hilite-integration-walkthrough).
 :::
 
 :::tip PAX SmartPOS — the SDK owns the cardholder UI
@@ -175,7 +175,7 @@ The SDK also sends the optional `Events.TransactionNotStarted` event, with an er
 
 ## 3. Result handling
 
-Results arrive in `endOfTransaction()`. For `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS), the SDK fires callbacks on the **main thread** — no handler is needed. For `ConnectionMethod.BLUETOOTH` (HILITE/Datecs), callbacks arrive on a **background thread**; use `Handler(Looper.getMainLooper()).post { }` in your singleton wrapper since `runOnUiThread` is Activity-only API. If you want a single implementation that works for both, using a `mainHandler` is always safe:
+Results arrive in `endOfTransaction()`. For `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS), the SDK fires callbacks on the **main thread** — no handler is needed. For `ConnectionMethod.BLUETOOTH` (HiLite/Datecs), callbacks arrive on a **background thread**; use `Handler(Looper.getMainLooper()).post { }` in your singleton wrapper since `runOnUiThread` is Activity-only API. If you want a single implementation that works for both, using a `mainHandler` is always safe:
 
 :::note `mainHandler.post` vs direct listener calls
 The code examples in this guide wrap all `listener?.onX()` calls — including `listener?.onLog()` inside `log()` — in `mainHandler.post { }`. This is safe for both PAX and HiLite. The [demo app](./android-demo-app.md) (`HpSdk.kt`) calls the listener directly without `mainHandler.post` because it is PAX-only and the SDK guarantees main-thread delivery for `ANDROID_PAYMENT`. If you are building a shared PAX+HiLite wrapper, keep `mainHandler.post` on all listener calls including `log()` — on HiLite, callbacks arrive on a background thread and calling UI APIs directly from them will crash.
@@ -208,9 +208,9 @@ For simple statuses guaranteed to be named constants in your SDK version (`AUTHO
 | finStatus | Meaning | Recommended action |
 |---|---|---|
 | `AUTHORISED` | Approved — settlement occurs at batch close (typically end-of-day) | Fulfil the order; print the receipt from `customerReceipt` |
-| `PROCESSED` | Approved (some acquirers use this instead of AUTHORISED) | Same as AUTHORISED |
+| `PROCESSED` | Approved (some acquirers use this instead of `AUTHORISED`) | Same as `AUTHORISED` |
 | `DECLINED` | Card declined by acquirer | Display `finStatus` + `errorMessage` + `statusMessage` to the merchant. The merchant decides whether it is a soft decline worth retrying — do not make this decision in code. |
-| `CANCELLED` | Cancelled by terminal or cardholder | Display the reason; safe to offer a retry |
+| `CANCELLED` | Canceled by terminal or cardholder | Display the reason; safe to offer a retry |
 | `FAILED` | Terminal-level error | Display `errorMessage`; log the full result; do not retry automatically |
 | `PARTIAL_APPROVAL` | Card approved for less than requested (e.g. prepaid with insufficient balance). Use `FinancialStatus.PARTIAL_APPROVAL`. | Fulfil at the approved amount; prompt customer for remaining balance via another tender |
 | `REFUNDED` | Refund processed successfully | Record refund; print receipt |
@@ -219,7 +219,7 @@ For simple statuses guaranteed to be named constants in your SDK version (`AUTHO
 | `IN_PROGRESS` | Transaction still processing — never appears in `endOfTransaction`. Arrives via `transactionResultReady()` either as a `getTransactionStatus()` response or via `autoRecoverTransactionResult` on reconnect | Continue recovery polling in `transactionResultReady()` |
 | `AUTHORISED_DEFERRED` | Offline deferred auth — treat as successful, settles later | Treat as `AUTHORISED` — fulfil order; receipt available; no recovery needed. Use `.toString() == "AUTHORISED_DEFERRED"` — this value may not be exposed as a named `FinancialStatus` constant in all SDK versions. |
 
-### UNDEFINED — what to show the merchant
+### `UNDEFINED` — what to show the merchant
 
 ```
 The result of this transaction is unknown.
@@ -403,13 +403,13 @@ If `autoRecoverTransactionResult` delivers `UNDEFINED` in `transactionResultRead
 
 `getTransactionStatus` runs **alongside** the SDK's own result delivery via `endOfTransaction` — it does not replace it. Both paths are active simultaneously:
 
-- **Normal path**: `endOfTransaction` fires with a terminal `finStatus` (AUTHORISED, DECLINED, etc.) — this is the primary delivery. When it arrives, cancel any in-flight recovery polling.
+- **Normal path**: `endOfTransaction` fires with a terminal `finStatus` (`AUTHORISED`, `DECLINED`, etc.) — this is the primary delivery. When it arrives, cancel any in-flight recovery polling.
 - **Recovery path**: `endOfTransaction` fires with `UNDEFINED` — start polling `getTransactionStatus`. The result arrives via `transactionResultReady`.
 
 Whichever path delivers a terminal result first is the result. The app must handle both paths and avoid processing the same result twice (see the [implementation](#implementation) section below for how to guard against this).
 
 :::tip Field data — how fast does the cloud resolve?
-In a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud **15 seconds later**. The ISV's app failed to receive it, retried on a second terminal, and reversed the original. `getTransactionStatus` polling at 5-second intervals would have found the AUTHORISED result on the second or third poll — no reversal needed.
+In a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud **15 seconds later**. The ISV's app failed to receive it, retried on a second terminal, and reversed the original. `getTransactionStatus` polling at 5-second intervals would have found the `AUTHORISED` result on the second or third poll — no reversal needed.
 
 In connectivity-loss cases, the terminal retries pushing the result after it comes back online. Once the result is in the cloud, a single `getTransactionStatus` call resolves it regardless of the original delivery failure.
 :::
@@ -427,10 +427,10 @@ The 90-second value is a conservative buffer. Under normal conditions, results a
 | Condition | Action |
 |---|---|
 | `finStatus == IN_PROGRESS` | Always retry (within backoff window) |
-| `finStatus == UNDEFINED` AND within 90s of **first UNDEFINED** | Retry — gateway may still be processing |
+| `finStatus == UNDEFINED` AND within 90s of **first `UNDEFINED`** | Retry — gateway may still be processing |
 | `finStatus == UNDEFINED` AND past 90s AND **online** | Stop retrying. Outcome is unknown — surface to merchant for acquirer verification |
 | `finStatus == UNDEFINED` AND **offline** | Keep retrying until the device comes back online |
-| `finStatus == AUTHORISED_DEFERRED` | Terminal offline-auth result — treat as successful. `transactionResultReady()` delivers it, does not set UNDEFINED, and clears recovery normally. No special handling needed. |
+| `finStatus == AUTHORISED_DEFERRED` | Terminal offline-auth result — treat as successful. `transactionResultReady()` delivers it, does not set `UNDEFINED`, and clears recovery normally. No special handling needed. |
 
 ### Implementation
 
@@ -967,7 +967,7 @@ The [demo app's `MainActivity.kt`](./android-demo-app.md) is the reference for t
 | `UserCancelled` in `currentTransactionStatus` | `stopCurrentTransaction()` was accepted | Dismiss "waiting for card" overlay; next `endOfTransaction` will have `CANCELLED` |
 | `Configuration update failed` | SDK cannot sync config from cloud | Check SDK version vs device environment (RC = staging, stable = production) |
 | `finStatus == DECLINED` | Acquirer declined | Show `finStatus` + `errorMessage` + `statusMessage`; let merchant decide whether to retry |
-| `finStatus == UNDEFINED` | Outcome unknown | Run recovery; show UNDEFINED message to merchant |
+| `finStatus == UNDEFINED` | Outcome unknown | Run recovery; show `UNDEFINED` message to merchant |
 | `finStatus` after 90s recovery still `UNDEFINED` | Gateway did not resolve | Surface to merchant; contact acquirer to confirm settlement before any retry |
 | `errorMessage` non-null | Terminal-level error detail | Always log it; display to merchant if actionable |
 
@@ -987,7 +987,7 @@ Complete this before go-live. Every item is required.
 - [ ] `operationStarted` checked before any further action
 - [ ] `transactionReference` persisted to durable storage when `operationStarted == true` (before result arrives)
 - [ ] `requireNoRecovery()` (or equivalent) guard at the start of every financial operation — blocks new operations while recovery is pending to prevent double-charge. **Exception: do not apply this guard to `tipAdjustment`** — it adjusts a prior settled transaction and cannot cause a double-charge.
-- [ ] `recoveryStartMs` written when `UNDEFINED` is first received (in either `endOfTransaction` or `transactionResultReady`, whichever fires first) or when `IN_PROGRESS` is first received (only via `transactionResultReady`) — NOT at operation start. Also written in `recoverIfPending()` when it finds `recoveryStartMs == 0L` on `InitialisationComplete` (crash-before-UNDEFINED scenario: app died before UNDEFINED was ever received).
+- [ ] `recoveryStartMs` written when `UNDEFINED` is first received (in either `endOfTransaction` or `transactionResultReady`, whichever fires first) or when `IN_PROGRESS` is first received (only via `transactionResultReady`) — NOT at operation start. Also written in `recoverIfPending()` when it finds `recoveryStartMs == 0L` on `InitialisationComplete` (crash-before-UNDEFINED scenario: app died before `UNDEFINED` was ever received).
 - [ ] Pending reference is cleared only when a terminal `finStatus` is received
 
 **Recovery**

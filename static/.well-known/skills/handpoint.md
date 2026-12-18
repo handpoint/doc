@@ -9,10 +9,10 @@ You are about to help build a Handpoint payment integration. **Do not write any 
 | Answer | Acquirer skill to load |
 |---|---|
 | EPI | `acquirers/epi.md` |
-| EmerchantPay | `acquirers/emerchantpay.md` |
+| emerchantpay | `acquirers/emerchantpay.md` |
 | Paystrax | `acquirers/paystrax.md` |
-| PAYSAFE | `acquirers/paysafe.md` |
-| Not sure / multiple | Ask the merchant's region: US/Canada → likely EPI or PAYSAFE; EU → EmerchantPay or Paystrax |
+| Paysafe | `acquirers/paysafe.md` |
+| Not sure / multiple | Ask the merchant's region: US/Canada → likely EPI or Paysafe; EU → emerchantpay or Paystrax |
 
 The acquirer is determined during merchant onboarding and is scoped to the API key — the ISV does not choose it in code, but must know it to implement correct behavior (batch close, tip flow, supported capabilities).
 
@@ -42,7 +42,7 @@ Do **not** pre-load optional skills. Load them only when the user explicitly ask
 | Operation the user mentions | Optional skill to load |
 |---|---|
 | Remote sale, MOTO, card-not-present, card token, no reader | `optional/back-office.md` |
-| Reporting, reconciliation, transaction history, UNDEFINED recovery via feed | `optional/transaction-feed.md` |
+| Reporting, reconciliation, transaction history, `UNDEFINED` recovery via feed | `optional/transaction-feed.md` |
 | Getting set up, test credentials, hardware, merchant setup, Nexus, debug device | `optional/prerequisites.md` |
 
 ## Key facts that apply to all acquirers and paths

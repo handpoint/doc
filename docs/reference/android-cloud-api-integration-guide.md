@@ -1,5 +1,5 @@
 ---
-title: Android SDK (PAX) — Cloud API Integrated Mode
+title: Android SDK (PAX) — Cloud API integrated mode
 sidebar_position: 3
 description: How to enable Cloud API (integrated mode) on a PAX SmartPOS terminal — wiring the SDK so your terminal accepts both card-present and Cloud API–initiated transactions at the same time.
 ---
@@ -7,7 +7,7 @@ description: How to enable Cloud API (integrated mode) on a PAX SmartPOS termina
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Android SDK (PAX) — Cloud API Integrated Mode
+# Android SDK (PAX) — Cloud API integrated mode
 
 :::info Related
 [Android SDK (PAX) — Integration Guide](/reference/android-pax-integration-guide) — card-present baseline.  
@@ -332,7 +332,7 @@ hapi.getTransactionStatus(transactionReference)
 
 For Cloud API–initiated transactions, the `transactionReference` is assigned by the server and included in the `transactionStarted` callback — save it there.
 
-→ Full recovery guide: [Transaction Recovery — Android SDK](/reference/transaction-recovery-android-sdk)
+→ Full recovery guide: [Transaction recovery — Android SDK](/reference/transaction-recovery-android-sdk)
 
 ## Certification checklist
 

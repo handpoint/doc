@@ -35,7 +35,7 @@ Use pre-authorization when a guest opens a tab and the final amount is unknown. 
 **Lifecycle:**
 
 1. **Open tab** — guest presents card; a `preAuthorization` creates a hold. Card-present, requires terminal.
-2. **Close tab** — when the bill is ready, capture from your server with the final amount. Back-office, no terminal required.
+2. **Close tab** — when the bill is ready, capture from your server with the final amount. Back office, no terminal required.
 3. **Walk-away tab** — if the guest leaves without closing, release the hold with a `preAuthorizationReversal`.
 
 ```http
@@ -70,7 +70,7 @@ Content-Type: application/json
 `originalGuid` is the `transactionID` from the pre-auth result. Always capture or reverse before the hold expires — card networks release holds in **7–30 days** depending on the issuer.
 
 :::info Acquirer support
-Pre-auth is available on **EPI**, **EmerchantPay**, and **Paystrax**. See [Pre-Authorization Guide](/reference/pre-authorization-guide) for the full lifecycle including increase/decrease and capture reversal.
+Pre-auth is available on **EPI**, **emerchantpay**, and **Paystrax**. See [pre-authorization guide](/reference/pre-authorization-guide) for the full lifecycle including increase/decrease and capture reversal.
 :::
 
 ---
@@ -81,7 +81,7 @@ For the complete tip strategy reference — acquirer support, mutual exclusivity
 
 ## Tip collection: two approaches
 
-### Sale with Tip — guest selects at the terminal
+### Sale with tip — guest selects at the terminal
 
 The tip prompt is part of the checkout flow. The terminal presents percentage and custom tip options before the card is processed. The total (base + tip) is authorized in a single step.
 
@@ -102,7 +102,7 @@ Use this when guests pay at a counter or handheld where they interact with the t
 }
 ```
 
-### Tip Adjustment — server enters tip from a paper receipt
+### Tip adjustment — server enters tip from a paper receipt
 
 The sale closes at the base amount. After the guest leaves, the server enters the tip from the signed receipt and your system posts a back-office call before settlement.
 
@@ -117,21 +117,21 @@ Content-Type: application/json
 }
 ```
 
-The path parameter (`e6254050-…`) is the `transactionID` from the original AUTHORISED sale result.
+The path parameter (`e6254050-…`) is the `transactionID` from the original `AUTHORISED` sale result.
 
 :::caution Before batch close only
-Tip adjustments submitted after batch close are not applied. If you use EPI or PAYSAFE, automate the batch close at a fixed overnight time and enforce a cut-off window for tip entry.
+Tip adjustments submitted after batch close are not applied. If you use EPI or Paysafe, automate the batch close at a fixed overnight time and enforce a cut-off window for tip entry.
 :::
 
 :::info Acquirer support
-Tip Adjustment is supported on **EPI** and **PAYSAFE** (credit/debit cards only — not Interac). For EU merchants on EmerchantPay or Paystrax, use Sale with Tip or pre-auth capture with `tipAmount` instead.
+Tip adjustment is supported on **EPI** and **Paysafe** (credit/debit cards only — not Interac). For EU merchants on emerchantpay or Paystrax, use sale with tip or pre-auth capture with `tipAmount` instead.
 :::
 
 ---
 
 ## End-of-day: batch close
 
-EPI merchants need a batch close to trigger settlement. PAYSAFE settles automatically — no batch close required. Send this at end of service or on a scheduled overnight job:
+EPI merchants need a batch close to trigger settlement. Paysafe settles automatically — no batch close required. Send this at end of service or on a scheduled overnight job:
 
 ```http
 POST https://cloud.handpoint.com/batch/close
@@ -146,4 +146,4 @@ Content-Type: application/json
 
 After batch close, same-day reversals are no longer possible — use a Refund instead. Tip adjustments submitted after batch close are silently dropped.
 
-EmerchantPay and Paystrax settle automatically — no batch close required.
+emerchantpay and Paystrax settle automatically — no batch close required.

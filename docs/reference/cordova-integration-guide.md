@@ -25,7 +25,7 @@ Choose this path when your team is already building in Cordova or Ionic and want
 | You're targeting PAX Cloud or HiLite Bluetooth | You need advanced pre-auth — not supported on HiLite via Cordova |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## Capabilities not available on HiLite via Cordova
@@ -164,7 +164,7 @@ document.addEventListener('handpoint.transactionResultReady', function(event) {
 });
 ```
 
-:::warning UNDEFINED means unknown — do not retry
+:::warning `UNDEFINED` means unknown — do not retry
 `UNDEFINED` indicates no result was received (e.g. connection dropped after card tap). The transaction may have processed. Always recover via `HAPI.getTransactionStatus()` before retrying.
 :::
 
@@ -214,7 +214,7 @@ const pending = db.getPendingTransaction();
 if (pending) startBackgroundRecovery(pending.ref);
 ```
 
-→ Full implementation: [Transaction Recovery — Cordova SDK](/reference/transaction-recovery-cordova-sdk)
+→ Full implementation: [Transaction recovery — Cordova SDK](/reference/transaction-recovery-cordova-sdk)
 
 ## Operations available
 
@@ -223,12 +223,12 @@ if (pending) startBackgroundRecovery(pending.ref);
 | **Sale** | `HAPI.sale({ amount, currency, customerReference? })` |
 | **Refund** | `HAPI.refund({ amount, currency, originalTransactionId? })` |
 | **Reversal** | `HAPI.reversal({ originalTransactionId, amount? })` |
-| **Pre-Authorization** | `HAPI.preAuthorization({ amount, currency })` — PAX only |
+| **Pre-authorization** | `HAPI.preAuthorization({ amount, currency })` — PAX only |
 | **Pre-Auth Capture** | `HAPI.preAuthorizationCapture({ amount, originalTransactionId })` — PAX only |
 | **Pre-Auth Reversal** | `HAPI.preAuthorizationReversal({ originalTransactionId })` — PAX only |
-| **Tip Adjustment** | `HAPI.tipAdjustment({ tipAmount, originalTransactionId })` — EPI only |
+| **Tip adjustment** | `HAPI.tipAdjustment({ tipAmount, originalTransactionId })` — EPI only |
 | **Get Transaction Status** | `HAPI.getTransactionStatus({ transactionReference })` |
-| **Stop Transaction** | `HAPI.stopCurrentTransaction()` |
+| **Stop transaction** | `HAPI.stopCurrentTransaction()` |
 
 Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `cordova` column.
 

@@ -1,4 +1,4 @@
-### Pre-Authorization Increase / Decrease
+### Pre-authorization increase / decrease
 
 Adjusts the held amount on an open pre-authorization before capture.
 
@@ -117,7 +117,7 @@ handpoint.preAuthorizationIncrease(
 | `serial_number` | string | Yes | Terminal serial number |
 | `originalTransactionId` | string | Yes | `transactionID` from the pre-auth create result |
 
-**Backoffice** — `POST /preauthorization/increase`:
+**Back office** — `POST /preauthorization/increase`:
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -138,7 +138,7 @@ handpoint.preAuthorizationIncrease(
 
 ### Errors
 
-**Backoffice (`POST /preauthorization/increase`)** — synchronous:
+**Back office (`POST /preauthorization/increase`)** — synchronous:
 
 | HTTP | `code` | `message` | Meaning | What to do |
 |---|---|---|---|---|
@@ -148,7 +148,7 @@ handpoint.preAuthorizationIncrease(
 | `422` | `VALIDATION_FAILED` | Missing or wrong field name | The required field is `increaseAmount`, not `amount` | See `details` array in response for the specific missing property |
 
 :::note
-The **Backoffice** endpoint (`POST /preauthorization/increase`) requires `increaseAmount` (always positive) with an optional `subtract: "1"` for decrease. The **Cloud API** endpoint (`POST /transactions`) uses a negative `amount` for decrease — there is no `subtract` field on that path.
+The **back-office** endpoint (`POST /preauthorization/increase`) requires `increaseAmount` (always positive) with an optional `subtract: "1"` for decrease. The **Cloud API** endpoint (`POST /transactions`) uses a negative `amount` for decrease — there is no `subtract` field on that path.
 :::
 
 ### Testing

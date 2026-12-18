@@ -8,10 +8,10 @@ Processes a card-not-present transaction where the cardholder provides card deta
 | Mode | How it works | Terminal required | Who holds card data |
 |---|---|---|---|
 | **MOTO on terminal** | Cloud API commands the PAX terminal to display a manual card entry screen. The operator types card details on the terminal. Terminal tokenizes and sends. | ✅ PAX in integrated mode | Handpoint terminal |
-| **MOTO back-office** | A `cardToken` from a supported token provider is sent via REST API or Android SDK. No terminal or card entry required. | ❌ None | Token provider (never the ISV) |
+| **MOTO back office** | A `cardToken` from a supported token provider is sent via REST API or Android SDK. No terminal or card entry required. | ❌ None | Token provider (never the ISV) |
 
 :::info No raw card data
-Handpoint MOTO does not accept raw PAN, expiry, or CVV from the ISV system. All MOTO operations use a `cardToken` issued by a supported token provider (e.g. TSYS, Paysafe, Tokenex). The token provider de-tokenizes to PAN + expiry when processing the transaction — the ISV system never handles raw card data.
+Handpoint MOTO does not accept raw PAN, expiry, or CVV from the ISV system. All MOTO operations use a `cardToken` issued by a supported token provider (e.g. TSYS, Paysafe, TokenEx). The token provider de-tokenizes to PAN + expiry when processing the transaction — the ISV system never handles raw card data.
 :::
 
 #### When to use it
@@ -22,7 +22,7 @@ Use for call centres, phone order systems, or recurring billing where the cardho
 1. The card token must come from a token provider supported by the merchant's acquirer.
 2. Some acquirers restrict MOTO to specific merchant category codes (MCCs) — confirm with your acquirer.
 3. **MOTO on terminal**: the PAX device must be running the Android SDK in integrated mode. The terminal entry screen collects card details and tokenizes internally.
-4. **MOTO back-office**: the `cardToken` is passed directly in the API request. No terminal required. Uses the `/moto/sale` endpoint — not `/transactions`.
+4. **MOTO back office**: the `cardToken` is passed directly in the API request. No terminal required. Uses the `/moto/sale` endpoint — not `/transactions`.
 5. **MOTO refund**: no card or terminal is required. The refund is submitted directly to the gateway using the card token. Valid up to **12 months** after the original MOTO sale date.
 
 {/* ACQUIRER_NOTE_INJECTION_POINT */}
@@ -55,7 +55,7 @@ Use `"moToPreAuthorization"` or `"moToRefund"` in `operation` for pre-auth and r
 
 ---
 
-**Without reader (back-office)** — submits a card token directly to the gateway. No device required, API key only. Amount in **major currency units** (decimal string).
+**Without reader (back office)** — submits a card token directly to the gateway. No device required, API key only. Amount in **major currency units** (decimal string).
 
 Sale:
 ```http
@@ -71,7 +71,7 @@ Content-Type: application/json
 }
 ```
 
-Pre-Authorization:
+Pre-authorization:
 ```http
 POST https://cloud.handpoint.com/moto/preauthorization
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
@@ -121,7 +121,7 @@ hapi.motoReversal(originalTransactionId)
 hapi.motoReversal("500", "USD", originalTransactionId)
 ```
 
-**Back-office** — card token via `MoToOptions`, no terminal entry:
+**Back office** — card token via `MoToOptions`, no terminal entry:
 
 ```kotlin
 val options = MoToOptions()
@@ -195,7 +195,7 @@ handpoint.motoReversal(
 | `originalTransactionId` | string | Refund only | GUID of the original MOTO sale to refund |
 | `transactionReference` | string | No | UUID v4 for idempotency. Do not include on refunds |
 
-**Without reader — back-office** (`POST /moto/sale`, `/moto/preauthorization`, `/moto/refund`):
+**Without reader — back office** (`POST /moto/sale`, `/moto/preauthorization`, `/moto/refund`):
 
 | Name | Type | Required | Description |
 |---|---|---|---|
@@ -263,4 +263,4 @@ Not applicable — see Cloud API tab for back-office mode.
 | `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint team |
 
 #### Testing
-Test MOTO on terminal using a PAX debug device on staging. Test MOTO back-office using a valid card token from a staging tokenization — see [Tokenization](/acquirers/epi#tokenization).
+Test MOTO on terminal using a PAX debug device on staging. Test MOTO back office using a valid card token from a staging tokenization — see [Tokenization](/acquirers/epi#tokenization).

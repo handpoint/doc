@@ -9,17 +9,17 @@ export const ACQUIRERS = [
   },
   {
     "slug": "tsys-tns",
-    "name": "PAYSAFE + Interac",
+    "name": "Paysafe + Interac",
     "geography": "Canada"
   },
   {
     "slug": "paysafe-tsys",
-    "name": "PAYSAFE",
+    "name": "Paysafe",
     "geography": "US"
   },
   {
     "slug": "omnipay-emp",
-    "name": "EmerchantPay",
+    "name": "emerchantpay",
     "geography": "EU"
   },
   {

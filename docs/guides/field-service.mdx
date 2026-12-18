@@ -20,7 +20,7 @@ A technician who collects payment on-site eliminates the invoice-chase cycle ent
 | **Connection** | Bluetooth | Bluetooth |
 | **Card-present sale/refund** | Yes | Yes |
 | **Pre-auth** | Not supported | Not supported |
-| **MOTO / back-office** | Not supported on-device | Not supported on-device |
+| **MOTO / back office** | Not supported on-device | Not supported on-device |
 
 Integration guides: [Android (HiLite)](/reference/android-hilite-integration-guide) · [iOS (HiLite)](/reference/ios-hilite-integration-guide)
 
@@ -85,7 +85,7 @@ if (recoveredResult?.finStatus == FinancialStatus.AUTHORISED && !db.exists(trans
 }
 ```
 
-→ [Transaction Recovery — Android SDK](/reference/transaction-recovery-android-sdk)
+→ [Transaction recovery — Android SDK](/reference/transaction-recovery-android-sdk)
 
 ---
 
@@ -98,12 +98,12 @@ HiLite refunds are card-present — the customer presents their card again at th
 hapi.refund(BigInteger("19900"), Currency.USD, originalTransactionId)
 ```
 
-Where `originalTransactionId` is the `transactionID` from the original AUTHORISED sale result.
+Where `originalTransactionId` is the `transactionID` from the original `AUTHORISED` sale result.
 
-For billing disputes handled by a back-office team (customer not physically present), an unlinked refund from the Cloud API is available on supported acquirers — see [Remote Sale & Refund guide](/reference/moto-guide) and the [Acquirer Capabilities Matrix](/reference/acquirer-capabilities-matrix).
+For billing disputes handled by a back-office team (customer not physically present), an unlinked refund from the Cloud API is available on supported acquirers — see [remote sale & Refund guide](/reference/moto-guide) and the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix).
 
 :::note Pre-auth not available on HiLite
 If your field service model requires holding an estimate and capturing the actual cost later (e.g., parts usage determined after the job), pre-authorization must be handled from your server via the Cloud API. The HiLite path does not support pre-auth on-device.
 
-See [Pre-Authorization Guide](/reference/pre-authorization-guide) for the server-side flow.
+See [pre-authorization guide](/reference/pre-authorization-guide) for the server-side flow.
 :::

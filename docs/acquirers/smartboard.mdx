@@ -1,7 +1,7 @@
 ---
 id: smartboard
 title: SmartBoard (eCommerce)
-description: "Handpoint SmartBoard: Europe-only Card-Not-Present payment gateway for eCommerce. Covers HPP, Direct, Hosted Payment Fields, 3DS v2 / SCA, recurring payments, and test credentials."
+description: "Handpoint SmartBoard: Europe-only card-not-present payment gateway for eCommerce. Covers HPP, Direct, Hosted Payment Fields, 3DS v2 / SCA, recurring payments, and test credentials."
 geography: "EU"
 status: active
 last-reviewed: "2026-08-04"
@@ -9,9 +9,9 @@ last-reviewed: "2026-08-04"
 
 # SmartBoard (eCommerce)
 
-SmartBoard is Handpoint's Card-Not-Present (CNP) payment gateway for European eCommerce. It is powered by the CardStream/P3 platform and is completely separate from Handpoint's card-present SDK stack. SmartBoard is available to merchants in the European Economic Area (EEA) and the UK.
+SmartBoard is Handpoint's card-not-present (CNP) payment gateway for European eCommerce. It is powered by the CardStream/P3 platform and is completely separate from Handpoint's card-present SDK stack. SmartBoard is available to merchants in the European Economic Area (EEA) and the UK.
 
-Merchants who already use a Handpoint card-present acquirer (EmerchantPay, Lloyds, etc.) can additionally use SmartBoard for online CNP transactions — no separate acquiring relationship is required because SmartBoard **is** the gateway.
+Merchants who already use a Handpoint card-present acquirer (emerchantpay, Lloyds, etc.) can additionally use SmartBoard for online CNP transactions — no separate acquiring relationship is required because SmartBoard **is** the gateway.
 
 :::info Europe-only
 SmartBoard is available only to merchants operating in the European Economic Area, Monaco, or the United Kingdom. It is not available to US or non-European merchants.
@@ -40,11 +40,11 @@ Choose the method that matches your PCI appetite and feature requirements.
 
 | Action | Description | HPP | Direct / HPF |
 |---|---|---|---|
-| `SALE` | Authorise and settle a payment | Yes | Yes |
+| `SALE` | Authorize and settle a payment | Yes | Yes |
 | `VERIFY` | Zero-value card check — no funds held | Yes | Yes |
-| `PREAUTH` | Authorise only; capture later via `SALE` with `xref` | Yes | Yes |
+| `PREAUTH` | Authorize only; capture later via `SALE` with `xref` | Yes | Yes |
 | `REFUND` | Credit back to a previously settled transaction | No | Yes |
-| `CANCEL` | Void an unsettled authorisation | No | Yes |
+| `CANCEL` | Void an unsettled authorization | No | Yes |
 | `QUERY` | Retrieve the current state of a transaction | No | Yes |
 
 Transaction `type` values:
@@ -93,7 +93,7 @@ HPP is the right choice when you want to accept online payments with minimal PCI
 
 *Signature is mandatory on most merchant accounts and strongly recommended on all.
 
-### Example — SALE form (HTML)
+### Example — `SALE` form (HTML)
 
 ```html
 <!-- HPP SALE: £10.01 in GBP. Replace merchantID and signature with your own values. -->
@@ -203,7 +203,7 @@ All requests use `Content-Type: application/x-www-form-urlencoded`.
 | `customerAddress` | Recommended | For AVS checking |
 | `customerPostCode` | Recommended | For AVS checking |
 
-### Example — Direct SALE with 3DS (PHP)
+### Example — Direct `SALE` with 3DS (PHP)
 
 This example covers the full two-step flow: initial submission, then handling a 3DS challenge redirect.
 
@@ -282,7 +282,7 @@ if (($response['responseCode'] ?? -1) === Gateway::RC_SUCCESS) {
 }
 ```
 
-### Example — Direct SALE with curl
+### Example — Direct `SALE` with curl
 
 ```bash
 curl -X POST https://commerce-api.handpoint.com/direct/ \
@@ -339,7 +339,7 @@ When using the Hosted Payment Page, 3DS is handled entirely by the gateway. No a
 2. If the gateway returns `responseCode = 65802` (`RC_3DS_AUTHENTICATION_REQUIRED`), redirect the cardholder to `response['threeDSURL']`.
 3. The ACS authenticates the cardholder and redirects back to your `threeDSRedirectURL` with POST data.
 4. Merge the ACS POST data with your stored original response and resubmit to the Direct endpoint.
-5. The gateway returns the final authorisation result.
+5. The gateway returns the final authorization result.
 
 ### Key 3DS response fields
 
