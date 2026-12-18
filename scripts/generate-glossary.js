@@ -26,8 +26,9 @@ const OLD_ANCHORS = {
   'Transaction result ID': ['transactionresultid'],
 };
 
-// The page is MDX, so these characters in a definition would break the build far from the YAML.
+// The page is MDX, so these characters in a heading or a definition would break the build far from the YAML.
 const MDX_EXPRESSION_OR_TAG = /[{}<]/;
+const MDX_PROBLEM = 'has "{", "}" or "<", which MDX reads as an expression or a tag.';
 
 function termId(term) {
   return term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -44,16 +45,21 @@ function validate(glossary, oldAnchors) {
   const terms = new Set(glossary.terms.map((t) => t.term));
   const ids = new Map(glossary.categories.map((c) => [categoryId(c), `category ${c.id}`]));
   const errors = [];
+  for (const c of glossary.categories) {
+    if (MDX_EXPRESSION_OR_TAG.test(c.title)) errors.push(`The category title "${c.title}" ${MDX_PROBLEM}`);
+  }
   for (const t of glossary.terms) {
     if (!t.term) {
       errors.push(`A term with the definition "${t.definition}" has no name.`);
       continue;
     }
+    if (MDX_EXPRESSION_OR_TAG.test(t.term)) errors.push(`The term "${t.term}" ${MDX_PROBLEM}`);
+    if (!termId(t.term)) errors.push(`The term "${t.term}" gives an empty anchor.`);
     if (!t.category) errors.push(`Term "${t.term}" has no category.`);
     else if (!categories.has(t.category)) errors.push(`Term "${t.term}" has the unknown category "${t.category}".`);
     if (!t.definition) errors.push(`Term "${t.term}" has no definition.`);
     else if (MDX_EXPRESSION_OR_TAG.test(t.definition)) {
-      errors.push(`The definition of "${t.term}" has "{", "}" or "<", which MDX reads as an expression or a tag.`);
+      errors.push(`The definition of "${t.term}" ${MDX_PROBLEM}`);
     }
     for (const i of t.identifiers || []) {
       if (i.includes('`')) errors.push(`The identifier "${i}" of "${t.term}" has a backtick.`);

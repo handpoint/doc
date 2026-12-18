@@ -86,6 +86,14 @@ describe('buildGlossaryPage', () => {
       expect(() => page([term('PAN', 'cards', { definition: 'Up to {19} digits.' })])).toThrow('The definition of "PAN" has "{", "}" or "<"');
       expect(() => page([term('PAN', 'cards', { definition: 'Has <19 digits.' })])).toThrow('The definition of "PAN" has "{", "}" or "<"');
     });
+    test('when a term name or a category title has a character that MDX reads as code', () => {
+      expect(() => page([term('Amount <limit>', 'cards')])).toThrow('The term "Amount <limit>" has "{", "}" or "<"');
+      expect(() => buildGlossaryPage({ categories: [{ id: 'cards', title: 'Cards {all}' }], terms: [term('PAN', 'cards')] }, {}))
+        .toThrow('The category title "Cards {all}" has "{", "}" or "<"');
+    });
+    test('when a term name gives an empty anchor', () => {
+      expect(() => page([term('—', 'cards')])).toThrow('The term "—" gives an empty anchor.');
+    });
     test('when an identifier has a backtick', () => {
       expect(() => page([term('PAN', 'cards', { identifiers: ['card`Number'] })])).toThrow('The identifier "card`Number" of "PAN" has a backtick.');
     });
