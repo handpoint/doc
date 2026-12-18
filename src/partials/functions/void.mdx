@@ -10,7 +10,7 @@ Use specifically for Interac card transactions via TNS. For non-Interac transact
 
 1. **Interac / TNS only.** For non-Interac cards, use Reversal instead.
 2. The card must be inserted or tapped at the terminal — card-not-present void is not supported by the Interac network.
-3. Full amount only — partial voids are not supported.
+3. Full amount only — partial Interac voids are not supported.
 4. **ISV UI note:** label this button **"VOID"** in your application — never "Refund" or "Reverse". This is an Interac network requirement.
 5. **SDK behaviour:** the Android SDK method called is `refund()`. The Handpoint gateway detects that the original transaction was processed via TNS (Interac) and automatically maps the refund request to a TNS VOID internally. You do not call a separate void function.
 

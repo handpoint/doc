@@ -78,7 +78,7 @@ curl https://cloud.handpoint.com/transaction-result/{transactionResultId} \
   -H "ApiKeyCloud: YOUR_MERCHANT_API_KEY"
 ```
 
-HTTP 204 = still processing (no body — do not call `.json()`). HTTP 200 = result ready.
+HTTP 204 = in progress (no body — do not call `.json()`). HTTP 200 = result ready.
 
 **Successful result (`finStatus: "AUTHORISED"`):**
 ```json

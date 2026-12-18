@@ -264,7 +264,7 @@ When testing with the SDK simulator (`libheft.a` from `HeftSimulatorLibrary`):
 | `3000` | Signature Requested |
 | Any other | Authorized |
 
-For production trigger amounts (DEMO merchant), see [Debug terminal: Testing with trigger amounts](/reference/development-hardware#trigger-amounts).
+For production trigger amounts (DEMO merchant), see [Development hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts).
 
 ## Operations available
 

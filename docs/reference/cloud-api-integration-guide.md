@@ -115,7 +115,7 @@ To test MOTO/remote sale (card token), ask your Handpoint Integration Support en
 Debug terminal API keys only work on `cloud.handpoint.io`. DEMO merchant API keys only work on `cloud.handpoint.com`. When a merchant goes live, Handpoint issues separate live credentials — they do not inherit the DEMO merchant API key.
 :::
 
-Not sure which type of terminal you have? See [Debug terminal](/reference/development-hardware).
+Not sure which type of terminal you have? See [Development hardware](/reference/development-hardware).
 
 ## Setup
 

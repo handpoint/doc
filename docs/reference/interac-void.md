@@ -93,7 +93,7 @@ Content-Type: application/json
 | Constraint | Detail |
 |---|---|
 | Card must be present | The Interac card must be inserted or tapped at the terminal. Contactless or chip both accepted. |
-| Full amount only | Partial reversals are not supported by the Interac network. |
+| Full amount only | Partial voids are not supported by the Interac network. |
 | Before settlement | Must occur before the TNS settlement window closes. |
 | CAD only | Interac is a Canadian debit network — transactions are always in CAD. |
 | No post-settlement recovery | Once settled, Interac transactions cannot be reversed. There is no credit refund option. |

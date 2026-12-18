@@ -214,7 +214,7 @@ Unlinked refund (requires acquirer enablement) — include `transactionReference
 
 Same 202 → polling flow as sale. Terminal prompts cardholder to present card.
 
-## Reversal {#reversal-void}
+## Reversal
 
 Two paths — **prefer the remote reversal** (no reader) wherever possible: fewer failure points, synchronous response direct to the gateway, no dependency on terminal availability.
 
@@ -420,7 +420,7 @@ Content-Type: application/json
 
 Synchronous. Returns 400 / error 1003 or 1005 if nothing is in a cancellable state.
 
-## Check terminal connectivity — `pingDevice` {#check-device-connectivity--pingdevice}
+## Check terminal connectivity — `pingDevice`
 
 Use `pingDevice` to confirm the terminal is reachable before sending a transaction, or after receiving error 1002 to determine whether the terminal is back online. This is a lightweight no-op that does not start a transaction.
 
@@ -503,7 +503,7 @@ Without `batchNumber` on ViscusDummy: `422 "batchNumber is required: no prior tr
 
 Call once per business day. Synchronous — no polling. EPI and Paysafe+Interac only.
 
-## Status query by transaction reference {#transaction-status-by-reference}
+## Status query by transaction reference
 
 ```http
 GET https://transactions.handpoint.com/transactions/{transactionReference}/status
@@ -565,7 +565,7 @@ Load optional skill `optional/transaction-feed.md` for full feed API details and
 
 MOTO is a **capability** that unlocks multiple operations, not a single endpoint. Requires merchant onboarding with the acquirer and enablement in Handpoint Portal.
 
-### MOTO on-terminal (keyed card entry on PAX terminal) {#moto-on-terminal-keyed-card-entry-on-pax-device}
+### MOTO on-terminal (keyed card entry on PAX terminal)
 
 Shows a manual card-entry screen on the terminal. 202 → polling flow. Requires MOTO enablement.
 
@@ -633,7 +633,7 @@ These are returned synchronously on the initial `POST /transactions`. The termin
 ```
 Note: this is a flat object with `"error"` as an integer key — different from the nested `{"error": {"statusCode": ...}}` shape used by 403 and 422 errors.
 
-### Errors in the transaction result (`finStatus` values) {#errors-in-the-polled-result-finstatus-values}
+### Errors in the transaction result (`finStatus` values)
 
 | `finStatus` | Meaning | Action |
 |---|---|---|
@@ -723,7 +723,7 @@ Logging is required for integration validation. Capture every request you send, 
 | `transactionReference` | Your transaction reference — links request to result |
 | `statusMessage` | Human-readable detail; non-empty on `DECLINED` or `FAILED`. May be localized — display only, never parse. |
 
-### Back-office (no-reader) endpoints {#backoffice-no-reader-endpoints}
+### Back-office (no-reader) endpoints
 
 Synchronous — log the full request body and the complete response body immediately:
 

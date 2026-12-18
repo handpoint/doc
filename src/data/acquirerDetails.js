@@ -31,7 +31,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "key-entry-sale": {
-            "label": "Key Entry Sale",
+            "label": "Keyed entry",
             "cloud-api": "public",
             "android-pax": "public"
           },
@@ -207,7 +207,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "key-entry-sale": {
-            "label": "Key Entry Sale",
+            "label": "Keyed entry",
             "cloud-api": "public",
             "android-pax": "public"
           },
@@ -514,7 +514,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "key-entry-sale": {
-            "label": "Key Entry Sale",
+            "label": "Keyed entry",
             "cloud-api": "public",
             "android-pax": "public"
           },
@@ -668,7 +668,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "key-entry-sale": {
-            "label": "Key Entry Sale",
+            "label": "Keyed entry",
             "cloud-api": "public",
             "android-pax": "public"
           },

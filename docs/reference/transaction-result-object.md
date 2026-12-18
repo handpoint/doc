@@ -324,12 +324,12 @@ When the transaction does not reach the issuer (terminal-level decline for a dis
 
 | Code | Meaning | Common scenario |
 |---|---|---|
-| `"00"` | Authorized / completed successfully | Transaction authorized by issuer — or terminal-local decision (see caution above) |
+| `"00"` | Approved / completed successfully | Transaction authorized by issuer — or terminal-local decision (see caution above) |
 | `"01"` / `"02"` | Refer to card issuer | Issuer wants voice authorization |
 | `"05"` | Do not honour | Generic decline — issuer did not specify reason |
 | `"12"` | Invalid transaction | Transaction type not permitted for this card |
 | `"13"` | Invalid amount | Amount out of range (zero, negative, or exceeds limit) |
-| `"14"` | Invalid PAN | PAN does not pass Luhn check |
+| `"14"` | Invalid card number | PAN does not pass Luhn check |
 | `"41"` | Lost card | Card reported lost |
 | `"43"` | Stolen card | Card reported stolen |
 | `"51"` | Insufficient funds | Card balance or credit limit exceeded |

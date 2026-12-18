@@ -15,7 +15,7 @@ Debug terminals are a separate kind of terminal — they accept unsigned builds 
 
 ## Prerequisites
 
-- A **debug terminal** obtained from your referring partner (see [Debug terminals](/reference/development-hardware))
+- A **debug terminal** obtained from your referring partner (see [Development hardware](/reference/development-hardware))
 - [Android Debug Bridge (ADB)](https://developer.android.com/tools/adb) installed on your development machine
 - The **PAX USB driver** for your OS — download from the PAX developer portal or request it from your Handpoint Integration Support contact
 - A USB cable (Type-C or Micro-USB depending on the PAX model)

@@ -222,7 +222,7 @@ document.addEventListener('handpoint.deviceDiscoveryFinished', function(e) {
 })
 ```
 
-### Fetch terminal logs (card reader side) {#fetch-device-logs-card-reader-side}
+### Fetch terminal logs (card reader side)
 
 ```javascript
 HAPI.getDeviceLogs({}, function() {}, function(err) { console.error('[HP] getDeviceLogs:', err) })

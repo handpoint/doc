@@ -16,7 +16,7 @@ Also load: `paths/cloud-api.md`, `acquirers/{acquirer}.md`
 
 ---
 
-## Receipt compliance (EMV card network requirement) {#receipt-compliance-emv-card-scheme-requirement}
+## Receipt compliance (EMV card network requirement)
 
 Every card transaction requires a receipt available to the cardholder on demand. Delivery is ISV's choice: email, SMS, print, in-app screen.
 

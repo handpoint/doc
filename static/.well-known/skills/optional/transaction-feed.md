@@ -84,14 +84,14 @@ hapi.getTransactionStatus(transactionReference)
 // Result arrives in transactionResultReady callback
 ```
 
-## Recovery via Cloud API status query {#recovery-via-cloud-api-status-endpoint}
+## Recovery via Cloud API status query
 
 ```http
 GET https://transactions.handpoint.com/transactions/{transactionReference}/status
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-## `transactionReference` — the transaction reference {#transactionreference--the-idempotency-key}
+## Idempotency with `transactionReference`
 
 Always generate a UUID v4 `transactionReference` and persist it to your database **before** sending the transaction request. This transaction reference is your only reliable way to recover if the network drops mid-poll.
 

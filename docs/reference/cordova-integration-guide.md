@@ -234,7 +234,7 @@ Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquir
 
 ## Trigger amounts {#test-amounts}
 
-Pass amounts in **minor units** (cents / pence). Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Debug terminal: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
+Pass amounts in **minor units** (cents / pence). Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Development hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
 
 ## Validation & certification
 

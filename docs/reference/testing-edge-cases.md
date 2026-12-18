@@ -13,7 +13,7 @@ Step-by-step scenarios for verifying that your integration handles the full rang
 | Requirement | Notes |
 |---|---|
 | DEMO merchant | The merchant must be configured against the **ViscusDummy acquirer** in Handpoint TMS — this is what enables trigger amounts, prevents real settlement, and allows expired cards. The terminal itself (production or debug terminal) does not determine this — only the merchant's acquirer configuration does. Contact your Handpoint integration engineer to have a DEMO merchant provisioned. |
-| Trigger amounts | Specific amounts that force a particular gateway response. Only work when the merchant is on the ViscusDummy acquirer — see [Debug terminal](/reference/development-hardware#trigger-amounts). |
+| Trigger amounts | Specific amounts that force a particular gateway response. Only work when the merchant is on the ViscusDummy acquirer — see [Development hardware](/reference/development-hardware#trigger-amounts). |
 | Expired cards | Accepted on the ViscusDummy acquirer — test cards can be past their expiry date. |
 | `transactionReference` log | A store (DB, log) where you record every UUID v4 you send before sending it. |
 
@@ -27,10 +27,10 @@ These amounts force specific responses on a DEMO merchant. All amounts are in **
 | `3784` | `DECLINED` | Transaction failed |
 | `3793` | `DECLINED` | Pick-up card |
 | `3757` | `PARTIAL_APPROVAL` | Approved (partial) |
-| `3768` | `FAILED` | Error connecting to acquirer |
+| `3768` | `FAILED` | Error connecting to authorization provider |
 | `3741` | `FAILED` | Processing error |
 
-Any other amount: `AUTHORISED` (normal approval). → Full table including cancellation amounts: [Debug terminal](/reference/development-hardware#trigger-amounts)
+Any other amount: `AUTHORISED` (normal approval). → Full table including cancellation amounts: [Development hardware](/reference/development-hardware#trigger-amounts)
 :::
 
 ---
@@ -834,7 +834,7 @@ US acquirer required. Same steps.
 
 ## Related pages
 
-- [Debug terminal](/reference/development-hardware) — trigger amounts, test card PANs, Interac test cards
+- [Development hardware](/reference/development-hardware) — trigger amounts, test card PANs, Interac test cards
 - [Validate integration](/reference/validate-integration) — pre-launch checklist covering the full integration surface
 - [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api) — implementation guide for `UNDEFINED` and network-drop recovery
 - [Error codes](/reference/error-codes) — full error code reference with recovery steps

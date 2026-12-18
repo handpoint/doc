@@ -77,7 +77,7 @@ The `sharedSecret` is a 64-character hex string unique to the merchant. The `clo
 | PAX **production** terminal (DEMO merchant) | ViscusDummy — funds not moved |
 | PAX **production** terminal (live merchant) | Real transactions — live merchant credentials |
 
-See [Debug terminals](/reference/development-hardware) to identify your terminal type. Debug and production credentials are not interchangeable.
+See [Development hardware](/reference/development-hardware) to identify your terminal type. Debug and production credentials are not interchangeable.
 
 ## Setup
 
@@ -261,7 +261,7 @@ hapi.getTransactionStatus(ref)
 
 ## Trigger amounts {#test-amounts}
 
-On a DEMO merchant or debug terminal. Pass amounts in **minor units** (cents / pence) — e.g. `3779` not `37.79`. Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Debug terminals: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
+On a DEMO merchant or debug terminal. Pass amounts in **minor units** (cents / pence) — e.g. `3779` not `37.79`. Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Development hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
 
 Funds are never moved on DEMO merchants.
 

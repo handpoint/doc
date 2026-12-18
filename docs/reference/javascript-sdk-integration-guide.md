@@ -68,7 +68,7 @@ Credentials provisioned by Handpoint Integration Support. See [Authentication](/
 
 Contact your Handpoint Integration Support engineer for:
 - A DEMO merchant API key
-- A PAX DEMO terminal (or debug terminal for lower-level testing)
+- A PAX terminal on a DEMO merchant (or a debug terminal for lower-level testing)
 
 ### 2. Install the SDK
 
