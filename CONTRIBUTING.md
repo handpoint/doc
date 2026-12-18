@@ -9,7 +9,7 @@ This guide covers the conventions, structure, and components used across this do
 ```
 docs/
   acquirers/        One MDX file per acquirer (epi.mdx, paysafe-tsys.mdx…)
-  back-office/      Back Office REST API pages
+  back-office/      Back office REST API pages
   guides/           Use-case / vertical guides (restaurant, clinic…)
   reference/        Cross-cutting reference docs (AVS, partial approval, devices…)
   release-notes/    Release notes index
@@ -87,13 +87,13 @@ A change to this text breaks code, a link or a quote. Leave it as it is:
 
 | Generated file | Source |
 |---|---|
-| The page of each acquirer in `data/acquirers.yaml` that has no `skip-generate`, for example `docs/acquirers/omnipay-emp.mdx`. These pages are not in the repository. `yarn generate` writes them before each build. | `data/acquirers.yaml`, `src/partials/functions/` |
+| The page of each active acquirer in `data/acquirers.yaml` that has no `skip-generate`, for example `docs/acquirers/omnipay-emp.mdx`. These pages are not in the repository. The deploy workflow writes them before each build. | `data/acquirers.yaml`, `src/partials/functions/` |
 | `src/data/acquirers.js`, `src/data/acquirerDetails.js`, `static/llms.txt` | `data/acquirers.yaml` |
 | `docs/reference/glossary.md` | `data/glossary.yaml` |
 
 ### Before you open a pull request
 
-1. Run `yarn generate`.
+1. Run `yarn generate`. Do not commit the generated acquirer pages.
 2. Read the text that you changed against these guidelines. If you keep text that does not follow a guideline, for example a quote, you can say why in the pull request.
 3. Run `yarn test`.
 4. Run `yarn docusaurus clear && yarn build`. The build passes even when a link or an anchor is broken, so read the warnings in its output.
