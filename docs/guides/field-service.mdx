@@ -15,14 +15,14 @@ A technician who collects payment on-site eliminates the invoice-chase cycle ent
 
 **HiLite + Android or iOS SDK.** Your field service app runs on the technician's phone. The Handpoint Android or iOS SDK manages the Bluetooth connection to the HiLite reader. Chip, contactless, and magstripe are all supported.
 
-| | Android SDK (HiLite) | iOS SDK (HiLite) |
+| | Android HiLite | iOS SDK (HiLite) |
 |---|---|---|
 | **Connection** | Bluetooth | Bluetooth |
 | **Card-present sale/refund** | Yes | Yes |
-| **Pre-auth** | Not supported | Not supported |
-| **MOTO / back-office** | Not supported on-device | Not supported on-device |
+| **Pre-authorization** | Not supported | Not supported |
+| **MOTO / back office** | Not supported on-device | Not supported on-device |
 
-Integration guides: [Android (HiLite)](/reference/android-hilite-integration-guide) · [iOS (HiLite)](/reference/ios-hilite-integration-guide)
+Integration guides: [Android HiLite](/reference/android-hilite-integration-guide) · [iOS (HiLite)](/reference/ios-hilite-integration-guide)
 
 ---
 
@@ -66,15 +66,15 @@ The HiLite reader processes authorization over the phone's cellular or Wi-Fi con
 
 ## Transaction recovery for mobile connections
 
-Mobile data connections can drop between card tap and result delivery. Without recovery, you risk either charging the customer twice (if you retry an already-authorized transaction) or not charging at all (if you assume failure when the charge was approved).
+Mobile data connections can drop between card tap and result delivery. Without recovery, you risk either charging the customer twice (if you retry an already-authorized transaction) or not charging at all (if you assume failure when the charge was authorized).
 
 **Pattern:**
 
 1. Persist the `transactionReference` to local storage **before** calling `hapi.sale()`.
 2. If `endOfTransaction` is not called within your timeout threshold (90 seconds recommended), mark the transaction as pending.
 3. When connectivity is restored, query the result using the `transactionReference`.
-4. If the outcome is `AUTHORISED` and you have no prior record for that reference, send a reversal immediately to prevent a double charge.
-5. On any other final status, clear the pending record.
+4. If the outcome is `AUTHORISED` and you have no prior record for that transaction reference, send a reversal immediately to prevent a double charge.
+5. On any other final financial status, clear the pending record.
 
 ```kotlin
 // Query by transactionReference after a timeout
@@ -85,7 +85,7 @@ if (recoveredResult?.finStatus == FinancialStatus.AUTHORISED && !db.exists(trans
 }
 ```
 
-→ [Transaction Recovery — Android SDK](/reference/transaction-recovery-android-sdk)
+→ [Transaction recovery — Android SDK](/reference/transaction-recovery-android-sdk)
 
 ---
 
@@ -98,12 +98,12 @@ HiLite refunds are card-present — the customer presents their card again at th
 hapi.refund(BigInteger("19900"), Currency.USD, originalTransactionId)
 ```
 
-Where `originalTransactionId` is the `transactionID` from the original AUTHORISED sale result.
+Where `originalTransactionId` is the `transactionID` from the original `AUTHORISED` sale result.
 
-For billing disputes handled by a back-office team (customer not physically present), an unlinked refund from the Cloud API is available on supported acquirers — see [Remote Sale & Refund guide](/reference/moto-guide) and the [Acquirer Capabilities Matrix](/reference/acquirer-capabilities-matrix).
+For billing disputes handled by a back-office team (customer not physically present), an unlinked refund from the Cloud API is available on supported acquirers — see [remote sale & refund guide](/reference/moto-guide) and the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix).
 
-:::note Pre-auth not available on HiLite
-If your field service model requires holding an estimate and capturing the actual cost later (e.g., parts usage determined after the job), pre-authorization must be handled from your server via the Cloud API. The HiLite path does not support pre-auth on-device.
+:::note Pre-authorization not available on HiLite
+If your field service model requires holding an estimate and capturing the actual cost later (e.g., parts usage determined after the job), pre-authorization must be handled from your server via the Cloud API. The HiLite path does not support pre-authorization on-device.
 
-See [Pre-Authorization Guide](/reference/pre-authorization-guide) for the server-side flow.
+See [pre-authorization guide](/reference/pre-authorization-guide) for the server-side flow.
 :::

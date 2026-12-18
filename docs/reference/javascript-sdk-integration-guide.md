@@ -12,16 +12,16 @@ The JavaScript SDK wraps the Handpoint Cloud API. Load the Cloud API path skill 
 
 ## What is the JavaScript SDK?
 
-The Handpoint JavaScript SDK (`@handpoint/cloud-js-sdk`) is an npm package that wraps the Cloud REST API for Node.js and browser applications. It manages the connection, authentication, and result delivery for you — you call `hp.sale()` and `await` the result Promise, without managing raw HTTP or WebSocket frames.
+The Handpoint JavaScript SDK (`@handpoint/cloud-js-sdk`) is an npm package that wraps the Cloud API for Node.js and browser applications. It manages the connection, authentication, and result delivery for you — you call `hp.sale()` and `await` the result Promise, without managing raw HTTP or WebSocket frames.
 
-Under the hood it routes commands through the Handpoint Cloud to a PAX SmartPOS terminal — the same network path as the [Cloud REST API](/reference/cloud-api-integration-guide).
+Under the hood it routes commands through the Handpoint Cloud to a PAX terminal — the same network path as the [Cloud API](/reference/cloud-api-integration-guide).
 
 ## When to use it
 
 | ✅ Good fit | ❌ Not a good fit |
 |---|---|
 | Your POS is a Node.js or browser application | You need a mobile SDK — use [Android PAX](/reference/android-pax-integration-guide) or [iOS HiLite](/reference/ios-hilite-integration-guide) |
-| You prefer a Promise-based JS interface over raw REST | You need fine-grained control of HTTP headers/retries — use the [Cloud REST API](/reference/cloud-api-integration-guide) directly |
+| You prefer a Promise-based JS interface over raw REST | You need fine-grained control of HTTP headers/retries — use the [Cloud API](/reference/cloud-api-integration-guide) directly |
 | You're building a web-based kiosk, café POS, or server-side Node.js app | You need Bluetooth reader support — use the Android or iOS SDK |
 | You want zero-boilerplate WebSocket/Pusher handling | — |
 
@@ -58,9 +58,9 @@ Credentials provisioned by Handpoint Integration Support. See [Authentication](/
 
 | Terminal type | `environmentIsDevelopment` | Notes |
 |---|---|---|
-| PAX **debug** device | `true` | Routes to `cloud.handpoint.io` |
-| PAX **production** device (DEMO) | `false` | Simulated acquirer — funds not moved |
-| PAX **production** device (live) | `false` | Real transactions |
+| PAX **debug** terminal | `true` | Routes to `cloud.handpoint.io` |
+| PAX **production** terminal (DEMO) | `false` | ViscusDummy — funds not moved |
+| PAX **production** terminal (live) | `false` | Real transactions |
 
 ## Setup
 
@@ -68,7 +68,7 @@ Credentials provisioned by Handpoint Integration Support. See [Authentication](/
 
 Contact your Handpoint Integration Support engineer for:
 - A DEMO merchant API key
-- A PAX DEMO terminal (or debug terminal for lower-level testing)
+- A PAX terminal on a DEMO merchant (or a debug terminal for lower-level testing)
 
 ### 2. Install the SDK
 
@@ -119,7 +119,7 @@ console.log(result.finStatus);  // 'AUTHORISED', 'DECLINED', 'CANCELLED', 'FAILE
 ```
 
 :::warning Persist before await
-`transactionReference` is available immediately — before the card is presented. Save it to your database before calling `await transactionResult`. If your server crashes after the card is charged but before you save the reference, you lose the ability to recover.
+`transactionReference` is available immediately — before the card is presented. Save it to your database before calling `await transactionResult`. If your server crashes after the card is charged but before you save the transaction reference, you lose the ability to recover.
 :::
 
 ### Reading the result
@@ -168,7 +168,7 @@ async function handleFinalResult(result, ref) {
 }
 ```
 
-→ Full implementation: [Transaction Recovery — JavaScript SDK](/reference/transaction-recovery-javascript-sdk)
+→ Full implementation: [Transaction recovery — JavaScript SDK](/reference/transaction-recovery-javascript-sdk)
 
 ## Operations available
 
@@ -177,24 +177,24 @@ async function handleFinalResult(result, ref) {
 | **Sale** | `hp.sale(amount, currency, options?)` |
 | **Refund** | `hp.refund(amount, currency, options?)` |
 | **Reversal** | `hp.saleReversal(amount, currency, options?)` |
-| **Refund Reversal** | `hp.refundReversal(amount, currency, options?)` |
-| **Pre-Authorization** | `hp.preAuthorization(amount, currency, options?)` |
-| **Pre-Auth Capture** | `hp.preAuthorizationCapture(amount, currency, options?)` |
-| **Pre-Auth Increase** | `hp.preAuthorizationIncrease(amount, currency, options?)` |
-| **Pre-Auth Reversal** | `hp.preAuthorizationReversal(amount, currency, options?)` |
+| **Refund reversal** | `hp.refundReversal(amount, currency, options?)` |
+| **Pre-authorization** | `hp.preAuthorization(amount, currency, options?)` |
+| **Pre-authorization capture** | `hp.preAuthorizationCapture(amount, currency, options?)` |
+| **Pre-authorization increase** | `hp.preAuthorizationIncrease(amount, currency, options?)` |
+| **Pre-authorization reversal** | `hp.preAuthorizationReversal(amount, currency, options?)` |
 | **MOTO Sale** | `hp.moToSale(amount, currency, options?)` |
 | **Tokenize Card** | `hp.tokenizeCard(options?)` |
-| **Sale and Tokenize** | `hp.saleAndTokenization(amount, currency, options?)` |
-| **Tip Adjustment** | `hp.tipAdjustment(amount, originalTransactionId)` |
+| **Sale and tokenize** | `hp.saleAndTokenization(amount, currency, options?)` |
+| **Tip adjustment** | `hp.tipAdjustment(amount, originalTransactionId)` |
 | **Get Transaction Status** | `hp.getTransactionStatus(transactionReference)` |
 | **Batch Summary** | `hp.batchSummary(serialNumber, deviceType, batchNumber)` |
 | **Batch Detail** | `hp.batchDetail(serialNumber, deviceType, batchNumber)` |
-| **Close Batch** | `hp.closeBatch(serialNumber, deviceType, batchNumber?)` |
-| **Stop Transaction** | `hp.stopCurrentTransaction()` |
+| **Batch close** | `hp.closeBatch(serialNumber, deviceType, batchNumber?)` |
+| **Stop transaction** | `hp.stopCurrentTransaction()` |
 
 Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `cloud-api` column.
 
-## Test amounts
+## Trigger amounts {#test-amounts}
 
 | Amount | Behaviour |
 |---|---|
@@ -203,7 +203,7 @@ Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquir
 | `'3793'` (£37.93) | Issuer — Pick up card |
 | `'3757'` (£37.57) | Partial approval (US only) |
 | `'3768'` (£37.68) | Request timeout |
-| Other | Approved |
+| Other | Authorized |
 
 ## Troubleshooting
 

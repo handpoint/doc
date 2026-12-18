@@ -31,19 +31,19 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "key-entry-sale": {
-            "label": "Key Entry Sale",
+            "label": "Keyed entry",
             "cloud-api": "public",
             "android-pax": "public"
           },
           "moto-sale": {
-            "label": "Remote Sale (MOTO)",
+            "label": "Remote sale (MOTO)",
             "cloud-api": "not-supported",
             "android-pax": "public",
             "cordova": "public",
             "backoffice": "public"
           },
           "sale-and-tip": {
-            "label": "Sale with Tip",
+            "label": "Sale with tip",
             "cloud-api": "public",
             "android-pax": "public",
             "android-hilite": "public",
@@ -75,7 +75,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "moto-refund": {
-            "label": "Remote Refund (MOTO)",
+            "label": "Remote refund (MOTO)",
             "cloud-api": "not-supported",
             "android-pax": "public",
             "cordova": "public",
@@ -100,7 +100,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "remote-reversal": {
-            "label": "Remote Reversal",
+            "label": "Remote reversal",
             "cloud-api": "public",
             "backoffice": "public"
           }
@@ -179,7 +179,7 @@ export const ACQUIRER_DETAILS = [
   },
   {
     "slug": "tsys-tns",
-    "name": "PAYSAFE + Interac",
+    "name": "Paysafe + Interac",
     "geography": "Canada",
     "markets": [
       "us-canada"
@@ -207,19 +207,19 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "key-entry-sale": {
-            "label": "Key Entry Sale",
+            "label": "Keyed entry",
             "cloud-api": "public",
             "android-pax": "public"
           },
           "moto-sale": {
-            "label": "Remote Sale (MOTO)",
+            "label": "Remote sale (MOTO)",
             "cloud-api": "not-supported",
             "android-pax": "public",
             "cordova": "public",
             "backoffice": "public"
           },
           "sale-and-tip": {
-            "label": "Sale with Tip",
+            "label": "Sale with tip",
             "cloud-api": "public",
             "android-pax": "public",
             "android-hilite": "public",
@@ -251,7 +251,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "moto-refund": {
-            "label": "Remote Refund (MOTO)",
+            "label": "Remote refund (MOTO)",
             "cloud-api": "not-supported",
             "android-pax": "public",
             "cordova": "public",
@@ -276,7 +276,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "remote-reversal": {
-            "label": "Remote Reversal",
+            "label": "Remote reversal",
             "cloud-api": "public",
             "backoffice": "public"
           }
@@ -313,7 +313,7 @@ export const ACQUIRER_DETAILS = [
         "cordova": "public",
         "flavors": {
           "paysafe-token": {
-            "label": "Paysafe Single-Use Token",
+            "label": "Paysafe single-use token",
             "cloud-api": "public",
             "android-pax": "public",
             "android-hilite": "public",
@@ -356,7 +356,7 @@ export const ACQUIRER_DETAILS = [
   },
   {
     "slug": "paysafe-tsys",
-    "name": "PAYSAFE",
+    "name": "Paysafe",
     "geography": "US",
     "markets": [
       "us-canada"
@@ -393,7 +393,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "sale-and-tip": {
-            "label": "Sale with Tip",
+            "label": "Sale with tip",
             "cloud-api": "public",
             "android-pax": "public",
             "android-hilite": "public",
@@ -435,7 +435,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "remote-reversal": {
-            "label": "Remote Reversal",
+            "label": "Remote reversal",
             "cloud-api": "public",
             "backoffice": "public"
           }
@@ -457,7 +457,7 @@ export const ACQUIRER_DETAILS = [
         "cordova": "public",
         "flavors": {
           "paysafe-token": {
-            "label": "Paysafe Single-Use Token",
+            "label": "Paysafe single-use token",
             "cloud-api": "public",
             "android-pax": "public",
             "android-hilite": "public",
@@ -478,7 +478,7 @@ export const ACQUIRER_DETAILS = [
   },
   {
     "slug": "omnipay-emp",
-    "name": "EmerchantPay",
+    "name": "emerchantpay",
     "geography": "EU",
     "markets": [
       "eu"
@@ -514,12 +514,12 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "key-entry-sale": {
-            "label": "Key Entry Sale",
+            "label": "Keyed entry",
             "cloud-api": "public",
             "android-pax": "public"
           },
           "moto-sale": {
-            "label": "Remote Sale (MOTO)",
+            "label": "Remote sale (MOTO)",
             "cloud-api": "not-supported",
             "android-pax": "public",
             "cordova": "public",
@@ -534,7 +534,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "sale-and-tip": {
-            "label": "Sale with Tip",
+            "label": "Sale with tip",
             "cloud-api": "public",
             "android-pax": "public",
             "android-hilite": "public",
@@ -558,7 +558,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "moto-refund": {
-            "label": "Remote Refund (MOTO)",
+            "label": "Remote refund (MOTO)",
             "cloud-api": "not-supported",
             "android-pax": "public",
             "cordova": "public",
@@ -583,7 +583,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "remote-reversal": {
-            "label": "Remote Reversal",
+            "label": "Remote reversal",
             "cloud-api": "public",
             "backoffice": "public"
           }
@@ -668,12 +668,12 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "key-entry-sale": {
-            "label": "Key Entry Sale",
+            "label": "Keyed entry",
             "cloud-api": "public",
             "android-pax": "public"
           },
           "moto-sale": {
-            "label": "Remote Sale (MOTO)",
+            "label": "Remote sale (MOTO)",
             "cloud-api": "not-supported",
             "android-pax": "public",
             "cordova": "public",
@@ -688,7 +688,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "sale-and-tip": {
-            "label": "Sale with Tip",
+            "label": "Sale with tip",
             "cloud-api": "public",
             "android-pax": "public",
             "android-hilite": "public",
@@ -712,7 +712,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "moto-refund": {
-            "label": "Remote Refund (MOTO)",
+            "label": "Remote refund (MOTO)",
             "cloud-api": "not-supported",
             "android-pax": "public",
             "cordova": "public",
@@ -737,7 +737,7 @@ export const ACQUIRER_DETAILS = [
             "cordova": "public"
           },
           "remote-reversal": {
-            "label": "Remote Reversal",
+            "label": "Remote reversal",
             "cloud-api": "public",
             "backoffice": "public"
           }

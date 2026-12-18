@@ -93,12 +93,12 @@ handpoint.tokenizeCard(
 
 | Field | Description |
 |---|---|
-| `cardToken` | Opaque token string issued by the acquirer's token provider. Store this — do not log or expose it. |
+| `cardToken` | Card token issued by the acquirer's token provider. Store this — do not log or expose it. |
 | `finStatus` | `AUTHORISED` on success |
 
 #### Using the token for future charges
 
-Pass `cardToken` in the [Remote Sale (MOTO)](#moto-sale) flavor's `cardToken` field for subsequent card-not-present charges.
+Pass `cardToken` in the [remote sale (MOTO)](#moto-sale) flavor's `cardToken` field for subsequent card-not-present charges.
 
 :::caution Token scope
 Tokens are specific to the merchant and acquirer configuration. A token issued on a test/staging merchant cannot be used on production, and vice versa. Token validity periods vary by acquirer — consult your acquirer documentation.

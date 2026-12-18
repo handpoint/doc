@@ -9,7 +9,7 @@ Also load your acquirer skill: `acquirers/{acquirer}.md`
 
 The HiLite is a Bluetooth card reader with no manual entry screen. The following are **not supported** on HiLite:
 
-- Pre-authorization (no on-device pre-auth flow)
+- Pre-authorization (no on-device pre-authorization flow)
 - Remote sale on-terminal (no manual card entry keypad)
 
 ## Gradle setup
@@ -103,23 +103,23 @@ hapi.endOfDay()
 
 ## Tokenization
 
-`cardToken` is returned in `TransactionResult.cardToken` when enabled. Tokenization works on HiLite — only pre-auth and remote sale on-terminal do not.
+`cardToken` is returned in `TransactionResult.cardToken` when enabled. Tokenization works on HiLite — only pre-authorization and remote sale on-terminal do not.
 
 ## finStatus values
 
 | Value | Meaning | Action |
 |---|---|---|
-| `FinancialStatus.AUTHORISED` | Approved | Store `transactionID`, fulfil order |
+| `FinancialStatus.AUTHORISED` | Authorized | Store `transactionID`, fulfil order |
 | `FinancialStatus.DECLINED` | Declined | Do not retry same card |
-| `FinancialStatus.CANCELLED` | Cardholder cancelled | Allow retry |
+| `FinancialStatus.CANCELLED` | Cardholder canceled | Allow retry |
 | `FinancialStatus.FAILED` | Terminal error | Check `statusMessage` |
-| `FinancialStatus.UNDEFINED` | No result received | Do not retry — recover via status call |
+| `FinancialStatus.UNDEFINED` | No result received | Do not retry — recover via status query |
 | `FinancialStatus.PARTIAL_APPROVAL` | Partial amount approved (US only) | Fulfil at `totalAmount`; prompt for remaining balance or send reversal. Required for US MCCs — see partial approval guide. |
 | `FinancialStatus.PROCESSED` | Non-financial operation completed | Treat as success |
 | `FinancialStatus.REFUNDED` | Transaction refunded | Record refund |
-| `FinancialStatus.CAPTURED` | Pre-auth captured | Record capture |
+| `FinancialStatus.CAPTURED` | Pre-authorization captured | Record capture |
 
-## UNDEFINED recovery
+## `UNDEFINED` recovery
 
 `UNDEFINED` means no result was received. **Do not retry** — the transaction may have processed.
 
@@ -127,7 +127,7 @@ hapi.endOfDay()
 
 Recovery steps:
 1. Query the feed for the terminal serial number and the time window around the original request
-2. Match the candidate transaction by amount, currency, and masked card number (if available to your UI)
+2. Match the candidate transaction by amount, currency, and masked PAN (if available to your UI)
 3. Found with `finStatus: AUTHORISED` → transaction processed; do not retry; store the `transactionID`
 4. Not found → safe to retry
 
@@ -136,9 +136,9 @@ Load `optional/transaction-feed.md` for the full feed query and field reference.
 ## Bluetooth connection lifecycle
 
 - Call `hapi.startMonitoring()` once on startup
-- `deviceDiscoveryFinished` may be called multiple times as devices come in range
-- If the device disconnects, call `hapi.startMonitoring()` again
-- HiLite auto-reconnects if it goes out of range temporarily
+- `deviceDiscoveryFinished` may be called multiple times as terminals come in range
+- If the terminal disconnects, call `hapi.startMonitoring()` again
+- Automatic reconnection restores the HiLite connection if it goes out of range temporarily
 
 ## Logging
 
@@ -197,14 +197,14 @@ override fun transactionResultReady(result: TransactionResult, device: Device) {
 |---|---|
 | `finStatus` | Outcome — must be `AUTHORISED` to fulfil order |
 | `transactionID` | Required for reversal and refund |
-| `amount` | Actual authorised amount in minor units |
+| `amount` | Actual authorized amount in minor units |
 | `currency` | Currency |
-| `maskedCardNumber` | Cardholder match for UNDEFINED recovery |
+| `maskedCardNumber` | Cardholder match for `UNDEFINED` recovery |
 | `cardSchemeName` | Visa / Mastercard / Amex / etc. |
 | `customerReference` | Links to your order |
-| `errorMessage` | Non-empty on DECLINED or FAILED |
+| `errorMessage` | Non-empty on `DECLINED` or `FAILED` |
 | `device.name` / `device.address` | Which HiLite processed the transaction |
-| ~~`transactionReference`~~ | **Not available on HiLite** — `hapi.getTransactionStatus()` and `/status/{transactionReference}` are not supported. Use Transaction Feed API for UNDEFINED recovery instead |
+| ~~`transactionReference`~~ | **Not available on HiLite** — `hapi.getTransactionStatus()` and `/status/{transactionReference}` are not supported. Use Transaction Feed API for `UNDEFINED` recovery instead |
 
 ## Fee mitigation
 

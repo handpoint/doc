@@ -1,23 +1,23 @@
 ---
-title: Backoffice REST API — Integration Guide
+title: Back-office REST API — Integration Guide
 sidebar_position: 8
-description: Guide to server-side Handpoint Backoffice operations — MOTO sale, remote refund, reversal, tip adjustment, and batch management without a physical terminal.
+description: Guide to server-side Handpoint back-office operations — MOTO sale, remote refund, reversal, tip adjustment, and batch management without a physical terminal.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Backoffice REST API — Integration Guide
+# Back-office REST API — Integration Guide {#backoffice-rest-api--integration-guide}
 
 :::info AI coding agents
-Fetch the Backoffice optional skill for machine-readable operation reference: [`/.well-known/skills/optional/back-office.md`](/.well-known/skills/optional/back-office.md)
+Fetch the back-office optional skill for machine-readable operation reference: [`/.well-known/skills/optional/back-office.md`](/.well-known/skills/optional/back-office.md)
 :::
 
-## What is the Backoffice path?
+## What is the back-office path? {#what-is-the-backoffice-path}
 
-The Backoffice path gives your server direct access to a set of payment gateway operations that **do not require a physical terminal or card reader**. All calls go directly to the Handpoint payment gateway — no device, no SDK, no device history.
+The back-office path gives your server direct access to a set of payment gateway operations that **do not require a physical terminal or card reader**. All calls go directly to the Handpoint payment gateway — no terminal, no SDK, no terminal history.
 
-It is available **alongside any integration path** — Cloud REST API, Android SDK (PAX), Android SDK (HiLite), iOS SDK, Cordova — adding server-side operations that go directly to the payment gateway with no terminal or SDK involved. Which back-office operations are available depends on acquirer support, not on which SDK you chose for card-present transactions.
+It is available **alongside any integration path** — Cloud API, Android PAX, Android HiLite, iOS SDK, Cordova — adding server-side operations that go directly to the payment gateway with no terminal or SDK involved. Which back-office operations are available depends on acquirer support, not on which SDK you chose for card-present transactions.
 
 ## When to use it
 
@@ -43,7 +43,7 @@ Handpoint Payment Gateway
 HTTP 200  { "finStatus": "AUTHORISED", ... }
 ```
 
-Backoffice calls are **synchronous** — the response is the final result. No `202 Accepted`, no polling, no `transactionResultId`.
+Back-office calls are **synchronous** — the response is the final result. No `202 Accepted`, no polling, no `transactionResultId`.
 
 ## Authentication
 
@@ -53,7 +53,7 @@ All requests use the same `ApiKeyCloud` header as the Cloud API:
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-See [Authentication](/reference/authentication) for the full credential reference. Backoffice and Cloud API operations use the same merchant API key.
+See [Authentication](/reference/authentication) for the full credential reference. Back-office and Cloud API operations use the same merchant API key.
 
 ## Environments
 
@@ -62,7 +62,7 @@ See [Authentication](/reference/authentication) for the full credential referenc
 | Development | `https://cloud.handpoint.io` |
 | Production (DEMO + live) | `https://cloud.handpoint.com` |
 
-## Remote Sale (card token, no terminal)
+## Remote sale (card token, no terminal)
 
 Charge a card token obtained from a prior card-present transaction. The cardholder is not present — this is the primary use case for stored-card recurring billing.
 
@@ -108,8 +108,8 @@ Use `guid` as `originalGuid` for subsequent reversals or linked refunds.
 
 | Acquirer support | Notes |
 |---|---|
-| **EPI** | ✅ — ProCharge token required |
-| **EmerchantPay** | ✅ |
+| **EPI** | ✅ — Cygma token required |
+| **emerchantpay** | ✅ |
 | **Paystrax** | ✅ |
 | **Paysafe** | ❌ — Paysafe single-use tokens are not reusable for MOTO |
 
@@ -128,16 +128,16 @@ MOTO processing must be enabled per merchant in the Handpoint Portal (TMS) and t
 
 A `cardToken` is returned in any card-present `TransactionResult` when tokenization is enabled for the merchant. Enable it via the Handpoint Portal, then any sale or explicit `tokenizeCard` operation will include `cardToken` in the result.
 
-See acquirer pages for token types: [EPI](/acquirers/epi#tokenization) · [PAYSAFE](/acquirers/paysafe#tokenization) · [EmerchantPay](/acquirers/emerchantpay#tokenization) · [Paystrax](/acquirers/paystrax#tokenization)
+See acquirer pages for token types: [EPI](/acquirers/epi#tokenization) · [Paysafe](/acquirers/paysafe#tokenization) · [emerchantpay](/acquirers/emerchantpay#tokenization) · [Paystrax](/acquirers/paystrax#tokenization)
 
-**Get Card Token (EPI only):** If a prior transaction was not tokenized at the time, you can retrieve the token later with no card re-swipe:
+**Get card token (EPI only):** If a prior transaction was not tokenized at the time, you can retrieve the token later with no card re-swipe:
 
 ```http
 GET https://cloud.handpoint.com/transactions/{transactionID}/token
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-Pass the **SALE** `transactionID` (GUID) from the original transaction result. Eligible types: `sale`, `refund`, `preAuthorizationCapture`, `moToSale`, `moToRefund`. Passing a reversal or void ID returns error `3112` — for a partial approval that was cancelled, use `originalEFTTransactionID` from the polled result to get the SALE's ID.
+Pass the **`SALE`** `transactionID` (GUID) from the original transaction result. Eligible types: `sale`, `refund`, `preAuthorizationCapture`, `moToSale`, `moToRefund`. Passing a reversal or void ID returns error `3112` — for a partial approval that was canceled, use `originalEFTTransactionID` from the transaction result to get the `SALE`'s ID.
 
 **Response — HTTP 200:**
 ```json
@@ -155,12 +155,12 @@ Pass the **SALE** `transactionID` (GUID) from the original transaction result. E
 
 | Error | Meaning | Fix |
 |---|---|---|
-| `3112` | Transaction type not eligible — use SALE `transactionID` | Pass the SALE `transactionID`, not the reversal's |
-| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint team |
+| `3112` | Transaction type not eligible — use `SALE` `transactionID` | Pass the `SALE` `transactionID`, not the reversal's |
+| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint Integration Support |
 
-## Remote Refund (card token, no terminal)
+## Remote refund (card token, no terminal)
 
-Refund against an original remote sale by transaction ID (linked) or by card token (unlinked):
+Refund against an original remote sale by GUID (linked) or by card token (unlinked):
 
 **Linked refund:**
 ```http
@@ -197,9 +197,9 @@ Content-Type: application/json
 | `3209` | Refund amount exceeds original | Reduce `amount` |
 | `3210` | Currency mismatch | Use same currency as original sale |
 
-## Tip Adjustment (EPI only)
+## Tip adjustment (EPI only)
 
-Adjust a tip after sale, before batch close. Not supported on EmerchantPay or Paystrax — include the tip amount in the original sale body for those acquirers.
+Adjust a tip after sale, before batch close. Not supported on emerchantpay or Paystrax — include the tip amount in the original sale body for those acquirers.
 
 **Via Cloud API (`/transactions/{id}/tip-adjustment`):**
 
@@ -224,7 +224,7 @@ Content-Type: application/json
 
 Call this after the sale completes and before batch close — adjustments are not possible after the batch has closed.
 
-:::caution Tip Adjustment is mutually exclusive with Sale with Tip
+:::caution Tip adjustment is mutually exclusive with sale with tip
 If the original sale used `tipConfiguration` (cardholder selected tip on the terminal), do **not** also post a tip adjustment — it will overwrite the cardholder-selected amount.
 :::
 
@@ -236,9 +236,9 @@ See the [Tipping Guide](/reference/tipping-guide) for a full comparison of tip s
 
 ## Batch Operations (EPI only)
 
-Batch close triggers settlement with the acquirer. EU acquirers (EmerchantPay, Paystrax) use automatic settlement and do not require batch operations.
+Batch close triggers settlement with the acquirer. EU acquirers (emerchantpay, Paystrax) use automatic settlement and do not require batch operations.
 
-### Batch Close
+### Batch close
 
 Closes the current open batch and triggers settlement. Omit `batchNumber` to target the currently open batch.
 
@@ -356,8 +356,8 @@ Each entry in `details` has `transactionType` (`"SALE"`, `"REFUND"`, etc.), `amo
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `serialNumber` | string | Yes | Terminal serial number |
-| `deviceType` | string | Yes | Terminal model, e.g. `"PAXA920"` |
-| `batchNumber` | string | No (Close) / Yes (Summary, Detail) | Omit on Batch Close to target the currently open batch |
+| `deviceType` | string | Yes | Terminal type, e.g. `"PAXA920"` |
+| `batchNumber` | string | No (Close) / Yes (Summary, Detail) | Omit on batch close to target the currently open batch |
 
 **Batch close errors:**
 
@@ -370,7 +370,7 @@ Each entry in `details` has `transactionType` (`"SALE"`, `"REFUND"`, etc.), `amo
 For EPI merchants, miss a daily batch close → `BATCH_NUM_ERR_005` next day. Schedule batch close before auto-close runs (~11 PM EST) if you need manual control of settlement timing.
 :::
 
-## Remote Reversal (all acquirers)
+## Remote reversal (all acquirers)
 
 Reverse a transaction by its original ID — no terminal required. Same-day only (before batch close).
 
@@ -416,27 +416,27 @@ Content-Type: application/json
 
 `reversalGuid` is the ID of the new reversal transaction. `authorizationGuid` / `originalGuid` both refer to the original sale. `amount` is in major currency units (dollars/euros). The response does **not** include `transactionID` — use `reversalGuid` to identify this reversal.
 
-See [Remote Reversal](/acquirers/epi#remote-reversal) on the acquirer page for acquirer-specific parameters.
+See [remote reversal](/acquirers/epi#remote-reversal) on the acquirer page for acquirer-specific parameters.
 
 ## Operations summary
 
 | Operation | Endpoint | Acquirer support |
 |---|---|---|
-| **Remote Sale** | `POST /moto/sale` | EPI, EmerchantPay, Paystrax |
-| **Remote Refund** | `POST /moto/refund` | EPI, EmerchantPay, Paystrax |
-| **Get Card Token** | `GET /transactions/{id}/token` | EPI |
-| **Tip Adjustment** | `POST /transactions/{id}/tip-adjustment` | EPI |
-| **Partial Reversal** | `POST /reversal` (with `amount` + `currency`) | EPI only (TMS-enabled) |
-| **Batch Close** | `POST /batch/close` | EPI only |
+| **Remote sale** | `POST /moto/sale` | EPI, emerchantpay, Paystrax |
+| **Remote refund** | `POST /moto/refund` | EPI, emerchantpay, Paystrax |
+| **Get card token** | `GET /transactions/{id}/token` | EPI |
+| **Tip adjustment** | `POST /transactions/{id}/tip-adjustment` | EPI |
+| **Partial reversal** | `POST /reversal` (with `amount` + `currency`) | EPI only (TMS-enabled) |
+| **Batch close** | `POST /batch/close` | EPI only |
 | **Batch Summary** | `POST /batch/summary` | EPI only |
 | **Batch Detail** | `POST /batch/detail` | EPI only |
-| **Remote Reversal** | `POST /reversal` | All acquirers |
+| **Remote reversal** | `POST /reversal` | All acquirers |
 
 ## Validation & certification
 
 **Required for every MOTO integration:**
 
-- [ ] Card token obtained via a card-present `tokenizeCard` or sale with tokenization
+- [ ] Card token obtained via a card-present `tokenizeCard` or sale and tokenize
 - [ ] MOTO processing enabled in Handpoint Portal for the merchant
 - [ ] CVV requirement confirmed with acquirer (disable for recurring if needed)
 - [ ] Refund tested — linked by `originalGuid` and unlinked by `cardToken`

@@ -9,7 +9,7 @@ description: Step-by-step guide to adding the Handpoint Android SDK to a new int
 This guide covers everything required to integrate the Handpoint Android SDK into a new project, from adding the Gradle dependency through receiving your first `InitialisationComplete` signal.
 
 :::info SDK variants
-- **PAX / SmartPOS terminals** — the terminal runs your app directly; use `ConnectionMethod.ANDROID_PAYMENT`.
+- **PAX terminals** — the terminal runs your app directly; use `ConnectionMethod.ANDROID_PAYMENT`.
 - **HiLite / Bluetooth terminals** — your Android app connects via Bluetooth; use `ConnectionMethod.BLUETOOTH`.
 
 The initialization pattern is the same for both. The difference is in how you construct the `Device` object and trigger discovery.
@@ -23,32 +23,32 @@ Handpoint has two separate environments, each requiring different hardware, cred
 
 | | Development / Staging | Production |
 |---|---|---|
-| **Device type** | Debug device | Production device |
+| **Terminal** | Debug terminal | Production terminal |
 | **Key injection** | Manual via **hiKeyLoader** app | Remote via **PAXStore RKI** |
 | **TMS environment** | Staging (`.io` domain) | Production (`.com` domain) |
 | **SDK version** | **RC build** (e.g. `7.1014.0-RC.72-SNAPSHOT`) | **Stable build** (e.g. `7.1012.3`) |
 | **App distribution** | Side-loaded via ADB | Deployed via PAXStore |
-| **Credentials** | Staging SSK + staging Cloud API Key | Production SSK + production Cloud API Key |
+| **Credentials** | Staging SSK + staging Cloud API key | Production SSK + production Cloud API key |
 
-**The two environments are not interchangeable.** A production device enrolled in production TMS will not accept staging credentials, and an RC SDK build should never be submitted to PAXStore.
+**The two environments are not interchangeable.** A production terminal enrolled in production TMS will not accept staging credentials, and an RC SDK build should never be submitted to PAXStore.
 
 ### Development workflow
 
-1. Obtain a **debug device** from Handpoint.
-2. Use the **hiKeyLoader** app to inject staging keys (SSK + cloudApiKey) into the device. This enrolls the device in staging TMS.
+1. Obtain a **debug terminal** from Handpoint.
+2. Use the **hiKeyLoader** app to inject staging keys (SSK + cloudApiKey) into the terminal. This enrolls the terminal in staging TMS.
 3. Build your app using the **latest RC SDK version**. Contact your Handpoint integration engineer for the current RC version and Nexus credentials.
 4. Side-load your APK via ADB: `adb install app-debug.apk`
 5. Iterate until the integration is validated.
 
 ### Production workflow
 
-1. Obtain a **production device** from your PAXStore account.
-2. Create a production merchant in TMS and obtain production credentials.
+1. Obtain a **production terminal** from your PAXStore account.
+2. Create a live merchant in TMS and obtain production credentials.
 3. Build your app with a **stable SDK version** using the standard Nexus or Maven Central dependency.
 4. Upload the signed APK to PAXStore and deploy via Remote Key Injection (RKI) from the PAXStore portal.
 
 :::caution RC versions are for development only
-Never submit an RC build to PAXStore or install it on a production device. RC versions connect to staging infrastructure and are not validated for live transaction processing.
+Never submit an RC build to PAXStore or install it on a production terminal. RC versions connect to staging infrastructure and are not validated for live transaction processing.
 :::
 
 ---
@@ -59,29 +59,29 @@ Never submit an RC build to PAXStore or install it on a production device. RC ve
 
 1. **Send an integration request** to [support@handpoint.com](mailto:support@handpoint.com) describing your use case and target markets.
 2. **Scoping call** — Handpoint will discuss the integration path (Android SDK, Cloud API, etc.) and confirm supported acquirers and features.
-3. **Handpoint provisions your staging environment** — creates a test merchant in TMS Staging, assigns a debug device serial, and documents everything in a shared Slack Canva.
+3. **Handpoint provisions your staging environment** — creates a DEMO merchant in TMS Staging, assigns a debug terminal serial number, and documents everything in a shared Slack Canva.
 4. **Dedicated Slack channel** — once provisioned, all integration support happens in this channel. It is the fastest way to reach the integration team throughout development and go-live.
 
 Use the checklist below as your reference throughout. If anything is unclear, ask in your Slack channel.
 
 ### Staging (development)
 
-- [ ] **Supported PAX model in DEBUG mode** — obtain a debug device from Handpoint. Only debug-mode hardware can accept manually injected staging keys.
-- [ ] **Keys injected via hiKeyLoader** — install the hiKeyLoader app on the device and inject your staging SSK and Cloud API Key. This enrolls the device in TMS Staging.
-- [ ] **Serial number assigned in TMS Staging** — Handpoint must assign the device's serial number under a test/demo merchant in TMS Staging with the transaction types you need enabled (MOTO, Pre-Auth, Interac, etc.).
+- [ ] **Supported PAX model in DEBUG mode** — obtain a debug terminal from Handpoint. Only debug terminals can accept manually injected staging keys.
+- [ ] **Keys injected via hiKeyLoader** — install the hiKeyLoader app on the terminal and inject your staging SSK and Cloud API key. This enrolls the terminal in TMS Staging.
+- [ ] **Serial number assigned in TMS Staging** — Handpoint must assign the terminal's serial number under a test/DEMO merchant in TMS Staging with the transaction types you need enabled (MOTO, pre-authorization, Interac, etc.).
 - [ ] **RC SDK version** — use the RC version provided by Handpoint (not a stable release). RC builds target staging infrastructure.
 - [ ] **Nexus credentials** — required to resolve the RC dependency. Store as `nexusUsername` / `nexusPassword` in `local.properties` (never in source files).
 - [ ] **Merchant credentials**:
   - **SSK** (required for all card-present operations)
-  - **Cloud API Key** (only needed for Keyed Entry / MOTO or Cloud REST API calls through the SDK)
+  - **Cloud API key** (only needed for keyed entry / MOTO or Cloud API calls through the SDK)
 
 ### Production (go-live)
 
-- [ ] **Production PAX device** — a non-debug device from your PAXStore account.
+- [ ] **Production terminal** — a non-debug terminal from your PAXStore account.
 - [ ] **Keys injected via PAXStore RKI** — production keys are injected remotely through the PAXStore portal (Remote Key Injection). No manual hiKeyLoader step.
-- [ ] **Serial number assigned in TMS Production** — device must be assigned to a production merchant at `tms.handpoint.com`.
+- [ ] **Serial number assigned in TMS Production** — terminal must be assigned to a live merchant at `tms.handpoint.com`.
 - [ ] **Stable SDK version** — use the latest stable release, not an RC. Nexus credentials are still required (same credentials as staging).
-- [ ] **Production merchant credentials** — SSK and (if applicable) Cloud API Key from the production TMS merchant record.
+- [ ] **Live merchant credentials** — SSK and (if applicable) Cloud API key from the production TMS merchant record.
 - [ ] **Upload APK to PAXStore** — no APK signing is required by PAXStore. Upload the release APK directly:
   - EMEA: [paxemea.whatspos.com/developer](https://paxemea.whatspos.com/developer#/home)
   - US: [paxstore.us/developer](https://www.paxstore.us/developer)
@@ -89,7 +89,7 @@ Use the checklist below as your reference throughout. If anything is unclear, as
 - [ ] **Notify Handpoint** — share your app's package name and PAXStore listing URL in your Slack channel so Handpoint can request PAX distribution approval for the correct marketplace.
 
 :::info Always confirm the latest SDK version with Handpoint
-The stable SDK version required for production depends on the capabilities your integration uses. Confirm with your Handpoint integration team (via your dedicated Slack channel or [support@handpoint.com](mailto:support@handpoint.com)) before go-live that you are on the correct stable build and that the features you tested in staging are available in that release.
+The stable SDK version required for production depends on the capabilities your integration uses. Confirm with your Handpoint Integration Support (via your dedicated Slack channel or [support@handpoint.com](mailto:support@handpoint.com)) before go-live that you are on the correct stable build and that the features you tested in staging are available in that release.
 :::
 
 ---
@@ -170,7 +170,7 @@ If your project uses Groovy DSL (`build.gradle` instead of `build.gradle.kts`):
 - Exclude syntax: `exclude group: 'com.handpoint.api', module: 'paymentsdk'`
 :::
 
-**RC versions** (e.g. `7.1014.0-RC.72-SNAPSHOT`) are required for development with debug devices and staging TMS. They are only available on the Handpoint Nexus server — contact your Handpoint integration engineer for the current RC version and your Nexus credentials.
+**RC versions** (e.g. `7.1014.0-RC.72-SNAPSHOT`) are required for development with debug terminals and staging TMS. They are only available on the Handpoint Nexus server — contact your Handpoint integration engineer for the current RC version and your Nexus credentials.
 
 **Stable versions** (e.g. `7.1012.3`) are used for production PAXStore builds. They resolve from the same Nexus server.
 
@@ -237,9 +237,9 @@ On Windows with Adoptium: `C\:\\Program Files\\Eclipse Adoptium\\jdk-17.0.20.101
 :::caution PAX — do not include `arm64-v8a` (or `x86`, `mips`) in abiFilters
 The Handpoint SDK ships `.so` libraries for `armeabi-v7a` only. Including any other ABI produces an APK with empty native-library folders for those ABIs.
 
-**`arm64-v8a` specifically causes crashes on 64-bit OS PAX devices (including the A6650):**
-- On **32-bit OS** A6650 devices: Android ignores the empty `lib/arm64-v8a/` folder and loads `armeabi-v7a` — no crash.
-- On **64-bit OS** A6650 devices: Android sees the `arm64-v8a` folder, locks the process into 64-bit mode, then crashes at startup when it cannot find the `.so` files.
+**`arm64-v8a` specifically causes crashes on 64-bit OS PAX terminals (including the A6650):**
+- On **32-bit OS** A6650 terminals: Android ignores the empty `lib/arm64-v8a/` folder and loads `armeabi-v7a` — no crash.
+- On **64-bit OS** A6650 terminals: Android sees the `arm64-v8a` folder, locks the process into 64-bit mode, then crashes at startup when it cannot find the `.so` files.
 
 This crash has been confirmed in field deployments on 64-bit OS A6650 hardware and reproduced in the SDK client app ([hapi-android#3223](https://github.com/handpoint/hapi-android/pull/3223)).
 
@@ -340,7 +340,7 @@ Your activity or delegate class must implement one of the following interfaces d
 **Required methods for `SmartposRequired`** (confirmed from SDK source — exactly these four, no others):
 
 :::info
-`Events.SmartposRequired` is for `ConnectionMethod.ANDROID_PAYMENT` (PAX SmartPOS integrated terminals) only. For Bluetooth external terminals (HILITE / Datecs), implement `Events.MposRequired` instead — see the [HILITE Integration Guide](android-hilite-integration-walkthrough).
+`Events.SmartposRequired` is for `ConnectionMethod.ANDROID_PAYMENT` (PAX integrated terminals) only. For Bluetooth external terminals (HiLite / Datecs), implement `Events.MposRequired` instead — see the [HiLite Integration Guide](android-hilite-integration-walkthrough).
 :::
 
 | Method | Description |
@@ -620,7 +620,7 @@ Beyond the required interface, the SDK exposes additional event interfaces you c
 | `Events.ReceiptEvent` | `receiptIsReady(guid: String, merchantReceipt: String, customerReceipt: String)` | Fires ~1.5 s after `endOfTransaction` with the full receipt HTML as inline strings. Fires even when `receiptsAsURLs = true`. **Recommended for lowest-latency receipt printing** — no URL fetch, no S3 wait, just pass `customerReceipt` directly to `printReceipt()`. Note: when `receiptsAsURLs = true`, the inline HTML may differ slightly from the hosted version — if you need the exact hosted copy (e.g. for email delivery), use `Events.ReceiptUploadingEvent` instead. |
 | `Events.ReceiptUploadingEvent` | `receiptsUploaded(guid: String, merchantUrl: String, customerUrl: String)` | Fires ~4–8 s after `endOfTransaction` once both receipts finish uploading to S3. The URLs returned here are immediately accessible (HTTP 200). Only needed when `settings.receiptsAsURLs = true` and you must use the hosted URL (e.g. for email delivery or a web receipt page). Do not fetch `result.customerReceipt` from `endOfTransaction` directly — it returns 404 until this event fires. |
 
-For PAX SmartPOS, `Events.SignatureRequired` is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the [HILITE guide](android-hilite-integration-walkthrough)).
+For PAX, `Events.SignatureRequired` is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the [HiLite guide](android-hilite-integration-walkthrough)).
 :::
 
 For HiLite / Bluetooth, trigger discovery instead of calling `connect()` directly:
@@ -655,7 +655,7 @@ class MyActivity : AppCompatActivity(), Events.MposRequired {
 
 `api.connect()` is asynchronous. The connection goes through two stages:
 
-1. `connectionStatusChanged(ConnectionStatus.Connected, device)` — the transport layer is connected. For ANDROID_PAYMENT you typically see `Connected`; `CloudConnected` indicates a concurrent cloud session (e.g., MOTO calls via the Cloud REST API) is also established. Treat both as "connected" for the initialized gate.
+1. `connectionStatusChanged(ConnectionStatus.Connected, device)` — the transport layer is connected. For ANDROID_PAYMENT you typically see `Connected`; `CloudConnected` indicates a concurrent cloud session (e.g., MOTO calls via the Cloud API) is also established. Treat both as "connected" for the initialized gate.
 2. `currentTransactionStatus(StatusInfo(status = InitialisationComplete), device)` — the SDK has fully initialized and synced configuration from the terminal. **Only after this event is it safe to call financial operations.**
 
 :::note Activity pattern vs singleton/listener pattern
@@ -696,7 +696,7 @@ Calling a financial operation (e.g. `api.sale()`) before `InitialisationComplete
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint support. |
+| `sharedSecret` | `String` | Yes | Hex string shared between your app and the terminal. Unique per merchant. Obtained from Handpoint Integration Support. |
 | `cloudApiKey` | `String?` | Optional | Required only for: **keyed entry operations** (`motoSale`, `motoRefund`, etc.), **SDK-initiated transaction recovery** (`getTransactionStatus()`), and **cloud channel** (receiving Pusher-initiated transactions in integrated mode). Not required for card-present operations. |
 
 `HandpointCredentials` can be constructed with one or two arguments:
@@ -724,21 +724,21 @@ Your acquirer determines which currencies are active on your merchant account. U
 
 | Value | Meaning |
 |---|---|
-| `AUTHORISED` | Approved — settlement occurs at batch close (typically end-of-day) |
-| `PROCESSED` | Approved (some acquirers use this instead of AUTHORISED) |
+| `AUTHORISED` | Authorized — settlement occurs at batch close (typically end-of-day) |
+| `PROCESSED` | Authorized (some acquirers use this instead of `AUTHORISED`) |
 | `DECLINED` | Card declined by acquirer |
-| `CANCELLED` | Cancelled by terminal or cardholder |
+| `CANCELLED` | Canceled by terminal or cardholder |
 | `FAILED` | Terminal-level error |
 | `PARTIAL_APPROVAL` | Partial approval (e.g. prepaid card with insufficient balance). Use `FinancialStatus.PARTIAL_APPROVAL`. |
 | `REFUNDED` | Refund processed |
-| `CAPTURED` | Pre-auth captured |
+| `CAPTURED` | Pre-authorization captured |
 | `AUTHORISED_DEFERRED` | Offline/deferred auth — stored for later settlement. Use `.toString() == "AUTHORISED_DEFERRED"` — this value may not be exposed as a named `FinancialStatus` constant in all SDK versions |
-| `IN_PROGRESS` | Transaction still processing — never appears in `endOfTransaction`. Arrives via `transactionResultReady()` either as a `getTransactionStatus()` response or via `autoRecoverTransactionResult` on reconnect. Continue polling. |
+| `IN_PROGRESS` | Transaction in progress — never appears in `endOfTransaction`. Arrives via `transactionResultReady()` either as a `getTransactionStatus()` response or via `autoRecoverTransactionResult` on reconnect. Continue polling. |
 | `UNDEFINED` | Outcome unknown — start recovery |
 
 ### `api.getTransactionStatus()` return value
 
-`api.getTransactionStatus(transactionReference: String): Boolean` — returns `true` if the request was successfully submitted to the cloud, `false` if the SDK rejected it (e.g., not initialized, network unavailable). The actual result arrives asynchronously in `transactionResultReady()`. If it returns `false`, re-schedule the poll:
+`api.getTransactionStatus(transactionReference: String): Boolean` — returns `true` if the request was successfully submitted to the Handpoint Cloud, `false` if the SDK rejected it (e.g., not initialized, network unavailable). The actual result arrives asynchronously in `transactionResultReady()`. If it returns `false`, re-schedule the poll:
 
 ```kotlin
 if (api?.getTransactionStatus(ref) != true) {
@@ -757,7 +757,7 @@ if (api?.getTransactionStatus(ref) != true) {
 | `sendToDeviceMaxAttempts` | `Int` | `3` | Max command delivery attempts before failure |
 | `timeBetweenAttempts` | `Int` | `5000` | Milliseconds between delivery retry attempts |
 | `showSDKUIComponents` | `Boolean` | `false` | Controls UI on the **host app's Android screen** (not the PAX terminal display). When `true`, the SDK shows a "Please Wait" spinner dialog and toast status messages on the host app screen. When `false` (default), the SDK shows nothing on the host screen — your app handles status display via `currentTransactionStatus` callbacks. The PAX terminal's own PIN, signature, and duplicate-check screens are always shown by the terminal regardless of this setting. |
-| `receiptsAsURLs` (Kotlin) / `getReceiptsAsURLs()` (Java getter) | `Boolean` | `false` | Deliver receipts as cloud-hosted URLs. Set via `settings.receiptsAsURLs = true` in Kotlin or `settings.setReceiptsAsURLs(true)` in Java. URL format: `https://receipts.handpoint.com/receipts/{guid}/{merchant\|customer}.html`. **URLs return 404 immediately after `endOfTransaction`** — the SDK uploads asynchronously after the transaction completes. Implement `Events.ReceiptUploadingEvent` to receive `receiptsUploaded(guid, merchantUrl, customerUrl)` when the URLs are safe to fetch. `Events.ReceiptEvent.receiptIsReady` fires first (inline HTML immediately available) but the cloud URLs may not yet be accessible at that point. |
+| `receiptsAsURLs` (Kotlin) / `getReceiptsAsURLs()` (Java getter) | `Boolean` | `false` | Deliver receipts as hosted URLs. Set via `settings.receiptsAsURLs = true` in Kotlin or `settings.setReceiptsAsURLs(true)` in Java. URL format: `https://receipts.handpoint.com/receipts/{guid}/{merchant\|customer}.html`. **URLs return 404 immediately after `endOfTransaction`** — the SDK uploads asynchronously after the transaction completes. Implement `Events.ReceiptUploadingEvent` to receive `receiptsUploaded(guid, merchantUrl, customerUrl)` when the URLs are safe to fetch. `Events.ReceiptEvent.receiptIsReady` fires first (inline HTML immediately available) but the hosted URLs may not yet be accessible at that point. |
 | `locale` | `String` | `"en_US"` | SDK UI locale |
 | `softwareVersion` | `String` | `""` | Your app's version string reported to Handpoint for support and diagnostics. Use **3 numbers** (e.g. `"3.1.5"`). Handpoint prepends the first segment internally to form the full 4-part version — do not include a 4th number yourself. |
 
@@ -765,7 +765,7 @@ if (api?.getTransactionStatus(ref) != true) {
 
 ## Available operations
 
-All financial operations return `OperationStartResult` (except where noted). Check `operationStarted` before persisting the reference — see the [Integration Walkthrough](android-integration-walkthrough) for the full transaction lifecycle.
+All financial operations return `OperationStartResult` (except where noted). Check `operationStarted` before persisting the transaction reference — see the [Integration Walkthrough](android-integration-walkthrough) for the full transaction lifecycle.
 
 **Amounts are always in minor units** (cents, pence, etc.) as `BigInteger`. 100 = $1.00 USD, 100 = £1.00 GBP.
 
@@ -780,7 +780,7 @@ Require a physical card interaction on the terminal (chip, contactless, or swipe
 | Sale and tokenize | `sale(amount, currency, options: SaleAndTokenizeOptions)` | Returns a card token alongside the result. `SaleAndTokenizeOptions` is a marker subclass of `SaleOptions` with no additional fields — `SaleAndTokenizeOptions()` with no args is sufficient. |
 | Tokenize card | `tokenizeCard()` | Card tokenization without a sale; result contains `cardToken` (opaque alphanumeric string managed by your token provider; the token itself typically does not expire, but the underlying card data — PAN, expiry — may become stale when the physical card is replaced) |
 | Pre-authorization | `preAuthorization(amount, currency)` | Holds funds; complete with `preAuthorizationCapture` |
-| Refund (unlinked) | `refund(amount, currency)` | Standalone refund — requires a card interaction on the terminal |
+| Refund (unlinked) | `refund(amount, currency)` | Unlinked refund — requires a card interaction on the terminal |
 
 ### Reference-based operations
 
@@ -788,39 +788,39 @@ No card interaction. Operate on a previously completed transaction by its ID, GU
 
 | Operation | Signature | Notes |
 |---|---|---|
-| Sale reversal | `saleReversal(amount, currency, originalTransactionID)` | Reverses a completed sale — no card presented |
-| Refund (linked) | `refund(amount, currency, originalTransactionID)` | Linked refund against original transaction |
+| Full reversal | `saleReversal(amount, currency, originalTransactionID)` | Reverses a completed sale — no card presented |
+| Linked refund | `refund(amount, currency, originalTransactionID)` | Linked refund against original transaction |
 | Refund reversal | `refundReversal(amount, currency, originalTransactionID)` | Reverses a previously issued refund |
-| Pre-auth capture | `preAuthorizationCapture(amount, currency, originalTransactionID)` or `preAuthorizationCapture(amount, currency, originalTransactionID, options: Options)` | Captures a previously authorized hold. `Options` carries `customerReference` and `metadata` only. |
-| Pre-auth increase | `preAuthorizationIncrease(amount, currency, originalTransactionID)` | Increases an existing pre-auth hold before capture |
-| Pre-auth reversal | `preAuthorizationReversal(originalTransactionID)` or `preAuthorizationReversal(amount, currency, originalTransactionID)` | Cancels an uncaptured pre-auth hold. Amount and currency are optional — omit to cancel the full hold; include for a partial release. |
+| Pre-authorization capture | `preAuthorizationCapture(amount, currency, originalTransactionID)` or `preAuthorizationCapture(amount, currency, originalTransactionID, options: Options)` | Captures a previously authorized hold. `Options` carries `customerReference` and `metadata` only. |
+| Pre-authorization increase | `preAuthorizationIncrease(amount, currency, originalTransactionID)` | Increases an existing pre-authorization hold before capture |
+| Pre-authorization reversal | `preAuthorizationReversal(originalTransactionID)` or `preAuthorizationReversal(amount, currency, originalTransactionID)` | Cancels an uncaptured pre-authorization hold. Amount and currency are optional — omit to cancel the full hold; include for a partial release. |
 | Tip adjustment | `tipAdjustment(tipAmount, currency, originalTransactionID): Boolean` | See note below |
-| Automatic refund | `automaticRefund(originalTransactionID)` | Full refund by original transaction ID — no card interaction, no amount required. Useful for post-transaction refunds from a back-office flow. Result delivered via `endOfTransaction`. |
+| Automatic refund | `automaticRefund(originalTransactionID)` | Full refund by original GUID — no card interaction, no amount required. Useful for post-transaction refunds from a back-office flow. Result delivered via `endOfTransaction`. |
 
 ### Keyed entry operations
 
-The cardholder keys their card details directly into the PAX terminal — no physical card read. **Requires merchant-level enablement** — contact Handpoint support. `cloudApiKey` must be present in `HandpointCredentials`.
+The cardholder keys their card details directly into the PAX terminal — no physical card read. **Requires merchant-level enablement** — contact Handpoint Integration Support. `cloudApiKey` must be present in `HandpointCredentials`.
 
 | Operation | Signature | Notes |
 |---|---|---|
 | Keyed entry sale | `motoSale(amount, currency, options: MoToOptions)` | Card details entered on terminal keypad |
 | Keyed entry refund | `motoRefund(amount, currency, originalTransactionID, options: MoToOptions)` | Refund against a prior keyed entry sale |
 | Keyed entry reversal | `motoReversal(originalTransactionID)` or `motoReversal(originalTransactionID, options: MoToOptions)` or `motoReversal(amount: String?, currency: String?, originalTransactionID)` (partial) | Reverses a keyed entry sale. ⚠️ **The partial-amount overload uses `String?` for amount and `String?` for currency** — not `BigInteger`/`Currency` like every other operation. Example: `motoReversal("100", "USD", originalId)` for a $1.00 partial reversal. Passing `BigInteger`/`Currency` types will cause a compile error or overload resolution failure. |
-| Keyed entry pre-auth | `motoPreauthorization(amount, currency)` or `motoPreauthorization(amount, currency, options: MoToOptions)` | Note: lowercase 'a' — `motoPreauthorization`, not `motoPreAuthorization`. |
+| Keyed entry pre-authorization | `motoPreauthorization(amount, currency)` or `motoPreauthorization(amount, currency, options: MoToOptions)` | Note: lowercase 'a' — `motoPreauthorization`, not `motoPreAuthorization`. |
 
-### Device and session management
+### Terminal and session management {#device-and-session-management}
 
 | Operation | Signature | Notes |
 |---|---|---|
 | Connect | `connect(device: Device)` | Connects (or reconnects) to a terminal; call again after `disconnect()` to reconnect |
 | Disconnect | `disconnect()` | Cleanly disconnects from the terminal |
 | Stop transaction | `stopCurrentTransaction(): Boolean` | Cancels the in-progress operation. Returns `true` if the stop was accepted. Fires `currentTransactionStatus(UserCancelled)` then `endOfTransaction(CANCELLED)`. Calling during recovery (while polling `getTransactionStatus`) is a no-op. |
-| Poll recovery | `getTransactionStatus(transactionReference: String): Boolean` | Submits a cloud recovery query; result arrives in `transactionResultReady()`. Requires `cloudApiKey` in `HandpointCredentials`. Returns `false` if the SDK rejected the request (not initialized, offline) — retry after backoff. |
+| Poll recovery | `getTransactionStatus(transactionReference: String): Boolean` | Submits a Handpoint Cloud recovery query; result arrives in `transactionResultReady()`. Requires `cloudApiKey` in `HandpointCredentials`. Returns `false` if the SDK rejected the request (not initialized, offline) — retry after backoff. |
 | Print receipt | `printReceipt(receiptData: String): Boolean` | Prints inline HTML or a hosted URL. Returns `true` if the print was accepted. **If `settings.receiptsAsURLs = true`: do not call from `endOfTransaction`** — the URL is not ready for 4–8 s while S3 upload completes. Use `Events.ReceiptUploadingEvent.receiptsUploaded()` for the URL, or `Events.ReceiptEvent.receiptIsReady()` for inline HTML (~1.5 s after EOT, zero fetch). |
-| Signature result | `signatureResult(accepted: Boolean): Boolean` | **HiLite/Bluetooth only** — respond to the `Events.SignatureRequired.signatureRequired()` callback. Not needed for PAX SmartPOS (terminal handles signature internally). |
+| Signature result | `signatureResult(accepted: Boolean): Boolean` | **HiLite/Bluetooth only** — respond to the `Events.SignatureRequired.signatureRequired()` callback. Not needed for PAX (terminal handles signature internally). |
 
 :::note Reversals vs refunds
-`saleReversal` reverses a **sale** (cancels the auth before settlement, before the cardholder leaves). `refundReversal` reverses a **refund** (cancels a previously issued refund). Both require the original transaction ID and exact original amount. Reversal availability is acquirer-dependent — check your acquirer contract. Once a batch closes, use a refund instead of a reversal.
+`saleReversal` reverses a **sale** (cancels the auth before settlement, before the cardholder leaves). `refundReversal` reverses a **refund** (cancels a previously issued refund). Both require the original GUID and exact original amount. Reversal availability is acquirer-dependent — check your acquirer contract. Once a batch closes, use a refund instead of a reversal.
 :::
 
 :::note `originalTransactionID` vs `transactionReference`
@@ -1079,9 +1079,9 @@ W SDK-Detailed-Logger: <-- 400 https://cloud.handpoint.io/init (1618ms)
 W SDK-Detailed-Logger: CLOUD - CloudApiService failed to start
 ```
 
-**What this affects:** Only MOTO (mail-order / telephone-order) and cloud-initiated operations. **Card-present terminal operations (sale, refund, reversal, pre-auth) are not affected** — the terminal initializes via the PAX JNI path, independently of the cloud service.
+**What this affects:** Only MOTO (mail-order / telephone-order) and cloud-initiated operations. **Card-present terminal operations (sale, refund, reversal, pre-authorization) are not affected** — the terminal initializes via the PAX JNI path, independently of the cloud service.
 
-**Authentication mechanism:** `cloud.handpoint.io/init` authenticates via the `ApiKeyCloud` header (the merchant's Cloud API Key). It does **not** use `CrKeyCloud`. The correct request looks like:
+**Authentication mechanism:** `cloud.handpoint.io/init` authenticates via the `ApiKeyCloud` header (the merchant's Cloud API key). It does **not** use `CrKeyCloud`. The correct request looks like:
 ```
 GET https://cloud.handpoint.io/init
 ApiKeyCloud: <your-cloud-api-key>
@@ -1099,11 +1099,11 @@ val credentials = HandpointCredentials(SHARED_SECRET)
 val credentials = HandpointCredentials(SHARED_SECRET, CLOUD_API_KEY)
 ```
 
-For MOTO operations to work, the Cloud API Key **must** be passed as the second argument to `HandpointCredentials`. Without it, the SDK cannot authenticate to `cloud.handpoint.io` even when the RC authentication bug is fixed in a stable build.
+For MOTO operations to work, the Cloud API key **must** be passed as the second argument to `HandpointCredentials`. Without it, the SDK cannot authenticate to `cloud.handpoint.io` even when the RC authentication bug is fixed in a stable build.
 
 **Diagnostic steps for other 400 causes:**
 
-1. **Verify device enrollment:** Call `GET https://cloud.handpoint.io/devices` with header `ApiKeyCloud: <your-cloud-api-key>`. The response lists devices assigned to your merchant. Confirm your device's serial number appears.
+1. **Verify terminal enrollment:** Call `GET https://cloud.handpoint.io/devices` with header `ApiKeyCloud: <your-cloud-api-key>`. The response lists terminals assigned to your merchant. Confirm your terminal's serial number appears.
 
 2. **Verify SSK match:** The SSK in your app must match TMS exactly. Check `local.properties` → `BuildConfig` and compare with the TMS merchant record.
 
@@ -1113,7 +1113,7 @@ For MOTO operations to work, the Cloud API Key **must** be passed as the second 
    | Staging | `cloud.handpoint.io` | RC build |
    | Production | `cloud.handpoint.com` | Stable build |
    
-   A staging Cloud API Key will not work against the production cloud endpoint, and vice versa.
+   A staging Cloud API key will not work against the production cloud endpoint, and vice versa.
 
 4. **Check merchant TMS config:** Call `GET /partner/{partnerId}/merchant/{merchantId}?detail=merchantobject` to confirm the merchant is active and has the correct acquirer configured for MOTO.
 
@@ -1125,15 +1125,15 @@ This is one of the most common points of confusion in a new integration.
 
 | | hiKeyLoader | SSK (sharedSecretKey) |
 |---|---|---|
-| **What it is** | A PAX app that injects a master key into the device's secure element | A merchant credential string (hex) |
-| **What it does** | Allows the device to **authenticate to an environment** (staging vs production) | Allows the **app to authenticate to a merchant account** |
-| **Where it goes** | Directly into device hardware via the hiKeyLoader app | Into your Android app code via `HandpointCredentials(ssk, cloudApiKey)` |
+| **What it is** | A PAX app that injects a master key into the terminal's secure element | A merchant credential string (hex) |
+| **What it does** | Allows the terminal to **authenticate to an environment** (staging vs production) | Allows the **app to authenticate to a merchant account** |
+| **Where it goes** | Directly into terminal hardware via the hiKeyLoader app | Into your Android app code via `HandpointCredentials(ssk, cloudApiKey)` |
 | **Who provides it** | Handpoint hardware team | Handpoint TMS merchant record |
 | **Needed for** | Device-level environment selection | Every SDK initialization |
 
 The SSK is **never injected via hiKeyLoader**. It is passed directly to `HandpointCredentials` in your app code. hiKeyLoader's key is a separate device-level authentication key; it does not carry or encode the SSK.
 
-If you have the wrong SSK in `HandpointCredentials`, the SDK will start but transactions will be rejected or the cloud will return a credential error. hiKeyLoader cannot fix this.
+If you have the wrong SSK in `HandpointCredentials`, the SDK will start but transactions will be rejected or the Handpoint Cloud will return a credential error. hiKeyLoader cannot fix this.
 
 :::note Best practice for credentials
 Store credentials in `local.properties` (gitignored) and read them via `BuildConfig` fields. Never hardcode them in source files or commit them to version control.

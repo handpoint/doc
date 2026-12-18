@@ -1,12 +1,12 @@
 ---
-title: Validation — Android SDK (PAX)
+title: Validation — Android PAX
 sidebar_position: 11
-description: Full certification checklist for Android SDK integrations on PAX SmartPOS. Covers build requirements, mandatory behaviours, UI screens, per-operation scenarios, and the PAX Store submission process.
+description: Full certification checklist for Android SDK integrations on PAX. Covers build requirements, mandatory behaviours, UI screens, per-operation scenarios, and the PAXStore submission process.
 ---
 
-# Validation — Android SDK (PAX)
+# Validation — Android PAX {#validation--android-sdk-pax}
 
-This page covers every requirement your integration must satisfy before Handpoint issues production credentials for a PAX SmartPOS integration using the Android SDK. The Android SDK path is more extensive than REST API integrations because the ISV owns the full UI lifecycle — connection management, in-progress screens, receipt display, and recovery flows are all your responsibility.
+This page covers every requirement your integration must satisfy before Handpoint issues production credentials for a PAX integration using the Android SDK. The Android SDK path is more extensive than REST API integrations because the ISV owns the full UI lifecycle — connection management, in-progress screens, receipt display, and recovery flows are all your responsibility.
 
 :::info General scenarios
 Tests that apply to every integration path (partial approvals, per-operation scenarios, error codes) are documented in [Validate your integration](validate-integration.mdx). Complete those requirements alongside the Android-specific ones below.
@@ -63,14 +63,14 @@ implementation 'com.handpoint.api:sdk:7.x.x'
 Do not ship the RC/SNAPSHOT SDK to production. RC builds may contain unreleased changes that are not validated for production traffic.
 :::
 
-### Phase 3 — PAX Store submission
+### Phase 3 — PAXStore submission {#phase-3--pax-store-submission}
 
 After Handpoint certification is confirmed:
 
 1. Create a developer account on the [PAX developer portal](https://developer.pax.us).
 2. Publish the production-signed APK.
 3. Provide your Handpoint contact with the **app package name** (e.g. `com.company.posapp`).
-4. Handpoint coordinates with the PAX reseller account to make the app available to merchants on their specific device fleet.
+4. Handpoint coordinates with the PAX reseller account to make the app available to merchants on their specific terminal fleet.
 
 ---
 
@@ -116,13 +116,13 @@ override fun currentTransactionStatus(info: StatusInfo, device: Device) {
 
 ### 3.2 Transaction recovery and timeout
 
-The SDK delivers the final result in `endOfTransaction()`. If this callback never fires — because of a network interruption, app kill, or device crash — the transaction may still have been authorised at the acquirer.
+The SDK delivers the final result in `endOfTransaction()`. If this callback never fires — because of a network interruption, app kill, or terminal crash — the transaction may still have been authorized at the acquirer.
 
 **Required implementation:**
 
 1. Store `operationStartResult.transactionReference` to durable storage **before the card is presented** (before awaiting any result).
 2. On reconnect, the SDK calls `transactionResultReady()` with any missed result — reconcile it immediately.
-3. For manual recovery: poll `api.getTransactionStatus(transactionReference)`. `UNDEFINED` means still in progress — keep polling. Any other status is final.
+3. For manual recovery: poll `api.getTransactionStatus(transactionReference)`. `UNDEFINED` means still in progress — keep polling. Any other financial status is final.
 4. Apply a **7-minute timeout**: after 7 minutes with no definitive result from either path, mark the transaction as failed in your UI.
 5. If an `AUTHORISED` result arrives after you have already reported it as failed, attempt a reversal immediately to avoid a double-charge.
 
@@ -157,7 +157,7 @@ if (status.finStatus == FinancialStatus.AUTHORISED && alreadyReportedFailed) {
 **Required implementation:**
 
 - On app startup, check durable storage for any transaction references that were saved but never resolved.
-- For each pending reference, call `getTransactionStatus()` before allowing new transactions.
+- For each pending transaction reference, call `getTransactionStatus()` before allowing new transactions.
 - The app must never leave a pending transaction unresolved across restarts.
 
 **Test:** Start a sale, kill the app process during the terminal interaction, relaunch. The app must detect the pending transaction and resolve it.
@@ -166,26 +166,26 @@ if (status.finStatus == FinancialStatus.AUTHORISED && alreadyReportedFailed) {
 
 ### 3.4 Receipt for every card read
 
-A receipt must be available to the cardholder every time a card is read, **regardless of outcome** — approved, declined, cancelled, or failed.
+A receipt must be available to the cardholder every time a card is read, **regardless of outcome** — authorized, declined, canceled, or failed.
 
 **Required receipt fields:**
 
 | Field | Source | Notes |
 |---|---|---|
 | Merchant name &amp; address | TMS merchant profile | Must appear on every receipt |
-| Date &amp; time | Transaction timestamp | At point of authorisation |
-| Outcome | `result.finStatus` | e.g. AUTHORISED, DECLINED |
+| Date &amp; time | Transaction timestamp | At point of authorization |
+| Outcome | `result.finStatus` | e.g. `AUTHORISED`, `DECLINED` |
 | Response text | `result.responseText` | Issuer message — required alongside finStatus |
-| Transaction type | `result.type` | SALE, REFUND, REVERSAL, etc. |
+| Transaction type | `result.type` | `SALE`, `REFUND`, REVERSAL, etc. |
 | Amount &amp; currency | `result.requestedAmount` / `result.currency` | In display format (not minor units) |
 | MID | `result.merchantIdentifier` | Partially masked |
 | TID | `result.terminalIdentifier` | Partially masked |
 | Card network &amp; masked PAN | `result.cardSchemeName` + `result.maskedPan` | Last 4 digits only |
-| Entry mode | `result.entryMode` | Contactless, Chip, Swipe |
+| Card entry | `result.entryMode` | Contactless, Chip, Swipe |
 | CVM | `result.signatureRequired` / `result.cvm` | CVM method applied |
 | GUID | `result.originalTransactionID` | Links receipt to SDK + your database |
-| RRN | `result.rrn` | Retrieval reference for chargebacks |
-| EMV details | `result.aid`, `result.tvr`, `result.iad`, `result.tsi`, `result.arc` | Required for chip/contactless |
+| RRN | `result.rrn` | Retrieval reference number for disputes |
+| EMV fields | `result.aid`, `result.tvr`, `result.iad`, `result.tsi`, `result.arc` | Required for chip/contactless |
 
 **Transaction history:** The app must maintain a searchable transaction history where any receipt can be reprinted on demand or sent via email.
 
@@ -221,7 +221,7 @@ ui.showResult(
 
 **Option 2 — Do not support partial approvals**:
 - Immediately reverse using `result.totalAmount` (the authorized amount) — **never** `requestedAmount`.
-- Display "Insufficient funds — transaction cancelled" or equivalent.
+- Display "Insufficient funds — transaction canceled" or equivalent.
 - Log **both** transactions: the original `PARTIAL_APPROVAL` sale and the reversal. Both receipts must be accessible in your transaction history.
 - Prompt for an alternative payment method.
 
@@ -275,8 +275,8 @@ Log all SDK callbacks and payment lifecycle events with timestamps. Retain for a
 | Event | What to log |
 |---|---|
 | Operation initiated | Method name, amount, currency, `transactionReference` |
-| `currentTransactionStatus` | `info.status`, device name |
-| `connectionStatusChanged` | `status`, device name |
+| `currentTransactionStatus` | `info.status`, terminal name |
+| `connectionStatusChanged` | `status`, terminal name |
 | `endOfTransaction` | `originalTransactionID`, `finStatus`, `responseText`, `authorisedAmount` |
 | `transactionResultReady` | Same as `endOfTransaction` — flag as recovered result |
 | Recovery poll | `transactionReference`, poll attempt number, `finStatus` returned |
@@ -296,13 +296,13 @@ The Android SDK path requires the ISV to build and own the full UI. The followin
 | Screen | Required content |
 |---|---|
 | **Merchant login / selection** | Secure credential entry or merchant selection; maps the active merchant to their SSK |
-| **Terminal connection status** | Visual indicator of SDK connection state; reflects `connectionStatusChanged()` callbacks |
+| **Terminal connection state** | Visual indicator of SDK connection state; reflects `connectionStatusChanged()` callbacks |
 | **Transaction in progress** | Blocking UI with current `StatusInfo.Status` (e.g. "Waiting for card", "Processing"); operator cancel button |
-| **Result screen** | `finStatus`, `responseText`, authorised amount; distinct visual for approved / declined / partial |
+| **Result screen** | `finStatus`, `responseText`, authorized amount; distinct visual for authorized / declined / partial |
 | **Receipt** | All required fields listed in §3.4; print and email options |
 | **Transaction history** | Searchable list; tap to view full receipt; reprint / email from history |
-| **Recovery state** | Clear UI for "recovering previous transaction — please wait"; shown when pending references are found on startup |
-| **Error / disconnected state** | Shown when `connectionStatusChanged` fires with a disconnected status; prevents new transactions |
+| **Recovery state** | Clear UI for "recovering previous transaction — please wait"; shown when pending transaction references are found on startup |
+| **Error / disconnected state** | Shown when `connectionStatusChanged` fires with a disconnected connection state; prevents new transactions |
 
 Certification includes a UI walkthrough — have screenshots or a short screen recording ready.
 
@@ -310,7 +310,7 @@ Certification includes a UI walkthrough — have screenshots or a short screen r
 
 ## 5. Per-operation test scenarios
 
-Run the scenarios below for each operation your integration supports. For the shared scenarios (Sale, Refund, Reversal, Tip Adjustment, Pre-Auth, Tokenization), see [Validate your integration — Per-operation scenarios](validate-integration.mdx#per-operation-validation-scenarios).
+Run the scenarios below for each operation your integration supports. For the shared scenarios (Sale, Refund, Reversal, tip adjustment, pre-authorization, Tokenization), see [Validate your integration — Per-operation scenarios](validate-integration.mdx#per-operation-validation-scenarios).
 
 ### Android SDK — method reference per operation
 
@@ -318,15 +318,15 @@ Run the scenarios below for each operation your integration supports. For the sh
 |---|---|---|
 | Sale | `api.sale(amount, currency)` | |
 | Refund (unlinked) | `api.refund(amount, currency)` | |
-| Refund (linked) | `api.refund(amount, currency, originalTransactionID)` | Same card enforcement depends on acquirer |
-| Sale reversal | `api.saleReversal(amount, currency, originalTransactionID)` | Same batch only |
+| Linked refund | `api.refund(amount, currency, originalTransactionID)` | Same card enforcement depends on acquirer |
+| Full reversal | `api.saleReversal(amount, currency, originalTransactionID)` | Same batch only |
 | Refund reversal | `api.refundReversal(amount, currency, originalTransactionID)` | |
 | Tip adjustment | `api.tipAdjustment(tipAmount, originalTransactionID)` | Returns `Task<FinancialStatus>` — not an `OperationStartResult` |
-| Pre-auth | `api.preAuthorization(amount, currency)` | |
-| Pre-auth increase | `api.preAuthorizationIncrease(amount, currency, originalTransactionID)` | |
-| Pre-auth capture | `api.preAuthorizationCapture(amount, currency, originalTransactionID)` | |
-| Pre-auth reversal | `api.preAuthorizationReversal(originalTransactionID)` | Void before or after capture |
-| MoTo sale | `api.moToSale(amount, currency)` | Card data entered on terminal screen |
+| Pre-authorization | `api.preAuthorization(amount, currency)` | |
+| Pre-authorization increase | `api.preAuthorizationIncrease(amount, currency, originalTransactionID)` | |
+| Pre-authorization capture | `api.preAuthorizationCapture(amount, currency, originalTransactionID)` | |
+| Pre-authorization reversal | `api.preAuthorizationReversal(originalTransactionID)` | Pre-authorization reversal before or after capture |
+| MOTO sale | `api.moToSale(amount, currency)` | Card data entered on terminal screen |
 | Tokenize card | `api.tokenizeCard()` | No charge |
 | Sale + tokenize | `api.saleAndTokenizeCard(amount, currency)` | |
 
@@ -336,9 +336,9 @@ Run the scenarios below for each operation your integration supports. For the sh
 |---|---|
 | Sale before `InitialisationComplete` | `operationStarted = false`; UI must block the attempt |
 | Second sale before `endOfTransaction` fires | `operationStarted = false` (`1001 Device is busy`); queue the next operation |
-| App killed mid-transaction; relaunch | Pending reference detected on startup; resolved via `getTransactionStatus()` |
+| App killed mid-transaction; relaunch | Pending transaction reference detected on startup; resolved via `getTransactionStatus()` |
 | Connection lost; reconnect | `transactionResultReady()` delivers the missed result |
-| Trigger `37.68` (timeout) | App detects no result within 7 min; reports failed; reversal attempted if late AUTHORISED arrives |
+| Trigger `37.68` (timeout) | App detects no result within 7 min; reports failed; reversal attempted if late `AUTHORISED` arrives |
 | Switch merchant mid-session | `HapiFactory` re-initialised with new SSK; old session disconnected cleanly |
 
 ---
@@ -348,11 +348,11 @@ Run the scenarios below for each operation your integration supports. For the sh
 | Amount (minor units) | Behaviour | Tests |
 |---|---|---|
 | `BigInteger("3779")` | Refer to issuer (01) | `responseText` displayed to operator |
-| `BigInteger("3784")` | Not authorised (05) | Decline flow; receipt issued |
+| `BigInteger("3784")` | Not authorized (05) | Decline flow; receipt issued |
 | `BigInteger("3793")` | Pick up card (04) | Hard decline; receipt issued |
 | `BigInteger("3757")` | Partially approved | Balance collection or reversal; both receipts logged |
 | `BigInteger("3768")` | Request timeout — result never delivered | Recovery + 7-minute timeout |
-| Any other | Authorised (00) | Happy path; receipt; transaction history |
+| Any other | Authorized (00) | Happy path; receipt; transaction history |
 
 ---
 
@@ -365,7 +365,7 @@ Complete all items before requesting production credentials.
 - [ ] All mandatory behaviour scenarios pass (§3)
 - [ ] All required UI screens present and functional (§4)
 - [ ] Per-operation scenarios pass for all operations in scope (§5)
-- [ ] PAX Store developer account created; app published
+- [ ] PAXStore developer account created; app published
 - [ ] Package name shared with Handpoint contact
 
 **Credential and security:**
@@ -383,7 +383,7 @@ Complete all items before requesting production credentials.
 **Receipts and UX:**
 - [ ] Receipt issued for every card read regardless of outcome
 - [ ] Transaction history supports on-demand reprint and email
-- [ ] Synthetic receipt generated for UNDEFINED recovered transactions
+- [ ] Synthetic receipt generated for `UNDEFINED` recovered transactions
 - [ ] Both `finStatus` and `responseText` shown to operator on all outcomes
 - [ ] Signature screen implemented and tested
 

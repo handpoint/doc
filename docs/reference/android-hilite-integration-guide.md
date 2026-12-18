@@ -1,5 +1,5 @@
 ---
-title: Android SDK (HiLite) — Integration Guide
+title: Android HiLite — Integration Guide
 sidebar_position: 3
 description: Step-by-step guide to integrating the Handpoint Android SDK with a HiLite Bluetooth card reader — setup, device discovery, transaction flow, and certification.
 ---
@@ -7,7 +7,7 @@ description: Step-by-step guide to integrating the Handpoint Android SDK with a 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Android SDK (HiLite) — Integration Guide
+# Android HiLite — Integration Guide {#android-sdk-hilite--integration-guide}
 
 :::info AI coding agents
 Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/android-hilite.md`](/.well-known/skills/paths/android-hilite.md)
@@ -28,12 +28,12 @@ Choose this path when merchants need to accept payments away from a fixed counte
 | You want a compact, battery-powered card reader | You need iOS support — use the [iOS HiLite path](/reference/ios-hilite-integration-guide) |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## Capabilities not available on HiLite
 
-- **Pre-authorization** — no on-device pre-auth flow on HiLite
+- **Pre-authorization** — no on-device pre-authorization flow on HiLite
 - **Remote sale on-terminal** — HiLite has no manual card entry keypad
 - **`getTransactionStatus` polling** — currently PAX only
 
@@ -230,14 +230,14 @@ Always persist `transactionReference` before starting a transaction.
 | **Refund** | ✅ |
 | **Reversal** | ✅ |
 | **Tokenization** | ✅ |
-| **Pre-Authorization** | ❌ HiLite SDK — ✅\* initial requires terminal; capture/increase via Back Office |
-| **MOTO Sale** | ❌ (no keypad) — ✅\* remote sale via Back Office (EPI/EMP, card token) |
-| **Tip Adjustment** | ✅ (EPI, PAYSAFE — non-Interac cards only) |
-| **Partial Reversal** | ❌ HiLite SDK — ✅\* via Back Office REST API (EPI only) |
+| **Pre-authorization** | ❌ HiLite SDK — ✅\* initial requires terminal; capture/increase via back office |
+| **MOTO Sale** | ❌ (no keypad) — ✅\* remote sale via back office (EPI/EMP, card token) |
+| **Tip adjustment** | ✅ (EPI, Paysafe — non-Interac cards only) |
+| **Partial reversal** | ❌ HiLite SDK — ✅\* via back-office REST API (EPI only) |
 | **stopCurrentTransaction** | ❌ (returns false silently — BluetoothConnection is not AndroidPaymentConnection) |
 | **Get Transaction Status** | ❌ (PAX only) |
 
-\* Available server-side via [Remote Sale & Refund guide](/reference/moto-guide) — no reader required.
+\* Available server-side via [remote sale & refund guide](/reference/moto-guide) — no reader required.
 
 Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `android-hilite` column.
 

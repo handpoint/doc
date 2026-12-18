@@ -2,11 +2,11 @@
 # EPI — acquirer skill
 
 **Region:** US and Canada  
-**Card brands:** Visa, Mastercard, Amex, Discover
+**Card networks:** Visa, Mastercard, Amex, Discover
 
 ## Supported capabilities
 
-| Capability | Cloud API | Android PAX | Android HiLite | iOS HiLite | Cordova | Back Office |
+| Capability | Cloud API | Android PAX | Android HiLite | iOS HiLite | Cordova | Back office |
 |---|---|---|---|---|---|---|
 | Sale | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Refund | ✅ | ✅ | ✅ | ✅ | ✅ | — |
@@ -32,7 +32,7 @@ EPI merchants **must** perform a batch close at the end of every business day. M
 
 - Cloud API: `POST https://cloud.handpoint.com/batch/close` with `{"deviceType": "PAXA920", "serialNumber": "082104578"}` — field names are `deviceType`/`serialNumber` (camelCase), NOT `terminal_type`/`serial_number`. For ViscusDummy/staging testing add `"batchNumber": "123"` to the body.
 - Android SDK: `hapi.endOfDay()` — result in `endOfDayResult` callback
-- Do not batch close for EmerchantPay or Paystrax — they settle automatically
+- Do not batch close for emerchantpay or Paystrax — they settle automatically
 
 Batch close timing: end of business hours. Do not batch close mid-day unless specifically required.
 
@@ -45,7 +45,7 @@ EPI tip is added **after** the sale completes, not in the sale request body. Nev
 
 ## Partial reversal
 
-EPI supports partial reversal (reduce the authorised amount before settlement). Two paths — different endpoints with different amount formats:
+EPI supports partial reversal (reduce the authorized amount before settlement). Two paths — different endpoints with different amount formats:
 
 **Remote reversal (`POST /reversal`, no reader) — preferred:**
 ```json
@@ -81,10 +81,10 @@ POST https://cloud.handpoint.com/moto/sale
 { "amount": "10.00", "currency": "USD", "cardToken": "PROCHARGE_OR_EPI_TOKEN", "transactionReference": "<uuid-v4>" }
 ```
 `amount` is a major-unit decimal string — `"10.00"` = $10.00.  
-Token source: ProCharge or EPI token provider — stored from a prior tokenization transaction.  
+Token source: Cygma or EPI token provider — stored from a prior tokenization transaction.  
 Response: HTTP 200 synchronous — check `httpStatus: 200`. The reversal GUID is in the `guid` field (not `transactionID`). No `finStatus` in this response.  
 Error `3107` (CVV required): mandatory CVV configured — contact Handpoint to disable.  
-Error `5252` (Card token failure): token provider is down or unreachable — the stored token is valid, retry later. If persistent, contact Handpoint to verify token provider status. Note: on deferred tokenization (`GET /transactions/{id}/token`), 5252 can also mean tokenization is not configured for the merchant.
+Error `5252` (Card token failure): token provider is down or unreachable — the card token is valid, retry later. If persistent, contact Handpoint to verify token provider status. Note: on deferred tokenization (`GET /transactions/{id}/token`), 5252 can also mean tokenization is not configured for the merchant.
 
 Load optional skill `optional/back-office.md` for full request/response examples including AVS.
 
@@ -113,7 +113,7 @@ AVS result is in `TransactionResult.avsResult`.
 
 ## Pre-authorization
 
-Pre-auth available on EPI (US and Canada).
+Pre-authorization available on EPI (US and Canada).
 
 1. Create: `POST /transactions` with `"operation": "preAuthorization"` — same polling flow as sale
 2. Capture: `POST /preauthorization/capture` with `{"originalGuid": "...", "capturedAmount": "10.00"}` — `capturedAmount` is major-unit decimal string; field is `capturedAmount`, not `amount`
@@ -123,7 +123,7 @@ Pre-auth available on EPI (US and Canada).
 Android SDK: `hapi.preAuthorization()`, `hapi.preAuthorizationCapture()`, `hapi.preAuthorizationReversal()`
 
 Capture error `5001` (NullPointerException): originalGuid not found.  
-Capture error `3211`: pre-auth already captured or voided.
+Capture error `3211`: pre-authorization already captured or voided.
 
 ## Tokenization
 
@@ -138,12 +138,12 @@ A card token is returned in `TransactionResult.cardToken` when tokenization is e
 | `3153` | `POST /reversal` | Transaction not in open batch | Fall back to refund |
 | `3107` | `POST /moto/sale` | CVV required — not supported on back-office endpoint | Contact Handpoint to disable mandatory CVV |
 | `5252` | `POST /moto/sale` | Token provider is down or unreachable — token is valid | Retry later; contact Handpoint if persistent |
-| `0601` | Any | Full reversal sent after partial decline | Known EPI issue — host settles full auth; escalate to Handpoint support if needed |
+| `0601` | Any | Full reversal sent after partial decline | Known EPI issue — host settles full auth; escalate to Handpoint Integration Support if needed |
 
 ## See also
 
 - Load path skill for your integration: `paths/cloud-api.md` or `paths/android-pax.md` etc.
-- Remote sale and back-office: `optional/back-office.md`
+- Remote sale and back office: `optional/back-office.md`
 - EPI full docs: https://developer.handpoint.com/acquirers/epi
 - Error codes: https://developer.handpoint.com/reference/error-codes
 - Validate integration: https://developer.handpoint.com/reference/validate-integration

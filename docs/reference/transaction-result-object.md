@@ -109,7 +109,7 @@ The result is delivered as a JSON POST to your `callbackUrl`, or retrieved via `
 
 | Field | Type | Description |
 |---|---|---|
-| `transactionID` | string | UUID v4 — the primary transaction identifier. Store for reversals, tip adjustments, and status queries. |
+| `transactionID` | string | UUID v4 — the GUID. Store for reversals, tip adjustments, and status queries. |
 | `efttransactionID` | string | Alias of `transactionID`. Same value. |
 | `efttimestamp` | number | Transaction timestamp — Unix epoch in **milliseconds**. |
 | `transactionReference` | string | The UUID v4 you sent in the request. Echoed back for sale, refund, saleAndTokenizeCard, and preAuthorization; system-generated (not your value) for all other operations (reversals, captures, tokenizeCard, etc.). Use to correlate with your own system. |
@@ -125,9 +125,9 @@ The result is delivered as a JSON POST to your `callbackUrl`, or retrieved via `
 | `statusMessage` | string | Human-readable status in the **cardholder's card language** (`cardLanguagePreference`), not the terminal's configured language. For example, a Spanish-issued Visa card returns `"Aprobado o completado con éxito"` even if the terminal is configured in English. |
 | `errorMessage` | string | Error detail if `finStatus` is `FAILED` or `DECLINED`. Empty on success. |
 | `multiLanguageStatusMessages` | object | Map of locale code → localised status message. May be empty. |
-| `multiLanguageErrorMessages` | object | Map of locale code → localised error message. May be empty. |
-| `issuerResponseCode` | string | ISO 8583 response code from the issuer. `"00"` = approved. |
-| `authorisationCode` | string | 6-character approval code from the acquirer. Present on approved transactions. |
+| `multiLanguageErrorMessages` | object | Map of locale code → localised error detail. May be empty. |
+| `issuerResponseCode` | string | ISO 8583 response code from the issuer. `"00"` = authorized. |
+| `authorisationCode` | string | 6-character authorization code from the acquirer. Present on authorized transactions. |
 | `recoveredTransaction` | boolean | `true` if this result was delivered via the terminal recovery loop (callback was retried after a network failure). |
 
 ### Amounts
@@ -149,7 +149,7 @@ that the SDK on the terminal sends.
 | `taxAmount` | string or integer | **Deprecated, use `taxInformation`.** Tax amount from the gateway response (App 4.14.0 / REST API 2.28.0+). From a terminal on Android SDK 7.1015.0 (App 4.15.0): a string in **major units** (`"8.00"`), absent when there is no tax. From a terminal on 7.1014.x (App 4.14.x): an integer in **minor units** (`800`), `null` when there is no tax. It is never `0` for "no tax". |
 | `taxInformation` | object | Level 2 tax of the request: `taxAmount` (string, **minor units**) and `taxExempt` (boolean). Absent when the request carried no Level 2 data (Android SDK 7.1015.0+). |
 | `purchaseOrderNumber` | string | Purchase order number of the request. Absent when the request carried none. Same versions as `taxInformation`. |
-| `surcharge` | object | **Deprecated, use `fee`.** The surcharge result from the gateway (App 4.14.0 / REST API 2.28.0+), with `amount`, `applied` and `reason`. You calculate the surcharge and send it; the gateway decides whether to apply it. See [Fee Mitigation](fee-mitigation.mdx). `amount` has the same form as `taxAmount`: a string in major units from Android SDK 7.1015.0 (the same value as `fee.amount`), an integer in minor units from 7.1014.x. |
+| `surcharge` | object | **Deprecated, use `fee`.** The surcharge result from the gateway (App 4.14.0 / REST API 2.28.0+), with `amount`, `applied` and `reason`. You calculate the surcharge and send it; the gateway decides whether to apply it. See [fee mitigation](fee-mitigation.mdx). `amount` has the same form as `taxAmount`: a string in major units from Android SDK 7.1015.0 (the same value as `fee.amount`), an integer in minor units from 7.1014.x. |
 | `fee` | object | The fee result: what the gateway answered about the fee of the payment. Absent when the transaction has no fee. See [`fee`](#fee) below. |
 | `currency` | string | ISO 4217 currency code: `"USD"` `"GBP"` `"EUR"` etc. |
 
@@ -161,7 +161,7 @@ Android SDK 7.1015.0 on a PAX terminal.
 :::
 
 
-`GET /transactions/{transactionReference}/status` returns the fee result with the same JSON shape as `TransactionResult.fee` in the Android SDK. Read [Fee Mitigation](fee-mitigation.mdx) for the programs and the rules.
+`GET /transactions/{transactionReference}/status` returns the fee result with the same JSON shape as `TransactionResult.fee` in the Android SDK. Read [fee mitigation](fee-mitigation.mdx) for the programs and the rules.
 
 **The amounts in `fee` are strings in major units** (`"3.54"` is 3.54 USD). They are not integers in minor units like `requestedAmount`, `totalAmount`, `tipAmount` and `dueAmount`.
 
@@ -181,7 +181,7 @@ When the gateway does not apply the fee, `requestedAmount` is the amount without
 |---|---|---|
 | `cardEntryType` | string | How the card was read. See [cardEntryType values](#cardentrytype-values). |
 | `paymentScenario` | string | Detailed entry path. See [paymentScenario values](#paymentscenario-values). |
-| `tenderType` | string | `CREDIT` `DEBIT` `PREPAID` `NOT_SET` (MOTO and cancelled transactions) |
+| `tenderType` | string | `CREDIT` `DEBIT` `PREPAID` `NOT_SET` (MOTO and canceled transactions) |
 | `verificationMethod` | string | How the cardholder was verified. See [verificationMethod values](#verificationmethod-values). |
 | `cardSchemeName` | string | Card network name as returned by the terminal: `"Visa"` `"Mastercard"` `"Amex"` etc. |
 | `maskedCardNumber` | string | PAN masked as `"************1234"`. |
@@ -189,7 +189,7 @@ When the gateway does not apply the fee, `requestedAmount` is the amount without
 | `expiryDateMMYY` | string | Card expiry date in `MMYY` format, e.g. `"1027"` = October 2027. |
 | `cardHolderName` | string | Cardholder name as read from the card. May be empty. |
 | `cardLanguagePreference` | string | Language preference from the card chip (IETF tag, e.g. `"es_ES"`). |
-| `cardToken` | string | Tokenized card number. Non-empty only when `tokenizeCard` or `saleAndTokenizeCard` was used. |
+| `cardToken` | string | Card token. Non-empty only when `tokenizeCard` or `saleAndTokenizeCard` was used. |
 | `accountType` | string | Account type selected by the cardholder (e.g. `"CHEQUE"` `"SAVINGS"`). |
 | `unMaskedPan` | string | Full PAN. Empty in standard operation — only populated in specific acquirer configurations. |
 | `balance` | object\|null | Balance returned by the issuer (e.g. for prepaid or debit cards). `null` if not provided. |
@@ -205,7 +205,7 @@ Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or
 | `tvr` | string | Terminal Verification Results (tag 95). 5-byte hex string. |
 | `tsi` | string | Transaction Status Information (tag 9B). 2-byte hex string. |
 | `iad` | string | Issuer Application Data (tag 9F10). |
-| `arc` | string | Authorisation Response Code (tag 8A), e.g. `"0000"` = approved. |
+| `arc` | string | Authorization Response Code (tag 8A), e.g. `"0000"` = authorized. |
 | `chipTransactionReport` | string | Full chip transaction data report. May be empty. |
 
 ### Merchant & terminal
@@ -216,12 +216,12 @@ Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or
 | `tid` | string | Terminal ID assigned by the acquirer. |
 | `merchantName` | string | Merchant name configured on the terminal. |
 | `merchantAddress` | string | Merchant address configured on the terminal. |
-| `rrn` | string | Retrieval Reference Number — acquirer-assigned reference for this transaction. |
+| `rrn` | string | Retrieval reference number — acquirer-assigned reference for this transaction. |
 | `customerReference` | string | Echoed-back value from `customerReference` in the request, if sent. |
-| `budgetNumber` | string | Budget/instalment number (South African acquirers). |
+| `budgetNumber` | string | Budget/installment number (South African acquirers). |
 | `batchNumber` | string | Batch number returned by the acquirer (App 4.14.0 / REST API 2.28.0+). Empty string if not yet available or acquirer does not return it. |
 | `metadata` | object\|null | Custom metadata echoed from the request, if used. |
-| `customFields` | array\|null | Key-value pairs for acquirer-specific data. Present on terminal-initiated reversals — see [Terminal-Initiated Reversals](/reference/terminal-reversals) for the `messageReasonCode` values. `null` otherwise. |
+| `customFields` | array\|null | Key-value pairs for acquirer-specific data. Present on automatic reversals — see [Automatic reversals](/reference/terminal-reversals) for the `messageReasonCode` values. `null` otherwise. |
 
 ### Receipts
 
@@ -231,7 +231,7 @@ Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or
 | `customerReceipt` | string | Customer receipt. Same three forms as `merchantReceipt` — URL, raw HTML, or empty string `""`. Always handle all three cases. |
 | `signatureUrl` | string | URL of the captured signature image (if signature CVM was used). Empty otherwise. |
 
-### Device
+### Terminal {#device}
 
 | Field | Type | Description |
 |---|---|---|
@@ -251,16 +251,16 @@ Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or
 
 | Value | Meaning |
 |---|---|
-| `AUTHORISED` | Approved by the issuer. Funds captured (or held, for pre-auth). |
+| `AUTHORISED` | Authorized by the issuer. Funds captured (or held, for pre-authorization). |
 | `DECLINED` | Declined by the issuer or gateway. |
-| `CANCELLED` | Cancelled by the cardholder at the terminal, or reversed automatically by the terminal after host approval. For terminal-initiated reversals, inspect `customFields.messageReasonCode` for the specific cause — see [Terminal-Initiated Reversals](/reference/terminal-reversals). |
+| `CANCELLED` | Canceled by the cardholder at the terminal, or reversed automatically by the terminal after host approval. For automatic reversals, inspect `customFields.messageReasonCode` for the specific cause — see [Automatic reversals](/reference/terminal-reversals). |
 | `FAILED` | Technical failure — check `errorMessage`. |
-| `UNDEFINED` | No result received from the gateway. Query `/status` endpoint — see [Transaction Recovery](/reference/transaction-recovery). |
+| `UNDEFINED` | No result received from the gateway. Query `/status` endpoint — see [transaction recovery](/reference/transaction-recovery). |
 | `PARTIAL_APPROVAL` | Partial approval — `totalAmount` is less than `requestedAmount`. **Not final when returned from `GET /transaction-result/{id}`.** The terminal presents an accept/decline prompt to the merchant/cardholder; if they decline, the SDK automatically reverses the transaction and the final outcome changes. Wait at least 60 seconds or until the final `transaction-result` is delivered before treating as settled. US acquirers only. |
 | `REFUNDED` | Transaction was subsequently refunded. Returned on status queries for original transactions that have been fully refunded. |
 | `PROCESSED` | Operation processed — used for non-financial operations such as `tokenizeCard`, Start of Day, and Host Init. |
 | `CAPTURED` | Pre-authorization was captured. |
-| `IN_PROGRESS` | Transaction is still being processed — not a final state. Keep polling. Also returned by `GET /transaction-result/{id}` while in flight. |
+| `IN_PROGRESS` | Transaction is still being processed — not a final state. Keep polling. Also returned by `GET /transaction-result/{id}` while in progress. |
 
 ---
 
@@ -270,17 +270,17 @@ Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or
 |---|---|
 | `SALE` | Card-present sale |
 | `REFUND` | Refund (linked or unlinked) |
-| `REVERSAL` | Sale reversal |
-| `PRE_AUTHORIZATION` | Pre-auth hold |
-| `PRE_AUTHORIZATION_INCREASE` | Pre-auth increase |
-| `PRE_AUTHORIZATION_CAPTURE` | Pre-auth capture |
+| `REVERSAL` | Full reversal |
+| `PRE_AUTHORIZATION` | Pre-authorization hold |
+| `PRE_AUTHORIZATION_INCREASE` | Pre-authorization increase |
+| `PRE_AUTHORIZATION_CAPTURE` | Pre-authorization capture |
 | `MOTO_SALE` | MOTO sale |
 | `MOTO_REFUND` | MOTO refund |
 | `MOTO_REVERSAL` | MOTO reversal |
 | `TOKENIZE_CARD` | Card tokenization only |
 | `SALE_AND_TOKENIZE_CARD` | Sale + tokenize |
 | `TIP_ADJUSTMENT` | Tip adjustment on an existing sale |
-| `VOID_SALE` | Sale reversal (`saleReversal()`). Tag string: `"SALE VOID"`. Also used for Interac / TNS void. |
+| `VOID_SALE` | Full reversal (`saleReversal()`). Tag string: `"SALE VOID"`. Also used for Interac / TNS void. |
 | `TRANSACTION_STATUS` | Status query result |
 | `UNDEFINED` | Unknown |
 
@@ -293,8 +293,8 @@ Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or
 | `ICC` | Chip insert — contact EMV. |
 | `CONTACTLESS_ICC` | Contactless chip (NFC tap) — EMV over the air. |
 | `MAG_STRIPE` | Magnetic stripe swipe. Also emitted as `MSR` on some terminal firmware versions — treat both as equivalent. |
-| `CNP` | Card Not Present — MOTO / back-office keyed entry. |
-| `UNDEFINED` | Unknown entry method. Common on reversals and cancelled transactions where no card was presented. |
+| `CNP` | Card-not-present — MOTO / back-office keyed entry. |
+| `UNDEFINED` | Unknown card entry. Common on reversals and canceled transactions where no card was presented. |
 
 ---
 
@@ -307,7 +307,7 @@ Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or
 | `MAGSTRIPE` | Card swiped (magnetic stripe). |
 | `MAGSTRIPECONTACTLESS` | Contactless magnetic stripe (legacy contactless cards). |
 | `CHIPFAILMAGSTRIPE` | Chip failed — fell back to magnetic stripe. |
-| `MOTO` | Mail order / telephone order (card not present). |
+| `MOTO` | Mail order / telephone order (card-not-present). |
 | `SWIPED` | Swiped (alias for MAGSTRIPE on some acquirers). |
 | `FALLBACK_SWIPE` | Contactless and chip failed — swiped as final fallback. |
 | `UNKNOWN` | Unknown scenario. |
@@ -318,14 +318,14 @@ Present on chip (ICC) and contactless chip transactions. Empty on swipe (MSR) or
 
 ISO 8583 response code returned by the card network. Use `finStatus` for programmatic branching — `issuerResponseCode` provides additional context for logging and merchant display.
 
-:::caution `"00"` does not always mean approved
+:::caution `"00"` does not always mean authorized
 When the transaction does not reach the issuer (terminal-level decline for a disabled capability), the gateway sets `"00"` as a placeholder. Always check `finStatus` first.
 :::
 
 | Code | Meaning | Common scenario |
 |---|---|---|
-| `"00"` | Approved / completed successfully | Transaction authorised by issuer — or terminal-local decision (see caution above) |
-| `"01"` / `"02"` | Refer to card issuer | Issuer wants voice authorisation |
+| `"00"` | Approved / completed successfully | Transaction authorized by issuer — or terminal-local decision (see caution above) |
+| `"01"` / `"02"` | Refer to card issuer | Issuer wants voice authorization |
 | `"05"` | Do not honour | Generic decline — issuer did not specify reason |
 | `"12"` | Invalid transaction | Transaction type not permitted for this card |
 | `"13"` | Invalid amount | Amount out of range (zero, negative, or exceeds limit) |
@@ -335,29 +335,29 @@ When the transaction does not reach the issuer (terminal-level decline for a dis
 | `"51"` | Insufficient funds | Card balance or credit limit exceeded |
 | `"54"` | Expired card | Card past its expiry date |
 | `"55"` | Incorrect PIN | PIN entered does not match |
-| `"57"` | Transaction not permitted to cardholder | Card scheme restriction on this transaction type |
+| `"57"` | Transaction not permitted to cardholder | Card network restriction on this transaction type |
 | `"61"` | Exceeds withdrawal amount limit | Single transaction exceeds the card's per-transaction limit |
 | `"62"` | Restricted card | Card restricted to specific merchant category codes |
 | `"65"` | Exceeds withdrawal frequency limit | Too many transactions in the allowed period |
 | `"75"` | Allowable number of PIN tries exceeded | Card locked after repeated incorrect PIN attempts |
-| `"91"` | Issuer not available / card scheme timeout | Issuer host unreachable — may be transient |
+| `"91"` | Issuer not available / card network timeout | Issuer host unreachable — may be transient |
 | `"96"` | System malfunction | Issuer internal error — may be transient |
 
 ---
 
 ### `arc` values
 
-EMV Authorisation Response Code (tag 8A). Indicates the outcome of the EMV decision flow. Only meaningful when `cardEntryType` is `ICC`.
+EMV Authorization Response Code (tag 8A). Indicates the outcome of the EMV decision flow. Only meaningful when `cardEntryType` is `ICC`.
 
 | Value | Meaning |
 |---|---|
-| `"0000"` | Online approval — transaction was authorised by the issuer online |
+| `"0000"` | Online approval — transaction was authorized by the issuer online |
 | `"0010"` | Online decline — transaction was declined by the issuer online |
 | `"1000"` | Gateway error — acquirer was not reached; the terminal generated an offline decline. Also set when the terminal itself declined offline (e.g. a capability restriction prevented the transaction from going online). |
 | `""` (empty) | Not applicable — MOTO, `FAILED` outcome, or EMV processing did not complete |
 
 :::note Capability declines and `arc`
-On a terminal-enforced capability decline (e.g. pre-auth not enabled), you may see `arc: "1000"` because the terminal generated an offline decline response — even though the real reason was a configuration restriction, not an issuer or card-scheme decision.
+On a terminal-enforced capability decline (e.g. pre-authorization not enabled), you may see `arc: "1000"` because the terminal generated an offline decline response — even though the real reason was a configuration restriction, not an issuer or card-scheme decision.
 :::
 
 ---
@@ -501,7 +501,7 @@ result.deviceStatus.serialNumber        // "1850025030"
 
 | Field | Type | Description |
 |---|---|---|
-| `transactionID` | String | UUID v4 — primary transaction identifier. Store for reversals, captures, tip adjustments. |
+| `transactionID` | String | UUID v4 — GUID. Store for reversals, captures, tip adjustments. |
 | `eFTTransactionID` | String | Alias of `transactionID`. |
 | `eFTTimestamp` | Date | Transaction timestamp. |
 | `transactionReference` | String | UUID v4 echoed from the request. |
@@ -512,14 +512,14 @@ result.deviceStatus.serialNumber        // "1850025030"
 
 | Field | Type | Description |
 |---|---|---|
-| `finStatus` | FinancialStatus | **Primary result indicator.** See [FinancialStatus](#financialstatus-enum) below. |
+| `finStatus` | `FinancialStatus` | **Primary result indicator.** See [`FinancialStatus`](#financialstatus-enum) below. |
 | `type` | TransactionType | Transaction type. See [TransactionType](#transactiontype-enum) below. |
 | `statusMessage` | String | Human-readable status in the **cardholder's card language** (`cardLanguagePreference`), not the terminal's configured language. |
 | `errorMessage` | String | Error detail on failure. |
 | `multiLanguageStatusMessages` | Map&lt;SupportedLocales, String&gt; | Localised status messages map. |
-| `multiLanguageErrorMessages` | Map&lt;SupportedLocales, String&gt; | Localised error messages map. |
-| `issuerResponseCode` | String | ISO 8583 issuer response code. `"00"` = approved. |
-| `authorisationCode` | String | 6-character approval code from acquirer. |
+| `multiLanguageErrorMessages` | Map&lt;SupportedLocales, String&gt; | Localised error details map. |
+| `issuerResponseCode` | String | ISO 8583 issuer response code. `"00"` = authorized. |
+| `authorisationCode` | String | 6-character authorization code from acquirer. |
 | `isRecoveredTransaction` | Boolean | `true` if delivered via terminal recovery loop. |
 
 ### Amounts
@@ -538,14 +538,14 @@ Each row states its unit.
 | `taxAmount` | BigDecimal? | **Deprecated.** Use `taxInformation.taxAmount`. Tax amount from the gateway response (App 4.14.0 / SDK 7.1014.0+). In **major units** (`8.00`) from SDK 7.1015.0. In 7.1014.x it is in **minor units** (`800`). `null` when the response has no tax. |
 | `taxInformation` | TaxInformation? | Level 2 tax of the request (SDK 7.1015.0+): `taxAmount` (`BigInteger`, **minor units**) and `taxExempt`. `null` on a refund or when not sent. |
 | `purchaseOrderNumber` | String? | Purchase order number of the request (SDK 7.1015.0+). `null` on a refund or when not sent. |
-| `surcharge` | Surcharge? | **Deprecated.** Use `fee`. The surcharge result from the gateway (App 4.14.0 / SDK 7.1014.0+), with `amount`, `applied` and `reason`. You calculate the surcharge and send it; the gateway decides whether to apply it. See [Fee Mitigation](fee-mitigation.mdx). `amount` is in **major units** from SDK 7.1015.0 (the same value as `fee.amount`), and in **minor units** in 7.1014.x. `0` when the gateway sent no amount. `reason` is the gateway text, empty when it gave none. `null` when the gateway response has no surcharge. |
+| `surcharge` | Surcharge? | **Deprecated.** Use `fee`. The surcharge result from the gateway (App 4.14.0 / SDK 7.1014.0+), with `amount`, `applied` and `reason`. You calculate the surcharge and send it; the gateway decides whether to apply it. See [fee mitigation](fee-mitigation.mdx). `amount` is in **major units** from SDK 7.1015.0 (the same value as `fee.amount`), and in **minor units** in 7.1014.x. `0` when the gateway sent no amount. `reason` is the gateway text, empty when it gave none. `null` when the gateway response has no surcharge. |
 | `fee` | FeeResult? | Outcome of a fee mitigation input. `null` when the request carried no fee. See below. |
 | `currency` | Currency | Currency enum. |
 
 ### `FeeResult`
 
 Populated on `result.fee` (SDK 7.1015.0+) when the request carried a `Fee`. Read
-[Fee Mitigation](fee-mitigation.mdx) for the programs and the rules.
+[Fee mitigation](fee-mitigation.mdx) for the programs and the rules.
 
 **These amounts are `BigDecimal` in major units**, like the deprecated `taxAmount` and
 `surcharge.amount` — not `BigInteger` minor units like `totalAmount` and `taxInformation.taxAmount`.
@@ -567,9 +567,9 @@ deprecated object keeps working.
 
 | Field | Type | Description |
 |---|---|---|
-| `cardEntryType` | CardEntryType | How the card was read. `ICC` `MSR` `CNP` (MOTO/keyed entry). `UNDEFINED` on reversals and cancelled transactions (no card presentation). |
-| `paymentScenario` | PaymentScenario | Detailed entry path — `CHIP` `CHIPCONTACTLESS` `MAGSTRIPE` `MOTO`. `UNKNOWN` on reversals and cancelled transactions. |
-| `tenderType` | TenderType | `CREDIT` `DEBIT` `PREPAID` `NOT_SET` (MOTO and cancelled transactions). |
+| `cardEntryType` | CardEntryType | How the card was read. `ICC` `MSR` `CNP` (MOTO/keyed entry). `UNDEFINED` on reversals and canceled transactions (no card presentation). |
+| `paymentScenario` | PaymentScenario | Detailed entry path — `CHIP` `CHIPCONTACTLESS` `MAGSTRIPE` `MOTO`. `UNKNOWN` on reversals and canceled transactions. |
+| `tenderType` | TenderType | `CREDIT` `DEBIT` `PREPAID` `NOT_SET` (MOTO and canceled transactions). |
 | `verificationMethod` | VerificationMethod | `NOT_REQUIRED` `PIN` `SIGNATURE` `MOBILE_PASS_CODE` etc. |
 | `cardSchemeName` | String | Card network: `"Visa"` `"Mastercard"` `"Amex"` etc. |
 | `maskedCardNumber` | String | Masked PAN, e.g. `"************1234"`. 15-digit schemes (Amex) use 11 asterisks. |
@@ -590,7 +590,7 @@ deprecated object keeps working.
 | `tvr` | String | Terminal Verification Results (tag 95). |
 | `tsi` | String | Transaction Status Information (tag 9B). |
 | `iad` | String | Issuer Application Data (tag 9F10). |
-| `arc` | String | Authorisation Response Code (tag 8A). |
+| `arc` | String | Authorization Response Code (tag 8A). |
 | `chipTransactionReport` | String | Full chip transaction report. |
 
 ### Merchant & terminal
@@ -601,9 +601,9 @@ deprecated object keeps working.
 | `tid` | String | Terminal ID. Empty for MOTO/cloud-processed operations. |
 | `merchantName` | String | Merchant name from terminal config. Empty for MOTO/cloud-processed operations. |
 | `merchantAddress` | String | Merchant address from terminal config. Empty for MOTO/cloud-processed operations. |
-| `rrn` | String | Retrieval Reference Number from acquirer. Empty for MOTO/CNP operations. |
+| `rrn` | String | Retrieval reference number from acquirer. Empty for MOTO/CNP operations. |
 | `customerReference` | String | Echoed-back `customerReference` from request. |
-| `budgetNumber` | String | Budget/instalment number (SA acquirers). |
+| `budgetNumber` | String | Budget/installment number (SA acquirers). |
 | `batchNumber` | String | Batch number (App 4.14.0 / SDK 7.1014.0+). Empty string if not yet available or acquirer does not return it. |
 | `metadata` | Metadata? | Custom metadata echoed from request. |
 | `moneyRemittanceOptions` | MoneyRemittance? | Present if `moneyRemittanceOptions` were sent in request. |
@@ -618,7 +618,7 @@ deprecated object keeps working.
 | `customerReceipt` | String | Customer receipt. Same three forms as `merchantReceipt` — URL, raw HTML, or empty string `""`. |
 | `signatureUrl` | String | URL of captured signature image. Empty if no signature. |
 
-### Device
+### Terminal {#device-1}
 
 | Field | Type | Description |
 |---|---|---|
@@ -630,7 +630,7 @@ deprecated object keeps working.
 
 Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73.
 
-| Field | Card-present Sale | Card-present Refund (linked or unlinked) | MOTO Sale | Sale Reversal (`saleReversal`) | MOTO Refund / `automaticRefund` | Cancelled Sale |
+| Field | Card-present Sale | Card-present Refund (linked or unlinked) | MOTO Sale | Full reversal (`saleReversal`) | MOTO Refund / `automaticRefund` | Canceled Sale |
 |---|---|---|---|---|---|---|
 | `transactionID` / `eFTTransactionID` | UUID v4 | UUID v4 | UUID v4 | UUID v4 | UUID v4 | **Empty** |
 | `transactionReference` | UUID v4 (SDK key) | **Empty** | UUID v4 (SDK key) | Empty | Empty | UUID v4 |
@@ -665,15 +665,15 @@ Linking is a **Handpoint gateway** concept, not an acquirer-level one. If a merc
 
 | Value | Description |
 |---|---|
-| `AUTHORISED` | Approved. |
+| `AUTHORISED` | Authorized. |
 | `DECLINED` | Declined by issuer. |
-| `CANCELLED` | Cardholder cancelled, or reversed automatically by the terminal after host approval — see [Terminal-Initiated Reversals](/reference/terminal-reversals). |
+| `CANCELLED` | Cardholder canceled, or reversed automatically by the terminal after host approval — see [Automatic reversals](/reference/terminal-reversals). |
 | `FAILED` | Technical failure — check `errorMessage`. Run the recovery flow before retrying. |
 | `UNDEFINED` | No result received — call `hapi.getTransactionStatus(transactionReference)` to recover. |
-| `PARTIAL_APPROVAL` | Partially approved — `totalAmount` is less than `requestedAmount`. **Not final** — the terminal presents an accept/decline prompt; if declined, the SDK auto-reverses and the outcome changes. Wait at least 60 seconds or until the final `endOfTransaction` callback fires before treating as settled. US acquirers only. |
+| `PARTIAL_APPROVAL` | Partially approved — `totalAmount` is less than `requestedAmount`. **Not final** — the terminal presents an accept/decline prompt; if declined, the SDK automatically reverses and the outcome changes. Wait at least 60 seconds or until the final `endOfTransaction` callback fires before treating as settled. US acquirers only. |
 | `REFUNDED` | Transaction was refunded. |
 | `PROCESSED` | Non-financial operation processed (e.g. `tokenizeCard`). |
-| `CAPTURED` | Pre-auth captured. |
+| `CAPTURED` | Pre-authorization captured. |
 | `IN_PROGRESS` | Transaction is still being processed — not a final state. Keep polling via `getTransactionStatus()`. |
 
 ---
@@ -684,7 +684,7 @@ Linking is a **Handpoint gateway** concept, not an acquirer-level one. If a merc
 |---|---|---|
 | `SALE` | `"SALE"` | `sale()` |
 | `REFUND` | `"REFUND"` | `refund()` (card-present) |
-| `REVERSAL` | `"REVERSAL"` | Terminal-initiated reversal |
+| `REVERSAL` | `"REVERSAL"` | Automatic reversal |
 | `PRE_AUTHORIZATION` | `"PRE AUTHORIZATION"` | `preAuthorization()` |
 | `PRE_AUTHORIZATION_INCREASE` | `"PRE AUTHORIZATION INCREMENT"` | `preAuthorizationIncrease()` |
 | `PRE_AUTHORIZATION_CAPTURE` | `"PRE AUTHORIZATION CAPTURE"` | `preAuthorizationCapture()` |
@@ -746,23 +746,23 @@ All fields are strings unless noted. Values are extracted from the terminal's XM
 
 | Property | Type | Description |
 |---|---|---|
-| `statusCode` | Int | SDK communication code — `EFT_PP_STATUS_SUCCESS` (0x0001) on success. See [status codes](#status-codes) below. |
+| `statusCode` | Int | SDK communication code — `EFT_PP_STATUS_SUCCESS` (0x0001) on success. See [SDK status codes](#status-codes) below. |
 | `status` | String | Raw status string from the terminal. |
 | `finStatus` | String | **Primary result indicator.** See [`finStatus` values](#finstatus-values-1) below. |
 | `type` | String | Transaction type: `"SALE"` `"REFUND"` `"REVERSAL"` etc. |
-| `eFTTransactionID` | String | UUID v4 — primary transaction identifier. Store for reversals and status queries. |
+| `eFTTransactionID` | String | UUID v4 — GUID. Store for reversals and status queries. |
 | `originalEFTTransactionID` | String | Original `eFTTransactionID` for refunds and reversals. |
 | `eFTTimestamp` | String | Transaction timestamp. |
 | `statusMessage` | String | Human-readable status. |
 | `errorMessage` | String | Error detail on failure. |
-| `authorisedAmount` | NSInteger | Authorised amount in smallest currency unit. |
+| `authorisedAmount` | NSInteger | Authorized amount in minor units. |
 | `requestedAmount` | String | Requested amount as a string. |
-| `totalAmount` | String | Total charged, including gratuity. |
-| `gratuityAmount` | String | Gratuity (tip) amount. |
-| `gratuityPercentage` | String | Gratuity as a percentage string. |
+| `totalAmount` | String | Total charged, including tip. |
+| `gratuityAmount` | String | Tip amount. |
+| `gratuityPercentage` | String | Tip as a percentage string. |
 | `dueAmount` | String | Outstanding amount after partial payment. |
 | `currency` | String | ISO 4217 currency code. |
-| `authorisationCode` | String | Acquirer approval code. |
+| `authorisationCode` | String | Acquirer authorization code. |
 | `verificationMethod` | String | `"NOT_REQUIRED"` `"PIN"` `"SIGNATURE"` etc. |
 | `cardEntryType` | String | `"ICC"` `"MSR"` `"CNP"` |
 | `cardSchemeName` | String | Card network name. |
@@ -771,18 +771,18 @@ All fields are strings unless noted. Values are extracted from the terminal's XM
 | `cardToken` | String | Token — non-empty only on tokenize operations. |
 | `tenderType` | String | `"CREDIT"` `"DEBIT"` |
 | `paymentScenario` | String | `"CHIP"` `"CHIPCONTACTLESS"` `"MAGSTRIPE"` etc. |
-| `customerLanguagePref` | String | Card's language preference. |
+| `customerLanguagePref` | String | Card language. |
 | `mid` | String | Merchant ID. |
 | `tid` | String | Terminal ID. |
 | `merchantReceipt` | String | Merchant receipt. Three possible forms: (1) a `https://receipts.handpoint.io/...` URL when successfully uploaded; (2) raw HTML if S3 upload failed or for MOTO on-terminal (check `startsWith("<")`); (3) empty string `""` if connection was lost or if `finStatus` is `UNDEFINED`. Handle all three cases. |
 | `customerReceipt` | String | Customer receipt. Same three forms as `merchantReceipt` — URL, raw HTML, or empty string `""`. |
 | `customerReference` | String | Echoed-back merchant reference from request. |
-| `budgetNumber` | String | Budget/instalment number (SA acquirers). |
+| `budgetNumber` | String | Budget/installment number (SA acquirers). |
 | `chipTransactionReport` | String | Full chip transaction data. |
 | `balance` | String | Issuer-returned balance (prepaid/debit cards). |
 | `deviceStatus` | DeviceStatus | Terminal state at transaction time. |
 | `recoveredTransaction` | Bool | `true` if delivered via terminal recovery loop. |
-| `xml` | NSDictionary | Raw XML from the device parsed into a key-value dictionary. Internal — use the named properties above instead. |
+| `xml` | NSDictionary | Raw XML from the terminal parsed into a key-value dictionary. Internal — use the named properties above instead. |
 
 ### `finStatus` values
 
@@ -790,18 +790,18 @@ All fields are strings unless noted. Values are extracted from the terminal's XM
 
 | Value | iOS protocol constant | Meaning |
 |---|---|---|
-| `AUTHORISED` | `EFT_FINANC_STATUS_TRANS_APPROVED` (0x01) | Approved by the issuer. |
+| `AUTHORISED` | `EFT_FINANC_STATUS_TRANS_APPROVED` (0x01) | Authorized by the issuer. |
 | `DECLINED` | `EFT_FINANC_STATUS_TRANS_DECLINED` (0x02) | Declined by the issuer or gateway. |
 | `PROCESSED` | `EFT_FINANC_STATUS_TRANS_PROCESSED` (0x03) | Non-financial operation processed (e.g. `tokenizeCard`). |
 | `FAILED` | `EFT_FINANC_STATUS_TRANS_NOT_PROCESSED` (0x04) | Technical failure — check `errorMessage`. |
-| `CANCELLED` | `EFT_FINANC_STATUS_TRANS_CANCELLED` (0x05) | Cancelled by the cardholder, or reversed automatically by the terminal after host approval — see [Terminal-Initiated Reversals](/reference/terminal-reversals). |
-| `PARTIAL_APPROVAL` | `EFT_FINANC_STATUS_TRANS_PARTIAL` (0x06) | Partial approval — `totalAmount` is less than `requestedAmount`. **Not final** — the terminal presents an accept/decline prompt; if declined, the SDK auto-reverses and the outcome changes. Wait at least 60 seconds or until the final result callback fires before treating as settled. US acquirers only. |
+| `CANCELLED` | `EFT_FINANC_STATUS_TRANS_CANCELLED` (0x05) | Canceled by the cardholder, or reversed automatically by the terminal after host approval — see [Automatic reversals](/reference/terminal-reversals). |
+| `PARTIAL_APPROVAL` | `EFT_FINANC_STATUS_TRANS_PARTIAL` (0x06) | Partial approval — `totalAmount` is less than `requestedAmount`. **Not final** — the terminal presents an accept/decline prompt; if declined, the SDK automatically reverses and the outcome changes. Wait at least 60 seconds or until the final result callback fires before treating as settled. US acquirers only. |
 | `UNDEFINED` | `EFT_FINANC_STATUS_UNDEFINED` (0x00) | No result received — query the `/status` endpoint. |
 | `REFUNDED` | *(no iOS constant)* | May appear on status queries for refunded transactions. |
-| `CAPTURED` | *(no iOS constant)* | May appear on status queries for captured pre-auths. |
+| `CAPTURED` | *(no iOS constant)* | May appear on status queries for captured pre-authorizations. |
 | `IN_PROGRESS` | *(no iOS constant)* | Transaction still being processed — not a final state. Keep polling. |
 
-### Status codes
+### SDK status codes {#status-codes}
 
 `statusCode` on `ResponseInfo` uses the `EFT_PP_STATUS_*` constants defined in `CmdIds.h`. The following are the most relevant for transaction result handling:
 
@@ -812,14 +812,14 @@ All fields are strings unless noted. Values are extracted from the terminal's XM
 | `0x0003` (3) | `EFT_PP_STATUS_PROCESSING_ERROR` | Processing error |
 | `0x0004` (4) | `EFT_PP_STATUS_COMMAND_NOT_ALLOWED` | Operation not allowed |
 | `0x0011` (17) | `EFT_PP_STATUS_INPUT_TIMEOUT` | Cardholder input timed out |
-| `0x0012` (18) | `EFT_PP_STATUS_USER_CANCELLED` | Cardholder cancelled |
+| `0x0012` (18) | `EFT_PP_STATUS_USER_CANCELLED` | Cardholder canceled |
 | `0x0013` (19) | `EFT_PP_STATUS_INVALID_SIGNATURE` | Signature rejected |
-| `0x0027` (39) | `EFT_PP_STATUS_CARD_CANCELLED` | Card cancelled |
+| `0x0027` (39) | `EFT_PP_STATUS_CARD_CANCELLED` | Card canceled |
 | `0x0028` (40) | `EFT_PP_STATUS_CARD_BLOCKED` | Card blocked |
 | `0x0035` (53) | `EFT_PP_STATUS_PARTIAL_APPROVAL` | Partial approval |
 
 :::note
-The check `info.statusCode == EFT_PP_STATUS_SUCCESS` tests whether the SDK operation itself succeeded (device communication, protocol). A successful SDK operation can still have `finStatus == "DECLINED"` — always check `finStatus` for the payment outcome.
+The check `info.statusCode == EFT_PP_STATUS_SUCCESS` tests whether the SDK operation itself succeeded (terminal communication, protocol). A successful SDK operation can still have `finStatus == "DECLINED"` — always check `finStatus` for the payment outcome.
 :::
 
 </TabItem>
@@ -848,7 +848,7 @@ handpoint.sale(
 
 | Field | Type | Description |
 |---|---|---|
-| `EFTTransactionID` | string | UUID v4 — primary transaction identifier. |
+| `EFTTransactionID` | string | UUID v4 — GUID. |
 | `originalEFTTransactionID` | string | Original `EFTTransactionID` for refunds/reversals. |
 | `transactionReference` | string | UUID v4 echoed from request. |
 | `finStatus` | string | Primary result indicator — see [`finStatus` values](#finstatus-values-2) below. |
@@ -867,9 +867,9 @@ handpoint.sale(
 | `maskedCardNumber` | string | Masked PAN. |
 | `expiryDateMMYY` | string | Expiry in `MMYY` format. |
 | `cardToken` | string | Token (tokenization operations only). |
-| `authorisationCode` | string | Acquirer approval code. |
+| `authorisationCode` | string | Acquirer authorization code. |
 | `issuerResponseCode` | string | ISO 8583 issuer response code. |
-| `rrn` | string | Retrieval Reference Number. |
+| `rrn` | string | Retrieval reference number. |
 | `mid` | string | Merchant ID. |
 | `tid` | string | Terminal ID. |
 | `merchantName` | string | Merchant name. |
@@ -878,7 +878,7 @@ handpoint.sale(
 | `tvr` | string | Terminal Verification Results. |
 | `tsi` | string | Transaction Status Information. |
 | `iad` | string | Issuer Application Data. |
-| `arc` | string | Authorisation Response Code. |
+| `arc` | string | Authorization Response Code. |
 | `customerReference` | string | Echoed-back merchant reference. |
 | `merchantReceipt` | string | Merchant receipt. Three possible forms: (1) a `https://receipts.handpoint.io/...` URL when successfully uploaded; (2) raw HTML if S3 upload failed or for MOTO on-terminal (check `startsWith("<")`); (3) empty string `""` if connection was lost or if `finStatus` is `UNDEFINED`. Handle all three cases. |
 | `customerReceipt` | string | Customer receipt. Same three forms as `merchantReceipt` — URL, raw HTML, or empty string `""`. |
@@ -889,12 +889,12 @@ handpoint.sale(
 
 | Value | Meaning |
 |---|---|
-| `AUTHORISED` | Approved by the issuer. |
+| `AUTHORISED` | Authorized by the issuer. |
 | `DECLINED` | Declined by the issuer or gateway. |
-| `CANCELLED` | Cancelled by the cardholder at the terminal, or reversed automatically by the terminal after host approval — see [Terminal-Initiated Reversals](/reference/terminal-reversals). |
+| `CANCELLED` | Canceled by the cardholder at the terminal, or reversed automatically by the terminal after host approval — see [Automatic reversals](/reference/terminal-reversals). |
 | `FAILED` | Technical failure — check `errorMessage`. |
 | `UNDEFINED` | No result received — query the `/status` endpoint. |
-| `PARTIAL_APPROVAL` | Partial approval — `totalAmount` is less than `requestedAmount`. **Not final** — the terminal presents an accept/decline prompt; if declined, the SDK auto-reverses and the outcome changes. Wait at least 60 seconds or until the final result callback fires before treating as settled. US acquirers only. |
+| `PARTIAL_APPROVAL` | Partial approval — `totalAmount` is less than `requestedAmount`. **Not final** — the terminal presents an accept/decline prompt; if declined, the SDK automatically reverses and the outcome changes. Wait at least 60 seconds or until the final result callback fires before treating as settled. US acquirers only. |
 | `REFUNDED` | Transaction was subsequently refunded. |
 | `PROCESSED` | Non-financial operation processed (e.g. `tokenizeCard`). |
 | `CAPTURED` | Pre-authorization was captured. |

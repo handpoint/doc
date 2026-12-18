@@ -37,7 +37,7 @@ The permanent `paymentToken` is what Paysafe intends for recurring billing and i
 5. **Consult Paysafe.** Work with the Paysafe team to confirm your merchant's Customer Vault setup and that the token format Handpoint returns is compatible with your integration before going live.
 
 :::note Team review pending
-The Paysafe vaulting flow described above is based on Paysafe's public Customer Vault API documentation. Please have the Handpoint team verify this matches the actual gateway implementation before publishing.
+The Paysafe vaulting flow described above is based on Paysafe's public Customer Vault API documentation. Please have Handpoint Integration Support verify this matches the actual gateway implementation before publishing.
 :::
 
 #### Code
@@ -135,4 +135,4 @@ handpoint.tokenizeCard(
 | `expiryDateMMYY` | Token expiry (matches card expiry) |
 
 #### Testing
-Test tokens are returned on the TEST/DEMO merchant or staging device. Confirm with Paysafe that test tokens are accepted on the Paysafe API sandbox before running end-to-end tests.
+Test tokens are returned on the TEST/DEMO merchant or debug terminal. Confirm with Paysafe that test tokens are accepted on the Paysafe API sandbox before running end-to-end tests.

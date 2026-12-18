@@ -1,4 +1,4 @@
-### MOTO Pre-Authorization
+### MOTO pre-authorization
 
 Places a pre-authorization hold via MOTO (Mail Order / Telephone Order), using a stored card token. No terminal entry or card presentation is required.
 
@@ -6,8 +6,8 @@ Places a pre-authorization hold via MOTO (Mail Order / Telephone Order), using a
 
 **Implementation notes:**
 1. Requires a card token — pass via `MoToOptions.cardToken`. Raw PAN is never accepted.
-2. The MOTO pre-auth flow supports the full pre-auth lifecycle: Increase / Decrease → Capture → Void.
-3. PAX-only — HiLite has no card entry screen and does not support MOTO pre-auth.
+2. The MOTO pre-authorization flow supports the full pre-authorization lifecycle: Increase / Decrease → Capture → Pre-authorization reversal.
+3. PAX-only — HiLite has no card entry screen and does not support MOTO pre-authorization.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -72,9 +72,9 @@ handpoint.motoPreauthorization(
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `amount` | `BigInteger` | Yes | Pre-auth hold amount in minor currency units |
+| `amount` | `BigInteger` | Yes | Pre-authorization hold amount in minor units |
 | `currency` | `Currency` | Yes | ISO 4217 currency |
-| `options` | `MoToOptions` | No | Pass `cardToken` for back-office MOTO pre-auth |
+| `options` | `MoToOptions` | No | Pass `cardToken` for back-office MOTO pre-authorization |
 
 ### Testing
 
@@ -83,9 +83,9 @@ handpoint.motoPreauthorization(
 
 | Scenario | How to trigger |
 |---|---|
-| MOTO pre-auth | `hapi.motoPreauthorization()` with `cardToken` — verify `AUTHORISED`, no card prompt |
-| Capture | MOTO pre-auth → `hapi.preAuthorizationCapture(amount, currency, preAuthTransactionID)` |
-| Void | MOTO pre-auth → `hapi.preAuthorizationReversal(preAuthTransactionID)` |
+| MOTO pre-authorization | `hapi.motoPreauthorization()` with `cardToken` — verify `AUTHORISED`, no card prompt |
+| Capture | MOTO pre-authorization → `hapi.preAuthorizationCapture(amount, currency, preAuthTransactionID)` |
+| Pre-authorization reversal | MOTO pre-authorization → `hapi.preAuthorizationReversal(preAuthTransactionID)` |
 
 </TabItem>
 </Tabs>
