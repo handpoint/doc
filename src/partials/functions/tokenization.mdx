@@ -9,10 +9,10 @@ Use for subscription billing, recurring payments, or "save my card" flows. The t
 #### Implementation notes
 
 1. The token is acquirer-specific and non-portable — a token from TSYS cannot be used with another acquirer.
-2. Three flows are available: **tokenize-only** (card is read, token returned, no charge), **sale-and-tokenize** (card is charged and tokenized in one step), and **deferred tokenization** (token retrieved from a previously completed transaction where tokenization was not enabled at the time).
+2. Three flows are available: **tokenize-only** (card is read, token returned, no charge), **sale and tokenize** (card is charged and tokenized in one step), and **deferred tokenization** (token retrieved from a previously completed transaction where tokenization was not enabled at the time).
 3. Tokens do not expire unless the underlying card expires or the cardholder requests deletion.
 4. For future charges using the token, use the Cloud API `/moto/sale` endpoint with the token in place of card details.
-5. **Deferred tokenization** (Android SDK 7.1013.1+): `hapi.deferredTokenization(eftTransactionID)` sends a command to the connected PAX device to retrieve the token for a prior transaction. The `eftTransactionID` is the `EFTTransactionID` (UUID) from the original transaction result — not `transactionID` (the internal card-reader number). Result arrives via `endOfTransaction`.
+5. **Deferred tokenization** (Android SDK 7.1013.1+): `hapi.deferredTokenization(eftTransactionID)` sends a command to the connected PAX terminal to retrieve the token for a prior transaction. The `eftTransactionID` is the `EFTTransactionID` (UUID) from the original transaction result — not `transactionID` (the internal device number). Result arrives via `endOfTransaction`.
 6. **Deferred tokenization** (Cloud API): `GET /transactions/{transactionID}/token` retrieves a token server-side — no terminal required. Eligible transaction types: `sale`, `refund`, `preAuthorizationCapture`, `moToSale`, `moToRefund`.
 
 {/* ACQUIRER_NOTE_INJECTION_POINT */}
@@ -76,7 +76,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 }
 ```
 
-**Deferred tokenization** (SDK 7.1013.1+) — retrieve a token from a previously completed transaction. Requires the PAX device to be connected:
+**Deferred tokenization** (SDK 7.1013.1+) — retrieve a token from a previously completed transaction. Requires the PAX terminal to be connected:
 
 ```kotlin
 // eftTransactionID is the EFTTransactionID (UUID) from the original sale result
@@ -134,10 +134,10 @@ handpoint.tokenizeCard(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"tokenizeCard"` for tokenize-only, `"saleAndTokenizeCard"` for sale+tokenize |
-| `amount` | string | Yes (saleAndTokenizeCard) | Amount in smallest currency unit as a string |
+| `amount` | string | Yes (saleAndTokenizeCard) | Amount in minor units as a string |
 | `currency` | string | Yes (saleAndTokenizeCard) | ISO 4217 currency code |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 
 **Deferred tokenization** — `hapi.deferredTokenization(originalTransactionID)` (Android SDK 7.1013.1+):
 
@@ -145,7 +145,7 @@ handpoint.tokenizeCard(
 |---|---|---|
 | `originalTransactionID` | `String` | `EFTTransactionID` (UUID) from the original transaction result — NOT `transactionID` (the internal device number) |
 | `options` | `Options?` | Optional — supports `customerReference` |
-| **Returns** | `Boolean` | `true` if the command was sent to the device; `false` if not (device not connected or command failed to send). The tokenization result arrives via `endOfTransaction`. |
+| **Returns** | `Boolean` | `true` if the command was sent to the terminal; `false` if not (terminal not connected or command failed to send). The tokenization result arrives via `endOfTransaction`. |
 
 **Deferred tokenization** — Cloud API (`GET /transactions/{transactionID}/token`):
 
@@ -165,8 +165,8 @@ handpoint.tokenizeCard(
 
 | Code | Meaning | Recovery |
 |---|---|---|
-| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint team |
+| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint Integration Support |
 | `CARD_READ_ERROR` | Terminal failed to read card | Retry; ask customer to try again |
 
 #### Testing
-Tokenization on the TEST/DEMO merchant or staging device returns a test token. Test tokens are not valid in the production environment.
+Tokenization on the TEST/DEMO merchant or debug terminal returns a test token. Test tokens are not valid in the production environment.

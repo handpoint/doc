@@ -1,38 +1,38 @@
 ---
-title: Android SDK (PAX) — Integration Guide
+title: Android PAX — Integration Guide
 sidebar_position: 2
-description: Step-by-step guide to integrating the Handpoint Android SDK on a PAX SmartPOS terminal — setup, initialization, transaction flow, recovery, and certification.
+description: Step-by-step guide to integrating the Handpoint Android SDK on a PAX terminal — setup, initialization, transaction flow, recovery, and certification.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Android SDK (PAX) — Integration Guide
+# Android PAX — Integration Guide {#android-sdk-pax--integration-guide}
 
 :::info AI coding agents
 Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/android-pax.md`](/.well-known/skills/paths/android-pax.md)
 :::
 
 :::info Cloud API integrated mode
-Need the terminal to also accept transactions triggered by a back-office server or a separate POS? See [Android SDK (PAX) — Cloud API Integrated Mode](/reference/android-cloud-api-integration-guide).
+Need the terminal to also accept transactions triggered by a back-office server or a separate POS? See [Android PAX — Cloud API integrated mode](/reference/android-cloud-api-integration-guide).
 :::
 
 ## What is this integration path?
 
-The Android SDK (PAX) path runs your application **directly on the PAX SmartPOS terminal**. The Handpoint Android SDK communicates with the Handpoint Payments App on the same device via IPC — no external server or network hop is required for the payment flow.
+The Android PAX path runs your application **directly on the PAX terminal**. The Handpoint Android SDK communicates with the Handpoint Payments App on the same terminal via IPC — no external server or network hop is required for the payment flow.
 
-Choose this path when your POS UI, checkout logic, and payment terminal are all the same device. It gives you complete control of the on-terminal experience with the simplest possible integration surface.
+Choose this path when your POS UI, checkout logic, and payment terminal are all the same terminal. It gives you complete control of the on-terminal experience with the simplest possible integration surface.
 
 ## When to use it
 
 | ✅ Good fit | ❌ Not a good fit |
 |---|---|
-| Your Android app runs on PAX hardware and owns the full checkout UX | Your POS runs on a separate server — use the [Cloud REST API](/reference/cloud-api-integration-guide) |
+| Your Android app runs on PAX hardware and owns the full checkout UX | Your POS runs on a separate server — use the [Cloud API](/reference/cloud-api-integration-guide) |
 | You want to minimise network dependencies in the payment path | You need a Bluetooth card reader — use the [Android HiLite path](/reference/android-hilite-integration-guide) |
-| You're targeting PAX A920, A920 Pro, A77, or similar SmartPOS devices | You need iOS support — use the [iOS HiLite path](/reference/ios-hilite-integration-guide) |
+| You're targeting PAX A920, A920 Pro, A77, or similar PAX terminals | You need iOS support — use the [iOS HiLite path](/reference/ios-hilite-integration-guide) |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## How it works
@@ -54,7 +54,7 @@ endOfTransaction(TransactionResult)
 ```
 
 1. Your app calls an SDK method (e.g. `hapi.sale()`).
-2. The SDK passes the command to the Handpoint Payments App on the same device via IPC.
+2. The SDK passes the command to the Handpoint Payments App on the same terminal via IPC.
 3. The Payments App reads the card, encrypts, and processes with the acquirer.
 4. The result is delivered to your `endOfTransaction` callback.
 
@@ -74,7 +74,7 @@ The `sharedSecret` is a 64-character hex string unique to the merchant. The `clo
 | Terminal type | Notes |
 |---|---|
 | PAX **debug** terminal | Development — uses `cloud.handpoint.io` for Cloud features |
-| PAX **production** terminal (DEMO merchant) | Simulated acquirer — funds not moved |
+| PAX **production** terminal (DEMO merchant) | ViscusDummy — funds not moved |
 | PAX **production** terminal (live merchant) | Real transactions — live merchant credentials |
 
 See [Development hardware](/reference/development-hardware) to identify your terminal type. Debug and production credentials are not interchangeable.
@@ -193,7 +193,7 @@ val op: OperationStartResult = hapi.sale(BigInteger("1000"), Currency.GBP)
 // Final result arrives in endOfTransaction
 ```
 
-`OperationStartResult.operationStarted` means the SDK accepted the command, **not** that the transaction was approved. The outcome is always in `endOfTransaction`.
+`OperationStartResult.operationStarted` means the SDK accepted the command, **not** that the transaction was authorized. The outcome is always in `endOfTransaction`.
 
 ### Reading the result
 
@@ -234,19 +234,19 @@ hapi.getTransactionStatus(ref)
 | `DECLINED` / `FAILED` / `CANCELLED` | Clear pending record — card not charged |
 | `PARTIAL_APPROVAL` | Wait 60 s, then collect split tender or reverse |
 
-→ Full implementation with code examples: [Transaction Recovery — Android SDK](/reference/transaction-recovery-android-sdk)
+→ Full implementation with code examples: [Transaction recovery — Android SDK](/reference/transaction-recovery-android-sdk)
 
 ## Operations available
 
 | Operation | Acquirer support |
 |---|---|
-| **Sale** | [Acquirer matrix](/reference/acquirer-capabilities-matrix) — `android-pax` column |
+| **Sale** | [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `android-pax` column |
 | **Refund** | |
 | **Reversal / Void** | |
-| **Pre-Authorization** (create, capture, increase, reverse) | |
-| **MOTO Sale** | EPI, EmerchantPay |
-| **Tokenization** | EPI (proCharge), Paysafe, TokenEx |
-| **Tip Adjustment** | EPI, PAYSAFE (non-Interac cards only) |
+| **Pre-authorization** (create, capture, increase, reverse) | |
+| **MOTO Sale** | EPI, emerchantpay |
+| **Tokenization** | EPI (Cygma), Paysafe, TokenEx |
+| **Tip adjustment** | EPI, Paysafe (non-Interac cards only) |
 | **Get Transaction Status** | All (PAX only) |
 
 ## Utility methods — verified return values (PAX A920)
@@ -259,9 +259,9 @@ hapi.getTransactionStatus(ref)
 | `tipAdjustment()` | `true` | Fire-and-forget; no callback. |
 | `getTransactionStatus()` | `true` | Result delivered via `transactionResultReady()`. |
 
-## Test amounts
+## Trigger amounts {#test-amounts}
 
-On a DEMO merchant or debug terminal. Pass amounts in **minor units** (cents / pence) — e.g. `3779` not `37.79`. Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Development Hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
+On a DEMO merchant or debug terminal. Pass amounts in **minor units** (cents / pence) — e.g. `3779` not `37.79`. Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Development hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
 
 Funds are never moved on DEMO merchants.
 

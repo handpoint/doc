@@ -1,15 +1,15 @@
 ---
-title: Device Control Commands
+title: Device commands
 sidebar_position: 4
-description: Remote device management commands — reboot, locale, brightness, unattended mode, and password protection via REST API.
+description: Remote terminal management commands — reboot, locale, brightness, unattended mode, and password protection via REST API.
 ---
 
-# Device Control Commands
+# Device commands {#device-control-commands}
 
-Use these endpoints to remotely configure and control PAX terminals via the Cloud API. Commands are delivered over the existing Cloud message channel — no cardholder interaction or client-side SDK is required to issue them.
+Use these endpoints to remotely configure and control PAX terminals via the Cloud API. Commands are delivered over the existing Handpoint Cloud message channel — no cardholder interaction or client-side SDK is required to issue them.
 
 :::warning Cloud API + connected terminal required
-Device commands are **not** back-office/no-reader operations. They are instructions delivered to a physical PAX device and require the terminal to be online and enrolled in **Cloud (integrated) mode** via Handpoint TMS. Unlike transaction feed or TMS API calls, these commands cannot be used without a connected reader.
+Device commands are **not** back-office/no-reader operations. They are instructions delivered to a physical PAX terminal and require the terminal to be online and enrolled in **integrated mode** via Handpoint TMS. Unlike transaction feed or TMS API calls, these commands cannot be used without a connected reader.
 
 - **Handpoint Payments App 4.6.0+** (Android SDK 7.1006.0+) must be installed on the terminal.
 - **Integrated mode must be active** — if it is not, the command will not execute even though the API returns `202 Accepted`.
@@ -23,7 +23,7 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 ```
 
-All endpoints return `202 Accepted` immediately. Command delivery to the device is asynchronous.
+All endpoints return `202 Accepted` immediately. Command delivery to the terminal is asynchronous.
 
 ---
 
@@ -133,10 +133,10 @@ Returns `400 Bad Request` if either value is outside 0–100.
 
 ## `set-reboot-time`
 
-Schedule a daily automatic reboot at a specific hour. The actual reboot occurs at a random minute within the specified hour (e.g. `22` → reboots between 22:01–22:59) to avoid all devices rebooting simultaneously.
+Schedule a daily automatic reboot at a specific hour. The actual reboot occurs at a random minute within the specified hour (e.g. `22` → reboots between 22:01–22:59) to avoid all terminals rebooting simultaneously.
 
-:::caution Production devices only
-This feature is enabled for production devices only. It has no effect on development or staging devices.
+:::caution Production terminals only
+This feature is enabled for production terminals only. It has no effect on debug terminals.
 :::
 
 ```http
@@ -161,5 +161,5 @@ Returns `400 Bad Request` if `hour` is outside 0–23.
 
 | Parameter | Description | Example |
 |---|---|---|
-| `{terminal_type}` | Terminal model identifier — same value as `terminal_type` in `POST /transactions` | `PAXA920`, `PAXA8900`, `PAXA3700` |
-| `{serial_number}` | Terminal serial number printed on the device label | `082104578` |
+| `{terminal_type}` | Terminal type identifier — same value as `terminal_type` in `POST /transactions` | `PAXA920`, `PAXA8900`, `PAXA3700` |
+| `{serial_number}` | Terminal serial number printed on the terminal label | `082104578` |

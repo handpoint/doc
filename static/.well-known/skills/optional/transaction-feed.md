@@ -1,7 +1,7 @@
 ---
 # Transaction Feed API — optional skill
 
-Load this skill when the user's task involves UNDEFINED transaction recovery, reconciliation, reporting, transaction history queries, or reading raw transaction data.
+Load this skill when the user's task involves `UNDEFINED` transaction recovery, reconciliation, reporting, transaction history queries, or reading raw transaction data.
 
 ## When to use
 
@@ -12,7 +12,7 @@ Load this skill when the user's task involves UNDEFINED transaction recovery, re
 | Lost `transactionResultId` before polling | Query feed by `transactionReference` |
 | Verify batch settlement | Query feed for settled transactions |
 
-## UNDEFINED recovery — step by step
+## `UNDEFINED` recovery — step by step
 
 `UNDEFINED` means the terminal communicated with the gateway but no result was received. **Do not retry the transaction — you may double-charge.**
 
@@ -27,7 +27,7 @@ Load this skill when the user's task involves UNDEFINED transaction recovery, re
 **Android HiLite, iOS HiLite** (no `transactionReference` support):
 1. Mark the transaction as "pending recovery"
 2. Query the feed for the terminal serial number and the time window around the original request
-3. Match by amount, currency, and masked card number — there is no reference field to match on
+3. Match by amount, currency, and masked PAN — there is no transaction reference field to match on
 4. Found with `finStatus: AUTHORISED` → transaction processed; do not retry; store the `transactionID`
 5. Not found → safe to retry
 
@@ -46,7 +46,7 @@ Key query parameters:
 | `from` | ISO 8601 timestamp — start of window |
 | `to` | ISO 8601 timestamp — end of window |
 | `transactionReference` | Filter by your UUID |
-| `finStatus` | Filter by status (e.g. `AUTHORISED`) |
+| `finStatus` | Filter by financial status (e.g. `AUTHORISED`) |
 
 Example:
 ```http
@@ -77,32 +77,32 @@ https://developer.handpoint.com/reference/fee-mitigation
 
 ## Recovery via Android SDK
 
-On Android PAX or HiLite paths, use the SDK status method before querying the feed:
+On Android PAX or HiLite paths, use the SDK status query before querying the feed:
 
 ```kotlin
 hapi.getTransactionStatus(transactionReference)
 // Result arrives in transactionResultReady callback
 ```
 
-## Recovery via Cloud API status endpoint
+## Recovery via Cloud API status query
 
 ```http
 GET https://transactions.handpoint.com/transactions/{transactionReference}/status
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-## transactionReference — the idempotency key
+## Idempotency with `transactionReference`
 
-Always generate a UUID v4 `transactionReference` and persist it to your database **before** sending the transaction request. This is your only reliable recovery key if the network drops mid-poll.
+Always generate a UUID v4 `transactionReference` and persist it to your database **before** sending the transaction request. This transaction reference is your only reliable way to recover if the network drops mid-poll.
 
 UUID v4 format: `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx` where y ∈ `{8,9,a,b}`.  
 Invalid format → HTTP 400 from the Cloud API.
 
-`transactionReference` is accepted on: Sale, MOTO Sale, Pre-Authorization, unlinked Refund.  
-It is ignored on: Reversal, linked Refund.
+`transactionReference` is accepted on: Sale, MOTO Sale, pre-authorization, unlinked refund.  
+It is ignored on: Reversal, linked refund.
 
 ## See also
 
 - Transaction Feed API full reference: https://txnfeedapi.handpoint.io
 - Transaction recovery guide: https://developer.handpoint.com/reference/transaction-recovery
-- UNDEFINED status: https://developer.handpoint.com/reference/error-codes#undefined-status
+- `UNDEFINED` status: https://developer.handpoint.com/reference/error-codes#undefined-status

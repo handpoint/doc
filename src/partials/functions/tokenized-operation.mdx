@@ -1,4 +1,4 @@
-## Tokenized Operation
+## Tokenized operation
 
 #### What this does
 
@@ -16,12 +16,12 @@ These two integration paths have different semantics. The Android SDK `tokenized
 - **Cloud API** — recurring billing or subscription charges against a card token obtained from a previous tokenization.
 
 For purely storing a card without charging it, see [Tokenization](/functions/tokenization).
-For MOTO back-office charges using a stored token (no terminal), see [MOTO](/functions/moto).
+For MOTO back-office charges using a card token (no terminal), see [MOTO](/functions/moto).
 
 #### Implementation notes
 
 1. **Android SDK two-phase flow** — `tokenizedOperation(amount, currency)` triggers Phase 1. The SDK reads the card and fires the `Events.CardTokenization.cardTokenized()` callback with a `ResumeCallback` and the card's `CardTokenizationData`. Call `callback.resume(operationDto)` to proceed with the Sale in Phase 2, or `callback.cancel()` to abort.
-2. **Android SDK seamless variant** — `tokenizedOperation(currency, operation)` runs tokenization and the operation back-to-back with no pause. No `cardTokenized` event fires. Supported operations: SaleReversal, Refund, RefundReversal.
+2. **Android SDK seamless variant** — `tokenizedOperation(currency, operation)` runs tokenization and the operation back-to-back with no pause. No `cardTokenized` event fires. Supported operations: SaleReversal, Refund, `RefundReversal`.
 3. **`tokenizeCard()` only** — to tokenize without any follow-up operation (pure card-on-file storage), use `hapi.tokenizeCard()` from the [Tokenization](/functions/tokenization) page.
 4. **Cloud API token charge** — uses `POST /moto/sale` with the `cardToken` field. The token can come from a prior `tokenizeCard`/`saleAndTokenizeCard` operation, or from a deferred tokenization call (`GET /transactions/{guid}/token`) on a transaction where tokenization was not enabled at the time. See [Tokenization](/functions/tokenization) for how to obtain a token.
 
@@ -139,7 +139,7 @@ override fun cardTokenized(callback: ResumeCallback, cardTokenizationData: CardT
 
 | Parameter | Type | Description |
 |---|---|---|
-| `amount` | `BigInteger` | Sale amount in minor currency units (e.g. `BigInteger("1000")` = $10.00) |
+| `amount` | `BigInteger` | Sale amount in minor units (e.g. `BigInteger("1000")` = $10.00) |
 | `currency` | `Currency` | Currency of the sale |
 
 **`CardTokenizationData` fields** (received in the `cardTokenized` callback):
@@ -148,11 +148,11 @@ override fun cardTokenized(callback: ResumeCallback, cardTokenizationData: CardT
 |---|---|---|
 | `token` | `String` | Card token — store for future charges |
 | `expiryDate` | `String` | Card expiry date |
-| `cardBrand` | `String` | Card brand (e.g. `"Visa"`, `"Mastercard"`) |
+| `cardBrand` | `String` | Card network (e.g. `"Visa"`, `"Mastercard"`) |
 | `tenderType` | `TenderType` | How the card was presented (chip, contactless, etc.) |
 | `tipAmount` | `BigInteger` | Tip collected on-screen (zero if no tip was collected) |
 | `issuerCountryCode` | `CountryCode` | Issuer country |
-| `languagePref` | `String` | Cardholder's language preference |
+| `languagePref` | `String` | Card language preference |
 
 **`ResumeCallback` methods** (call one to drive Phase 2):
 
@@ -167,7 +167,7 @@ override fun cardTokenized(callback: ResumeCallback, cardTokenizationData: CardT
 | Code | Meaning | Recovery |
 |---|---|---|
 | `CARD_READ_ERROR` | Terminal failed to read the card | Ask cardholder to retry |
-| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint team |
+| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint Integration Support |
 | `DECLINED` | Issuer declined in Phase 2 | Ask cardholder for another card |
 
 #### Testing

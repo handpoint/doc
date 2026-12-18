@@ -1,15 +1,15 @@
 # Integration prerequisites — optional skill
 
-Load this skill when the user asks how to get set up, what credentials they need, what hardware is required, or how a test merchant is created.
+Load this skill when the user asks how to get set up, what credentials they need, what hardware is required, or how a DEMO merchant is created.
 
 ---
 
 ## Who handles what
 
-The referral partner or acquirer (EPI, PAYSAFE, EmerchantPay, Paystrax) is responsible for:
+The referring partner or acquirer (EPI, Paysafe, emerchantpay, Paystrax) is responsible for:
 - Merchant onboarding with the acquirer
 - Creating and configuring merchant records in TMS
-- Enabling capabilities (remote sale, tokenization, pre-auth) per merchant
+- Enabling capabilities (remote sale, tokenization, pre-authorization) per merchant
 - Providing the ISV with credentials for their integration
 
 The ISV is responsible for the integration only. The ISV does not have TMS access and does not manage merchant records.
@@ -28,9 +28,9 @@ The partner/acquirer provides two types of credentials depending on the integrat
 | iOS SDK — HiLite | `sharedSecret` → `HapiManager(apiKey:)` | `cloudApiKey` → txnFeedAPI only (not passed to SDK) |
 | Cordova plugin | `sharedSecret` → `HAPI.init({ apiKey: '...' })` | — |
 | Transaction Feed API | — | `cloudApiKey` → `Authorization: Bearer` header |
-| Windows SDK / JavaScript SDK | `cloudApiKey` | REST API wrappers — command the terminal via cloud |
+| Windows SDK / JavaScript SDK | `cloudApiKey` | REST API wrappers — command the terminal via the Handpoint Cloud |
 
-`cloudApiKey` and `ApiKeyCloud` are the same credential — the REST API, txnFeedAPI, and deprecated wrappers all use the same key.
+`cloudApiKey` and `ApiKeyCloud` are the same credential — the REST API, txnFeedAPI, and deprecated wrappers all use the same API key.
 
 The partner provides staging credentials for development and production credentials for go-live. These are separate — never use production credentials during development.
 
@@ -38,10 +38,10 @@ The partner provides staging credentials for development and production credenti
 
 ## Cloud API (REST)
 
-**What the partner provides:** staging `cloudApiKey` for the test merchant.
+**What the partner provides:** staging `cloudApiKey` for the DEMO merchant.
 
 **What the ISV needs:**
-- A PAX SmartPOS terminal with the Handpoint Payments App installed, connected to Wi-Fi
+- A PAX terminal with the Handpoint Payments App installed, connected to Wi-Fi
 - The `cloudApiKey` in the `ApiKeyCloud` header — no other setup required
 
 The terminal and Payments App setup is handled by the partner. The ISV only needs the API key.
@@ -57,15 +57,15 @@ The terminal and Payments App setup is handled by the partner. The ISV only need
 
 **What the ISV needs for development:**
 
-The ISV requires a **debug PAX device** — production terminals cannot load sideloaded apps. A debug unit is sourced through the partner or Handpoint.
+The ISV requires a **debug terminal** — production terminals cannot load sideloaded apps. A debug terminal is sourced through the partner or Handpoint.
 
-**1. Inject staging keys — hiKeyloader**
+**1. Inject staging keys — hiKeyLoader**
 
-Use the **hiKeyloader** app to inject Handpoint staging payment keys onto the debug PAX device. Without this the Payments App cannot process test transactions. The hiKeyloader APK and staging key package are provided by the partner or Handpoint Support.
+Use the **hiKeyLoader** app to inject Handpoint staging payment keys onto the debug terminal. Without this the Payments App cannot process test transactions. The hiKeyLoader APK and staging key package are provided by the partner or Handpoint Integration Support.
 
 **2. Verify key injection — Payments App RC**
 
-Install the Payments App RC version on the debug device and run a test transaction to confirm the staging keys are correctly injected before building your own app. The RC version is specified by the partner.
+Install the Payments App RC version on the debug terminal and run a test transaction to confirm the staging keys are correctly injected before building your own app. The RC version is specified by the partner.
 
 **3. Configure Nexus**
 
@@ -179,4 +179,4 @@ Underlying hardware requirements follow the Android or iOS HiLite path.
 
 ## Contacting the partner
 
-The ISV's point of contact for credentials and merchant setup is their referral partner or acquirer — not Handpoint directly. The partner contacts Handpoint on the ISV's behalf for anything that requires TMS or acquirer-side configuration.
+The ISV's point of contact for credentials and merchant setup is their referring partner or acquirer — not Handpoint directly. The partner contacts Handpoint on the ISV's behalf for anything that requires TMS or acquirer-side configuration.

@@ -95,13 +95,13 @@ hapiManager.endOfDay()
 
 | Value | Meaning | Action |
 |---|---|---|
-| `.authorised` | Approved | Store `transactionID`, fulfil order |
+| `.authorised` | Authorized | Store `transactionID`, fulfil order |
 | `.declined` | Declined | Do not retry same card |
-| `.cancelled` | Cardholder cancelled | Allow retry |
+| `.cancelled` | Cardholder canceled | Allow retry |
 | `.failed` | Terminal error | Check `statusMessage` |
-| `.undefined` | No result received | Do not retry — recover via status call |
+| `.undefined` | No result received | Do not retry — recover via status query |
 
-## UNDEFINED recovery
+## `UNDEFINED` recovery
 
 `UNDEFINED` means no result was received. **Do not retry** — the transaction may have processed.
 
@@ -109,7 +109,7 @@ hapiManager.endOfDay()
 
 Recovery steps:
 1. Query the feed for the terminal serial number and the time window around the original request
-2. Match the candidate transaction by amount, currency, and masked card number (if available to your UI)
+2. Match the candidate transaction by amount, currency, and masked PAN (if available to your UI)
 3. Found with `finStatus: AUTHORISED` → transaction processed; do not retry; store the `transactionID`
 4. Not found → safe to retry
 
@@ -212,13 +212,13 @@ NSString  *statusMsg    = info.statusMessage;       // human-readable result tex
 // not supported. Use the Transaction Feed API for UNDEFINED recovery on this path.
 ```
 
-### FinancialStatus values
+### `FinancialStatus` values
 
 | `finStatus` string | `financialResult` int | Meaning |
 |---|---|---|
-| `"AUTHORISED"` | `1` | Approved — fulfil order |
+| `"AUTHORISED"` | `1` | Authorized — fulfil order |
 | `"DECLINED"` | `2` | Declined by issuer |
-| `"CANCELLED"` | `5` | Cardholder or operator cancelled |
+| `"CANCELLED"` | `5` | Cardholder or operator canceled |
 | `"FAILED"` | `4` | Processing error — check `errorMessage` |
 | `"PARTIAL"` | `6` | Partial approval — check `authorisedAmount` vs `requestedAmount` |
 
@@ -236,7 +236,7 @@ Mid-transaction status codes appear in `info.statusCode`. Key values used in the
 | `0x0006` | `ConnectTimeout` | Reader connection timed out — check Bluetooth proximity |
 | `0x0007` | `ConnectError` | Connection error — retry `clientForDevice:sharedSecret:delegate:` |
 | `0x0012` | `UserCancelled` | Cardholder pressed Cancel |
-| `0x001D` | `SharedSecretInvalid` | Wrong shared secret — check credentials |
+| `0x001D` | `SharedSecretInvalid` | Wrong SSK — check credentials |
 | `0x9999` | `InitialisationComplete` | Reader is ready for transactions |
 
 ## Fee mitigation

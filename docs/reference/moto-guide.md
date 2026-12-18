@@ -1,22 +1,22 @@
 ---
-title: MOTO — Card Not Present
+title: MOTO — Card-not-present
 sidebar_position: 9
-description: Complete guide to MOTO (Mail Order / Telephone Order) integration via the Handpoint Cloud REST API and Android SDK — on-terminal keyed entry and remote card token paths.
+description: Complete guide to MOTO (Mail Order / Telephone Order) integration via the Cloud API and Android SDK — on-terminal keyed entry and remote card token paths.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# MOTO — Card Not Present
+# MOTO — Card-not-present
 
-MOTO (Mail Order / Telephone Order) transactions allow merchants to accept card payments without the cardholder physically present — over the phone, via mail order, or through a recurring billing agreement. The card number is keyed in manually rather than read by a chip, contactless, or magstripe.
+MOTO (Mail Order / Telephone Order) transactions allow merchants to accept card payments without the cardholder physically present — over the phone, via mail order, or through a recurring billing agreement. The PAN is keyed in manually rather than read by a chip, contactless, or magstripe.
 
 :::info Acquirer requirement
 MOTO must be enabled per merchant by Handpoint. Contact your Handpoint integration engineer before building MOTO features.
 
 **EPI:** Both paths supported — `motoEnabled = true` set by Handpoint.  
-**EmerchantPay / Paystrax:** On-terminal keyed entry supported. Back-office card token remote sale is **EPI only**.  
-**PAYSAFE:** Not supported.
+**emerchantpay / Paystrax:** On-terminal keyed entry supported. Back-office card token remote sale is **EPI only**.  
+**Paysafe:** Not supported.
 :::
 
 ---
@@ -25,16 +25,16 @@ MOTO must be enabled per merchant by Handpoint. Contact your Handpoint integrati
 
 | Path | How it works | Terminal required | Acquirers |
 |---|---|---|---|
-| **On-terminal keyed entry** | PAX terminal shows a manual card-entry screen; operator keys in card details | Yes — PAX in integrated mode | EPI, EmerchantPay, Paystrax |
+| **On-terminal keyed entry** | PAX terminal shows a manual card-entry screen; operator keys in card details | Yes — PAX in integrated mode | EPI, emerchantpay, Paystrax |
 | **Remote sale (card token)** | Server-side charge against a stored card token — no terminal interaction | No | EPI only |
 
-Choose **remote sale** when you have a stored token and need no terminal. Use **on-terminal keyed entry** for phone-order scenarios where no token exists yet — note that EmerchantPay and Paystrax only support this path, not back-office card token charges.
+Choose **remote sale** when you have a card token and need no terminal. Use **on-terminal keyed entry** for phone-order scenarios where no token exists yet — note that emerchantpay and Paystrax only support this path, not back-office card token charges.
 
 ---
 
 ## Path 1 — On-terminal keyed entry
 
-The PAX terminal displays a card-entry screen. The operator reads the card number, expiry, and CVV from the cardholder over the phone and enters them on the terminal. `cardEntryType: "CNP"` (Card Not Present) in the result confirms keyed entry.
+The PAX terminal displays a card-entry screen. The operator reads the PAN, expiry, and CVV from the cardholder over the phone and enters them on the terminal. `cardEntryType: "CNP"` (card-not-present) in the result confirms keyed entry.
 
 Uses the standard `POST /transactions` endpoint — same async 202 → polling flow as a card-present sale.
 
@@ -64,8 +64,8 @@ curl -X POST https://cloud.handpoint.com/transactions \
 }
 ```
 
-:::warning transactionReference not echoed for on-terminal MOTO (known platform bug — CUS-837)
-The `transactionReference` you send is ignored by the Cloud API for `moToSale` — the returned result contains a system-generated reference that does not match your value. This means `GET /transactions/{transactionReference}/status` will not find the transaction.
+:::warning `transactionReference` not echoed for on-terminal MOTO (known platform bug — CUS-837)
+The `transactionReference` you send is ignored by the Cloud API for `moToSale` — the returned result contains a system-generated transaction reference that does not match your value. This means `GET /transactions/{transactionReference}/status` will not find the transaction.
 
 **Workaround:** Use `transactionResultId` to poll for the result. Store both `transactionResultId` and your internal order ID before sending. If the poll times out, query the Transaction Feed API by serial number and time window to locate the transaction manually.
 
@@ -78,7 +78,7 @@ curl https://cloud.handpoint.com/transaction-result/{transactionResultId} \
   -H "ApiKeyCloud: YOUR_MERCHANT_API_KEY"
 ```
 
-HTTP 204 = still processing (no body — do not call `.json()`). HTTP 200 = result ready.
+HTTP 204 = in progress (no body — do not call `.json()`). HTTP 200 = result ready.
 
 **Successful result (`finStatus: "AUTHORISED"`):**
 ```json
@@ -109,7 +109,7 @@ HTTP 204 = still processing (no body — do not call `.json()`). HTTP 200 = resu
 `merchantReceipt` and `customerReceipt` are delivered as **raw HTML strings** — not URLs. The terminal has no receipt upload path for MOTO keyed entry. Handle both formats: check whether the value starts with `http` to decide whether to fetch or render directly.
 :::
 
-### Android SDK (PAX)
+### Android PAX {#android-sdk-pax}
 
 ```kotlin
 val options = MoToOptions()
@@ -120,10 +120,10 @@ Result delivered via `endOfTransaction` callback. Same `finStatus` and field set
 
 ### Timeout — terminal stays busy
 
-`moToSale` waits for a human to key in card details. If no operator is present, the poll loop exhausts (~120s → UNDEFINED) **but the terminal remains stuck in the active entry screen**. Every subsequent on-terminal transaction returns error `1001 Device is busy` until resolved.
+`moToSale` waits for a human to key in card details. If no operator is present, the poll loop exhausts (~120s → `UNDEFINED`) **but the terminal remains stuck in the active entry screen**. Every subsequent on-terminal transaction returns error `1001 Device is busy` until resolved.
 
 **After a timeout:**
-1. Trigger UNDEFINED recovery via the Transaction Feed (time window + serial number — `transactionReference` recovery will not work due to the known bug above)
+1. Trigger `UNDEFINED` recovery via the Transaction Feed (time window + serial number — `transactionReference` recovery will not work due to the known bug above)
 2. Send `POST /transactions` with `"operation": "stopCurrentTransaction"` to free the terminal
 3. Poll the cancel until `finStatus: "CANCELLED"` before sending any further on-terminal request
 
@@ -133,7 +133,7 @@ Result delivered via `endOfTransaction` callback. Same `finStatus` and field set
 
 Charge a stored card token directly from your server. No terminal interaction, no polling — synchronous HTTP 200 response.
 
-Token sources: EPI ProCharge, EPI token, EmerchantPay token, Paystrax token. Tokens are obtained from prior card-present or MOTO transactions when tokenization is enabled for the merchant.
+Token sources: EPI Cygma, EPI token, emerchantpay token, Paystrax token. Tokens are obtained from prior card-present or MOTO transactions when tokenization is enabled for the merchant.
 
 ### Cloud API
 
@@ -194,10 +194,10 @@ Synchronous — HTTP 200 on success. `finStatus` is not returned; check `httpSta
 | Code | Message | Meaning | Fix |
 |---|---|---|---|
 | `3107` | CVV required | Mandatory CVV configured for CNP — not supported on token endpoint | Contact Handpoint to disable mandatory CVV for this merchant |
-| `5252` | Card token failure | Token provider is **down or unreachable** — the stored token is valid | Retry later; if persistent, contact Handpoint to verify token provider availability |
+| `5252` | Card token failure | Token provider is **down or unreachable** — the card token is valid | Retry later; if persistent, contact Handpoint to verify token provider availability |
 | `400 BadRequestError` | "Unable to perform Viscus operation" | Decline from the card network — cloudapi is wrapping a Viscus decline as a 400 instead of passing the decline response through (CUS-839, open) | Treat any 400 with this message as a possible decline; log the full response body |
 
-Error `5252` does **not** mean the token is invalid or expired. Tokens don't expire. It means the token provider (ProCharge, etc.) is temporarily unreachable. Retry the charge when the provider recovers.
+Error `5252` does **not** mean the token is invalid or expired. Tokens don't expire. It means the token provider (Cygma, etc.) is temporarily unreachable. Retry the charge when the provider recovers.
 
 ---
 
@@ -283,8 +283,8 @@ curl https://cloud.handpoint.com/transactions/{transactionID}/token \
 
 ## Related pages
 
-- [Operations Reference](/reference/cloud-api-operations) — copy-pasteable curl examples for MOTO, sale, pre-auth, refund, and reversal
+- [Operations Reference](/reference/cloud-api-operations) — copy-pasteable curl examples for MOTO, sale, pre-authorization, refund, and reversal
 - [AVS](/reference/avs) — billing address configuration and edge cases
-- [Transaction Recovery — Cloud API](/reference/transaction-recovery-cloud-api) — recovery flow for on-terminal MOTO timeouts
+- [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api) — recovery flow for on-terminal MOTO timeouts
 - [Error Handling Guide](/reference/error-handling-guide) — MOTO-not-enabled error shape (`FAILED` not `DECLINED`), capability error tiers
 - [EPI acquirer page](/acquirers/epi) — EPI-specific requirements and token provider details
