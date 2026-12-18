@@ -67,7 +67,7 @@ fi
 # set -e stops the script here if a step fails, so a broken build never reaches
 # the sync step below.
 
-echo "==> generate acquirer pages"
+echo "==> generate acquirer pages and glossary"
 yarn generate
 
 # DOCS_ENV=staging keeps the pages marked "visibility: internal". That is the
