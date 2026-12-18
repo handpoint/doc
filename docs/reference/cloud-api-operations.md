@@ -2,7 +2,7 @@
 title: Cloud API — Operations Reference
 sidebar_label: Operations Reference
 sidebar_position: 2
-description: Per-operation request and response examples for the Handpoint Cloud API — sale, pre-auth, refund, reversal, MOTO, and tokenization, with curl, JSON, and full parameter tables at each step.
+description: Per-operation request and response examples for the Handpoint Cloud API — sale, pre-authorization, refund, reversal, MOTO, and tokenization, with curl, JSON, and full parameter tables at each step.
 ---
 
 # Cloud API — Operations Reference
@@ -126,8 +126,8 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700677769 \
 | `transactionReference` | string | Recommended | auto-UUID | UUID v4. Persist before sending — required for recovery via `GET /transactions/{ref}/status`. Only honoured for `sale`, `refund`, `saleAndTokenizeCard`, `preAuthorization`. |
 | `callbackUrl` | string | No | — | HTTPS endpoint. Result POSTed here when complete. |
 | `token` | string | No | — | Sent as `Authorization` header on the callback POST. Use a unique value per request. |
-| `customerReference` | string | No | — | Free-text order reference stored with the transaction. |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal screen — the merchant must accept or decline. **Accept** → a new authorization request is sent to the gateway; the final result is delivered normally. **Decline** → `finStatus: CANCELLED` is delivered immediately; no card charge. Set `false` only when you are intentionally replaying a reference (e.g. after recovering an `UNDEFINED` result and confirming the transaction was not charged). |
+| `customerReference` | string | No | — | Free-text merchant reference stored with the transaction. |
+| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal screen — the merchant must accept or decline. **Accept** → a new authorization request is sent to the gateway; the final result is delivered normally. **Decline** → `finStatus: CANCELLED` is delivered immediately; no card charge. Set `false` only when you are intentionally replaying a transaction reference (e.g. after recovering an `UNDEFINED` result and confirming the transaction was not charged). |
 | `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` — see [bypassOptions](#bypassoptions) |
 | `tipConfiguration` | object | No | — | Tip selection screen — see [tipConfiguration](#tipconfiguration) |
 | `fee` | object | No | — | **Coming soon.** Fee mitigation fee — see [fee](#fee). `amount` stays the base amount. Replaces the deprecated `surchargeAmount`. |
@@ -185,7 +185,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700034700 \
 }
 ```
 
-The `cardToken` value (e.g. `"K33f40000000000093"`) is the ProCharge token format. Store it for subsequent MOTO operations.
+The `cardToken` value (e.g. `"K33f40000000000093"`) is the Cygma token format. Store it for subsequent MOTO operations.
 
 **Request parameters** — same as [Sale](#sale) except:
 
@@ -258,7 +258,7 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700629963 \
 }
 ```
 
-**Pre-Auth create — request parameters**
+**Pre-authorization create — request parameters**
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -268,10 +268,10 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700629963 \
 | `amount` | string | **Yes** | — | Minor-unit string — `"10000"` = $100.00. Digits only. |
 | `currency` | string | **Yes** | — | ISO 4217 |
 | `transactionReference` | string | Recommended | auto-UUID | UUID v4. Links all subsequent operations via `/status/all`. |
-| `callbackUrl` | string | No | — | HTTPS webhook endpoint |
-| `token` | string | No | — | Callback auth token |
-| `customerReference` | string | No | — | Free-text reference |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an `UNDEFINED` recovery. |
+| `callbackUrl` | string | No | — | HTTPS callback URL |
+| `token` | string | No | — | Callback token |
+| `customerReference` | string | No | — | Free-text merchant reference |
+| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a transaction reference after an `UNDEFINED` recovery. |
 | `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` |
 | `merchantAuth` | array | No | — | Multi-MID override — see [merchantAuth](#merchantauth) |
 | `metadata` | object | No | — | Up to 5 string fields, max 250 chars each |
@@ -302,7 +302,7 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 | `originalGuid` | string | **Yes** | — | `transactionID` from the pre-authorization create result. Max 64 chars. |
 | `capturedAmount` | string | **Yes** | — | Amount to capture. **Major-unit** decimal string — `"95.00"` = $95.00. No more decimals than the currency of the pre-authorization has. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
 | `tipAmount` | string | No | — | Optional tip to add to the capture. Same unit as `capturedAmount`. Max 32 chars. |
-| `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
+| `customerReference` | string | No | — | Free-text merchant reference. Max 64 chars. |
 | `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `capturedAmount`, in the format of `capturedAmount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
 | `purchaseOrderNumber` | string | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
 | `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
@@ -349,9 +349,9 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 | `increaseAmount` | string | **Yes** | — | Delta to add (or subtract). Always a positive value. **Major-unit** decimal string, like `capturedAmount`. At most 12 digits, or 13 characters with a decimal point; no leading zeros except a single `0` before the decimal point. |
 | `subtract` | string | No | — | Pass `"1"` to decrease the hold instead of increase. `"1"` is the only accepted value. |
 | `tipAmount` | string | No | — | Tip amount adjustment. Same unit as `increaseAmount`. Max 32 chars. |
-| `customerReference` | string | No | — | Free-text reference. Max 64 chars. |
+| `customerReference` | string | No | — | Free-text merchant reference. Max 64 chars. |
 
-### Error — pre-auth not enabled
+### Error — pre-authorization not enabled {#error--pre-auth-not-enabled}
 
 ```json
 // HTTP 200 poll — DECLINED
@@ -393,7 +393,7 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 }
 ```
 
-### Error — pre-auth already captured or reversed
+### Error — pre-authorization already captured or reversed {#error--pre-auth-already-captured-or-reversed}
 
 ```json
 // HTTP 400 — synchronous rejection
@@ -458,10 +458,10 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700667457 \
 | `currency` | string | **Yes** | — | ISO 4217 |
 | `transactionReference` | string | Recommended | auto-UUID | UUID v4. Persist before sending. |
 | `originalTransactionId` | string | No | — | `transactionID` from the original sale. Include to link the refund (same-card enforcement). |
-| `callbackUrl` | string | No | — | HTTPS webhook endpoint |
-| `token` | string | No | — | Callback auth token |
-| `customerReference` | string | No | — | Free-text reference |
-| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an `UNDEFINED` recovery. |
+| `callbackUrl` | string | No | — | HTTPS callback URL |
+| `token` | string | No | — | Callback token |
+| `customerReference` | string | No | — | Free-text merchant reference |
+| `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a transaction reference after an `UNDEFINED` recovery. |
 | `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` |
 | `merchantAuth` | array | No | — | Multi-MID override |
 | `metadata` | object | No | — | Up to 5 string fields, max 250 chars each |
@@ -639,7 +639,7 @@ MOTO uses a stored card token. Requires `supportsMoto = true` on the merchant.
 
 | Operation | Endpoint | Response model |
 |---|---|---|
-| Keyed entry sale / pre-auth / refund on terminal | `POST /transactions` | HTTP 202 → poll |
+| Keyed entry sale / pre-authorization / refund on terminal | `POST /transactions` | HTTP 202 → poll |
 | Remote sale (back-office, no terminal) | `POST /moto/sale` | Synchronous |
 | Remote refund (back-office, no terminal) | `POST /moto/refund` | Synchronous |
 
@@ -693,16 +693,16 @@ curl https://cloud.handpoint.com/transaction-result/1850025030-1788700645247 \
 | `currency` | string | **Yes** | — | ISO 4217 |
 | `cardToken` | string | No | — | Stored card token. If omitted, terminal shows manual card-entry screen. |
 | `channel` | string | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
-| `callbackUrl` | string | No | — | HTTPS webhook endpoint |
-| `token` | string | No | — | Callback auth token |
-| `customerReference` | string | No | — | Free-text reference |
+| `callbackUrl` | string | No | — | HTTPS callback URL |
+| `token` | string | No | — | Callback token |
+| `customerReference` | string | No | — | Free-text merchant reference |
 | `merchantAuth` | array | No | — | Multi-MID override |
 | `metadata` | object | No | — | Up to 5 string fields, max 250 chars each |
 | `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }` |
 | `fee` | object | No | — | **Coming soon.** Fee mitigation fee — see [fee](#fee) |
 
 :::warning `transactionReference` bug on moToSale (CUS-837)
-The `transactionReference` you send is ignored by the Cloud API for `moToSale` — the returned result contains a system-generated reference that does not match your value. Recovery via `GET /transactions/{ref}/status` will not work for keyed-entry MOTO. Use `transactionResultId` to poll instead, and store `transactionID` from the result for recovery. Status: open as of 2026-09-06.
+The `transactionReference` you send is ignored by the Cloud API for `moToSale` — the returned result contains a system-generated transaction reference that does not match your value. Recovery via `GET /transactions/{ref}/status` will not work for keyed-entry MOTO. Use `transactionResultId` to poll instead, and store `transactionID` from the result for recovery. Status: open as of 2026-09-06.
 :::
 
 ### MOTO remote sale — back-office (no terminal)
@@ -740,10 +740,10 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
 | `currency` | string | **Yes** | — | ISO 4217. Exactly 3 characters. |
 | `cardToken` | string | **Yes** | — | Stored card token from a prior `saleAndTokenizeCard`. Max 64 chars. |
 | `transactionReference` | string | No | — | UUID v4 recommended. Max 50 chars. |
-| `customerReference` | string | No | — | Free-text reference. Max 50 chars. |
+| `customerReference` | string | No | — | Free-text merchant reference. Max 50 chars. |
 | `channel` | string | No | — | `"MO"` (mail order) or `"TO"` (telephone order) |
 | `billing` | object | No | — | AVS — `{ "zipCode": string (required), "address": string (optional) }`. Postal code and optional street address forwarded to the acquirer for address verification. Requires `avsForMoto` enabled for the merchant. See [AVS](/reference/avs). |
-| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an `UNDEFINED` recovery. |
+| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a transaction reference after an `UNDEFINED` recovery. |
 | `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `amount`, in the format of `amount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise. Unlike [`taxInformation`](#taxinformation-and-purchaseordernumber) on `POST /transactions`, which is in minor units. Sent together with `purchaseOrderNumber`. |
 | `purchaseOrderNumber` | string | With `taxInformation` | — | Level 2 purchase order number. Letters and digits only, max 25 chars. Sent together with `taxInformation`. |
 | `fee` | object | No | — | Fee of a fee mitigation program. See the fee table below. |
@@ -790,9 +790,9 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 | `amount` | string | **Yes** | — | **Major-unit** decimal string. Pattern: `^\d+(\.\d+)?$`. |
 | `currency` | string | **Yes** | — | ISO 4217. Exactly 3 characters. |
 | `transactionReference` | string | No | — | UUID v4 recommended. Max 50 chars. |
-| `customerReference` | string | No | — | Free-text reference. Max 50 chars. |
+| `customerReference` | string | No | — | Free-text merchant reference. Max 50 chars. |
 | `channel` | string | No | — | `"MO"` or `"TO"` |
-| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a reference after an `UNDEFINED` recovery. |
+| `duplicationCheck` | boolean | No | `true` | When `true` (default), checks whether the same `transactionReference` was used recently. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal — accept sends a new authorization, decline delivers `finStatus: CANCELLED`. Set `false` only when intentionally replaying a transaction reference after an `UNDEFINED` recovery. |
 
 ### Error — MOTO not enabled (keyed entry path)
 
@@ -813,7 +813,7 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 
 ---
 
-## Recovery — check transaction status
+## Recovery — status query {#recovery--check-transaction-status}
 
 Use this when a server restart, network drop, or crash means you missed the callback or poll result.
 
@@ -845,7 +845,7 @@ curl https://cloud.handpoint.com/transactions/5c7056aa-b0a6-4ee9-891e-aae6ce7ea7
 
 ## Receipts
 
-Receipt URLs are returned in every completed poll result:
+Hosted URLs are returned in every completed poll result:
 
 ```json
 {
@@ -873,7 +873,7 @@ For compliance field requirements, language behaviour, and building a receipt fr
 
 ### `terminal_type` values
 
-All PAX devices that support the Cloud API (`isAndroidPayment: true`). Both the long form and short alias are accepted — `"PAXA920PRO"` and `"A920PRO"` are equivalent.
+All PAX terminals that support the Cloud API (`isAndroidPayment: true`). Both the long form and short alias are accepted — `"PAXA920PRO"` and `"A920PRO"` are equivalent.
 
 | Value | Short alias | Notes |
 |---|---|---|
@@ -920,19 +920,19 @@ HiLite / DATECS devices (`HILITE`, `MPED400`, etc.) use Bluetooth and do not wor
 | `tokenizeCard` | Tokenize only — no charge |
 | `moToSale` | MOTO keyed entry on terminal |
 | `moToRefund` | MOTO refund on terminal |
-| `moToPreAuthorization` | MOTO pre-auth on terminal |
+| `moToPreAuthorization` | MOTO pre-authorization on terminal |
 | `moToReversal` | MOTO reversal on terminal |
-| `preAuthorization` | Pre-auth hold (card-present) |
+| `preAuthorization` | Pre-authorization hold (card-present) |
 | `preAuthorizationIncrease` | Adjust hold amount |
 | `preAuthorizationCapture` | Capture hold (also: dedicated `POST /preauthorization/capture`) |
-| `preAuthorizationReversal` | Void / release hold |
+| `preAuthorizationReversal` | Pre-authorization reversal (release hold) |
 | `saleReversal` | On-terminal reversal of a sale |
 | `refundReversal` | On-terminal reversal of a refund |
 | `stopCurrentTransaction` | Cancel the active terminal operation |
 | `pingDevice` | Connectivity check |
 | `printReceipt` | Print a receipt on the terminal |
 
-`transactionReference` is only honoured for `sale`, `refund`, `saleAndTokenizeCard`, `preAuthorization`. For all other operation values it is stripped and replaced with a system-generated reference.
+`transactionReference` is only honoured for `sale`, `refund`, `saleAndTokenizeCard`, `preAuthorization`. For all other operation values it is stripped and replaced with a system-generated transaction reference.
 
 `originalTransactionId` is required for: `saleReversal`, `refundReversal`, `moToReversal`, `preAuthorizationIncrease`, `preAuthorizationCapture`, `preAuthorizationReversal`.
 
@@ -1017,7 +1017,7 @@ Each `Credential` object:
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `externalId` | string | Conditional | Handpoint external merchant ID. If set, no other field may be present. Max 23 chars. |
-| `acquirer` | string | Conditional | Acquirer tag string — e.g. `"TSYS"`, `"TNS"` (Interac), `"ViscusDummy"` (sandbox). Required if `externalId` is absent. |
+| `acquirer` | string | Conditional | Acquirer tag string — e.g. `"TSYS"`, `"TNS"` (Interac), `"ViscusDummy"` (staging). Required if `externalId` is absent. |
 | `mid` | string | Conditional | Merchant ID at the acquirer. Max 23 chars. |
 | `tid` | string | No | Terminal ID at the acquirer. Max 23 chars. |
 | `mcc` | string | No | Merchant Category Code. |

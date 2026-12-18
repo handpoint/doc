@@ -2,7 +2,7 @@
 # Paysafe — acquirer skill
 
 **Region:** US and Canada  
-**Card brands:** Visa, Mastercard, Amex, Discover, Interac (when enabled per merchant)  
+**Card networks:** Visa, Mastercard, Amex, Discover, Interac (when enabled per merchant)  
 **Settlement:** Automatic
 
 ## Supported capabilities
@@ -26,9 +26,9 @@
 The following capabilities are **not available** on Paysafe — do not expose them in your UI for Paysafe merchants:
 
 - Remote sale / MOTO / card token
-- Pre-authorization and pre-auth capture
+- Pre-authorization and pre-authorization capture
 - Partial reversal
-- Tip adjustment on Interac cards (Interac only supports Sale and Void)
+- Tip adjustment on Interac cards (Interac only supports Sale and Interac void)
 - Tip adjustment via Cordova (use back-office REST API instead)
 
 ## Tip adjustment — non-Interac cards only
@@ -44,10 +44,10 @@ Android SDK: `hapi.tipAdjustment(BigInteger("200"), "transactionID", options)`
 
 For Interac debit transactions (merchants with Interac enabled):
 
-- **Void only** — Interac transactions cannot be refunded or reversed after the card has left. Use Void before settlement while the card is present.
-- **Void = a full-amount linked `refund()` call** — not `reversal()`. The gateway routes it correctly.
+- **Interac void only** — Interac transactions cannot be refunded or reversed after the card has left. Use Interac void before settlement while the card is present.
+- **Interac void = a full-amount linked `refund()` call** — not `reversal()`. The gateway routes it correctly.
 - Attempting a standard refund or reversal on an already-settled Interac transaction will be declined.
-- The Void window closes at settlement — perform promptly.
+- The Interac void window closes at settlement — perform promptly.
 
 ```json
 POST https://cloud.handpoint.com/refund

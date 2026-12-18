@@ -1,4 +1,4 @@
-## Void
+## Interac void {#void}
 
 #### What this does
 Voids a transaction — used for Interac card transactions where standard reversal is not available.
@@ -97,10 +97,10 @@ handpoint.saleReversal(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | Must be `"refund"` |
-| `amount` | string | Yes | Full original sale amount in smallest currency unit as a string |
+| `amount` | string | Yes | Full original sale amount in minor units as a string |
 | `currency` | string | Yes | Must be `"CAD"` for Interac |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 | `originalTransactionId` | string | Yes | `transactionID` from the original Interac sale result |
 
 #### Errors

@@ -8,7 +8,7 @@ description: How to handle partial approvals in the US — the /status timing tr
 
 ## Overview
 
-A **partial approval** occurs when an issuer authorizes less than the requested sale amount — for example, a $37.57 sale approved for $11.00 because the card's available balance is insufficient. This is most common on prepaid and debit cards with a fixed remaining balance.
+A **partial approval** occurs when an issuer authorizes less than the requested sale amount — for example, a $37.57 sale authorized for $11.00 because the card's available balance is insufficient. This is most common on prepaid and debit cards with a fixed remaining balance.
 
 The cardholder is prompted on-terminal to accept or decline the partial amount. Both outcomes require specific handling by the integration.
 
@@ -45,7 +45,7 @@ The issuer only authorized `totalAmount`. Reversing `requestedAmount` (the origi
 Partial approval handling is **required for Handpoint integration certification**:
 
 - **Self-validation test:** use trigger amount `3757` (minor units, e.g. `BigInteger("3757")` or `"3757"` in the Cloud API). Test all three scenarios: cardholder accepts, cardholder declines, and ISV-initiated reversal.
-- **Handpoint certification:** after submitting your application to Handpoint for certification review, partial approval flows will be validated by the Handpoint integration team as part of the standard test script.
+- **Handpoint certification:** after submitting your application to Handpoint for certification review, partial approval flows will be validated by Handpoint Integration Support as part of the standard test script.
 
 Even if your merchants are not in an MCC that requires partial approval today, you must still demonstrate that your integration handles `PARTIAL_APPROVAL` correctly — the feature is enabled by default and must be handled to pass certification.
 
@@ -54,7 +54,7 @@ Even if your merchants are not in an MCC that requires partial approval today, y
 :::warning
 `GET https://transactions.handpoint.io/transactions/{transactionReference}/status` returns `finStatus: AUTHORISED` as soon as the issuer responds — **before** the cardholder has accepted or declined the partial at the terminal. The cardholder has up to approximately 60 seconds to decide on the terminal (plus additional time if connectivity drops).
 
-An integration that reads `AUTHORISED` from `/status` at this point and marks the transaction as settled may later find the cardholder canceled, triggering an SDK-initiated auto-reversal that contradicts the saved record.
+An integration that reads `AUTHORISED` from `/status` at this point and marks the transaction as settled may later find the cardholder canceled, triggering an SDK-initiated automatic reversal that contradicts the saved record.
 :::
 
 **Secondary signal from `/status`:** Even though `finStatus` is `AUTHORISED`, the amount fields reveal that a partial approval is in progress:
@@ -114,7 +114,7 @@ GET https://transactions.handpoint.io/transactions/{transactionReference}/status
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-Response is an array of all transactions linked to this reference:
+Response is an array of all transactions linked to this transaction reference:
 
 ```json
 [
@@ -199,5 +199,5 @@ transaction-result finStatus = PARTIAL_APPROVAL
 ## Related pages
 
 - [Transaction recovery](/reference/transaction-recovery-cloud-api) — handling connectivity loss mid-transaction
-- [Terminal Reversals](/reference/terminal-reversals) — when the terminal reverses automatically
+- [Automatic reversals](/reference/terminal-reversals) — when the terminal reverses automatically
 - [Transaction result object](/reference/transaction-result-object) — full schema for all result fields

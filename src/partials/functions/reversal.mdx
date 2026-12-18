@@ -1,7 +1,7 @@
 ## Reversal
 
 #### What this does
-Voids a transaction before settlement, returning the full authorized amount to the cardholder without incurring interchange fees.
+Reverses a transaction before settlement, returning the full authorized amount to the cardholder without incurring interchange fees.
 
 #### When to use it
 Use when a transaction needs to be canceled before the batch closes (same business day, before cut-off time). This is always preferable to a refund for same-day cancellations — faster and fee-free. **No card present required** — reversal is sent electronically using the original transaction reference. Do NOT use after settlement — send a Refund instead.
@@ -12,7 +12,7 @@ Use when a transaction needs to be canceled before the batch closes (same busine
 2. **No card present required.** Reversal is an electronic operation referencing the original `transactionID`. The cardholder does not need to return to the terminal.
 3. **Three paths — different connectivity requirements and response shapes:**
    - **Cloud API with reader** (`POST /transactions`): routes the reversal through the connected terminal. Terminal must be online. Asynchronous — poll `GET /transaction-result/{id}` for the result. Amount in minor units.
-   - **Back office** (`POST /reversal`): sent directly to the gateway. Works for **any transaction type** (sale, refund, pre-auth, MOTO, etc.). Terminal does not need to be connected. **Synchronous** — result is in the response body. Amount in major units (decimal string). Different response schema from the standard transaction result. Include `amount` and `currency` for partial reversals on merchants that support it — omit for a full reversal.
+   - **Back office** (`POST /reversal`): sent directly to the gateway. Works for **any transaction type** (sale, refund, pre-authorization, MOTO, etc.). Terminal does not need to be connected. **Synchronous** — result is in the response body. Amount in major units (decimal string). Different response schema from the standard transaction result. Include `amount` and `currency` for partial reversals on merchants that support it — omit for a full reversal.
    - **Android SDK / iOS SDK**: reversal travels through the connected reader. The terminal must be reachable at the time of the call.
 5. For Interac card transactions (TNS / TSYS + TNS): the only post-sale operation available is VOID (card must be present). Show a VOID button, not Refund or Reverse, for Interac transactions in your UI.
 
@@ -51,7 +51,7 @@ Response:
 </TabItem>
 <TabItem value="backoffice" label="Backoffice">
 
-Direct to the gateway — works for any transaction type (sale, refund, pre-auth, MOTO, etc.). No terminal required. Synchronous — result returned immediately. Amount in **major units** (decimal string).
+Direct to the gateway — works for any transaction type (sale, refund, pre-authorization, MOTO, etc.). No terminal required. Synchronous — result returned immediately. Amount in **major units** (decimal string).
 
 ```http
 POST https://cloud.handpoint.com/reversal
@@ -154,7 +154,7 @@ handpoint.saleReversal(
 | `operation` | string | Yes | Must be `"saleReversal"` |
 | `amount` | string | Yes | Full original sale amount in **minor units** as a string, e.g. `"1100"` = $11.00 |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original sale |
-| `terminal_type` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `serial_number` | string | Yes | Terminal serial number |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
 | `callbackUrl` | string | No | URL to receive the transaction result via HTTP POST when complete. If omitted, poll `GET /transaction-result/{transactionResultId}` |
@@ -172,19 +172,19 @@ handpoint.saleReversal(
 
 | Name | Type | Description |
 |---|---|---|
-| `amount` | `BigInteger` | Full original sale amount in minor currency units |
+| `amount` | `BigInteger` | Full original sale amount in minor units |
 | `currency` | `Currency` | Currency of the original sale |
 | `originalTransactionID` | `String` | `transactionID` from the original sale result |
 
 #### Errors
 
-**Cloud API with reader** — errors arrive in the polled result object, not in the initial 202 response. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized.
+**Cloud API with reader** — errors arrive in the transaction result object, not in the initial 202 response. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized.
 
 | `finStatus` | `statusMessage` | Meaning | What to do |
 |---|---|---|---|
 | `DECLINED` | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE.` | `originalTransactionId` not found in the open batch | Verify the GUID; if the batch has closed, send a Refund instead |
 | `DECLINED` | `PARTIAL_REVERSAL_AMOUNT_EXCEEDS_ORIGINAL_AMOUNT` | Reversal amount is greater than original sale | Use the exact original amount — partial reductions of the reversed amount are not supported here |
-| `FAILED` | `Transaction failed, error: Error getting advanced transaction status (transaction not found)...` | `originalTransactionId` not found (pre-auth reversal path) | Verify the GUID is the `transactionID` from the pre-auth create result |
+| `FAILED` | `Transaction failed, error: Error getting advanced transaction status (transaction not found)...` | `originalTransactionId` not found (pre-authorization reversal path) | Verify the GUID is the `transactionID` from the pre-authorization create result |
 
 **Cloud API with reader** — immediate HTTP errors (returned before the 202):
 
@@ -204,7 +204,7 @@ handpoint.saleReversal(
 
 #### Testing
 
-Test reversals on the TEST/DEMO merchant or staging device. The most important edge case is cut-off timing.
+Test reversals on the TEST/DEMO merchant or debug terminal. The most important edge case is cut-off timing.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -221,7 +221,7 @@ Test reversals on the TEST/DEMO merchant or staging device. The most important e
 | Scenario | How to trigger |
 |---|---|
 | Success | Complete a sale, send `POST /reversal` with `originalGuid` + decimal amount — verify synchronous `issuerResponseCode: "00"` |
-| Pre-auth reversal | Complete a pre-auth, send `POST /reversal` with `originalGuid` — verify hold released |
+| Pre-authorization reversal | Complete a pre-authorization, send `POST /reversal` with `originalGuid` — verify hold released |
 | After cut-off | Close the batch, attempt reversal — verify error response |
 | Already reversed | Send the same reversal twice — verify `Already reversed` (code `3051`) |
 
@@ -231,7 +231,7 @@ Test reversals on the TEST/DEMO merchant or staging device. The most important e
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `hapi.saleReversal()` same day — verify no card prompt, `finStatus == AUTHORISED` |
-| After cut-off | Close batch, then call `hapi.saleReversal()` — verify `DECLINED` or error in `endOfTransaction` |
+| After cut-off | Run batch close, then call `hapi.saleReversal()` — verify `DECLINED` or error in `endOfTransaction` |
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
@@ -244,7 +244,7 @@ Same as Android PAX.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `heftClient.saleVoidWithAmount:currency:transaction:` same day — verify success |
-| After cut-off | Close batch, attempt void — verify failure in delegate |
+| After cut-off | Run batch close, attempt reversal — verify failure in delegate |
 
 </TabItem>
 <TabItem value="cordova" label="Cordova">
@@ -252,7 +252,7 @@ Same as Android PAX.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `handpoint.saleReversal()` same day — verify `AUTHORISED` |
-| After cut-off | Close batch, attempt reversal — verify error |
+| After cut-off | Run batch close, attempt reversal — verify error |
 
 </TabItem>
 </Tabs>

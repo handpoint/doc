@@ -109,7 +109,7 @@ GET https://transactions.handpoint.com/transactions/AAA/status/all
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-The `/status/all` endpoint is keyed by the `transactionReference` from the **originating** operation. Subsequent operations do not need their own reference — they inherit the chain automatically.
+The `/status/all` endpoint is keyed by the `transactionReference` from the **originating** operation. Subsequent operations do not need their own transaction reference — they inherit the chain automatically.
 
 ---
 
@@ -124,7 +124,7 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 
 Returns the transaction result by `transactionReference`. Use this on `UNDEFINED` or after a timeout.
 
-### Android SDK (PAX)
+### Android PAX {#android-sdk-pax}
 
 ```kotlin
 hapi.getTransactionStatus(transactionReference)
@@ -146,8 +146,8 @@ hapi.getTransactionStatus(transactionReference)
 | Integration path | Where to set `transactionReference` |
 |---|---|
 | Cloud API | Top-level field in the JSON request body |
-| Android SDK (PAX) | `SaleOptions().apply { transactionReference = ref }` passed as the options argument |
-| Android SDK (HiLite) | `SaleOptions().apply { transactionReference = ref }` — same as PAX |
+| Android PAX | `SaleOptions().apply { transactionReference = ref }` passed as the options argument |
+| Android HiLite | `SaleOptions().apply { transactionReference = ref }` — same as PAX |
 | iOS SDK (HiLite) | Not supported as a request field on iOS SDK |
 | Cordova | Top-level field in the options object passed to `HAPI.sale({ ..., transactionReference: ref })` |
 | Windows SDK | `SaleOptions` property |
@@ -156,7 +156,7 @@ hapi.getTransactionStatus(transactionReference)
 
 ## Concurrent transactions
 
-When multiple transactions are in flight simultaneously, use `transactionReference` to match each 202 response to its poll result. The `transactionResultId` returned in the 202 body is what you pass to `GET /transaction-result/{transactionResultId}`, but `transactionReference` lets you look up the correct `transactionResultId` from your own state.
+When multiple transactions are in progress simultaneously, use `transactionReference` to match each 202 response to its poll result. The `transactionResultId` returned in the 202 body is what you pass to `GET /transaction-result/{transactionResultId}`, but `transactionReference` lets you look up the correct `transactionResultId` from your own state.
 
 ```
 POST /transactions { transactionReference: "ref-A" } → 202 { transactionResultId: "sn-001" }
@@ -192,7 +192,7 @@ The `duplicate_check` request field controls whether the gateway rejects a trans
 | `true` (default) | Gateway rejects a new transaction if `transactionReference` matches a recent completed transaction |
 | `false` | Bypass the check — the new transaction proceeds regardless |
 
-Set `duplicate_check: false` only when you have already confirmed (via `GET /transactions/{ref}/status`) that the original did not complete and you are intentionally reusing the reference.
+Set `duplicate_check: false` only when you have already confirmed (via `GET /transactions/{ref}/status`) that the original did not complete and you are intentionally reusing the transaction reference.
 
 ```json
 {
@@ -206,7 +206,7 @@ Set `duplicate_check: false` only when you have already confirmed (via `GET /tra
 }
 ```
 
-The retry-safe pattern above is the safer alternative — check status first; only disable `duplicate_check` when you are certain the original did not complete.
+The retry-safe pattern above is the safer alternative — run a status query first; only disable `duplicate_check` when you are certain the original did not complete.
 
 ---
 
@@ -246,6 +246,6 @@ When a card's EMV configuration requires PIN verification, the terminal enforces
 |---|---|---|
 | Including `transactionReference` on a reversal or capture | The field is silently ignored on some acquirers, or causes a validation error on others | Remove it — link via `originalGuid` instead |
 | Reusing the same UUID for two different transactions | Recovery queries return the wrong result; double-charge risk | Always generate a fresh UUID per originating operation |
-| Generating the UUID after the call | On crash/timeout, the reference is lost and recovery is impossible | Generate and persist **before** the call |
+| Generating the UUID after the call | On crash/timeout, the transaction reference is lost and recovery is impossible | Generate and persist **before** the call |
 | Using a non-UUID-v4 string | HTTP 400 with `TransactionReference with wrong uuidv4 format` | Use the platform UUID library — don't construct manually |
 | Omitting it on a MOTO sale | No recovery path if the call fails | Always include it on MOTO sales |

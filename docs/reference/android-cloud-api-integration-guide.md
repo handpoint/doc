@@ -1,25 +1,25 @@
 ---
-title: Android SDK (PAX) — Cloud API integrated mode
+title: Android PAX — Cloud API integrated mode
 sidebar_position: 3
-description: How to enable Cloud API (integrated mode) on a PAX SmartPOS terminal — wiring the SDK so your terminal accepts both card-present and Cloud API–initiated transactions at the same time.
+description: How to enable Cloud API (integrated mode) on a PAX terminal — wiring the SDK so your terminal accepts both card-present and Cloud API–initiated transactions at the same time.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Android SDK (PAX) — Cloud API integrated mode
+# Android PAX — Cloud API integrated mode {#android-sdk-pax--cloud-api-integrated-mode}
 
 :::info Related
-[Android SDK (PAX) — Integration Guide](/reference/android-pax-integration-guide) — card-present baseline.  
-[Cloud REST API — Integration Guide](/reference/cloud-api-integration-guide) — server-side initiated transactions (no SDK required).
+[Android PAX — Integration Guide](/reference/android-pax-integration-guide) — card-present baseline.  
+[Cloud API — Integration Guide](/reference/cloud-api-integration-guide) — server-side initiated transactions (no SDK required).
 :::
 
 ## What is integrated mode?
 
-In **integrated mode**, a PAX SmartPOS terminal accepts transactions from two sources at the same time:
+In **integrated mode**, a PAX terminal accepts transactions from two sources at the same time:
 
 - **Card-present** — your on-terminal POS app calls `hapi.sale()` / `hapi.refund()` / … as usual
-- **Cloud API** — your back-office server (or a separate POS system) sends a transaction request via the [Handpoint Cloud REST API](/reference/cloud-api-integration-guide) and the terminal prompts the cardholder
+- **Cloud API** — your back-office server (or a separate POS system) sends a transaction request via the [Handpoint Cloud API](/reference/cloud-api-integration-guide) and the terminal prompts the cardholder
 
 Both flows deliver their result through the same `endOfTransaction` callback. From the SDK's perspective, they are identical once the transaction starts. You do not need separate code paths for each.
 
@@ -27,8 +27,8 @@ Both flows deliver their result through the same `endOfTransaction` callback. Fr
 
 | ✅ Good fit | ❌ Not a good fit |
 |---|---|
-| Your POS runs on the same PAX device **and** a back-office server also needs to trigger transactions | Your POS only ever initiates from the terminal — use the [standalone PAX path](/reference/android-pax-integration-guide) |
-| You want a server to trigger a tip amount or card capture from a restaurant bill / appointment system | The server is the only payment initiator — use the [Cloud REST API path](/reference/cloud-api-integration-guide) alone (no SDK required) |
+| Your POS runs on the same PAX terminal **and** a back-office server also needs to trigger transactions | Your POS only ever initiates from the terminal — use the [standalone PAX path](/reference/android-pax-integration-guide) |
+| You want a server to trigger a tip amount or card capture from a restaurant bill / appointment system | The server is the only payment initiator — use the [Cloud API path](/reference/cloud-api-integration-guide) alone (no SDK required) |
 | You need the terminal to remain available for card-present walk-ins while also listening for server-driven charges | |
 
 ## Architecture
@@ -65,7 +65,7 @@ There is one SDK session. The cloud channel (Pusher) is established automaticall
 
 The `cloudApiKey` is what opens the cloud channel. Without it, the terminal will reach `InitialisationComplete` (card-present is ready) but will never receive `CloudConnected` — Cloud API transactions cannot reach it.
 
-Obtain your `cloudApiKey` from Handpoint Integration Support or, if you manage your own TMS enrollment, via `GET /devices` on the Cloud API after device enrollment.
+Obtain your `cloudApiKey` from Handpoint Integration Support or, if you manage your own TMS enrollment, via `GET /devices` on the Cloud API after terminal enrollment.
 
 ## SDK wiring — what changes vs standalone
 
@@ -80,7 +80,7 @@ val credentials = HandpointCredentials(
 
 ### 2. Use an empty string for the device address
 
-For `ConnectionMethod.ANDROID_PAYMENT`, the SDK connects to the Handpoint Payments App on the **same physical device** via IPC — there is no remote address. Pass `""` (empty string) as the address:
+For `ConnectionMethod.ANDROID_PAYMENT`, the SDK connects to the Handpoint Payments App on the **same physical terminal** via IPC — there is no remote address. Pass `""` (empty string) as the address:
 
 ```kotlin
 val device = Device(
@@ -93,7 +93,7 @@ hapi.connect(device)
 ```
 
 :::danger Common mistake
-Passing the device's serial number as the address does not work for `ANDROID_PAYMENT`. The SDK ignores this field for IPC connections, but some SDK versions may fail to route correctly if it is non-empty. Always use `""`.
+Passing the terminal's serial number as the address does not work for `ANDROID_PAYMENT`. The SDK ignores this field for IPC connections, but some SDK versions may fail to route correctly if it is non-empty. Always use `""`.
 :::
 
 ### 3. Implement `Events.TransactionStarted`
@@ -136,7 +136,7 @@ hapi = HapiFactory.getAsyncInterface(
 hapi.registerEventsDelegate(myDelegate)  // required from SDK 7.1010.x onward
 ```
 
-#### When a Cloud request does not start (SDK 7.1016.0 and later)
+#### When a Cloud API request does not start (SDK 7.1016.0 and later) {#when-a-cloud-request-does-not-start-sdk-710160-and-later}
 
 Sometimes the SDK does not start a request that the Cloud API sent, for example when MOTO is disabled for the merchant. The request then gets no `transactionStarted()`, and the POS gets a `FAILED` result with the reason in `errorMessage`. To show the reason on the terminal too, implement the optional `Events.TransactionNotStarted`:
 
@@ -296,10 +296,10 @@ class MyHapiManager : Events.SmartposRequired, Events.TransactionStarted {
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `InitialisationComplete` fires, `CloudConnected` never fires | `cloudApiKey` missing or invalid | Confirm the key is correct; call `GET /devices` and verify your device serial appears in the response |
-| Logcat: `GET /init` returns 400 → `CloudConnected` never fires | SSK mismatch — the `sharedSecret` passed to `HandpointCredentials` doesn't match the SSK enrolled on the device | Re-fetch the SSK from `GET /devices` using a valid `ApiKeyCloud`; confirm you're using staging (`.handpoint.io`) SSK for staging and production (`.handpoint.com`) SSK for production — the two are not interchangeable |
-| Cloud REST API returns `400 No device listening` | Terminal is not on the Pusher channel yet | Ensure app waits for `CloudConnected` before signalling readiness; do not send Cloud API transactions before `CloudConnected` has fired |
-| `NotConfigured` fires | `sharedSecret` or `cloudApiKey` rejected by the on-device Payments App | Verify both credentials; staging and production values are different even for the same physical device |
+| `InitialisationComplete` fires, `CloudConnected` never fires | `cloudApiKey` missing or invalid | Confirm the API key is correct; call `GET /devices` and verify your terminal serial number appears in the response |
+| Logcat: `GET /init` returns 400 → `CloudConnected` never fires | SSK mismatch — the `sharedSecret` passed to `HandpointCredentials` doesn't match the SSK enrolled on the terminal | Re-fetch the SSK from `GET /devices` using a valid `ApiKeyCloud`; confirm you're using staging (`.handpoint.io`) SSK for staging and production (`.handpoint.com`) SSK for production — the two are not interchangeable |
+| Cloud API returns `400 No device listening` | Terminal is not on the Pusher channel yet | Ensure app waits for `CloudConnected` before signalling readiness; do not send Cloud API transactions before `CloudConnected` has fired |
+| `NotConfigured` fires | `sharedSecret` or `cloudApiKey` rejected by the on-device Payments App | Verify both credentials; staging and production values are different even for the same physical terminal |
 | `CloudConnected` fires then `Disconnected` immediately | Network drop or Pusher authentication failure | Check internet connectivity; confirm `cloudApiKey` has not been revoked |
 
 ### The SSK is the linking credential
@@ -307,19 +307,19 @@ class MyHapiManager : Events.SmartposRequired, Events.TransactionStarted {
 The `sharedSecret` you pass to `HandpointCredentials` is used in two ways:
 
 1. Authenticates the IPC session with the on-device Payments App (standalone path)
-2. Derives the `CrKeyCloud` header sent to `GET /init` — a server-side HMAC that the cloud validates
+2. Derives the `CrKeyCloud` header sent to `GET /init` — a server-side HMAC that the Handpoint Cloud validates
 
-Both use the exact same SSK value. If the SSK is even one character different from what was loaded on the device during enrollment, `/init` returns 400 and `CloudConnected` never fires. **The canonical source of truth is `GET /devices`** — the SSK in the response is what the cloud expects.
+Both use the exact same SSK value. If the SSK is even one character different from what was loaded on the terminal during enrollment, `/init` returns 400 and `CloudConnected` never fires. **The canonical source of truth is `GET /devices`** — the SSK in the response is what the Handpoint Cloud expects.
 
 ### Verifying terminal enrollment
 
-Check whether the terminal's serial is enrolled and the `cloudApiKey` is valid for it:
+Check whether the terminal's serial number is enrolled and the `cloudApiKey` is valid for it:
 
 ```bash
 curl -H "ApiKeyCloud: YOUR_CLOUD_API_KEY" https://cloud.handpoint.io/devices
 ```
 
-If the response lists your terminal's serial number, the key is valid and the terminal is enrolled. If the terminal is absent, contact Integration Support — the device may not be enrolled or the key may belong to a different merchant.
+If the response lists your terminal's serial number, the API key is valid and the terminal is enrolled. If the terminal is absent, contact Integration Support — the terminal may not be enrolled or the API key may belong to a different merchant.
 
 ## Transaction recovery in integrated mode
 

@@ -1,7 +1,7 @@
 ---
 # Windows SDK (.NET) — path skill
 
-Use this path for .NET Windows desktop POS applications using `HandpointSDK` (NuGet). The SDK connects to PAX SmartPOS via the Handpoint Cloud (same underlying network path as the Cloud API) or to HiLite via Bluetooth.
+Use this path for .NET Windows desktop POS applications using `HandpointSDK` (NuGet). The SDK connects to PAX via the Handpoint Cloud (same underlying network path as the Cloud API) or to HiLite via Bluetooth.
 
 Also load your acquirer skill: `acquirers/{acquirer}.md`
 

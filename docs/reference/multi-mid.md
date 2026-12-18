@@ -13,7 +13,7 @@ import TabItem from '@theme/TabItem';
 Multi-MID lets a single Handpoint Integration Support multiple merchant accounts (MIDs) from one credential. Any terminal assigned to the merchant can process against any of the configured sub-MIDs — the ISV selects which account to route to by including an `externalId` on each transaction request.
 
 :::info Availability
-Multi-MID is available via the **Cloud API**, **Android SDK (PAX)**, and **iOS SDK (HiLite)**. Contact your Handpoint Integration Engineer to enable sub-MIDs for a merchant.
+Multi-MID is available via the **Cloud API**, **Android PAX**, and **iOS SDK (HiLite)**. Contact your Handpoint Integration Engineer to enable sub-MIDs for a merchant.
 
 **Not supported:** Android HiLite (MerchantAuth is silently ignored — never serialized to EFT frames), Windows SDK (null hardcoded — not implemented), Cordova plugin (no implementation for either PAX or HiLite).
 :::
@@ -24,12 +24,12 @@ Multi-MID is available via the **Cloud API**, **Android SDK (PAX)**, and **iOS S
 |---|---|
 | Clinic with multiple doctors | One main MID for the clinic; a sub-MID per doctor. The ISV maps each doctor to an `externalId` and includes it in every transaction. |
 | Hair salon with independent stylists | Each stylist settles to their own account; the front-desk POS routes by chair or stylist selection. |
-| Event with multiple vendors | A single handheld device routes payments to individual vendor accounts based on the item being sold. |
+| Event with multiple vendors | A single handheld terminal routes payments to individual vendor accounts based on the item being sold. |
 | ISV managing a portfolio of merchants | One integration, one API key per merchant, `externalId` used to tag transactions to the correct account within a multi-location group. |
 
 ## How it works
 
-The main merchant account is configured in the TMS with an `externalId` (e.g. `"clinic"`). Sub-MIDs are configured as child accounts beneath it, each with their own `externalId` (e.g. `"dr-smith"`, `"dr-jones"`). At transaction time your software passes the `externalId` that maps to the correct account — Handpoint handles the routing.
+The main merchant account is configured in the TMS with an `externalId` (e.g. `"clinic"`). Sub-MIDs are configured beneath it, each with their own `externalId` (e.g. `"dr-smith"`, `"dr-jones"`). At transaction time your software passes the `externalId` that maps to the correct account — Handpoint handles the routing.
 
 **The ISV only deals with `externalId` strings.** Acquirer-level parameters (MID, TID, hostCapturePOSID, gateway config) are all opaque backend configuration managed by the Handpoint onboarding team. The onboarding team provisions the sub-MIDs and provides only the `externalId` values to the ISV.
 
@@ -123,7 +123,7 @@ curl -X POST https://cloud.handpoint.com/transactions \
   }'
 ```
 
-`acquirer` must match one of the configured acquirer tag strings (`"TSYS"`, `"TNS"`, `"ViscusDummy"` for sandbox). At least one of `mid`, `tid`, or `mcc` must accompany it.
+`acquirer` must match one of the configured acquirer tag strings (`"TSYS"`, `"TNS"`, `"ViscusDummy"` for staging). At least one of `mid`, `tid`, or `mcc` must accompany it.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -203,7 +203,7 @@ The `Acquirer` enum values in the iOS SDK: `UNDEFINED`, `AMEX`, `BORGUN`, `EVO`,
 An ISV can use both integration paths within the same merchant operation:
 
 - **Android PAX app** (card-present) — the on-device app handles walk-in patients, passing `Credential(externalId = "dr-smith")` in `MerchantAuth` per doctor selection
-- **Cloud API** (MOTO / back-office) — the clinic's back-office system submits phone payments using `"externalId": "dr-smith"` in `merchantAuth` to route to the same sub-MID
+- **Cloud API** (MOTO / back-office) — the clinic's back-office system submits MOTO payments using `"externalId": "dr-smith"` in `merchantAuth` to route to the same sub-MID
 
 Both paths use the same `externalId` string, settle to the same sub-MID, and appear in the transaction feed under the same sub-merchant — giving the clinic a unified view regardless of how the payment was taken.
 
@@ -230,18 +230,18 @@ The table below covers the Cloud API. For Android PAX and iOS HiLite, `MerchantA
 |---|---|---|---|
 | Card-present sale | `POST /transactions` `"operation": "sale"` | ✅ | Include `merchantAuth` on every card-present originating request |
 | Pre-authorization create | `POST /transactions` `"operation": "preAuthorization"` | ✅ | Routes the hold to the sub-MID |
-| Pre-auth increase/decrease (terminal) | `POST /transactions` `"operation": "preAuthorizationIncrease"` | ✅ | |
-| Pre-auth reversal (terminal) | `POST /transactions` `"operation": "preAuthorizationReversal"` | ✅ | |
-| Back-office capture | `POST /preauthorization/capture` | ✅ | Sub-MID routing preserved from original pre-auth — `merchantAuth` not required but allowed |
+| Pre-authorization increase/decrease (terminal) | `POST /transactions` `"operation": "preAuthorizationIncrease"` | ✅ | |
+| Pre-authorization reversal (terminal) | `POST /transactions` `"operation": "preAuthorizationReversal"` | ✅ | |
+| Back-office capture | `POST /preauthorization/capture` | ✅ | Sub-MID routing preserved from original pre-authorization — `merchantAuth` not required but allowed |
 | Back-office increase | `POST /preauthorization/increase` | ✅ | |
 | Back-office MOTO sale | `POST /moto/sale` | ✅ | Pass `merchantAuth` to route the MOTO charge to the correct sub-MID |
 | Back-office MOTO refund | `POST /moto/refund` | ✅ (linked: optional) | Linked refunds inherit the MID from the original sale; include `merchantAuth` on unlinked refunds |
 | Reversal | `POST /reversal` | ❌ | Reversal is linked to the original transaction's MID via `originalGuid` — no routing override needed |
 | Tip adjustment | `POST /transactions/{id}/tip-adjustment` | ❌ | Inherits MID from the original sale `transactionID` |
-| Get card token | `GET /transactions/{id}/token` | ❌ | Token retrieval is by transaction ID, not by MID |
+| Get card token | `GET /transactions/{id}/token` | ❌ | Token retrieval is by GUID, not by MID |
 | Batch close | `POST /batch/close` | ❌ | Batch operations are per-terminal, not per sub-MID |
 
-**Key rule:** Include `merchantAuth` on every **originating** operation (sale, MOTO sale, pre-auth create, unlinked refund) for a given sub-MID. Subsequent operations (reversal, capture, linked refund) inherit the MID automatically from the original transaction.
+**Key rule:** Include `merchantAuth` on every **originating** operation (sale, MOTO sale, pre-authorization create, unlinked refund) for a given sub-MID. Subsequent operations (reversal, capture, linked refund) inherit the MID automatically from the original transaction.
 
 ---
 

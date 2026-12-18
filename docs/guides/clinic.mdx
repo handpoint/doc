@@ -14,7 +14,7 @@ Healthcare practices often have multiple billing entities sharing the same front
 
 ---
 
-## Multi-MID: one integration, one device, multiple providers
+## Multi-MID: one integration, one terminal, multiple providers {#multi-mid-one-integration-one-device-multiple-providers}
 
 Multi-MID lets a single Handpoint integration route transactions to separate merchant accounts — one per doctor or billing entity — without separate API keys or separate terminals.
 
@@ -72,13 +72,13 @@ See [Multi-MID Reference](/reference/multi-mid) for the full setup checklist and
 For walk-in patients paying at the front desk, use either:
 
 - **Cloud API** — your practice management software initiates the transaction over HTTP; a PAX terminal sits at the desk and prompts the patient. No Android development required.
-- **Android SDK on PAX** — your check-in or billing application runs on the PAX terminal itself; the billing UI and card payment are on one device.
+- **Android PAX** — your check-in or billing application runs on the PAX terminal itself; the billing UI and card payment are on one terminal.
 
 Both paths support Multi-MID. The choice depends on where your POS software runs, not on the payment flow.
 
 ---
 
-## Phone payments (MOTO)
+## MOTO {#phone-payments-moto}
 
 For patients who call in to pay, use a stored card token from a prior in-person transaction:
 
@@ -125,7 +125,7 @@ POST https://cloud.handpoint.com/preauthorization/capture
 { "originalGuid": "TRANSACTION_ID_FROM_PREAUTH", "capturedAmount": "27500" }
 ```
 
-:::caution Hold expiry
+:::caution Hold duration
 Card networks release holds in 7–30 days depending on the issuer. Always capture or release within that window, or the hold disappears and you cannot collect.
 :::
 

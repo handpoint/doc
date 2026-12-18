@@ -1,5 +1,5 @@
 ---
-title: Android SDK (HiLite) — Integration Guide
+title: Android HiLite — Integration Guide
 sidebar_position: 3
 description: Step-by-step guide to integrating the Handpoint Android SDK with a HiLite Bluetooth card reader — setup, device discovery, transaction flow, and certification.
 ---
@@ -7,7 +7,7 @@ description: Step-by-step guide to integrating the Handpoint Android SDK with a 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Android SDK (HiLite) — Integration Guide
+# Android HiLite — Integration Guide {#android-sdk-hilite--integration-guide}
 
 :::info AI coding agents
 Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/android-hilite.md`](/.well-known/skills/paths/android-hilite.md)
@@ -33,7 +33,7 @@ Choose this path when merchants need to accept payments away from a fixed counte
 
 ## Capabilities not available on HiLite
 
-- **Pre-authorization** — no on-device pre-auth flow on HiLite
+- **Pre-authorization** — no on-device pre-authorization flow on HiLite
 - **Remote sale on-terminal** — HiLite has no manual card entry keypad
 - **`getTransactionStatus` polling** — currently PAX only
 

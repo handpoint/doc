@@ -122,19 +122,19 @@ HAPI.endOfDay(successCallback, errorCallback)
 
 | Value | Meaning | Action |
 |---|---|---|
-| `'AUTHORISED'` | Approved | Store `transactionID`, fulfil order |
+| `'AUTHORISED'` | Authorized | Store `transactionID`, fulfil order |
 | `'DECLINED'` | Declined | Do not retry same card |
 | `'CANCELLED'` | Cardholder canceled | Allow retry |
 | `'FAILED'` | Terminal error | Check `statusMessage` |
-| `'UNDEFINED'` | No result received | Do not retry — recover via status call |
+| `'UNDEFINED'` | No result received | Do not retry — recover via status query |
 | `'PARTIAL_APPROVAL'` | Partial amount approved (US only) | Fulfil at `totalAmount`; prompt for remaining balance or send reversal |
-| `'IN_PROGRESS'` | Still processing | Keep polling via `getTransactionStatus` |
+| `'IN_PROGRESS'` | In progress | Keep polling via `getTransactionStatus` |
 
 ## `UNDEFINED` recovery
 
 `UNDEFINED` means no result was received. **Do not retry** — the transaction may have processed.
 
-The `transactionReference` is returned by the gateway in the `transactionResultReady` result. Store it persistently alongside the `transactionID` for every original operation (sale, pre-auth, unlinked refund).
+The `transactionReference` is returned by the gateway in the `transactionResultReady` result. Store it persistently alongside the `transactionID` for every original operation (sale, pre-authorization, unlinked refund).
 
 **PAX path (CLOUD connectionMethod):** query by the stored `transactionReference`:
 
@@ -149,7 +149,7 @@ HAPI.getTransactionStatus(
 )
 ```
 
-Or query the Cloud API status endpoint directly:
+Or send the Cloud API status query directly:
 ```http
 GET https://transactions.handpoint.com/transactions/{transactionReference}/status
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
@@ -222,7 +222,7 @@ document.addEventListener('handpoint.deviceDiscoveryFinished', function(e) {
 })
 ```
 
-### Fetch device logs (card reader side)
+### Fetch terminal logs (card reader side) {#fetch-device-logs-card-reader-side}
 
 ```javascript
 HAPI.getDeviceLogs({}, function() {}, function(err) { console.error('[HP] getDeviceLogs:', err) })
@@ -251,7 +251,7 @@ HAPI.sale({ amount: 1000, currency: 'USD', customerReference: 'ORDER-123' }, suc
 | `cardSchemeName` | Visa / Mastercard / Amex / etc. |
 | `customerReference` | Links to your order |
 | `errorMessage` | Non-empty on `DECLINED` or `FAILED` |
-| `transactionReference` | Returned by the gateway in the result — store for `getTransactionStatus()` `UNDEFINED` recovery (sale, pre-auth, unlinked refund). **PAX path only** — not available on HiLite Bluetooth path; use Transaction Feed API there |
+| `transactionReference` | Returned by the gateway in the result — store for `getTransactionStatus()` `UNDEFINED` recovery (sale, pre-authorization, unlinked refund). **PAX path only** — not available on HiLite Bluetooth path; use Transaction Feed API there |
 
 ### errorCallback strings (immediate — before any event fires)
 

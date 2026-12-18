@@ -1,7 +1,7 @@
 ---
 # Back-office operations — optional skill
 
-Load this skill when the user's task involves remote sale, card token charging, tokenization, back-office refund, tip adjustment, or batch close via the REST API without a terminal present.
+Load this skill when the user's task involves remote sale, card token charging, tokenization, remote refund, tip adjustment, or batch close via the REST API without a terminal present.
 
 Also load your acquirer skill: `acquirers/{acquirer}.md` — it specifies which operations are supported.
 
@@ -94,7 +94,7 @@ Error responses:
 }
 ```
 
-**Note on deferred tokenization (`GET /transactions/{id}/token`):** A 5252 on this endpoint can mean either the token provider is down OR tokenization is not configured for the merchant. Check with Handpoint Support to distinguish the two cases.
+**Note on deferred tokenization (`GET /transactions/{id}/token`):** A 5252 on this endpoint can mean either the token provider is down OR tokenization is not configured for the merchant. Check with Handpoint Integration Support to distinguish the two cases.
 
 ## MOTO sale on-terminal (PAX shows keyed card-entry screen)
 
@@ -151,7 +151,7 @@ Only available on Cloud API and Android PAX paths (not HiLite).
 
 ## Remote refund — back office
 
-Linked (by original transaction ID):
+Linked (by original GUID):
 ```json
 POST https://cloud.handpoint.com/moto/refund
 {
@@ -185,9 +185,9 @@ Remote refund error codes:
 A card token is returned in `TransactionResult.cardToken` after any card-present transaction when tokenization is enabled for the merchant. No special endpoint — the token arrives as part of the regular sale result.
 
 The token maps to:
-- EPI: ProCharge or EPI token (for `POST /moto/sale` charges)
+- EPI: Cygma or EPI token (for `POST /moto/sale` charges)
 - emerchantpay / Paystrax: Handpoint gateway token
-- Paysafe: single-use Paysafe token (cannot be reused across transactions)
+- Paysafe: single-use token (cannot be reused across transactions)
 
 ## Tip adjustment (EPI only)
 
@@ -215,7 +215,7 @@ Content-Type: application/json
 
 Field names are `deviceType` and `serialNumber` (camelCase) — NOT `terminal_type`/`serial_number`. Using the wrong names returns 422 VALIDATION_FAILED.
 
-**ViscusDummy/staging testing only:** include `"batchNumber": "123"` — the simulator does not track batch numbers automatically:
+**ViscusDummy/staging testing only:** include `"batchNumber": "123"` — ViscusDummy does not track batch numbers automatically:
 ```json
 { "deviceType": "PAXA920", "serialNumber": "082104578", "batchNumber": "123" }
 ```
@@ -236,7 +236,7 @@ GET https://cloud.handpoint.com/transactions/{transactionID}/token
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-`transactionID` must be a **`SALE`** transaction ID. Not a reversal ID. Not a pre-auth ID.
+`transactionID` must be the GUID of a **`SALE`** transaction. Not a reversal ID. Not a pre-authorization ID.
 
 Response (HTTP 200):
 ```json
@@ -245,7 +245,7 @@ Response (HTTP 200):
 
 Error shape: **Pattern C** — nested. Read `error.details.body.error.errorCode`:
 - `3112` = wrong transaction type (not a `SALE`) — check you're using the `SALE` transactionID
-- `TOKENIZATION_NOT_ENABLED` = not configured for this merchant — contact Handpoint Support
+- `TOKENIZATION_NOT_ENABLED` = not configured for this merchant — contact Handpoint Integration Support
 
 ## Remote reversal (no reader, all acquirers)
 
@@ -256,7 +256,7 @@ POST https://cloud.handpoint.com/reversal
 
 Synchronous — no polling. Works for both card-present and MOTO (card token) transactions. Preferred over the on-terminal reversal: fewer failure points, direct gateway call.
 
-`finStatus` is NOT returned. Check `"httpStatus": 200` for success. Also verify `"issuerResponseCode": "00"` and `"issuerResponseText": "Successful"` — if `httpStatus` is 200 but `issuerResponseCode` is unexpected, log the full response and raise to Handpoint Support.
+`finStatus` is NOT returned. Check `"httpStatus": 200` for success. Also verify `"issuerResponseCode": "00"` and `"issuerResponseText": "Successful"` — if `httpStatus` is 200 but `issuerResponseCode` is unexpected, log the full response and raise to Handpoint Integration Support.
 
 ## AVS — EPI remote sale only
 

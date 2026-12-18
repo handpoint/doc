@@ -6,12 +6,12 @@ description: How to implement robust transaction recovery in the Handpoint JavaS
 
 # Transaction recovery — JavaScript SDK
 
-When using the JavaScript SDK, transaction results are delivered to the browser over the Pusher WebSocket connection established by `hp.connect()`. If that connection drops between the card tap and the result arriving, the result is lost — the device has processed the payment but your application has no confirmation.
+When using the JavaScript SDK, transaction results are delivered to the browser over the Pusher WebSocket connection established by `hp.connect()`. If that connection drops between the card tap and the result arriving, the result is lost — the terminal has processed the payment but your application has no confirmation.
 
-This guide explains how to handle this reliably using `transactionReference` and the Cloud status endpoint.
+This guide explains how to handle this reliably using `transactionReference` and the Handpoint Cloud status query.
 
 :::info No callbackUrl support
-The JavaScript SDK removes `callbackUrl` from every outgoing command by design. The recovery pattern described here — polling the status endpoint — is the correct fallback for all JavaScript SDK integrations.
+The JavaScript SDK removes `callbackUrl` from every outgoing command by design. The recovery pattern described here — polling the status query — is the correct fallback for all JavaScript SDK integrations.
 :::
 
 ## How results are delivered
@@ -29,9 +29,9 @@ The `callback` parameter of `hp.sale()` is a **status update callback** — it f
 
 | `finStatus` | Meaning | What to do |
 |---|---|---|
-| `IN_PROGRESS` | Transaction still processing on device or host | Keep polling |
-| `UNDEFINED` | Result received but status could not be resolved | Keep polling |
-| `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
+| `IN_PROGRESS` | Transaction in progress on terminal or host | Keep polling |
+| `UNDEFINED` | Result received but financial status could not be resolved | Keep polling |
+| `AUTHORISED` | Authorized — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
@@ -42,7 +42,7 @@ The `callback` parameter of `hp.sale()` is a **status update callback** — it f
 
 ## Recovery flow
 
-The recommended pattern has two layers: a **UI timeout** that unblocks the clerk immediately, and a **background recovery** that resolves the outcome and auto-reverses if needed.
+The recommended pattern has two layers: a **UI timeout** that unblocks the clerk immediately, and a **background recovery** that resolves the outcome and sends an automatic reversal if needed.
 
 ```
 T+0s    Transaction initiated — transactionReference persisted to DB
@@ -204,5 +204,5 @@ if (pending) {
 ```
 
 :::note Partial approvals (US only)
-If `finStatus` is `PARTIAL_APPROVAL`, the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse before sending a reversal.
+If `finStatus` is `PARTIAL_APPROVAL`, the terminal may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse before sending a reversal.
 :::

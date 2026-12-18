@@ -1,7 +1,7 @@
 ---
 title: Interac void — implementation guide
 sidebar_position: 5
-description: How to implement Void for Interac card transactions via the TNS protocol. The Android SDK refund() method is mapped by the gateway to a TNS VOID.
+description: How to implement an Interac void for card transactions via the TNS protocol. The Android SDK refund() method is mapped by the gateway to a TNS VOID.
 ---
 
 # Interac void — implementation guide
@@ -93,7 +93,7 @@ Content-Type: application/json
 | Constraint | Detail |
 |---|---|
 | Card must be present | The Interac card must be inserted or tapped at the terminal. Contactless or chip both accepted. |
-| Full amount only | Partial voids are not supported by the Interac network. |
+| Full amount only | Partial reversals are not supported by the Interac network. |
 | Before settlement | Must occur before the TNS settlement window closes. |
 | CAD only | Interac is a Canadian debit network — transactions are always in CAD. |
 | No post-settlement recovery | Once settled, Interac transactions cannot be reversed. There is no credit refund option. |

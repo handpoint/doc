@@ -10,7 +10,7 @@ import IntegrationWizard from '@site/src/components/IntegrationWizard';
 
 # Build payments that fit the workflow
 
-Your merchants didn't choose your software because they needed a card reader — they chose it to run their business better. Handpoint gives software companies the tools to build the physical payment experience their product and their merchants actually need: connect your software to a branded terminal, put your application directly on an Android payment device, or shape the transaction before, during, and after the card is presented.
+Your merchants didn't choose your software because they needed a card reader — they chose it to run their business better. Handpoint gives software companies the tools to build the physical payment experience their product and their merchants actually need: connect your software to a branded terminal, put your application directly on an Android payment terminal, or shape the transaction before, during, and after the card is presented.
 
 ---
 
@@ -23,11 +23,11 @@ More than start a transaction. Handpoint gives your software ways to stay involv
 | **Sale, refund, void** | Standard card-present and card-not-present operations across all acquirers |
 | **Tip and tip adjustment** | On-screen tip prompt at checkout, or post-transaction tip adjustment from the back office |
 | **Pre-authorization** | Authorize a hold, capture later — for tabs, hotel check-ins, and service jobs |
-| **MOTO / remote sale** | Card-not-present payments without a terminal, for phone orders and back-office workflows |
+| **MOTO / remote sale** | Card-not-present payments without a terminal, for MOTO and back-office workflows |
 | **Multi-MID** | Route transactions to different merchant accounts using a single credential — any terminal assigned to the merchant, one `externalId` per provider |
 | **Partial reversal** | Release part of an authorized amount without requiring the customer to re-present the card |
 | **Transaction feed** | Query and stream transaction data for reporting, reconciliation, and support tools |
-| **Payment tokens** | Return a token from an in-person transaction for eligible recurring or back-office workflows |
+| **Card tokens** | Return a token from an in-person transaction for eligible recurring or back-office workflows |
 
 For the full list of what each acquirer supports, see the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix). For a list of supported hardware, see [Supported Devices](/reference/devices).
 
@@ -47,9 +47,9 @@ A single merchant can use different physical payment experiences on the same Han
 
 ### Restaurant
 
-Build ordering and payment into one tableside workflow. Pre-authorize a tab, adjust the tip from the back office after the guest leaves, and run end-of-day reports from the transaction feed — without staff making extra trips to a counter terminal.
+Build ordering and payment into one tableside workflow. Pre-authorize a tab, adjust the tip from the back office after the guest leaves, and run batch close reports from the transaction feed — without staff making extra trips to a counter terminal.
 
-**Best paths:** [Android SDK (PAX)](#native-integration----android-sdk-pax) for a native all-in-one experience, or [Cloud API](#cloud-integration----rest-api) for a server-led POS with a terminal alongside.
+**Best paths:** [Android PAX](#native-integration----android-sdk-pax) for a native all-in-one experience, or [Cloud API](#cloud-integration----rest-api) for a server-led POS with a terminal alongside.
 
 [**Restaurant guide →**](/guides/restaurant)
 
@@ -59,9 +59,9 @@ Build ordering and payment into one tableside workflow. Pre-authorize a tab, adj
 
 ### Clinic / Healthcare
 
-Multiple providers, one device. Map each doctor to their own merchant account using `externalId` — a single API key routes each transaction to the right MID automatically. Pair an Android PAX for card-present at the desk with Cloud API MOTO for phone payments, all reconciled via the transaction feed.
+Multiple providers, one terminal. Map each doctor to their own merchant account using `externalId` — a single API key routes each transaction to the right MID automatically. Pair an Android PAX for card-present at the desk with Cloud API MOTO, all reconciled via the transaction feed.
 
-**Best path:** [Cloud API](#cloud-integration----rest-api) or [Android SDK (PAX)](#native-integration----android-sdk-pax) with **Multi-MID**
+**Best path:** [Cloud API](#cloud-integration----rest-api) or [Android PAX](#native-integration----android-sdk-pax) with **Multi-MID**
 
 [**Clinic / Healthcare guide →**](/guides/clinic)
 
@@ -93,9 +93,9 @@ Your POS runs on Windows, a browser, or a server? Cloud API initiates a sale on 
 
 ### Events / Self-service
 
-High-volume checkout in a tight window — stadium aisles, kiosks, self-service lanes. Android PAX combines your application, secure payment, and peripherals (printing, display) on one purpose-built device. Standalone mode lets the same hardware work without software integration during low-traffic periods.
+High-volume checkout in a tight window — stadium aisles, kiosks, self-service lanes. Android PAX combines your application, secure payment, and peripherals (printing, display) on one purpose-built terminal. Standalone mode lets the same hardware work without software integration during low-traffic periods.
 
-**Best path:** [Android SDK (PAX)](#native-integration----android-sdk-pax)
+**Best path:** [Android PAX](#native-integration----android-sdk-pax)
 
 [**Stadium & Events guide →**](/guides/events)
 
@@ -105,7 +105,7 @@ High-volume checkout in a tight window — stadium aisles, kiosks, self-service 
 
 ### Back office & MOTO
 
-Take phone orders, process remote refunds, or run pre-authorizations without a terminal. Back-office operations — void, reversal, partial reversal — are available on all acquirers regardless of the card-present integration path you use. MOTO (remote sale) requires an acquirer that supports card-not-present.
+Take MOTO orders, process remote refunds, or run pre-authorizations without a terminal. Back-office operations — void, reversal, partial reversal — are available on all acquirers regardless of the card-present integration path you use. MOTO (remote sale) requires an acquirer that supports card-not-present.
 
 **Best path:** [Cloud API](#cloud-integration----rest-api) · **Acquirer:** EPI for MOTO
 
@@ -117,7 +117,7 @@ Take phone orders, process remote refunds, or run pre-authorizations without a t
 
 ## Card-present integrations
 
-Your software connects to a PAX SmartPOS terminal or HiLite Bluetooth reader. Card data never reaches your application unmasked — Handpoint keeps you out of PCI scope.
+Your software connects to a PAX terminal or HiLite Bluetooth reader. Card data never reaches your application unmasked — Handpoint keeps you out of PCI scope.
 
 <div className="integration-types">
 
@@ -134,7 +134,7 @@ The merchant connects the terminal to Wi-Fi and opens the Handpoint Payments App
 
 Give Handpoint your logo and brand details — the Handpoint Payments App can carry your brand without requiring your developers to build an on-terminal application.
 
-**Hardware:** PAX SmartPOS &nbsp;·&nbsp; **PCI scope:** Out of scope
+**Hardware:** PAX &nbsp;·&nbsp; **PCI scope:** Out of scope
 
 [**Cloud API integration guide →**](/reference/cloud-api-integration-guide)
 
@@ -145,15 +145,15 @@ Give Handpoint your logo and brand details — the Handpoint Payments App can ca
 <img src="/img/integration-types/android-sdk-pax.png" alt="Android SDK on PAX — your POS app and Handpoint SDK run on the same PAX terminal" />
 </div>
 
-### Native Integration — Android SDK (PAX) {#native-integration----android-sdk-pax}
+### Native Integration — Android PAX {#native-integration----android-sdk-pax}
 
-Your Android application runs directly on the PAX SmartPOS terminal and embeds the Handpoint Android SDK. This all-in-one approach gives you complete control of the checkout experience — your POS UI and the payment flow live on the same device, with no separate payment application or external server required.
+Your Android application runs directly on the PAX terminal and embeds the Handpoint Android SDK. This all-in-one approach gives you complete control of the checkout experience — your POS UI and the payment flow live on the same terminal, with no separate payment application or external server required.
 
 Build tableside ordering, mobile POS, field-service applications, ticketing, parking, and other purpose-built experiences on supported PAX Android terminals. The right choice when you want a tightly integrated terminal application and can target PAX hardware.
 
-**Hardware:** PAX SmartPOS &nbsp;·&nbsp; **PCI scope:** Out of scope
+**Hardware:** PAX &nbsp;·&nbsp; **PCI scope:** Out of scope
 
-[**Android SDK (PAX) integration guide →**](/reference/android-pax-integration-guide)
+[**Android PAX integration guide →**](/reference/android-pax-integration-guide)
 
 </div>
 
@@ -166,11 +166,11 @@ Build tableside ordering, mobile POS, field-service applications, ticketing, par
 
 Your mobile app communicates with the HiLite Bluetooth card reader via the Handpoint Android or iOS SDK. The HiLite is Handpoint's ultra-portable reader — compact, battery-powered, and built for merchants on the move.
 
-Use this path when merchants need to accept payments away from a fixed counter: market stalls, table-side ordering, field sales, or any scenario where a full SmartPOS terminal is not practical.
+Use this path when merchants need to accept payments away from a fixed counter: market stalls, table-side ordering, field sales, or any scenario where a full PAX terminal is not practical.
 
 **Hardware:** HiLite Bluetooth reader &nbsp;·&nbsp; **PCI scope:** Out of scope
 
-[**Android (HiLite) integration guide →**](/reference/android-hilite-integration-guide) &nbsp;·&nbsp; [**iOS (HiLite) integration guide →**](/reference/ios-hilite-integration-guide)
+[**Android HiLite integration guide →**](/reference/android-hilite-integration-guide) &nbsp;·&nbsp; [**iOS (HiLite) integration guide →**](/reference/ios-hilite-integration-guide)
 
 </div>
 
@@ -186,7 +186,7 @@ An npm package that wraps the Handpoint Cloud API for Node.js and browser applic
 
 Best suited for web-based POS, kiosk, and server-side Node.js applications that already run in a JavaScript environment.
 
-**Hardware:** PAX SmartPOS &nbsp;·&nbsp; **PCI scope:** Out of scope
+**Hardware:** PAX &nbsp;·&nbsp; **PCI scope:** Out of scope
 
 [**JavaScript SDK integration guide →**](/reference/javascript-sdk-integration-guide)
 
@@ -196,11 +196,11 @@ Best suited for web-based POS, kiosk, and server-side Node.js applications that 
 
 ### Windows SDK (.NET) {#windows-sdk-net}
 
-A .NET SDK for Windows desktop POS applications. Connects to PAX SmartPOS terminals via the Handpoint Cloud — the same network path as the REST API — and exposes a strongly-typed C# interface with event callbacks (`EndOfTransaction`, `CurrentTransactionStatus`, etc.).
+A .NET SDK for Windows desktop POS applications. Connects to PAX terminals via the Handpoint Cloud — the same network path as the REST API — and exposes a strongly-typed C# interface with event callbacks (`EndOfTransaction`, `CurrentTransactionStatus`, etc.).
 
 Best suited for ISVs building .NET-based POS software on Windows who want a native SDK experience rather than raw REST calls.
 
-**Hardware:** PAX SmartPOS &nbsp;·&nbsp; **PCI scope:** Out of scope
+**Hardware:** PAX &nbsp;·&nbsp; **PCI scope:** Out of scope
 
 [**Windows SDK integration guide →**](/reference/windows-sdk-integration-guide)
 
@@ -221,13 +221,13 @@ Handpoint offers standalone payment applications for merchants who need to take 
 <img src="/img/integration-types/standalone-smartpos-app.png" alt="Handpoint Payments App — standalone amount entry, card prompt, processing, authorized, and transaction history screens" />
 </div>
 
-### Standalone SmartPOS — Handpoint Payments App
+### Standalone PAX — Handpoint Payments App {#standalone-smartpos--handpoint-payments-app}
 
-A full-featured payment application that runs on any PAX SmartPOS terminal. Merchants type in an amount and start processing immediately — no POS software connection required. Includes powerful analytics, end-of-day reports, and remote sale (MOTO).
+A full-featured payment application that runs on any PAX terminal. Merchants type in an amount and start processing immediately — no POS software connection required. Includes powerful analytics, batch close reports, and remote sale (MOTO).
 
 Ideal as a **fallback method**: if your POS system goes down, merchants continue processing on the standalone app without interruption.
 
-**Hardware:** PAX SmartPOS &nbsp;·&nbsp; **Integration required:** None
+**Hardware:** PAX &nbsp;·&nbsp; **Integration required:** None
 
 </div>
 
@@ -238,7 +238,7 @@ Ideal as a **fallback method**: if your POS system goes down, merchants continue
 
 ### Standalone mPOS — Handpoint App (HiLite)
 
-Available on Google Play and the Apple App Store. Pairs via Bluetooth with the HiLite reader and provides the same powerful standalone experience as the SmartPOS app — designed for occasional or mobile merchants who need to accept payments on the go.
+Available on Google Play and the Apple App Store. Pairs via Bluetooth with the HiLite reader and provides the same powerful standalone experience as the Payments App — designed for occasional or mobile merchants who need to accept payments on the go.
 
 Supports **full white-label branding**: your logo, colours, and custom links. Send your assets to support@handpoint.com.
 
@@ -253,7 +253,7 @@ Supports **full white-label branding**: your logo, colours, and custom links. Se
 <img src="/img/integration-types/standalone-to-integrated.png" alt="Switching a PAX terminal from standalone to integrated mode via a settings toggle" />
 </div>
 
-**Standalone → Integrated in one step.** A single toggle in the app settings switches a PAX terminal from standalone to cloud-integrated mode. The terminal immediately starts accepting commands from your software via the REST API — no hardware change, no reflash, no on-site visit required.
+**Standalone → Integrated in one step.** A single toggle in the app settings switches a PAX terminal from standalone to integrated mode. The terminal immediately starts accepting commands from your software via the REST API — no hardware change, no reflash, no on-site visit required.
 
 </div>
 
@@ -297,17 +297,17 @@ Fetch `/llms.txt` first — it contains the machine-readable acquirer × feature
 
 | Merchant vertical | Primary path | Key features | Detailed guide |
 |---|---|---|---|
-| Restaurant (tableside) | Android SDK (PAX) | Pre-auth tabs, tip adjustment, batch close | [/guides/restaurant](/guides/restaurant) |
+| Restaurant (tableside) | Android PAX | Pre-authorization tabs, tip adjustment, batch close | [/guides/restaurant](/guides/restaurant) |
 | Restaurant (counter POS) | Cloud API | Same features, server-led | [/guides/restaurant](/guides/restaurant) |
-| Clinic / Healthcare | Cloud API or Android PAX + Multi-MID | `externalId` routing, MOTO for phone payments | [/guides/clinic](/guides/clinic) |
+| Clinic / Healthcare | Cloud API or Android PAX + Multi-MID | `externalId` routing, MOTO | [/guides/clinic](/guides/clinic) |
 | Field service (mobile) | Android or iOS SDK (HiLite) | Bluetooth reader, transaction recovery | [/guides/field-service](/guides/field-service) |
 | Retail / Counter POS | Cloud API, JavaScript SDK, or Windows SDK | Standard sale/refund/reversal | [/reference/cloud-api-integration-guide](/reference/cloud-api-integration-guide) |
-| Events / Stadium | Android SDK (PAX) | High-volume, Interac, multi-MID, `UNDEFINED` recovery, batch close | [/guides/events](/guides/events) |
+| Events / Stadium | Android PAX | High-volume, Interac, multi-MID, `UNDEFINED` recovery, batch close | [/guides/events](/guides/events) |
 | Back office / MOTO | Cloud API back-office endpoints | No terminal needed | [/reference/backoffice-integration-guide](/reference/backoffice-integration-guide) |
 
-**Integration paths are not mutually exclusive.** A single ISV can implement multiple paths under one Handpoint account. Example: Cloud API at the counter + Android HiLite for field staff + back-office MOTO for phone orders — all sharing the same merchant credentials and transaction feed.
+**Integration paths are not mutually exclusive.** A single ISV can implement multiple paths under one Handpoint account. Example: Cloud API at the counter + Android HiLite for field staff + back-office MOTO — all sharing the same merchant credentials and transaction feed.
 
-**Back-office operations are always available regardless of integration path.** Tip adjustment, reversal, refund, MOTO, pre-auth capture, and deferred tokenization are server-side REST calls that work alongside any card-present integration. Subject to acquirer support — see the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix).
+**Back-office operations are always available regardless of integration path.** Tip adjustment, reversal, refund, MOTO, pre-authorization capture, and deferred tokenization are server-side REST calls that work alongside any card-present integration. Subject to acquirer support — see the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix).
 
 ---
 

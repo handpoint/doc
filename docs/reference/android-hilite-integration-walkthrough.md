@@ -6,15 +6,15 @@ description: Production-ready integration requirements for the Handpoint Android
 
 # Android SDK — HiLite Integration Walkthrough
 
-:::note For PAX / SmartPOS terminals
-For ANDROID_PAYMENT (PAX SmartPOS integrated terminal), see [Android SDK Integration Walkthrough](android-integration-walkthrough).
+:::note For PAX terminals
+For ANDROID_PAYMENT (PAX integrated terminal), see [Android SDK Integration Walkthrough](android-integration-walkthrough).
 :::
 
 A production-ready HiLite integration has five non-negotiable requirements that must all be implemented before go-live:
 
 1. **Initialization** — create the SDK instance, select a paired device, connect explicitly, and gate all operations behind `InitialisationComplete`
 2. **Device management** — discover and persist the chosen device; restore it on app restart
-3. **Transaction lifecycle** — persist the reference before the result; check `operationStarted`
+3. **Transaction lifecycle** — persist the transaction reference before the result; check `operationStarted`
 4. **Signature handling** — respond to `signatureRequired` with `signatureResult`; never leave it unanswered
 5. **Recovery** — poll `getTransactionStatus` as a complementary safety net; keep polling for 90 seconds from when `UNDEFINED` is first received
 
@@ -24,18 +24,18 @@ The sections below walk through each requirement with complete implementation pa
 
 ## Overview
 
-The HiLite (Datecs) is an external Bluetooth card terminal that pairs with your Android POS device. Unlike PAX SmartPOS terminals — where your app runs directly on the terminal hardware — the HiLite communicates with your Android app over Bluetooth and handles its own EMV kernel and display.
+The HiLite (Datecs) is an external Bluetooth card terminal that pairs with your Android POS device. Unlike PAX terminals — where your app runs directly on the terminal hardware — the HiLite communicates with your Android app over Bluetooth and handles its own EMV kernel and display.
 
 This external device model changes the integration in several important ways:
 
-| Concern | PAX SmartPOS (`ANDROID_PAYMENT`) | HiLite (`BLUETOOTH`) |
+| Concern | PAX (`ANDROID_PAYMENT`) | HiLite (`BLUETOOTH`) |
 |---|---|---|
 | Connection | Auto-connect at SDK init | Explicit `connect(device)` call required |
 | Delegate interface | `Events.SmartposRequired` (4 methods) | `Events.MposRequired` (6 methods) |
 | Device discovery | Not needed — one device, one app | `searchDevices()` / `getPairedDevices()` required |
 | Signature | Never fires | `signatureRequired` fires for signature-CVM transactions |
 | `ConnectionStatus` values | `Connected`, `CloudConnected`, `Disconnected`, `NotConfigured` | `Connected`, `Connecting`, `Disconnected`, `Disconnecting`, `NotConfigured` |
-| Credentials | Shared secret + Cloud API key | Shared secret + Cloud API key (no hiKeyLoader step) |
+| Credentials | SSK + Cloud API key | SSK + Cloud API key (no hiKeyLoader step) |
 | Gradle dependencies | Same — no additional dependencies needed |
 
 The SDK itself is identical — the same Gradle dependency, same `Hapi` interface, same financial operation methods. Only the connection path and delegate interface differ.
@@ -47,13 +47,13 @@ The SDK itself is identical — the same Gradle dependency, same `Hapi` interfac
 Before writing any code:
 
 - **HiLite terminal powered on and paired** via the Android Bluetooth settings (one-time physical setup). The terminal must appear in the device's paired devices list before the SDK can connect to it.
-- **Shared secret key (SSK)** from Handpoint — unique per merchant, obtained from your Handpoint integration team.
+- **Shared secret key (SSK)** from Handpoint — unique per merchant, obtained from your Handpoint Integration Support.
 - **Cloud API key** from Handpoint — required for recovery polling via `getTransactionStatus`.
-- **Gradle build configuration** — exactly the same as for PAX SmartPOS. See the [Android SDK Setup guide](android-sdk-setup) for the full dependency, Maven repository, and packaging configuration. No additional dependencies are needed for Bluetooth terminals.
+- **Gradle build configuration** — exactly the same as for PAX. See the [Android SDK Setup guide](android-sdk-setup) for the full dependency, Maven repository, and packaging configuration. No additional dependencies are needed for Bluetooth terminals.
 - **Bluetooth permissions** declared in `AndroidManifest.xml` (shown below).
 
 :::info HiLite terminal setup
-Unlike PAX SmartPOS, HiLite terminals do not use the hiKeyLoader app for key injection. The shared secret is provided to the SDK at runtime via `HandpointCredentials` — no terminal-side key injection step is required during development.
+Unlike PAX, HiLite terminals do not use the hiKeyLoader app for key injection. The SSK is provided to the SDK at runtime via `HandpointCredentials` — no terminal-side key injection step is required during development.
 :::
 
 ---
@@ -292,7 +292,7 @@ object HpSdk : Events.MposRequired {
 
 ### Financial operations
 
-All financial operations share the same guard pattern: verify initialization, verify no active recovery, call the SDK method, check `operationStarted`, and persist the reference before waiting for the result.
+All financial operations share the same guard pattern: verify initialization, verify no active recovery, call the SDK method, check `operationStarted`, and persist the transaction reference before waiting for the result.
 
 ```kotlin
     private fun requireInit(): Boolean {
@@ -768,7 +768,7 @@ The HiLite requires the user to select a terminal before the first connection. T
 5. Monitor progress via `onConnectionChanged` and `onInitialized`.
 6. Enable transaction buttons only after `onInitialized` fires.
 
-### Auto-reconnect on app launch
+### Automatic reconnection on app launch {#auto-reconnect-on-app-launch}
 
 ```kotlin
 override fun onCreate(savedInstanceState: Bundle?) {
@@ -956,15 +956,15 @@ log("[APP] sale accepted | ref=${result.transactionReference} | amount=$amountMi
 ```
 
 :::caution `transactionReference` must be persisted to durable storage
-`HpSdk.recordPending()` writes the reference to `SharedPreferences` automatically inside every financial operation wrapper. If your app maintains additional records (a local database, an order management system), also write the reference there — before the result arrives. The recovery flow depends on reading this value after a process restart.
+`HpSdk.recordPending()` writes the transaction reference to `SharedPreferences` automatically inside every financial operation wrapper. If your app maintains additional records (a local database, an order management system), also write the transaction reference there — before the result arrives. The recovery flow depends on reading this value after a process restart.
 :::
 
 ### `finStatus` reference
 
 | finStatus | Meaning | Recommended action |
 |---|---|---|
-| `AUTHORISED` | Approved and settled | Fulfil the order; print receipt from `customerReceipt` |
-| `PROCESSED` | Approved (some acquirers use this instead of `AUTHORISED`) | Same as `AUTHORISED` |
+| `AUTHORISED` | Authorized and settled | Fulfil the order; print receipt from `customerReceipt` |
+| `PROCESSED` | Authorized (some acquirers use this instead of `AUTHORISED`) | Same as `AUTHORISED` |
 | `DECLINED` | Declined by acquirer | Display `finStatus` + `errorMessage` to the merchant. The merchant decides whether it is a soft decline worth retrying — do not make this decision in code. |
 | `CANCELLED` | Canceled by terminal or cardholder | Display the reason; safe to offer a retry |
 | `FAILED` | Terminal-level error | Display `errorMessage`; log the full result; do not retry automatically |
@@ -972,7 +972,7 @@ log("[APP] sale accepted | ref=${result.transactionReference} | amount=$amountMi
 | `AUTHORISED_DEFERRED` | Offline auth stored for later submission | Log and track; the result will be submitted when the terminal comes back online |
 | `REFUNDED` | Refund processed | Confirm refund to merchant |
 | `UNDEFINED` | Outcome unknown — connection may have been lost | **Do not show a payment result.** Start recovery — see below. |
-| `IN_PROGRESS` | Transaction still processing | Continue recovery polling |
+| `IN_PROGRESS` | Transaction in progress | Continue recovery polling |
 
 ### `UNDEFINED` — what to show the merchant
 
@@ -1035,10 +1035,10 @@ app restarts → HpSdk.init() → loadRecoveryState() reads the saved ref
 
 Whichever path delivers a terminal result first is the result. Both paths must be implemented, and the app must handle both without processing the same result twice.
 
-:::tip Field data — how fast does the cloud resolve?
+:::tip Field data — how fast does the Handpoint Cloud resolve?
 In a documented real-world case (PAX A80, chip card, EUR 285): the transaction started, the card was tapped, and the result was in the Handpoint Cloud 15 seconds later. The ISV's app failed to receive it, retried on a second terminal, and reversed the original. `getTransactionStatus` polling at 5-second intervals would have found the `AUTHORISED` result on the second or third poll — no reversal needed.
 
-In connectivity-loss cases, the terminal retries pushing the result after it comes back online. Once the result is in the cloud, a single `getTransactionStatus` call resolves it regardless of the original delivery failure.
+In connectivity-loss cases, the terminal retries pushing the result after it comes back online. Once the result is in the Handpoint Cloud, a single `getTransactionStatus` call resolves it regardless of the original delivery failure.
 :::
 
 ### The 90-second rule
@@ -1048,7 +1048,7 @@ In connectivity-loss cases, the terminal retries pushing the result after it com
 Why the distinction matters: a slow card-present flow (slow PIN entry, chip fallback retries, sluggish acquirer) can take 45–60 seconds before `endOfTransaction` even fires. If the window started at operation start, it could be nearly exhausted by the time you begin recovery polling. Starting it at first-UNDEFINED gives the full 90 seconds for the gateway to resolve its internal state.
 
 :::info Confirm the window with Handpoint
-The 90-second value is a conservative buffer. Under normal conditions, results appear in the cloud within 15–30 seconds. The window covers the tail case where the gateway itself is still processing. Confirm the recommended value with your Handpoint integration team before go-live.
+The 90-second value is a conservative buffer. Under normal conditions, results appear in the Handpoint Cloud within 15–30 seconds. The window covers the tail case where the gateway itself is still processing. Confirm the recommended value with your Handpoint Integration Support before go-live.
 :::
 
 | Condition | Action |
@@ -1146,18 +1146,18 @@ override fun onInitialized() {
 
 ---
 
-## Connection status reference
+## Connection state reference {#connection-status-reference}
 
 | `ConnectionStatus` | Meaning | ISV action |
 |---|---|---|
 | `Connecting` | Bluetooth connection attempt in progress | Show a spinner; do not enable transaction buttons |
 | `Connected` | Transport layer established | Continue waiting — enable buttons only after `InitialisationComplete` |
-| `Disconnected` | Connection lost | Set `initialized = false`; disable buttons; show reconnecting message; SDK auto-reconnects if `automaticReconnection = true` |
+| `Disconnected` | Connection lost | Set `initialized = false`; disable buttons; show reconnecting message; SDK performs automatic reconnection if `automaticReconnection = true` |
 | `Disconnecting` | Orderly disconnect in progress (after `disconnect()` call) | Set `initialized = false`; disable buttons; wait for `Disconnected` |
 | `NotConfigured` | Device not recognized as a supported HiLite terminal | Log; show error; verify the selected device is a Datecs/HiLite terminal and BT pairing was successful |
 
 :::note `CloudConnected` does not apply to Bluetooth
-`CloudConnected` is only used by `ANDROID_PAYMENT` (PAX SmartPOS) in cloud-relay mode. The Bluetooth connection path uses only the five statuses listed above.
+`CloudConnected` is only used by `ANDROID_PAYMENT` (PAX) in cloud-relay mode. The Bluetooth connection path uses only the five statuses listed above.
 :::
 
 ---
@@ -1217,7 +1217,7 @@ log("[APP] connecting to ${device.name} (${device.address})")
 
 ### Logcat tags for support
 
-When sending logs to Handpoint support, include output from all of these tags:
+When sending logs to Handpoint Integration Support, include output from all of these tags:
 
 | Tag | What it contains |
 |---|---|
@@ -1269,7 +1269,7 @@ Complete this before go-live. Every item is required.
 
 **Device management**
 - [ ] Selected device persisted to `SharedPreferences` inside `connect()`
-- [ ] `getSavedDevice()` called on app launch; auto-reconnect if a saved device exists
+- [ ] `getSavedDevice()` called on app launch; automatic reconnection if a saved device exists
 - [ ] `initialized = false` reset in `connectionStatusChanged` for both `Disconnected` and `Disconnecting`
 
 **Signature handling**
@@ -1282,13 +1282,13 @@ Complete this before go-live. Every item is required.
 - [ ] `operationStarted` checked before any further action
 - [ ] `transactionReference` persisted to durable storage when `operationStarted == true` (before result arrives)
 - [ ] `recoveryStartMs` written when `endOfTransaction` fires `UNDEFINED` — not at operation start
-- [ ] Pending reference cleared only when a terminal `finStatus` is received
+- [ ] Pending transaction reference cleared only when a terminal `finStatus` is received
 
 **Recovery**
 - [ ] `getTransactionStatus()` called on every `InitialisationComplete` when a pending ref exists
 - [ ] `UNDEFINED` treated as "keep polling" for 90 seconds from first-UNDEFINED timestamp
 - [ ] `UNDEFINED` while offline continues polling regardless of elapsed time
-- [ ] After 90s + online + still `UNDEFINED`: surface to merchant for acquirer verification — do not silently fail or clear the reference without notifying the merchant
+- [ ] After 90s + online + still `UNDEFINED`: surface to merchant for acquirer verification — do not silently fail or clear the transaction reference without notifying the merchant
 - [ ] `windowRemainingMs` logged on every recovery attempt
 
 **Result handling**

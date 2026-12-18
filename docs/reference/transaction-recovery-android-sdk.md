@@ -1,23 +1,23 @@
 ---
 title: Transaction recovery — Android SDK
 sidebar_position: 3
-description: How to implement robust transaction recovery in the Handpoint Android SDK (PAX) using transactionReference and getTransactionStatus.
+description: How to implement robust transaction recovery in the Handpoint Android PAX using transactionReference and getTransactionStatus.
 ---
 
 # Transaction recovery — Android SDK
 
-:::note PAX devices only
+:::note PAX terminals only
 This guide applies to the Android SDK used with PAX hardware. DATECS-based devices (HiLite) do not support `transactionReference` and cannot use this recovery pattern.
 :::
 
-In the Android SDK, the final transaction result is delivered asynchronously via the `endOfTransaction` callback on your `Events.Required` listener. If the connection between your application and the device is interrupted after the card is tapped but before `endOfTransaction` fires, the result may not arrive.
+In the Android SDK, the final transaction result is delivered asynchronously via the `endOfTransaction` callback on your `Events.Required` listener. If the connection between your application and the terminal is interrupted after the card is tapped but before `endOfTransaction` fires, the result may not arrive.
 
 `getTransactionStatus(transactionReference)` lets you query the Handpoint Cloud for the outcome of any transaction at any point after it was initiated.
 
 :::info Applicable operations
-This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **Pre-Auth**.
+This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **pre-authorization**.
 
-It does **not** apply to: reversals, tip adjustment, pre-auth capture, or pre-auth increase. If a result is lost for those operations, it is safe to retry them — no card is charged on your behalf without an explicit authorization.
+It does **not** apply to: reversals, tip adjustment, pre-authorization capture, or pre-authorization increase. If a result is lost for those operations, it is safe to retry them — no card is charged on your behalf without an explicit authorization.
 :::
 
 ## How results are normally delivered
@@ -41,14 +41,14 @@ db.savePendingTransaction(ref)
 
 | `finStatus` | Meaning | What to do |
 |---|---|---|
-| `IN_PROGRESS` | Transaction still processing on device or host | Keep polling |
-| `UNDEFINED` | Result received but status could not be resolved | Keep polling |
-| `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
+| `IN_PROGRESS` | Transaction in progress on terminal or host | Keep polling |
+| `UNDEFINED` | Result received but financial status could not be resolved | Keep polling |
+| `AUTHORISED` | Authorized — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
 | `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
-| `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
+| `PARTIAL_APPROVAL` | Partial amount authorized *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
 | `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
 
@@ -223,7 +223,7 @@ cancelButton.setOnClickListener {
 
 ## Recovering on app restart
 
-If the app restarts before `endOfTransaction` arrived, query any saved pending reference on startup:
+If the app restarts before `endOfTransaction` arrived, query any saved pending transaction reference on startup:
 
 ```kotlin
 override fun onCreate(savedInstanceState: Bundle?) {
@@ -239,5 +239,5 @@ override fun onCreate(savedInstanceState: Bundle?) {
 ```
 
 :::note Partial approvals (US only)
-If `finStatus` is `PARTIAL_APPROVAL`, the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse.
+If `finStatus` is `PARTIAL_APPROVAL`, the terminal may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse.
 :::

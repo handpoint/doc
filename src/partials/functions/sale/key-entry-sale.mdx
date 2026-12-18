@@ -1,10 +1,10 @@
-Commands a PAX terminal to display a **manual card entry screen** — the cashier types the cardholder's card number, expiry, and CVV directly on the terminal's touchscreen. The terminal tokenizes the entry internally and processes it as a MOTO transaction. The ISV system never handles raw card data.
+Commands a PAX terminal to display a **manual card entry screen** — the cashier types the cardholder's PAN, expiry, and CVV directly on the terminal's touchscreen. The terminal tokenizes the entry internally and processes it as a MOTO transaction. The ISV system never handles raw card data.
 
 #### When to use it
-Use for phone orders where the cardholder reads their card details aloud to a call centre agent, or in-person situations where the card cannot be read electronically. The PAX terminal must be present in your environment and running in integrated mode.
+Use for MOTO sales where the cardholder reads their card details aloud to a call centre agent, or in-person situations where the card cannot be read electronically. The PAX terminal must be present in your environment and running in integrated mode.
 
 :::info Card data stays on the terminal
-Unlike back-office MOTO (which uses a stored card token), key entry sale requires the PAX terminal to be physically present. The operator's system sends the command; the terminal's screen collects the card details.
+Unlike back-office MOTO (which uses a stored card token), keyed entry requires the PAX terminal to be physically present. The operator's system sends the command; the terminal's screen collects the card details.
 :::
 
 #### Code
@@ -27,7 +27,7 @@ Content-Type: application/json
 }
 ```
 
-Amount in **smallest currency unit**. The terminal shows a card entry screen — the operator types card details on device.
+Amount in **minor units**. The terminal shows a card entry screen — the operator types card details on the terminal.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -53,10 +53,10 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"moToSale"` — triggers card entry screen on terminal |
-| `amount` | string | Yes | Smallest currency unit — `"1000"` = $10.00 |
+| `amount` | string | Yes | Minor unit — `"1000"` = $10.00 |
 | `currency` | string | Yes | ISO 4217 code |
 | `serial_number` | string | Yes (Cloud API) | PAX terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 | `transactionReference` | string | No | UUID v4 for idempotency and status queries |
 
 #### Errors
@@ -65,4 +65,4 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 |---|---|---|
 | `DECLINED` | Issuer declined | Ask cardholder to provide another card |
 | `CANCELLED` | Operator canceled on terminal | No action required |
-| `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint team |
+| `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint Integration Support |

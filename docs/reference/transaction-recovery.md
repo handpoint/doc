@@ -29,7 +29,7 @@ When you send a transaction to `POST /transactions`, the terminal processes the 
 - Returns all operations in the chain with `status/all`, so you can sum amounts to determine the net amount charged
 
 :::warning Only on original transactions
-Include `transactionReference` **only** on original operations. Do not send it on subsequent operations (Reversal, linked refund, Pre-Auth Capture, Pre-Auth Void, tip adjustment). The gateway reads it from the original transaction and uses it to group subsequent operations automatically.
+Include `transactionReference` **only** on original operations. Do not send it on subsequent operations (Reversal, linked refund, pre-authorization capture, pre-authorization reversal, tip adjustment). The gateway reads it from the original transaction and uses it to group subsequent operations automatically.
 
 HiLite integration paths (Android HiLite, iOS HiLite) do not support `transactionReference`.
 :::
@@ -123,7 +123,7 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Use the `transactions.handpoint.com` API (note: different base domain from `cloud.handpoint.com`) to query the status of any transaction at any time using its `transactionReference`.
 
 :::warning Different base URL
-The status endpoint uses `https://transactions.handpoint.com` (production) or `https://transactions.handpoint.io` (staging) — not `cloud.handpoint.com`.
+The status query uses `https://transactions.handpoint.com` (production) or `https://transactions.handpoint.io` (staging) — not `cloud.handpoint.com`.
 :::
 
 ### `GET /transactions/{transactionReference}/status` — first transaction
@@ -139,7 +139,7 @@ ApiKeyCloud: YOUR_MERCHANT_API_KEY
 
 | Status | Meaning |
 |---|---|
-| `AUTHORISED` | Transaction approved |
+| `AUTHORISED` | Transaction authorized |
 | `DECLINED` | Transaction declined |
 | `REFUNDED` | Transaction was refunded |
 | `IN_PROGRESS` | Gateway received the transaction but outcome not yet known — retry in a few seconds |

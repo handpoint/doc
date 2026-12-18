@@ -1,7 +1,7 @@
 ---
 # Android SDK — PAX on-device path skill
 
-Use this path when your Android application runs **directly on the PAX SmartPOS terminal**. The SDK communicates with the Handpoint payment app on the same device.
+Use this path when your Android application runs **directly on the PAX terminal**. The SDK communicates with the Handpoint Payments App on the same terminal.
 
 Also load your acquirer skill: `acquirers/{acquirer}.md`
 
@@ -190,7 +190,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 
 | Value | Meaning | Action |
 |---|---|---|
-| `FinancialStatus.AUTHORISED` | Approved. Edge case: if card was removed mid-chip-processing, the SDK may send a forced-reversal and a subsequent `endOfTransaction` with `DECLINED` may arrive — always wait for `endOfTransaction` rather than acting on intermediate status. | Store `transactionID`, fulfil order |
+| `FinancialStatus.AUTHORISED` | Authorized. Edge case: if card was removed mid-chip-processing, the SDK may send an automatic reversal and a subsequent `endOfTransaction` with `DECLINED` may arrive — always wait for `endOfTransaction` rather than acting on intermediate status. | Store `transactionID`, fulfil order |
 | `FinancialStatus.DECLINED` | Declined | Do not retry same card |
 | `FinancialStatus.CANCELLED` | Cardholder canceled | Allow retry |
 | `FinancialStatus.FAILED` | Terminal error | Check `statusMessage` |
@@ -198,7 +198,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 | `FinancialStatus.PARTIAL_APPROVAL` | Partial amount approved (US only) | Fulfil at `totalAmount`; prompt for remaining balance or send reversal |
 | `FinancialStatus.PROCESSED` | Non-financial operation completed | Treat as success |
 | `FinancialStatus.REFUNDED` | Transaction refunded | Record refund |
-| `FinancialStatus.CAPTURED` | Pre-auth captured | Record capture |
+| `FinancialStatus.CAPTURED` | Pre-authorization captured | Record capture |
 
 ## PAX on-device vs HiLite BT — key differences
 
@@ -208,7 +208,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 | `hapi.startMonitoring()` | Not needed | Required |
 | `deviceDiscoveryFinished` | Unused | Handle to get `Device` reference |
 | `hapi.sale(amount, currency, opts)` | ✅ | Pass `device` as 4th argument |
-| Pre-auth | ✅ | ❌ Not supported on HiLite |
+| Pre-authorization | ✅ | ❌ Not supported on HiLite |
 | Remote sale on-terminal | ✅ | ❌ No manual entry keypad |
 
 ## Logging
@@ -229,7 +229,7 @@ Log.d("HandpointSDK", "sale: amount=$amount currency=$currency ref=$customerRefe
 hapi.sale(amount, currency, options)
 ```
 
-Apply the same pattern for refund, reversal, pre-auth, etc.
+Apply the same pattern for refund, reversal, pre-authorization, etc.
 
 ### Log all SDK callbacks
 
@@ -272,7 +272,7 @@ override fun endOfDayResult(result: String, device: Device) {
 | `maskedCardNumber` | Cardholder match for recovery |
 | `cardSchemeName` | Visa / Mastercard / Amex / etc. |
 | `customerReference` | Links to your order |
-| `transactionReference` | Returned by the gateway in the result — store for `hapi.getTransactionStatus()` `UNDEFINED` recovery. Applies to all original operations: sale, pre-auth, unlinked refund |
+| `transactionReference` | Returned by the gateway in the result — store for `hapi.getTransactionStatus()` `UNDEFINED` recovery. Applies to all original operations: sale, pre-authorization, unlinked refund |
 | `errorMessage` | Non-empty on `DECLINED` or `FAILED` |
 | `device.name` / `device.serialNumber` | Terminal that processed the transaction |
 
@@ -298,7 +298,7 @@ Self-validation test: trigger amount `BigInteger("3757")`. Required for Handpoin
 | Sending amounts in major units (`BigDecimal("37.57")`) | Always minor units: `BigInteger("3757")` — `BigInteger("1000")` = $10.00 / £10.00 |
 | Acting on `endOfTransaction` with `UNDEFINED` before running recovery | `UNDEFINED` means unknown outcome — never show a payment result; run `getTransactionStatus` recovery first |
 | Calling `hapi.sale()` before `InitialisationComplete` | Gate ALL financial operations behind the `InitialisationComplete` status event |
-| Not persisting `transactionReference` before calling `hapi.sale()` | Persist the reference to DB **before** the call — if the app crashes after the card is charged, the reference is your only recovery key |
+| Not persisting `transactionReference` before calling `hapi.sale()` | Persist the transaction reference to DB **before** the call — if the app crashes after the card is charged, it is your only way to recover |
 | Reversing `requestedAmount` on a partial approval | Reverse `totalAmount` (what was authorized), never `requestedAmount` |
 | Using `FinancialStatus.UNDEFINED` comparison on older SDK builds | Some SDK builds don't have `UNDEFINED` as a named constant — use `.toString() == "UNDEFINED"` instead |
 | Adding the fee to the amount passed to `hapi.sale()` | Pass the base amount — the SDK adds `fee.amount` itself, so pre-adding it double-charges the fee |

@@ -43,11 +43,11 @@ Do **not** pre-load optional skills. Load them only when the user explicitly ask
 |---|---|
 | Remote sale, MOTO, card-not-present, card token, no reader | `optional/back-office.md` |
 | Reporting, reconciliation, transaction history, `UNDEFINED` recovery via feed | `optional/transaction-feed.md` |
-| Getting set up, test credentials, hardware, merchant setup, Nexus, debug device | `optional/prerequisites.md` |
+| Getting set up, test credentials, hardware, merchant setup, Nexus, debug terminal | `optional/prerequisites.md` |
 
 ## Key facts that apply to all acquirers and paths
 
-- **Amounts are always in minor currency units.** `1000` = $10.00 / £10.00 / €10.00 — not $1000.
+- **Amounts are always in minor units.** `1000` = $10.00 / £10.00 / €10.00 — not $1000.
 - **The API key header is `ApiKeyCloud`**. Not `Authorization`, not `Api-Key`. HTTP headers are case-insensitive — `ApiKeyCloud` is the canonical spelling.
 - **Card data never reaches ISV code.** Handpoint keeps the ISV out of PCI scope on all card-present paths.
 - **`transactionID` from a result is the GUID for reversals and refunds.** Always store it.

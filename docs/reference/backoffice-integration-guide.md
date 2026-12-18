@@ -15,9 +15,9 @@ Fetch the back-office optional skill for machine-readable operation reference: [
 
 ## What is the back-office path? {#what-is-the-backoffice-path}
 
-The back-office path gives your server direct access to a set of payment gateway operations that **do not require a physical terminal or card reader**. All calls go directly to the Handpoint payment gateway — no device, no SDK, no device history.
+The back-office path gives your server direct access to a set of payment gateway operations that **do not require a physical terminal or card reader**. All calls go directly to the Handpoint payment gateway — no terminal, no SDK, no terminal history.
 
-It is available **alongside any integration path** — Cloud REST API, Android SDK (PAX), Android SDK (HiLite), iOS SDK, Cordova — adding server-side operations that go directly to the payment gateway with no terminal or SDK involved. Which back-office operations are available depends on acquirer support, not on which SDK you chose for card-present transactions.
+It is available **alongside any integration path** — Cloud API, Android PAX, Android HiLite, iOS SDK, Cordova — adding server-side operations that go directly to the payment gateway with no terminal or SDK involved. Which back-office operations are available depends on acquirer support, not on which SDK you chose for card-present transactions.
 
 ## When to use it
 
@@ -108,7 +108,7 @@ Use `guid` as `originalGuid` for subsequent reversals or linked refunds.
 
 | Acquirer support | Notes |
 |---|---|
-| **EPI** | ✅ — ProCharge token required |
+| **EPI** | ✅ — Cygma token required |
 | **emerchantpay** | ✅ |
 | **Paystrax** | ✅ |
 | **Paysafe** | ❌ — Paysafe single-use tokens are not reusable for MOTO |
@@ -137,7 +137,7 @@ GET https://cloud.handpoint.com/transactions/{transactionID}/token
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-Pass the **`SALE`** `transactionID` (GUID) from the original transaction result. Eligible types: `sale`, `refund`, `preAuthorizationCapture`, `moToSale`, `moToRefund`. Passing a reversal or void ID returns error `3112` — for a partial approval that was canceled, use `originalEFTTransactionID` from the polled result to get the `SALE`'s ID.
+Pass the **`SALE`** `transactionID` (GUID) from the original transaction result. Eligible types: `sale`, `refund`, `preAuthorizationCapture`, `moToSale`, `moToRefund`. Passing a reversal or void ID returns error `3112` — for a partial approval that was canceled, use `originalEFTTransactionID` from the transaction result to get the `SALE`'s ID.
 
 **Response — HTTP 200:**
 ```json
@@ -156,11 +156,11 @@ Pass the **`SALE`** `transactionID` (GUID) from the original transaction result.
 | Error | Meaning | Fix |
 |---|---|---|
 | `3112` | Transaction type not eligible — use `SALE` `transactionID` | Pass the `SALE` `transactionID`, not the reversal's |
-| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint team |
+| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint Integration Support |
 
 ## Remote refund (card token, no terminal)
 
-Refund against an original remote sale by transaction ID (linked) or by card token (unlinked):
+Refund against an original remote sale by GUID (linked) or by card token (unlinked):
 
 **Linked refund:**
 ```http
@@ -356,7 +356,7 @@ Each entry in `details` has `transactionType` (`"SALE"`, `"REFUND"`, etc.), `amo
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `serialNumber` | string | Yes | Terminal serial number |
-| `deviceType` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `deviceType` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `batchNumber` | string | No (Close) / Yes (Summary, Detail) | Omit on batch close to target the currently open batch |
 
 **Batch close errors:**
@@ -436,7 +436,7 @@ See [remote reversal](/acquirers/epi#remote-reversal) on the acquirer page for a
 
 **Required for every MOTO integration:**
 
-- [ ] Card token obtained via a card-present `tokenizeCard` or sale with tokenization
+- [ ] Card token obtained via a card-present `tokenizeCard` or sale and tokenize
 - [ ] MOTO processing enabled in Handpoint Portal for the merchant
 - [ ] CVV requirement confirmed with acquirer (disable for recurring if needed)
 - [ ] Refund tested — linked by `originalGuid` and unlinked by `cardToken`

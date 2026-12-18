@@ -44,7 +44,7 @@ Choose the method that matches your PCI appetite and feature requirements.
 | `VERIFY` | Zero-value card check — no funds held | Yes | Yes |
 | `PREAUTH` | Authorize only; capture later via `SALE` with `xref` | Yes | Yes |
 | `REFUND` | Credit back to a previously settled transaction | No | Yes |
-| `CANCEL` | Void an unsettled authorization | No | Yes |
+| `CANCEL` | Reverse an unsettled authorization | No | Yes |
 | `QUERY` | Retrieve the current state of a transaction | No | Yes |
 
 Transaction `type` values:
@@ -77,10 +77,10 @@ HPP is the right choice when you want to accept online payments with minimal PCI
 
 | Field | Required | Description |
 |---|---|---|
-| `merchantID` | Yes | Your Merchant Account ID (provided during onboarding) |
+| `merchantID` | Yes | Your MID (provided during onboarding) |
 | `action` | Yes | `SALE`, `VERIFY`, or `PREAUTH` |
 | `type` | Yes | `1` (ECOM) or `2` (MOTO) |
-| `amount` | Yes | Integer in minor currency units (e.g. `1099` = £10.99) |
+| `amount` | Yes | Integer in minor units (e.g. `1099` = £10.99) |
 | `currencyCode` | Yes | ISO 4217 numeric (e.g. `826` = GBP, `978` = EUR) |
 | `countryCode` | Yes | ISO 3166-1 numeric (e.g. `826` = UK) |
 | `redirectURL` | Yes | Fully-qualified URL where the browser is sent after payment |
@@ -311,11 +311,11 @@ Response fields are returned as `application/x-www-form-urlencoded`. Key fields:
 
 ## Hosted Payment Fields (HPF)
 
-Hosted Payment Fields embed lightweight iFrame inputs for the card number, expiry date, and CVV directly in your checkout page. The sensitive field values are never available to your JavaScript — they are sent directly from the iFrame to the gateway.
+Hosted Payment Fields embed lightweight iFrame inputs for the PAN, expiry date, and CVV directly in your checkout page. The sensitive field values are never available to your JavaScript — they are sent directly from the iFrame to the gateway.
 
 HPF gives you a fully custom checkout design while keeping card data off your server, similar to Stripe Elements. Use HPF instead of Direct when you want a native-feeling UI without the full PCI burden of handling raw PANs server-side, but need capabilities that HPP does not offer (recurring, digital wallets, REFUND/CANCEL actions).
 
-Contact Handpoint support to have HPF enabled and configured on your merchant account.
+Contact Handpoint Integration Support to have HPF enabled and configured on your merchant account.
 
 ---
 
@@ -424,7 +424,7 @@ $req = [
 $response = Gateway::directRequest($req);
 ```
 
-The `xref` chain can extend across multiple MITs. `xref` values expire after 13 months; card schemes may impose shorter limits.
+The `xref` chain can extend across multiple MITs. `xref` values expire after 13 months; card networks may impose shorter limits.
 
 :::warning HPP limitation
 Full MIT / standing-order recurring (where the cardholder is not present at all) is **not** supported via the Hosted Payment Page. Use Direct or HPF for unattended recurring charges.
@@ -476,7 +476,7 @@ Test accounts are connected to a simulator and do not hit real acquiring network
 
 ### Test cards
 
-| Scheme | Card number | CVV | Address |
+| Scheme | PAN | CVV | Address |
 |---|---|---|---|
 | Mastercard Debit | `5573 4712 3456 7898` | `159` | Merevale Avenue, Leicester, LE10 2BU |
 | Visa Credit | `4929 4212 3460 0821` | `356` | Flat 6 Primrose Rise, 347 Lavender Road, Northampton, NN17 8YG |
@@ -486,16 +486,16 @@ Test accounts are connected to a simulator and do not hit real acquiring network
 
 Use any future expiry date. CVV and address values above return "matched" on AVS/CV2 checks.
 
-### Test amounts (minor currency units)
+### Test amounts (minor units) {#test-amounts-minor-currency-units}
 
 | Amount range | Auth result |
 |---|---|
-| 100 – 2499 | Approved (`responseCode = 0`) |
-| 2500 – 4999 | Approved, rejected at settlement |
+| 100 – 2499 | Authorized (`responseCode = 0`) |
+| 2500 – 4999 | Authorized, rejected at settlement |
 | 5000 – 9999 | Referred (`responseCode = 1`) — resubmit with `authorisationCode` to approve |
 | 10000 – 14999 | Declined (`responseCode = 5`) |
 | 15000 – 19999 | Declined — keep card (`responseCode = 4`) |
-| 20000 – 24999 | SCA soft-decline (`responseCode = 65`), then approved after 3DS |
+| 20000 – 24999 | SCA soft-decline (`responseCode = 65`), then authorized after 3DS |
 
 Any amount outside these ranges returns `responseCode = 66311` (Invalid Test Amount).
 
