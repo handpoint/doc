@@ -2,7 +2,7 @@
 # EPI — acquirer skill
 
 **Region:** US and Canada  
-**Card brands:** Visa, Mastercard, Amex, Discover
+**Card networks:** Visa, Mastercard, Amex, Discover
 
 ## Supported capabilities
 
@@ -81,10 +81,10 @@ POST https://cloud.handpoint.com/moto/sale
 { "amount": "10.00", "currency": "USD", "cardToken": "PROCHARGE_OR_EPI_TOKEN", "transactionReference": "<uuid-v4>" }
 ```
 `amount` is a major-unit decimal string — `"10.00"` = $10.00.  
-Token source: ProCharge or EPI token provider — stored from a prior tokenization transaction.  
+Token source: Cygma or EPI token provider — stored from a prior tokenization transaction.  
 Response: HTTP 200 synchronous — check `httpStatus: 200`. The reversal GUID is in the `guid` field (not `transactionID`). No `finStatus` in this response.  
 Error `3107` (CVV required): mandatory CVV configured — contact Handpoint to disable.  
-Error `5252` (Card token failure): token provider is down or unreachable — the stored token is valid, retry later. If persistent, contact Handpoint to verify token provider status. Note: on deferred tokenization (`GET /transactions/{id}/token`), 5252 can also mean tokenization is not configured for the merchant.
+Error `5252` (Card token failure): token provider is down or unreachable — the card token is valid, retry later. If persistent, contact Handpoint to verify token provider status. Note: on deferred tokenization (`GET /transactions/{id}/token`), 5252 can also mean tokenization is not configured for the merchant.
 
 Load optional skill `optional/back-office.md` for full request/response examples including AVS.
 
@@ -113,7 +113,7 @@ AVS result is in `TransactionResult.avsResult`.
 
 ## Pre-authorization
 
-Pre-auth available on EPI (US and Canada).
+Pre-authorization available on EPI (US and Canada).
 
 1. Create: `POST /transactions` with `"operation": "preAuthorization"` — same polling flow as sale
 2. Capture: `POST /preauthorization/capture` with `{"originalGuid": "...", "capturedAmount": "10.00"}` — `capturedAmount` is major-unit decimal string; field is `capturedAmount`, not `amount`
@@ -123,7 +123,7 @@ Pre-auth available on EPI (US and Canada).
 Android SDK: `hapi.preAuthorization()`, `hapi.preAuthorizationCapture()`, `hapi.preAuthorizationReversal()`
 
 Capture error `5001` (NullPointerException): originalGuid not found.  
-Capture error `3211`: pre-auth already captured or voided.
+Capture error `3211`: pre-authorization already captured or voided.
 
 ## Tokenization
 
@@ -138,7 +138,7 @@ A card token is returned in `TransactionResult.cardToken` when tokenization is e
 | `3153` | `POST /reversal` | Transaction not in open batch | Fall back to refund |
 | `3107` | `POST /moto/sale` | CVV required — not supported on back-office endpoint | Contact Handpoint to disable mandatory CVV |
 | `5252` | `POST /moto/sale` | Token provider is down or unreachable — token is valid | Retry later; contact Handpoint if persistent |
-| `0601` | Any | Full reversal sent after partial decline | Known EPI issue — host settles full auth; escalate to Handpoint support if needed |
+| `0601` | Any | Full reversal sent after partial decline | Known EPI issue — host settles full auth; escalate to Handpoint Integration Support if needed |
 
 ## See also
 

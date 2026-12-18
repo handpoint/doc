@@ -2,7 +2,7 @@
 # emerchantpay — acquirer skill
 
 **Region:** Europe  
-**Card brands:** Visa, Mastercard, AMEX, UnionPay  
+**Card networks:** Visa, Mastercard, AMEX, UnionPay  
 **Settlement:** Automatic — no batch close required or supported
 
 ## Supported capabilities
@@ -41,7 +41,7 @@ POST /transactions
   "tipAmount": 150
 }
 ```
-`tipAmount` is in minor currency units (150 = €1.50). `amount` is the pre-tip sale amount as a minor-unit string.
+`tipAmount` is in minor units (150 = €1.50). `amount` is the pre-tip sale amount as a minor-unit string.
 
 Android SDK: set `options.tipAmount = BigInteger("150")` in `SaleOptions` before calling `hapi.sale()`.
 
@@ -81,9 +81,9 @@ Load optional skill `optional/back-office.md` for full remote sale and remote re
 
 ## Pre-authorization
 
-Pre-auth supported on Cloud API, Android PAX, and Cordova. **Not supported on HiLite paths.**
+Pre-authorization supported on Cloud API, Android PAX, and Cordova. **Not supported on HiLite paths.**
 
-Pre-auth via back office (remote pre-auth) requires separate merchant remote sale onboarding.
+Pre-authorization via back office (remote pre-authorization) requires separate merchant remote sale onboarding.
 
 1. Create: `POST /transactions` with `action: "PREAUTH"`
 2. Capture: `POST /preauthorization/capture` with `{"originalGuid": "...", "amount": 1000}`

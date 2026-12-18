@@ -1,7 +1,7 @@
 ---
 id: pre-authorization-guide
 title: Pre-authorization guide
-description: Complete guide to the pre-authorization lifecycle — create, increase, capture, void, and capture reversal — with code examples for every supported integration path.
+description: Complete guide to the pre-authorization lifecycle — create, increase, capture, pre-authorization reversal, and capture reversal — with code examples for every supported integration path.
 ---
 
 import Tabs from '@theme/Tabs';
@@ -20,18 +20,18 @@ Pre-authorization places a temporary hold on a cardholder's funds without captur
 | Restaurants (tab) | Hold on card open; capture the final bill including tip |
 | Fuel pump (pay-at-pump) | Hold a fixed amount; capture actual fuel dispensed |
 
-Do **not** use pre-auth for standard retail where the amount is known at the time of card interaction — use Sale instead.
+Do **not** use pre-authorization for standard retail where the amount is known at the time of card interaction — use Sale instead.
 
 ---
 
 ## Supported integration paths
 
-| Operation | Cloud API | Android (PAX) | Android (HiLite) | iOS (HiLite) | Cordova |
+| Operation | Cloud API | Android PAX | Android HiLite | iOS (HiLite) | Cordova |
 |---|---|---|---|---|---|
 | Create | ✅ | ✅ | ❌ | ❌ | ✅ |
 | Increase / Decrease | ✅ | ✅ | ❌ | ❌ | ✅ |
 | Capture | ✅ | ✅ | ❌ | ❌ | ✅ |
-| Pre-Auth Reversal | ✅ | ✅ | ❌ | ❌ | ✅ |
+| Pre-authorization reversal | ✅ | ✅ | ❌ | ❌ | ✅ |
 | Capture reversal | ✅ | ✅ | ❌ | ❌ | ❌ |
 
 HiLite paths (Android BT, iOS) do not support pre-authorization. Use the Cloud API from your server instead.
@@ -62,7 +62,7 @@ Create (AUTHORISED — hold placed)
 
 **Important constraints:**
 - The hold expires in **7–30 days** depending on the card network and issuer. Always capture or reverse before expiry.
-- Always reverse unused holds — unreleased pre-auths count against the cardholder's available credit.
+- Always reverse unused holds — unreleased pre-authorizations count against the cardholder's available credit.
 - The `transactionReference` you send on the Create links all subsequent operations and enables reconciliation via the `/status/all` endpoint.
 
 ---
@@ -89,7 +89,7 @@ curl -X POST https://cloud.handpoint.com/transactions \
 ```
 
 **Store from the result:**
-- `transactionID` — required for Capture, Void, and Increase
+- `transactionID` — required for Capture, pre-authorization reversal, and Increase
 - `transactionReference` — use to query the full operation chain via `/status/all`
 
 </TabItem>
@@ -147,11 +147,11 @@ Adjusts the held amount before capture — for example, a hotel stay extended (i
 - The result returns `holdAmount`, the running total after this adjustment. Use it to confirm the new hold rather than recalculating it yourself. `increaseAmount` echoes the delta you sent and `originalAmount` is the amount approved on the Create.
 - A declined adjustment leaves the hold unchanged.
 - The gateway applies no upper limit to an increase. The ceiling comes from the acquirer, the issuer, and the card-scheme tolerances in [Hold durations by card network](#hold-durations).
-- A decrease that would take the hold to zero or below is rejected. To release the hold entirely, send a [Pre-Auth Reversal](#pre-auth-reversal) instead.
+- A decrease that would take the hold to zero or below is rejected. To release the hold entirely, send a [pre-authorization reversal](#pre-auth-reversal) instead.
 - Once the pre-authorization has been captured or reversed, no further adjustment is accepted.
 - Do **not** include a `transactionReference` — this is a subsequent operation.
 
-:::info Card brand and acquirer support
+:::info Card network and acquirer support
 Increase / Decrease is not available on every acquirer. Confirm support for yours before relying on it.
 
 Two card-brand rules apply on every route, whatever the headline acquirer:
@@ -179,10 +179,10 @@ To decrease: add `"subtract": "1"` to the body. `increaseAmount` is always a pos
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `originalGuid` | string | Yes | `transactionID` from the pre-auth Create result |
+| `originalGuid` | string | Yes | `transactionID` from the pre-authorization Create result |
 | `increaseAmount` | string | Yes | Delta in major units, e.g. `"20.00"`. Always positive |
 | `subtract` | string | No | `"1"` subtracts the delta instead of adding it. `"1"` is the only accepted value |
-| `customerReference` | string | No | Integrator-defined reference, forwarded as-is |
+| `customerReference` | string | No | Merchant reference, forwarded as-is |
 
 An adjustment carries no tip or tax amount. Send those on the [Capture](#capture) instead.
 
@@ -269,10 +269,10 @@ curl -X POST https://cloud.handpoint.com/preauthorization/capture \
 
 | Parameter | Type | Required | Max length | Description |
 |---|---|---|---|---|
-| `originalGuid` | string | Yes | 64 chars | `transactionID` from the pre-auth Create result |
+| `originalGuid` | string | Yes | 64 chars | `transactionID` from the pre-authorization Create result |
 | `capturedAmount` | string | Yes | 12 digits, 13 chars with `.` | Amount to capture — see caution below |
 | `tipAmount` | string | No | 32 chars | Tip to add on top of `capturedAmount` |
-| `customerReference` | string | No | 64 chars | Integrator-defined reference, forwarded as-is |
+| `customerReference` | string | No | 64 chars | Merchant reference, forwarded as-is |
 | `taxInformation` | object | With `purchaseOrderNumber` | — | `{ "taxAmount": string, "taxExempt": boolean }`. Level 2 tax. `taxAmount` is a **major-unit** decimal string, part of `capturedAmount`, in the format of `capturedAmount`: `"0"` when `taxExempt` is `true`, above `"0"` otherwise |
 | `purchaseOrderNumber` | string | With `taxInformation` | 25 chars | Level 2 purchase order number. Letters and digits only |
 | `fee` | object | No | — | Fee of a fee mitigation program — see the `fee` table below |
@@ -358,9 +358,9 @@ handpoint.preAuthorizationCapture(
 
 ---
 
-## Step 3b — Pre-Auth Reversal (release without capturing) {#pre-auth-reversal}
+## Step 3b — Pre-authorization reversal (release without capturing) {#pre-auth-reversal}
 
-Releases the hold without charging the cardholder. Use when a booking is canceled or the pre-auth is no longer needed.
+Releases the hold without charging the cardholder. Use when a booking is canceled or the pre-authorization is no longer needed.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -393,7 +393,7 @@ curl -X POST https://cloud.handpoint.com/reversal \
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `originalGuid` | string | Yes | `transactionID` from the pre-auth Create result |
+| `originalGuid` | string | Yes | `transactionID` from the pre-authorization Create result |
 | `amount` | string | No | Major-unit decimal; partial release amount. Omit to release the full hold |
 | `currency` | string | Conditional | ISO 4217 currency code. Required when `amount` is provided |
 
@@ -408,7 +408,7 @@ The result is returned synchronously (HTTP 200) — no polling needed:
 }
 ```
 
-`originalGuid` is the `transactionID` from the pre-authorization Create result. The gateway determines whether this is a void (Step 3b) or a capture reversal (Step 4) based on the current state of the original transaction.
+`originalGuid` is the `transactionID` from the pre-authorization Create result. The gateway determines whether this is a pre-authorization reversal (Step 3b) or a capture reversal (Step 4) based on the current state of the original transaction.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -447,7 +447,7 @@ handpoint.preAuthorizationReversal(
 
 Cancels a capture that was sent in error — **before the batch closes and funds settle**. After settlement, only a Refund is possible.
 
-The same `preAuthorizationReversal` operation is used for both Void hold (Step 3b) and capture reversal. The gateway determines the correct action based on the current state of the original transaction.
+The same `preAuthorizationReversal` operation is used for both pre-authorization reversal (Step 3b) and capture reversal. The gateway determines the correct action based on the current state of the original transaction.
 
 **Partial capture reversal (EPI only):** EPI supports reversing part of a capture — for example, if you captured $95 but only $70 should have been charged, you can reverse $25 rather than the full capture amount. On other acquirers, capture reversal is full-amount only.
 
@@ -467,7 +467,7 @@ curl -X POST https://cloud.handpoint.com/reversal \
   -d '{ "originalGuid": "e5f6a7b8-8192-11eb-9aca-ad4b0e95f241" }'
 ```
 
-The gateway determines whether this is a void (Step 3b) or a capture reversal based on the current state of the original transaction.
+The gateway determines whether this is a pre-authorization reversal (Step 3b) or a capture reversal based on the current state of the original transaction.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -490,7 +490,7 @@ Not supported on iOS HiLite.
 </TabItem>
 <TabItem value="cordova" label="Cordova">
 
-Not confirmed on Cordova. Use Cloud API or Android SDK (PAX) directly.
+Not confirmed on Cordova. Use Cloud API or Android PAX directly.
 
 </TabItem>
 </Tabs>
@@ -499,7 +499,7 @@ Not confirmed on Cordova. Use Cloud API or Android SDK (PAX) directly.
 
 ## Reconciliation via `transactionReference`
 
-Query the full pre-auth operation chain at any time using the `transactionReference` you sent on the Create:
+Query the full pre-authorization operation chain at any time using the `transactionReference` you sent on the Create:
 
 ```bash
 curl https://transactions.handpoint.com/transactions/2bfde1fc-23b1-4c67-93d9-1d4a557f4d4f/status/all \
@@ -536,7 +536,7 @@ curl https://transactions.handpoint.com/transactions/2bfde1fc-23b1-4c67-93d9-1d4
 
 The **last operation** in the chain reflects the current state. Use the `totalAmount` of the most recent `AUTHORISED` operation to determine the net amount charged.
 
-See [transaction recovery & status](/reference/transaction-recovery) for full documentation on selectors (`all`, `first`, `last`, `{n}`).
+See [transaction recovery & status query](/reference/transaction-recovery) for full documentation on selectors (`all`, `first`, `last`, `{n}`).
 
 ---
 
@@ -544,14 +544,14 @@ See [transaction recovery & status](/reference/transaction-recovery) for full do
 
 | Practice | Why |
 |---|---|
-| Always reverse unused pre-auths | Unreleased holds reduce the cardholder's available credit and may generate disputes |
-| Capture before hold expiry (7–30 days) | Expired holds cannot be captured — you would need to re-initiate a new card interaction |
-| Store the Create `transactionID` | Every increase, decrease, capture, and reversal references the original pre-auth — not the most recent operation |
+| Always reverse unused pre-authorizations | Unreleased holds reduce the cardholder's available credit and may generate disputes |
+| Capture within the hold duration (7–30 days) | Expired holds cannot be captured — you would need to re-initiate a new card interaction |
+| Store the Create `transactionID` | Every increase, decrease, capture, and reversal references the original pre-authorization — not the most recent operation |
 | Store `transactionReference` from Create | Enables `/status/all` queries for the full chain at any time |
-| Do not send `transactionReference` on Capture, Increase, or Void | Only on the original Create. Subsequent operations are linked via `originalTransactionId` |
+| Do not send `transactionReference` on Capture, Increase, or pre-authorization reversal | Only on the original Create. Subsequent operations are linked via `originalTransactionId` |
 | Partial capture is usually allowed | Capture less than the hold amount when the final charge is lower — no need to void and re-charge |
 | Increase before capturing more than the hold | A capture above the current hold total is rejected — raise the hold first |
-| Release a hold with a reversal, not a decrease | A decrease to zero is rejected; only a Pre-Auth Reversal releases the hold in full |
+| Release a hold with a reversal, not a decrease | A decrease to zero is rejected; only a pre-authorization reversal releases the hold in full |
 | After settlement, use Refund — not capture reversal | Capture reversal only works before the batch closes |
 
 ---
@@ -576,8 +576,8 @@ Capture reversal is the one exception: it references the `transactionID` of the 
 
 A pre-authorization hold expires automatically if not captured or voided within the card network's maximum timeframe. After expiry, the issuer releases the hold — but the authorization record remains, which can cause disputes if a capture is attempted late. **Always capture or void before expiry.**
 
-:::note Void hold timing
-Voiding a pre-auth hold is **not** subject to the same-day cut-off that applies to sale reversals or capture reversals. You can void the hold at any point before it expires. After expiry, the network releases it automatically — no void is needed (or possible).
+:::note Pre-authorization reversal timing
+Voiding a pre-authorization hold is **not** subject to the same-day cut-off that applies to full reversals or capture reversals. You can void the hold at any point before it expires. After expiry, the network releases it automatically — no pre-authorization reversal is needed (or possible).
 :::
 
 ### Visa
@@ -616,7 +616,7 @@ Voiding a pre-auth hold is **not** subject to the same-day cut-off that applies 
 | Vehicle rental | Duration of rental | — |
 | Truck rental | Duration of rental | — |
 | Cruise line | Duration of cruise | — |
-| All other (general pre-auth) | 30 calendar days | Up to 15% (or USD 75, whichever greater, for some MCCs) |
+| All other (general pre-authorization) | 30 calendar days | Up to 15% (or USD 75, whichever greater, for some MCCs) |
 
 ### Amex
 
@@ -634,6 +634,6 @@ Discover follows card-not-present authorization hold rules similar to Visa. Stan
 
 ## Related pages
 
-- [Operations Reference](/reference/cloud-api-operations#pre-authorization) — curl examples for pre-auth create, capture, and error responses
-- [Error Handling Guide](/reference/error-handling-guide) — pre-auth capability errors (`preAuthAllowed = false`), capture error shapes
-- [Transaction reference](/reference/transaction-reference) — how `transactionReference` links the full pre-auth chain and enables `/status/all` queries
+- [Operations Reference](/reference/cloud-api-operations#pre-authorization) — curl examples for pre-authorization create, capture, and error responses
+- [Error Handling Guide](/reference/error-handling-guide) — pre-authorization capability errors (`preAuthAllowed = false`), capture error shapes
+- [Transaction reference](/reference/transaction-reference) — how `transactionReference` links the full pre-authorization chain and enables `/status/all` queries

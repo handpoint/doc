@@ -1,7 +1,7 @@
 ---
 title: Interac void — implementation guide
 sidebar_position: 5
-description: How to implement Void for Interac card transactions via the TNS protocol. The Android SDK refund() method is mapped by the gateway to a TNS VOID.
+description: How to implement an Interac void for card transactions via the TNS protocol. The Android SDK refund() method is mapped by the gateway to a TNS VOID.
 ---
 
 # Interac void — implementation guide

@@ -14,17 +14,17 @@ Stadium concessions, music festivals, and large events share the same challenges
 
 ---
 
-## Integration path: Android SDK on PAX (recommended for events)
+## Integration path: Android PAX (recommended for events) {#integration-path-android-sdk-on-pax-recommended-for-events}
 
-| | Android SDK on PAX | Cloud API + PAX terminal |
+| | Android PAX | Cloud API + PAX terminal |
 |---|---|---|
 | **Where your software runs** | On the PAX terminal itself | Your server |
-| **Network dependency** | Low — IPC on device, no server hop | High — every transaction hits your server |
+| **Network dependency** | Low — IPC on terminal, no server hop | High — every transaction hits your server |
 | **Resilience to poor signal** | High — SDK buffers locally | Moderate — requires server reachability |
 | **Multi-MID** | `MerchantAuth` per transaction | `externalId` per transaction |
 | **Best for** | Concession stands, roaming vendors, festivals | Fixed counters with reliable Wi-Fi |
 
-For event concessions with unreliable cellular, use the **Android SDK on PAX** — see [Android SDK (PAX) Integration Guide](/reference/android-pax-integration-guide). For fixed counters with stable Wi-Fi, the **Cloud API** also works — see [Cloud API Integration Guide](/reference/cloud-api-integration-guide).
+For event concessions with unreliable cellular, use the **Android PAX** — see [Android PAX Integration Guide](/reference/android-pax-integration-guide). For fixed counters with stable Wi-Fi, the **Cloud API** also works — see [Cloud API Integration Guide](/reference/cloud-api-integration-guide).
 
 :::info Back-office operations are always available
 [Back-office REST API](/reference/backoffice-integration-guide) operations — reversals, refunds, tip adjustment, batch close, MOTO — work alongside any on-terminal integration. Run them server-side at end of event.
@@ -34,7 +34,7 @@ For event concessions with unreliable cellular, use the **Android SDK on PAX** �
 
 ## High-volume transaction flow
 
-Events demand fast transactions. The Android SDK on PAX keeps the entire sale on-device — no network round-trip in the payment path.
+Events demand fast transactions. The Android PAX integration path keeps the entire sale on-device — no network round-trip in the payment path.
 
 ```kotlin
 // Amount in minor units — $15.00 = BigInteger("1500")
@@ -93,7 +93,7 @@ val options = SaleOptions().apply {
 hapi.sale(BigInteger("1500"), Currency.USD, options)
 ```
 
-Include `MerchantAuth` **only on originating operations** (sale, pre-auth create, MOTO). Do not include it on reversals or linked refunds — they inherit the routing from the original transaction automatically.
+Include `MerchantAuth` **only on originating operations** (sale, pre-authorization create, MOTO). Do not include it on reversals or linked refunds — they inherit the routing from the original transaction automatically.
 
 → Full rules: [Multi-MID guide](/reference/multi-mid)
 
@@ -108,7 +108,7 @@ Interac Debit is available on **Paysafe** merchants with Interac enabled. Intera
 - Terminal configured for Interac (provisioned by Handpoint)
 - Cardholder must insert card — tap is not accepted for Interac
 
-Interac test PANs (staging only — TNSDummy merchant, CHIP-only, CAD):
+Interac test cards (staging only — TNSDummy merchant, CHIP-only, CAD):
 
 | PAN | Notes |
 |---|---|
@@ -117,7 +117,7 @@ Interac test PANs (staging only — TNSDummy merchant, CHIP-only, CAD):
 
 These PANs work only on TNSDummy merchant accounts, require physical chip insertion (not tap/swipe), and only work with CAD currency.
 
-→ Full provisioning steps: [Development Hardware](/reference/development-hardware#interac-test-cards)
+→ Full provisioning steps: [Development hardware](/reference/development-hardware#interac-test-cards)
 
 ---
 
@@ -223,7 +223,7 @@ Batch close applies only to EPI. Paysafe, emerchantpay, and Paystrax settle auto
 
 ---
 
-## Test amounts
+## Trigger amounts {#test-amounts}
 
 On a DEMO merchant, trigger specific outcomes by passing these amounts in **minor units**:
 
@@ -236,7 +236,7 @@ On a DEMO merchant, trigger specific outcomes by passing these amounts in **mino
 | `3793` | `DECLINED` (pick up card) |
 | Any other | `AUTHORISED` |
 
-→ Full trigger table: [Development Hardware](/reference/development-hardware#trigger-amounts)
+→ Full trigger table: [Development hardware](/reference/development-hardware#trigger-amounts)
 
 ---
 
@@ -248,7 +248,7 @@ On a DEMO merchant, trigger specific outcomes by passing these amounts in **mino
 - [ ] `transactionReference` generated and persisted before every call — [scoping rules](/reference/transaction-reference)
 - [ ] `OperationStartResult.operationStarted` checked — show "terminal busy" if false
 - [ ] `UNDEFINED` recovery tested — simulate connection drop mid-transaction, verify polling and recovery
-- [ ] Partial approval handled — PARTIAL_APPROVAL detected; split tender or auto-reversal
+- [ ] Partial approval handled — PARTIAL_APPROVAL detected; split tender or automatic reversal
 - [ ] Batch close tested at end of session (EPI only)
 - [ ] Multi-MID tested — `MerchantAuth` routes to correct sub-merchant (if using multi-vendor)
 - [ ] Interac chip insertion tested (if Interac-enabled Paysafe merchant)

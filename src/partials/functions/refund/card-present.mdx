@@ -2,7 +2,7 @@ Returns funds to a cardholder's account for a card-present transaction. The card
 
 **Linked refund** (recommended): includes `originalTransactionId` — the gateway validates the original transaction and caps the refund at the original amount. Include partial amounts for partial refunds.
 
-**Unlinked refund**: omit `originalTransactionId` — sends a standalone credit without referencing the original sale. Some acquirers restrict unlinked refunds; check your acquirer agreement.
+**Unlinked refund**: omit `originalTransactionId` — sends a refund without referencing the original sale. Some acquirers restrict unlinked refunds; check your acquirer agreement.
 
 :::caution Same payment method
 Per merchant configuration, the **same card** used in the original sale must be presented. Physical card inserts and mobile wallet taps (Apple Pay, Google Pay) produce **different PAN tokens** — if same-card verification is enabled and the original sale was a physical insert, a wallet tap at refund time will decline. Advise the cardholder to use the same payment method they used at purchase.
@@ -116,10 +116,10 @@ handpoint.refund(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"refund"` |
-| `amount` | string | Yes | Refund amount in smallest currency unit. Can be less than original for partial refund |
+| `amount` | string | Yes | Refund amount in minor units. Can be less than original for partial refund |
 | `currency` | string | Yes | ISO 4217 code — must match original sale |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type |
 | `originalTransactionId` | string | Linked only | `transactionID` from the original sale result. Do NOT combine with `transactionReference` |
 | `transactionReference` | string | Unlinked only (Cloud API) | UUID v4 — include on unlinked refunds; omit on linked refunds |
 

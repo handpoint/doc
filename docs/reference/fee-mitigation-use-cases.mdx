@@ -85,7 +85,7 @@ fee. The tip is asked before the price and fee screens, so the customer sees the
 | DP-4 | `FEE_ON_BASE_TAXED_FEE` | Credit | 3.00 | 0.30 | 113.30 | Fee kept |
 | DP-5 | `FEE_ON_BASE` | Credit | 3.00 | 0.00 | 128.00 | With a tip of 15.00. The tip is not in the base of the fee. Fee kept |
 | DP-6 | `FEE_ON_BASE` | Debit, `paymentPath` is `CREDIT` | 3.00 | 0.00 | 113.00 | Declined, `FEE_CARD_TYPE_MISMATCH` |
-| DP-7 | None | Debit, `paymentPath` is `DEBIT_AS_CASH` | None | 0.00 | 110.00 | Approved at the cash price, no fee |
+| DP-7 | None | Debit, `paymentPath` is `DEBIT_AS_CASH` | None | 0.00 | 110.00 | Authorized at the cash price, no fee |
 | DP-8 | None | Credit, `paymentPath` is `DEBIT_AS_CASH` | None | 0.00 | 110.00 | Declined, `FEE_CARD_TYPE_MISMATCH` |
 | DP-9 | Any | `paymentPath` with another program | | | | Refused, `FEE_PAYMENT_PATH_INVALID` |
 | DP-10 | Any | `DEBIT_AS_CASH` on a MOTO sale | | | | Refused, `FEE_PAYMENT_PATH_INVALID` |

@@ -1,12 +1,12 @@
 ---
-title: Callback URL (Webhook Delivery)
+title: Callback URL delivery
 sidebar_position: 11
-description: Receive transaction results via webhook instead of polling. Add callbackUrl and token to any Cloud API card-present request.
+description: Receive transaction results through a callback URL instead of polling. Add callbackUrl and token to any Cloud API card-present request.
 ---
 
-# Callback URL — Webhook Delivery
+# Callback URL delivery {#callback-url--webhook-delivery}
 
-By default the Cloud API delivers transaction results via polling: your server calls `GET /transaction-result/{transactionResultId}` until a result appears. **Callback URL** is an alternative: you supply a webhook endpoint and Handpoint POSTs the result directly to your server when the transaction completes.
+By default the Cloud API delivers transaction results via polling: your server calls `GET /transaction-result/{transactionResultId}` until a result appears. **Callback URL** is an alternative: you supply a callback URL and Handpoint POSTs the result directly to your server when the transaction completes.
 
 Both delivery methods use the **same recovery flow** — they are not mutually exclusive, and the recovery logic does not change based on which method you use.
 

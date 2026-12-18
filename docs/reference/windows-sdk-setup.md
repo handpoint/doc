@@ -6,10 +6,10 @@ description: Complete guide to integrating the Handpoint Windows SDK into a C#/.
 
 # Windows SDK — Setup & Integration
 
-The Handpoint Windows SDK (`HandpointSDK` on NuGet) provides a strongly-typed C# interface for PAX SmartPOS and HiLite Bluetooth terminals. Your POS application calls methods like `hapi.Sale()` and `hapi.Refund()`, and receives results via event callbacks — no raw HTTP or WebSocket management required.
+The Handpoint Windows SDK (`HandpointSDK` on NuGet) provides a strongly-typed C# interface for PAX and HiLite Bluetooth terminals. Your POS application calls methods like `hapi.Sale()` and `hapi.Refund()`, and receives results via event callbacks — no raw HTTP or WebSocket management required.
 
 **Supported environments:** .NET / .NET Framework on Windows (see the NuGet package target for the exact `TargetFramework`).  
-**Hardware:** PAX SmartPOS (Cloud connection) and HiLite Bluetooth readers (direct Bluetooth).  
+**Hardware:** PAX (Cloud connection) and HiLite Bluetooth readers (direct Bluetooth).  
 **PCI scope:** Out of scope — card data is captured by the terminal, never by your application.
 
 ---
@@ -20,8 +20,8 @@ The Handpoint Windows SDK (`HandpointSDK` on NuGet) provides a strongly-typed C#
 |---|---|
 | .NET / .NET Framework | Check the NuGet package page for the supported target framework |
 | NuGet package | `HandpointSDK` — available on [nuget.org](https://www.nuget.org) |
-| Cloud API key | Required for PAX SmartPOS (Cloud connection) — obtain from the Handpoint TMS |
-| Shared Secret (SSK) | Required for HiLite Bluetooth — obtain from setup.handpoint.com per reader |
+| Cloud API key | Required for PAX (Cloud connection) — obtain from the Handpoint TMS |
+| SSK | Required for HiLite Bluetooth — obtain from setup.handpoint.com per reader |
 | Bluetooth pairing | HiLite readers must be paired in Windows Bluetooth settings before connecting |
 
 ---
@@ -54,7 +54,7 @@ dotnet add package HandpointSDK --source handpoint-nexus
 
 ## Step 2 — Implement Events.Required
 
-All transaction results and device events are delivered through the `Events.Required` interface. Create a class that implements it and can safely receive callbacks from a background thread.
+All transaction results and terminal events are delivered through the `Events.Required` interface. Create a class that implements it and can safely receive callbacks from a background thread.
 
 ```csharp
 using com.handpoint.api;
@@ -114,7 +114,7 @@ public class PaymentHandler : Events.Required
 
 ## Step 3 — Create credentials
 
-### PAX SmartPOS — Cloud connection
+### PAX — Cloud connection {#pax-smartpos--cloud-connection}
 
 ```csharp
 var credentials = new HandpointCredentials(
@@ -129,7 +129,7 @@ var credentials = new HandpointCredentials(
 var credentials = new HandpointCredentials(sharedSecret: "your-64-char-hex-ssk");
 ```
 
-The Shared Secret is a 64-character hex string unique to each reader. Obtain it from [setup.handpoint.com](https://setup.handpoint.com) for each device.
+The SSK is a 64-character hex string unique to each reader. Obtain it from [setup.handpoint.com](https://setup.handpoint.com) for each terminal.
 
 ---
 
@@ -159,7 +159,7 @@ Hapi hapi = HapiFactory.GetAsyncInterface(handler, credentials, settings);
 
 ## Step 5 — Connect to a terminal
 
-### PAX SmartPOS (Cloud)
+### PAX (Cloud) {#pax-smartpos-cloud}
 
 ```csharp
 var device = new Device(
@@ -196,7 +196,7 @@ if (paired.Count > 0) hapi.Connect(paired[0]);
 
 ## Step 6 — Run a sale
 
-Amounts are always in the **smallest currency unit** — pence for GBP, cents for USD. Always use `BigInteger`, never `decimal` or `double`.
+Amounts are always in the **minor units** — pence for GBP, cents for USD. Always use `BigInteger`, never `decimal` or `double`.
 
 ```csharp
 using System.Numerics;
@@ -226,7 +226,7 @@ hapi.Sale(amount, currency, map);
 ```
 
 :::info OperationStartResult
-`op.OperationStarted` is `true` when the SDK accepted the command and forwarded it to the terminal. It does **not** mean the transaction was approved — the final outcome arrives in `EndOfTransaction`.
+`op.OperationStarted` is `true` when the SDK accepted the command and forwarded it to the terminal. It does **not** mean the transaction was authorized — the final outcome arrives in `EndOfTransaction`.
 :::
 
 ---
@@ -271,7 +271,7 @@ hapi.TokenizeCard();
 hapi.SaleAndTokenizeCard(amount, Currency.USD);
 ```
 
-Pre-auth adjustments are cumulative deltas and always reference the original pre-auth ID — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease).
+Pre-authorization adjustments are cumulative deltas and always reference the original pre-authorization ID — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease).
 
 ### Tip adjustment
 
@@ -286,7 +286,7 @@ Console.WriteLine("Tip status: " + status);
 
 ### Transaction status query
 
-Query the Cloud for the current status of any transaction — useful after a network interruption:
+Query the Handpoint Cloud for the current status of any transaction — useful after a network interruption:
 
 ```csharp
 TransactionResult status = hapi.GetTransactionStatus("transactionReference-uuid");

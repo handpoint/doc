@@ -131,7 +131,7 @@ Android passes the full `StatusInfo` object serialized by Gson; iOS extracts onl
 | `deviceDiscoveryFinished` | `devices` (array) | `listDevices()` scan completed |
 | `signatureRequired` | `merchantReceipt` (string), `device` | Terminal requires manual signature verification — display receipt and call `handpoint.signatureResult(accepted)` |
 
-**`connectionStatusChanged` status values:**
+**`connectionStatusChanged` connection state values:**
 
 | Value | Meaning |
 |---|---|
@@ -168,13 +168,13 @@ Android passes the full `StatusInfo` object serialized by Gson; iOS extracts onl
 | `printError` | `error` (PrintError object) | Printer encountered an error |
 | `printSuccess` | _(empty `{}`)_ | Print completed successfully |
 | `reportResult` | `htmlReport` (string) | `getTransactionsReport()` result ready |
-| `deviceLogsReady` | `logs` (string), `device` | Device log data fetched |
+| `deviceLogsReady` | `logs` (string), `device` | Terminal log data fetched |
 | `controlCommand` | `command` (string), `payload` (string) | Internal device control command echoed from the SDK — values: `setKioskMode`, `setLocale`, `setPasswordProtection`, `setScreenBrightness` |
 | `onMessageLogged` | `level` (LogLevel enum string), `message` (string) | SDK internal log message |
 | `cardLanguage` | `locale` (SupportedLocales enum string) | Card language preference detected |
 | `onKeyPressed` | `key` (string) | Physical keyboard key pressed on the terminal |
-| `supportedCardBrands` | `cardBrandsList` (array of strings) | Terminal reports its supported card brands |
-| `readCard` | `usedCard` (CardBrands enum string) | Card brand detected at card read |
+| `supportedCardBrands` | `cardBrandsList` (array of strings) | Terminal reports its supported card networks |
+| `readCard` | `usedCard` (CardBrands enum string) | Card network detected at card read |
 | `webViewUpdated` | `success` (string `"true"`/`"false"`) | WebView content update completed |
 
 ---

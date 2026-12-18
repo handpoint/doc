@@ -2,7 +2,7 @@
 # Paystrax — acquirer skill
 
 **Region:** Europe (including Iceland)  
-**Card brands:** Visa, Mastercard, AMEX, UnionPay  
+**Card networks:** Visa, Mastercard, AMEX, UnionPay  
 **Settlement:** Automatic — no batch close required or supported
 
 Paystrax and emerchantpay share the same Omnipay integration protocol. Capabilities and constraints are identical unless noted.
@@ -40,7 +40,7 @@ POST /transactions
   "tipAmount": 150
 }
 ```
-`tipAmount` is in minor currency units (150 = €1.50). `amount` is the pre-tip sale amount as a minor-unit string.
+`tipAmount` is in minor units (150 = €1.50). `amount` is the pre-tip sale amount as a minor-unit string.
 
 Android SDK: set `options.tipAmount = BigInteger("150")` in `SaleOptions`.  
 Post-sale tip adjustment is **not** supported.

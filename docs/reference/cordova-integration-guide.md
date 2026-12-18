@@ -1,7 +1,7 @@
 ---
 title: Cordova SDK — Integration Guide
 sidebar_position: 7
-description: Step-by-step guide to integrating the Handpoint Cordova plugin for cross-platform Cordova and Ionic apps — setup, device connection, transaction flow, recovery, and certification.
+description: Step-by-step guide to integrating the Handpoint Cordova plugin for cross-platform Cordova and Ionic apps — setup, terminal connection, transaction flow, recovery, and certification.
 ---
 
 # Cordova SDK — Integration Guide
@@ -12,7 +12,7 @@ Fetch the integration-path skill for machine-readable setup guidance and code ex
 
 ## What is this integration path?
 
-The Handpoint Cordova plugin (`cordova-plugin-handpoint`) brings payment capabilities to **cross-platform Cordova and Ionic applications**. It supports both PAX SmartPOS terminals (via Cloud) and HiLite Bluetooth readers.
+The Handpoint Cordova plugin (`cordova-plugin-handpoint`) brings payment capabilities to **cross-platform Cordova and Ionic applications**. It supports both PAX terminals (via Cloud) and HiLite Bluetooth readers.
 
 Choose this path when your team is already building in Cordova or Ionic and wants payment without a separate native SDK.
 
@@ -22,7 +22,7 @@ Choose this path when your team is already building in Cordova or Ionic and want
 |---|---|
 | Your app is built with Cordova or Ionic | You're building a native Android app — use the [Android PAX](/reference/android-pax-integration-guide) or [Android HiLite](/reference/android-hilite-integration-guide) path |
 | You need a single codebase for Android and iOS | You need iOS + HiLite — the [iOS HiLite path](/reference/ios-hilite-integration-guide) is the native option |
-| You're targeting PAX Cloud or HiLite Bluetooth | You need advanced pre-auth — not supported on HiLite via Cordova |
+| You're targeting PAX Cloud or HiLite Bluetooth | You need advanced pre-authorization — not supported on HiLite via Cordova |
 
 :::info Back-office operations are always available
 [Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
@@ -60,8 +60,8 @@ handpoint.transactionResultReady DOM event
 ### 1. Request credentials
 
 Contact your Handpoint Integration Support engineer for:
-- A merchant API key (PAX Cloud) or shared secret (HiLite)
-- A PAX DEMO terminal or HiLite reader
+- A merchant API key (PAX Cloud) or SSK (HiLite)
+- A debug terminal or HiLite reader
 
 ### 2. Install the plugin
 
@@ -183,7 +183,7 @@ HAPI.sale({
 }, success, error);
 ```
 
-On `UNDEFINED` or app restart with a pending reference:
+On `UNDEFINED` or app restart with a pending transaction reference:
 
 ```javascript
 function startBackgroundRecovery(ref) {
@@ -224,17 +224,17 @@ if (pending) startBackgroundRecovery(pending.ref);
 | **Refund** | `HAPI.refund({ amount, currency, originalTransactionId? })` |
 | **Reversal** | `HAPI.reversal({ originalTransactionId, amount? })` |
 | **Pre-authorization** | `HAPI.preAuthorization({ amount, currency })` — PAX only |
-| **Pre-Auth Capture** | `HAPI.preAuthorizationCapture({ amount, originalTransactionId })` — PAX only |
-| **Pre-Auth Reversal** | `HAPI.preAuthorizationReversal({ originalTransactionId })` — PAX only |
+| **Pre-authorization capture** | `HAPI.preAuthorizationCapture({ amount, originalTransactionId })` — PAX only |
+| **Pre-authorization reversal** | `HAPI.preAuthorizationReversal({ originalTransactionId })` — PAX only |
 | **Tip adjustment** | `HAPI.tipAdjustment({ tipAmount, originalTransactionId })` — EPI only |
 | **Get Transaction Status** | `HAPI.getTransactionStatus({ transactionReference })` |
 | **Stop transaction** | `HAPI.stopCurrentTransaction()` |
 
 Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `cordova` column.
 
-## Test amounts
+## Trigger amounts {#test-amounts}
 
-Pass amounts in **minor units** (cents / pence). Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Development Hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
+Pass amounts in **minor units** (cents / pence). Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Development hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
 
 ## Validation & certification
 
@@ -243,7 +243,7 @@ Pass amounts in **minor units** (cents / pence). Use the full trigger table — 
 - [ ] `transactionReference` generated and persisted before each `HAPI.sale()` call — [scoping rules](/reference/transaction-reference)
 - [ ] `handpoint.transactionResultReady` listener registered before any transaction starts
 - [ ] `UNDEFINED` recovery flow implemented and tested
-- [ ] App-restart recovery — pending reference polled on startup
+- [ ] App-restart recovery — pending transaction reference polled on startup
 - [ ] Partial approval handled — `PARTIAL_APPROVAL` detected; collect split tender or send automatic reversal ([partial approval guide](/reference/partial-approval))
 
 → Full scenario checklist: [Validate your integration](/reference/validate-integration)

@@ -6,18 +6,18 @@ description: How to implement robust transaction recovery in the Handpoint Windo
 
 # Transaction recovery — Windows SDK
 
-In the Windows SDK, the final transaction result is delivered via the `EndOfTransaction` callback on your `Events.Required` implementation. If the connection between your application and the device is interrupted after the card is tapped but before `EndOfTransaction` fires, the result may not arrive.
+In the Windows SDK, the final transaction result is delivered via the `EndOfTransaction` callback on your `Events.Required` implementation. If the connection between your application and the terminal is interrupted after the card is tapped but before `EndOfTransaction` fires, the result may not arrive.
 
 `GetTransactionStatus(transactionReference)` lets you query the Handpoint Cloud for the outcome of any transaction, at any point after it was initiated.
 
 :::note Prerequisite: CloudApiKey
-`GetTransactionStatus` calls the Handpoint Cloud REST API directly. Your `CloudApiKey` must be configured in the SDK settings before calling this method, otherwise it throws `SettingsPropertyNotFoundException`.
+`GetTransactionStatus` calls the Handpoint Cloud API directly. Your `CloudApiKey` must be configured in the SDK settings before calling this method, otherwise it throws `SettingsPropertyNotFoundException`.
 :::
 
 :::info Applicable operations
-This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **Pre-Auth**.
+This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **pre-authorization**.
 
-It does **not** apply to: reversals, tip adjustment, pre-auth capture, or pre-auth increase. If a result is lost for those operations, it is safe to retry them — no card is charged on your behalf without an explicit authorization.
+It does **not** apply to: reversals, tip adjustment, pre-authorization capture, or pre-authorization increase. If a result is lost for those operations, it is safe to retry them — no card is charged on your behalf without an explicit authorization.
 :::
 
 ## How results are normally delivered
@@ -42,9 +42,9 @@ await db.SavePendingTransactionAsync(transactionRef);
 
 | `FinancialStatus` | Meaning | What to do |
 |---|---|---|
-| `IN_PROGRESS` | Transaction still processing on device or host | Keep polling |
-| `UNDEFINED` | Result received but status could not be resolved | Keep polling |
-| `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
+| `IN_PROGRESS` | Transaction in progress on terminal or host | Keep polling |
+| `UNDEFINED` | Result received but financial status could not be resolved | Keep polling |
+| `AUTHORISED` | Authorized — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
@@ -55,7 +55,7 @@ await db.SavePendingTransactionAsync(transactionRef);
 
 ## Recovery flow
 
-The recommended pattern has two layers: a **UI timeout** that unblocks the clerk immediately, and **background polling** that resolves the outcome and auto-reverses if needed.
+The recommended pattern has two layers: a **UI timeout** that unblocks the clerk immediately, and **background polling** that resolves the outcome and sends an automatic reversal if needed.
 
 ```
 T+0s    OperationStarted — TransactionReference persisted to DB
@@ -237,7 +237,7 @@ cancelButton.Click += (s, e) =>
 
 ## Recovering on application restart
 
-If the application restarts before `EndOfTransaction` arrived, query any saved pending reference on startup:
+If the application restarts before `EndOfTransaction` arrived, query any saved pending transaction reference on startup:
 
 ```csharp
 protected override async void OnStartup(StartupEventArgs e)
@@ -255,5 +255,5 @@ protected override async void OnStartup(StartupEventArgs e)
 ```
 
 :::note Partial approvals (US only)
-If `FinStatus` is `PARTIAL_APPROVAL`, the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse.
+If `FinStatus` is `PARTIAL_APPROVAL`, the terminal may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse.
 :::

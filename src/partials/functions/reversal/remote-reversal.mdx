@@ -1,18 +1,18 @@
 :::note Cloud API vs. back office — what's the difference?
 | Path | How it works | Transaction history |
 |---|---|---|
-| **Cloud API** | Routes through the connected terminal SDK — the device processes the reversal | Appears in device app transaction history |
+| **Cloud API** | Routes through the connected terminal SDK — the terminal processes the reversal | Appears in device app transaction history |
 | **Back office** | Sends directly to the payment gateway — no terminal or SDK involved | Appears in your POS/solution only — **not** in the device app |
 
-Both paths use the same `ApiKeyCloud` credential.
+Both paths use the same API key (`ApiKeyCloud`).
 :::
 
 #### What this does
-Cancels any unsettled transaction — sale, MOTO, pre-auth capture, or refund — without the cardholder returning to the terminal.
+Cancels any unsettled transaction — sale, MOTO, pre-authorization capture, or refund — without the cardholder returning to the terminal.
 
 #### When to use it
-- **Cloud API path:** Use when you have a terminal online and want the reversal recorded in the device transaction history.
-- **Back-office path:** Use when the terminal is unavailable, or when the original transaction was fully server-side (MOTO, pre-auth via Cloud API). No MOTO or TMS enablement required for full reversals.
+- **Cloud API path:** Use when you have a terminal online and want the reversal recorded in the terminal transaction history.
+- **Back-office path:** Use when the terminal is unavailable, or when the original transaction was fully server-side (MOTO, pre-authorization via Cloud API). No MOTO or TMS enablement required for full reversals.
 
 #### Implementation notes
 
@@ -128,7 +128,7 @@ curl --location --request POST 'https://cloud.handpoint.com/reversal' \
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Errors arrive in the polled result — see [Reversal — Errors](#reversal).
+Errors arrive in the transaction result — see [Reversal — Errors](#reversal).
 
 </TabItem>
 <TabItem value="backoffice" label="Backoffice">
@@ -161,7 +161,7 @@ Same test scenarios as on-device Reversal — see [Reversal — Testing](#revers
 | After batch close | Close the batch, send reversal — verify `3153` error; route to post-settlement Refund instead |
 | Already reversed | Send the same reversal twice — verify `3051` error |
 | Partial reversal | Send with `amount` less than original (EPI with TMS enabled) — verify `httpStatus: "200"` and reduced charge |
-| Pre-auth capture reversal | After a pre-auth capture, send `originalGuid` = capture `transactionID` — verify `httpStatus: "200"` |
+| Pre-authorization capture reversal | After a pre-authorization capture, send `originalGuid` = capture `transactionID` — verify `httpStatus: "200"` |
 
 </TabItem>
 </Tabs>

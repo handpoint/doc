@@ -1,4 +1,4 @@
-Standard chip or contactless card-present payment — the cardholder taps, inserts, or swipes their card at the terminal. The terminal handles card entry mode automatically.
+Standard chip or contactless card-present payment — the cardholder taps, inserts, or swipes their card at the terminal. The terminal handles card entry automatically.
 
 #### When to use it
 Use for standard retail and hospitality transactions where the cardholder is physically present and the amount is fixed before checkout. For a final amount that may change after authorization (e.g. restaurant tab), use pre-authorization instead.
@@ -24,7 +24,7 @@ Content-Type: application/json
 }
 ```
 
-Amount is in the **smallest currency unit** — `"1000"` = $10.00 USD. The `transactionReference` (UUID v4) lets you poll the result via `GET /transaction-result/{transactionResultId}` if no `callbackUrl` is provided.
+Amount is in the **minor units** — `"1000"` = $10.00 USD. The `transactionReference` (UUID v4) lets you poll the result via `GET /transaction-result/{transactionResultId}` if no `callbackUrl` is provided.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -138,11 +138,11 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"sale"` |
-| `amount` | string / BigInteger | Yes | Smallest currency unit — `"1000"` = $10.00 |
+| `amount` | string / BigInteger | Yes | Minor units — `"1000"` = $10.00 |
 | `currency` | string | Yes | ISO 4217 code, e.g. `"USD"`, `"EUR"`, `"CAD"` |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
-| `transactionReference` | string | No (Cloud API / JS SDK) | UUID v4 — send on original transactions only; omit on reversals and linked refunds |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
+| `transactionReference` | string | No (Cloud API / JavaScript SDK) | UUID v4 — send on original transactions only; omit on reversals and linked refunds |
 | `customerReference` | string | No | Merchant reference forwarded to the acquirer |
 | `callbackUrl` | string | No (Cloud API) | URL to receive the result via POST; if omitted, poll `GET /transaction-result/{id}` |
 
@@ -153,7 +153,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | `customerReference` | `String?` | Merchant reference echoed in `TransactionResult` |
 | `tipConfiguration` | `TipConfiguration?` | Pre-configure tip prompt on the terminal |
 | `pinBypass` | `Boolean` | Offer PIN bypass where acquirer-supported |
-| `checkDuplicates` | `Boolean` | Enable duplicate detection on the gateway |
+| `checkDuplicates` | `Boolean` | Enable duplicate check on the gateway |
 | `merchantAuth` | `MerchantAuth?` | Override MID/TID for multi-MID merchants |
 
 #### Errors

@@ -55,16 +55,16 @@ Set by the card issuer or acquirer after the transaction is processed. The `stat
 
 ## Handling each `finStatus`
 
-`finStatus` is the top-level outcome field on every polled result (`GET /transaction-result/{id}`). Use it for all programmatic branching — not `statusMessage`, which is localized and varies by card locale.
+`finStatus` is the top-level outcome field on every transaction result (`GET /transaction-result/{id}`). Use it for all programmatic branching — not `statusMessage`, which is localized and varies by card locale.
 
 | `finStatus` | Final? | Meaning | Recommended ISV action |
 |---|---|---|---|
-| `IN_PROGRESS` | No | Still processing on the terminal or gateway | Keep polling. Do not act. |
+| `IN_PROGRESS` | No | In progress on the terminal or gateway | Keep polling. Do not act. |
 | `UNDEFINED` | No* | Terminal sent the transaction but no result was received | Do **not** retry. Follow the [`UNDEFINED` recovery flow](/reference/error-codes#undefined-status). *Treat as non-final until the recovery flow resolves it. |
-| `AUTHORISED` | **Yes‡** | Approved | Wait for `transaction-result` delivery before recording as final — see note below. |
+| `AUTHORISED` | **Yes‡** | Authorized | Wait for `transaction-result` delivery before recording as final — see note below. |
 | `DECLINED` | **Yes** | Declined by gateway or acquirer | Display `statusMessage` to the merchant. No silent retry — only retry after cardholder action (new card, contact bank). |
 | `FAILED` | **Yes** | Technical failure — acquirer may or may not have been reached | Do **not** retry without recovery. Follow the [recovery flow](/reference/transaction-recovery-cloud-api) first to determine if the transaction completed. |
-| `PARTIAL_APPROVAL` | **No†** | Approved for less than the requested amount (US only). Terminal is still showing an accept/decline prompt — result can change. | **Do not save as final.** Continue polling `transaction-result` for at least 60 s or until a final result is delivered. If cardholder declines, the SDK auto-reverses and the result changes to `CANCELLED`. If accepted, present the partial amount and offer split tender for the remainder. |
+| `PARTIAL_APPROVAL` | **No†** | Approved for less than the requested amount (US only). Terminal is still showing an accept/decline prompt — result can change. | **Do not save as final.** Continue polling `transaction-result` for at least 60 s or until a final result is delivered. If cardholder declines, the SDK sends an automatic reversal and the result changes to `CANCELLED`. If accepted, present the partial amount and offer split tender for the remainder. |
 | `CANCELLED` | **Yes** | Cardholder or merchant canceled at terminal | No action required. Present the checkout UI again if needed. |
 | `PROCESSED` | **Yes** | Completed for non-financial operations (tokenization, `tokenizeCard`) | Record the result. No further action needed. |
 | `REFUNDED` | **Yes** | Refund processed successfully | Record the result. Do not retry. |
@@ -72,12 +72,12 @@ Set by the card issuer or acquirer after the transaction is processed. The `stat
 
 `*UNDEFINED` — treat as non-final until the recovery flow resolves it.
 
-`‡AUTHORISED` — in two specific edge cases, `/status` shows `AUTHORISED` while the SDK is still running a forced-reversal in the background; the final `transaction-result` will be `DECLINED`:
-1. **Card removed mid-chip** — the chip card was pulled from the reader after the gateway authorized but before the full EMV flow completed. The SDK sends a forced-reversal and delivers a `DECLINED` result with `statusMessage` similar to "card declined the online authorization."
-2. **Internal card application decline** — the card's on-chip application rejected the transaction after gateway authorization (e.g. IAD mismatch or internal card logic). Same forced-reversal flow.
+`‡AUTHORISED` — in two specific edge cases, `/status` shows `AUTHORISED` while the SDK is still running an automatic reversal in the background; the final `transaction-result` will be `DECLINED`:
+1. **Card removed mid-chip** — the chip card was pulled from the reader after the gateway authorized but before the full EMV flow completed. The SDK sends an automatic reversal and delivers a `DECLINED` result with `statusMessage` similar to "card declined the online authorization."
+2. **Internal card application decline** — the card's on-chip application rejected the transaction after gateway authorization (e.g. IAD mismatch or internal card logic). Same automatic reversal flow.
 In both cases the fix is the same: never save a `/status` `AUTHORISED` as final — always wait for `transaction-result` delivery or poll for at least 60 s.
 
-`†PARTIAL_APPROVAL` — the terminal is showing an accept/decline prompt to the cardholder. The result is not final. Continue polling `transaction-result` for at least 60 seconds, or until a final result is delivered. If the cardholder declines, the SDK auto-reverses and the result changes to `CANCELLED`. See [partial approval](/reference/partial-approval#the-status-timing-trap).
+`†PARTIAL_APPROVAL` — the terminal is showing an accept/decline prompt to the cardholder. The result is not final. Continue polling `transaction-result` for at least 60 seconds, or until a final result is delivered. If the cardholder declines, the SDK sends an automatic reversal and the result changes to `CANCELLED`. See [partial approval](/reference/partial-approval#the-status-timing-trap).
 
 ---
 
@@ -85,13 +85,13 @@ In both cases the fix is the same: never save a `/status` `AUTHORISED` as final 
 
 These occur when the merchant account or request is misconfigured — the terminal or gateway rejects the request before any card processing begins.
 
-### Device connectivity
+### Terminal connectivity {#device-connectivity}
 
 | Symptom | HTTP | Error | Fix |
 |---|---|---|---|
-| Terminal offline | `400` | `error 1002: No device listening` | Check device is powered on, connected to Wi-Fi, and the Handpoint Payments App is open |
+| Terminal offline | `400` | `error 1002: No device listening` | Check the terminal is powered on, connected to Wi-Fi, and the Handpoint Payments App is open |
 | Terminal busy | `400` | `error 1001: Device is busy` | Wait 2–5 seconds and retry; another operation is in progress |
-| Terminal not assigned | `400` | `error 1004: Auth not available` | Verify the terminal serial is assigned to this merchant in Handpoint Portal; use `GET /devices` to list valid serials |
+| Terminal not assigned | `400` | `error 1004: Auth not available` | Verify the terminal serial number is assigned to this merchant in Handpoint Portal; use `GET /devices` to list valid serial numbers |
 
 ### Request validation
 
@@ -122,7 +122,7 @@ Capability restrictions produce different error shapes depending on which layer 
 
 #### Per-capability error examples
 
-**Pre-auth not enabled** — `preAuthAllowed = false`
+**Pre-authorization not enabled** — `preAuthAllowed = false`
 
 ```json
 // Poll result
@@ -226,7 +226,7 @@ When a transaction declines unexpectedly, work through these checks in order:
 
 | `finStatus` | Retry? | Notes |
 |---|---|---|
-| `AUTHORISED` | Never | Already approved |
+| `AUTHORISED` | Never | Already authorized |
 | `DECLINED` (issuer) | Only with cardholder action | New card, contact bank — not a silent retry |
 | `DECLINED` (gateway, setup) | After fixing config | Retry only after resolving the underlying setup issue |
 | `FAILED` | Only after recovery confirms no result | Follow recovery flow first |
@@ -235,7 +235,7 @@ When a transaction declines unexpectedly, work through these checks in order:
 | `PARTIAL_APPROVAL` | Never the full amount | Handle the partial amount; accept or send reversal |
 | `PROCESSED` | Never | Non-financial operation completed |
 | `REFUNDED` | Never | Already refunded |
-| `CAPTURED` | Never | Pre-auth already captured |
+| `CAPTURED` | Never | Pre-authorization already captured |
 
 :::caution Never retry `FAILED` or `UNDEFINED` without recovery
 Both `FAILED` and `UNDEFINED` mean the acquirer may have processed the transaction without your client receiving a result. Retrying without checking creates duplicate charges.

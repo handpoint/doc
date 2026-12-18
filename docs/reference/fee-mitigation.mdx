@@ -210,11 +210,11 @@ You set level 3. You read level 2. The gateway decides level 4.
 
 ## Supported integration paths
 
-| Operation | Cloud API | Android (PAX) | Android (HiLite) | iOS (HiLite) | Cordova |
+| Operation | Cloud API | Android PAX | Android HiLite | iOS (HiLite) | Cordova |
 |---|---|---|---|---|---|
 | Sale | 🕓 | ✅ | ❌ | ❌ | ❌ |
 | Sale with tip | 🕓 | ✅ | ❌ | ❌ | ❌ |
-| Sale with tokenization | 🕓 | ✅ | ❌ | ❌ | ❌ |
+| Sale and tokenize | 🕓 | ✅ | ❌ | ❌ | ❌ |
 | MOTO sale | 🕓 | ✅ | ❌ | ❌ | ❌ |
 | Pre-authorization, create | 🕓 | ✅ | ❌ | ❌ | ❌ |
 | Pre-authorization, capture | 🕓 | ✅ | ❌ | ❌ | ❌ |
@@ -263,7 +263,7 @@ receipt and your records must show the amount the gateway actually charged.
 |---|:---:|:---:|:---:|:---:|
 | Sale | ✅ | ✅ | ✅ | ❌ |
 | Sale with tip | ✅ | ✅ | ✅ | ❌ |
-| Sale with tokenization | ✅ | ✅ | ✅ | ❌ |
+| Sale and tokenize | ✅ | ✅ | ✅ | ❌ |
 | MOTO sale | ✅ | ✅ | ✅ | ❌ |
 | Pre-authorization, create | ✅ | ❌ | ✅ | ❌ |
 | Pre-authorization, capture | ✅ | ❌ | ✅ | ❌ |
@@ -357,7 +357,7 @@ Send the **base amount**. The Android SDK adds the tip, the fee and the tax:
 amount = base + tip + fee.amount + tax
 ```
 
-- The rule applies to a sale on every entry mode (chip, contactless and swipe) and to a MOTO sale,
+- The rule applies to a sale on every card entry (chip, contactless and swipe) and to a MOTO sale,
   which has no tip. The card amount (EMV tag `9F02`) is the same value.
 - `tax` is `taxInformation.taxAmount`, or `0` when `taxExempt` is `true`. The SDK uses the deprecated
   `taxAmount` only when `taxInformation` is not set.
@@ -748,7 +748,7 @@ Rules:
 
 | Component | Build |
 |---|---|
-| **Android SDK (PAX)** | The `Fee` object on `SaleOptions`, `MoToOptions`, and the pre-authorization and capture options. The rule `total = base + tip + tax on the base + taxOnFee + fee`. The three checks before sending. `fee.paymentPath` for dual pricing. The six `feeCalculation` values (planned). The `FeeResult` on the transaction result. The deprecated `surchargeAmount` keeps working |
+| **Android PAX** | The `Fee` object on `SaleOptions`, `MoToOptions`, and the pre-authorization and capture options. The rule `total = base + tip + tax on the base + taxOnFee + fee`. The three checks before sending. `fee.paymentPath` for dual pricing. The six `feeCalculation` values (planned). The `FeeResult` on the transaction result. The deprecated `surchargeAmount` keeps working |
 | **Gateway** | Read the funding type. Keep or remove `fee.amount` and `fee.taxOnFee` by program and card. Refuse a fee on an operation that carries none. Refuse a `fee` with no `amount`, with error `4273` (GW-877). Refuse `cashDiscount` with error `4272`. Carry the fee on a pre-authorization and its capture, and never capture above the authorized amount. Check `paymentPath` and decline with `FEE_CARD_TYPE_MISMATCH`. Send partial approval as not allowed. Never calculate a fee, a tax or a rounding |
 | **Console and TMS** | The program, `surchargePercent` and the admin fee mode for each merchant. The terminal receives them as configuration. **Planned:** `feeCalculation` (six values) is a terminal parameter, in MPP-573 (catalog) and PRODUCT-210 (Console Pricing tab). The "debit as cash" option has no ticket yet |
 | **Receipt** | A fee line only for an applied surcharge. See [the receipt](#the-receipt) |
@@ -760,9 +760,9 @@ Rules:
 
 - Card transactions on EPI.
 - Surcharge, admin fee and dual pricing, with the debit-as-cash option.
-- A fee on a sale, a sale with tip, a sale with tokenization, a MOTO sale, a pre-authorization and its capture. See [Transaction types](#transaction-types).
+- A fee on a sale, a sale with tip, a sale and tokenize, a MOTO sale, a pre-authorization and its capture. See [Transaction types](#transaction-types).
 - A tip with every program that carries a fee, including dual pricing.
-- The Android SDK on PAX terminals.
+- The Android PAX integration path.
 
 **Not supported in this release:**
 
@@ -771,7 +771,7 @@ Rules:
 | Cash and e-gift tenders | The gateway processes card transactions. Your point of sale handles cash |
 | Cash discount at the gateway | It applies to a cash tender, which never reaches the gateway |
 | The Cloud API | Coming soon. The terminal accepts a `fee` object, but the Cloud API does not send one yet |
-| The iOS, Windows and Cordova SDKs, and the HiLite readers | The Android SDK on PAX terminals carries the feature |
+| The iOS, Windows and Cordova SDKs, and the HiLite readers | The Android PAX integration path carries the feature |
 | A fee mitigation program together with a partial approval, in one transaction | See [Partial approval](#partial-approval) |
 | A fee on an increase, a decrease, a tip adjustment, a refund or a card verification | These operations carry no fee, and the gateway refuses one |
 | A fee on a pre-authorization with dual pricing | A pre-authorization has no cash price |
@@ -779,7 +779,7 @@ Rules:
 | Store and forward, offline and forced transactions | The platform does not accept a fee on them |
 | A recalculation of the fee on a partial refund | The platform does not calculate it. You do |
 | Routing that depends on the fee | Out of scope |
-| Rules for each BIN or each card brand | Out of scope |
+| Rules for each BIN or each card network | Out of scope |
 | Checks of the rules of a card network or a state | Out of scope. The merchant is responsible. See [Compliance for a surcharge](#compliance-for-a-surcharge) |
 
 ## Terms

@@ -37,7 +37,7 @@ Authorization: YOUR_API_KEY
 |---|---|
 | `transactionId` | Unique transaction identifier |
 | `terminalSerialNumber` | Terminal that processed the transaction |
-| `amount` | Transaction amount in smallest currency unit |
+| `amount` | Transaction amount in minor units |
 | `currency` | ISO 4217 currency code |
 | `type` | Transaction type: `SALE`, `REFUND`, `REVERSAL`, etc. |
 | `status` | `APPROVED`, `DECLINED`, `REVERSED` |

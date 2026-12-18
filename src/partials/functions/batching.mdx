@@ -83,7 +83,7 @@ Content-Type: application/json
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `serialNumber` | string | Yes | Terminal serial number |
-| `deviceType` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `deviceType` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `batchNumber` | string | No (batch close) / Yes (Summary, Detail) | Batch number to close or query. Omit on batch close to target the currently open batch |
 
 #### Errors
@@ -94,4 +94,4 @@ Content-Type: application/json
 | `NO_TRANSACTIONS` | No transactions in current batch | No action needed |
 
 #### Testing
-Test batch close on the staging device (PAX debug). Batch operations are server-side REST API calls — no card interaction required.
+Test batch close on the debug terminal. Batch operations are server-side REST API calls — no card interaction required.

@@ -504,13 +504,13 @@ if ((int)$response['responseCode'] === 0) {
 
 Test `merchantID` and `merchantSecret` are provided during onboarding. They connect to a simulator — no real acquiring.
 
-| Scheme | Card number | CVV |
+| Scheme | PAN | CVV |
 |---|---|---|
 | Mastercard Debit | `5573 4712 3456 7898` | `159` |
 | Visa Credit | `4929 4212 3460 0821` | `356` |
 | Amex | `3742 454554 00001` | `4887` |
 
-Use any future expiry. Amount ranges: 100–2499 = approved; 10000–14999 = declined; 20000–24999 = SCA soft-decline then approved after 3DS.
+Use any future expiry. Amount ranges: 100–2499 = authorized; 10000–14999 = declined; 20000–24999 = SCA soft-decline then authorized after 3DS.
 
 3DS simulation via expiry month: `01` = frictionless, `12` = challenge (full redirect flow).
 

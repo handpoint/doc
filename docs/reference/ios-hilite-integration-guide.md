@@ -30,7 +30,7 @@ Choose this path for mobile merchants on iPhone or iPad who need to accept payme
 
 ## Capabilities not available on HiLite
 
-- **Pre-authorization** — no on-device pre-auth flow
+- **Pre-authorization** — no on-device pre-authorization flow
 - **MOTO / remote sale on-terminal** — HiLite has no manual entry keypad
 - **`getTransactionStatus`** — not available on iOS SDK
 
@@ -229,7 +229,7 @@ The iOS SDK does **not** have a `getTransactionStatus` method. Recovery must be 
 Recovery flow when `responseFinanceStatus` does not fire (app backgrounded, Bluetooth drop, timeout):
 
 1. **Before every call**, generate a UUID v4 `transactionReference` and save it to your server.
-2. On timeout or app restart with a pending reference, your **server** calls:
+2. On timeout or app restart with a pending transaction reference, your **server** calls:
 
 ```http
 GET https://transactions.handpoint.com/transactions/{transactionReference}/status
@@ -247,7 +247,7 @@ Content-Type: application/json
 { "originalGuid": "<transactionID from status response>" }
 ```
 
-5. Clear the pending reference.
+5. Clear the pending transaction reference.
 
 The iOS app cannot recover directly — your backend must own the recovery path.
 
@@ -262,9 +262,9 @@ When testing with the SDK simulator (`libheft.a` from `HeftSimulatorLibrary`):
 | `1000` | Declined |
 | `2000` | User canceled |
 | `3000` | Signature Requested |
-| Any other | Approved |
+| Any other | Authorized |
 
-For production trigger amounts (DEMO terminal), see [Development Hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts).
+For production trigger amounts (DEMO merchant), see [Development hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts).
 
 ## Operations available
 
@@ -275,9 +275,9 @@ For production trigger amounts (DEMO terminal), see [Development Hardware: Testi
 | **Reversal** | ✅ |
 | **Tokenization** | ✅ |
 | **Pre-authorization** | ❌ |
-| **Tip adjustment** | ✅\* remote API call (no device required) |
+| **Tip adjustment** | ✅\* remote API call (no terminal required) |
 
-\* `tipAdjustment()` in `HapiRemoteService` calls the Handpoint Cloud API directly — not a device command. Requires `setupHandpointApiConnection(sharedSecret:)` to be called first. Alternatively, use the [back-office integration guide](/reference/backoffice-integration-guide) server-side with `ApiKeyCloud`. Acquirers: EPI, Paysafe (non-Interac cards only).
+\* `tipAdjustment()` in `HapiRemoteService` calls the Handpoint Cloud API directly — not a terminal command. Requires `setupHandpointApiConnection(sharedSecret:)` to be called first. Alternatively, use the [back-office integration guide](/reference/backoffice-integration-guide) server-side with `ApiKeyCloud`. Acquirers: EPI, Paysafe (non-Interac cards only).
 
 Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `ios-hilite` column.
 
@@ -289,7 +289,7 @@ Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquir
 - [ ] `didConnect` gate verified — no financial operations before callback fires
 - [ ] `responseFinanceStatus` handles all `statusMessage` values correctly
 - [ ] `transactionReference` generated and persisted to server before every call — required for server-side recovery (no `getTransactionStatus` on iOS SDK)
-- [ ] Server-side `UNDEFINED` recovery implemented and tested — `GET /transactions/{ref}/status` + auto-reversal
+- [ ] Server-side `UNDEFINED` recovery implemented and tested — `GET /transactions/{ref}/status` + automatic reversal
 - [ ] Background mode configured and app tested with screen locked during transaction
 
 → Full scenario checklist: [Validate your integration](/reference/validate-integration)

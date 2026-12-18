@@ -15,7 +15,7 @@ Use when a transaction needs to be canceled before the batch closes (same busine
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Routes through the connected terminal SDK — the reversal is processed by the device and **appears in the device app transaction history**. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. Amount in minor units.
+Routes through the connected terminal SDK — the reversal is processed by the terminal and **appears in the Payments App transaction history**. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. Amount in minor units.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -110,7 +110,7 @@ handpoint.saleReversal(
 | `operation` | string | Yes | Must be `"saleReversal"` |
 | `amount` | string | Yes | Full original sale amount in **minor units** as a string, e.g. `"1100"` = $11.00 |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original sale |
-| `terminal_type` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `serial_number` | string | Yes | Terminal serial number |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
 | `callbackUrl` | string | No | URL to receive the transaction result via HTTP POST when complete |
@@ -120,18 +120,18 @@ handpoint.saleReversal(
 
 | Name | Type | Description |
 |---|---|---|
-| `amount` | `BigInteger` | Full original sale amount in minor currency units |
+| `amount` | `BigInteger` | Full original sale amount in minor units |
 | `currency` | `Currency` | Currency of the original sale |
 | `originalTransactionID` | `String` | `transactionID` from the original sale result |
 
 #### Errors
 
-Errors arrive in the polled result object, not in the initial 202. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized.
+Errors arrive in the transaction result object, not in the initial 202. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized.
 
 | `finStatus` | `statusMessage` | Meaning | What to do |
 |---|---|---|---|
 | `DECLINED` | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE.` | `originalTransactionId` not found in the open batch | Verify the GUID; if the batch has closed, send a Refund instead |
-| `FAILED` | `Transaction failed, error: Error getting advanced transaction status...` | `originalTransactionId` not found (pre-auth reversal path) | Verify the GUID is from the pre-auth create result |
+| `FAILED` | `Transaction failed, error: Error getting advanced transaction status...` | `originalTransactionId` not found (pre-authorization reversal path) | Verify the GUID is from the pre-authorization create result |
 
 **Immediate HTTP errors** (returned before the 202):
 
@@ -142,7 +142,7 @@ Errors arrive in the polled result object, not in the initial 202. Check `finSta
 
 #### Testing
 
-Test reversals on the TEST/DEMO merchant or staging device.
+Test reversals on the TEST/DEMO merchant or debug terminal.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -159,7 +159,7 @@ Test reversals on the TEST/DEMO merchant or staging device.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `hapi.saleReversal()` same day — verify no card prompt, `finStatus == AUTHORISED` |
-| After cut-off | Close batch, then call `hapi.saleReversal()` — verify `DECLINED` or error |
+| After cut-off | Batch close, then call `hapi.saleReversal()` — verify `DECLINED` or error |
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
@@ -172,7 +172,7 @@ Same as Android PAX.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `heftClient.saleVoidWithAmount:currency:transaction:` same day — verify success |
-| After cut-off | Close batch, attempt void — verify failure in delegate |
+| After cut-off | Batch close, attempt reversal — verify failure in delegate |
 
 </TabItem>
 <TabItem value="cordova" label="Cordova">
@@ -180,7 +180,7 @@ Same as Android PAX.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `handpoint.saleReversal()` same day — verify `AUTHORISED` |
-| After cut-off | Close batch, attempt reversal — verify error |
+| After cut-off | Batch close, attempt reversal — verify error |
 
 </TabItem>
 </Tabs>

@@ -44,7 +44,7 @@ import FlavorSection from '@site/src/components/FlavorSection';
 
 <FlavorSection description="On-device · chip, contactless, or magstripe" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova"]}>
 
-Standard chip or contactless card-present payment — the cardholder taps, inserts, or swipes their card at the terminal. The terminal handles card entry mode automatically.
+Standard chip or contactless card-present payment — the cardholder taps, inserts, or swipes their card at the terminal. The terminal handles card entry automatically.
 
 #### When to use it
 Use for standard retail and hospitality transactions where the cardholder is physically present and the amount is fixed before checkout. For a final amount that may change after authorization (e.g. restaurant tab), use pre-authorization instead.
@@ -70,7 +70,7 @@ Content-Type: application/json
 }
 ```
 
-Amount is in the **smallest currency unit** — `"1000"` = $10.00 USD. The `transactionReference` (UUID v4) lets you poll the result via `GET /transaction-result/{transactionResultId}` if no `callbackUrl` is provided.
+Amount is in **minor units** — `"1000"` = $10.00 USD. The `transactionReference` (UUID v4) lets you poll the result via `GET /transaction-result/{transactionResultId}` if no `callbackUrl` is provided.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -184,11 +184,11 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"sale"` |
-| `amount` | string / BigInteger | Yes | Smallest currency unit — `"1000"` = $10.00 |
+| `amount` | string / BigInteger | Yes | Minor units — `"1000"` = $10.00 |
 | `currency` | string | Yes | ISO 4217 code, e.g. `"USD"`, `"EUR"`, `"CAD"` |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
-| `transactionReference` | string | No (Cloud API / JS SDK) | UUID v4 — send on original transactions only; omit on reversals and linked refunds |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
+| `transactionReference` | string | No (Cloud API / JavaScript SDK) | UUID v4 — send on original transactions only; omit on reversals and linked refunds |
 | `customerReference` | string | No | Merchant reference forwarded to the acquirer |
 | `callbackUrl` | string | No (Cloud API) | URL to receive the result via POST; if omitted, poll `GET /transaction-result/{id}` |
 
@@ -199,7 +199,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | `customerReference` | `String?` | Merchant reference echoed in `TransactionResult` |
 | `tipConfiguration` | `TipConfiguration?` | Pre-configure tip prompt on the terminal |
 | `pinBypass` | `Boolean` | Offer PIN bypass where acquirer-supported |
-| `checkDuplicates` | `Boolean` | Enable duplicate detection on the gateway |
+| `checkDuplicates` | `Boolean` | Enable duplicate check on the gateway |
 | `merchantAuth` | `MerchantAuth?` | Override MID/TID for multi-MID merchants |
 
 #### Errors
@@ -391,7 +391,7 @@ Returns funds to a cardholder's account for a card-present transaction. The card
 
 **Linked refund** (recommended): includes `originalTransactionId` — the gateway validates the original transaction and caps the refund at the original amount. Include partial amounts for partial refunds.
 
-**Unlinked refund**: omit `originalTransactionId` — sends a standalone credit without referencing the original sale. Some acquirers restrict unlinked refunds; check your acquirer agreement.
+**Unlinked refund**: omit `originalTransactionId` — sends a refund without referencing the original sale. Some acquirers restrict unlinked refunds; check your acquirer agreement.
 
 :::caution Same payment method
 Per merchant configuration, the **same card** used in the original sale must be presented. Physical card inserts and mobile wallet taps (Apple Pay, Google Pay) produce **different PAN tokens** — if same-card verification is enabled and the original sale was a physical insert, a wallet tap at refund time will decline. Advise the cardholder to use the same payment method they used at purchase.
@@ -505,10 +505,10 @@ handpoint.refund(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"refund"` |
-| `amount` | string | Yes | Refund amount in smallest currency unit. Can be less than original for partial refund |
+| `amount` | string | Yes | Refund amount in minor units. Can be less than original for partial refund |
 | `currency` | string | Yes | ISO 4217 code — must match original sale |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type |
 | `originalTransactionId` | string | Linked only | `transactionID` from the original sale result. Do NOT combine with `transactionReference` |
 | `transactionReference` | string | Unlinked only (Cloud API) | UUID v4 — include on unlinked refunds; omit on linked refunds |
 
@@ -540,7 +540,7 @@ Cancels an unsettled transaction before settlement — the full authorized amoun
 Use when a transaction needs to be canceled before settlement. This is always preferable to a post-settlement Refund — faster and fee-free. Do NOT use after settlement — send a Refund instead.
 
 :::note Interac transactions
-For Interac cards, use **Void** instead of Reversal — the Interac network does not support standard reversal. See [Void](#void).
+For Interac cards, use **Interac void** instead of Reversal — the Interac network does not support standard reversal. See [Interac void](#void).
 :::
 
 #### Implementation notes
@@ -554,7 +554,7 @@ For Interac cards, use **Void** instead of Reversal — the Interac network does
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Routes through the connected terminal SDK — the reversal is processed by the device and **appears in the device app transaction history**. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. Amount in minor units.
+Routes through the connected terminal SDK — the reversal is processed by the terminal and **appears in the terminal app transaction history**. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. Amount in minor units.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -632,7 +632,7 @@ handpoint.saleReversal(
 | `amount` | string | Yes | Same as original authorized amount (minor units) |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original sale |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
 
 #### Errors
@@ -655,32 +655,32 @@ handpoint.saleReversal(
 :::note Cloud API vs. back office — what's the difference?
 | Path | How it works | Transaction history |
 |---|---|---|
-| **Cloud API** | Routes through the connected terminal SDK — the device processes the reversal | Appears in device app transaction history |
-| **Back office** | Sends directly to the payment gateway — no terminal or SDK involved | Appears in your POS/solution only — **not** in the device app |
+| **Cloud API** | Routes through the connected terminal SDK — the terminal processes the reversal | Appears in terminal app transaction history |
+| **Back office** | Sends directly to the payment gateway — no terminal or SDK involved | Appears in your POS/solution only — **not** in the terminal app |
 
 Both paths use the same `ApiKeyCloud` credential.
 :::
 
 #### What this does
-Cancels any unsettled transaction — sale, MOTO, pre-auth capture, or refund — without the cardholder returning to the terminal.
+Cancels any unsettled transaction — sale, MOTO, pre-authorization capture, or refund — without the cardholder returning to the terminal.
 
 #### When to use it
-- **Cloud API path:** Use when you have a terminal online and want the reversal recorded in the device transaction history.
-- **Back-office path:** Use when the terminal is unavailable, or when the original transaction was fully server-side (MOTO, pre-auth via Cloud API). No MOTO or TMS enablement required for full reversals.
+- **Cloud API path:** Use when you have a terminal online and want the reversal recorded in the terminal transaction history.
+- **Back-office path:** Use when the terminal is unavailable, or when the original transaction was fully server-side (MOTO, pre-authorization via Cloud API). No MOTO or TMS enablement required for full reversals.
 
 #### Implementation notes
 
 1. **Back-office** amount is in **major units** (decimal string) — e.g. `"11.00"` for $11.00. Cloud API uses minor units (integer string).
 2. Omit `amount` and `currency` for a full reversal. Include them only for a partial reversal (EPI only — requires TMS enablement per merchant).
 3. Do NOT include a `transactionReference` on either path — this is a subsequent operation linked to the original.
-4. **Interac cards:** Remote reversal is not available for Interac debit transactions. Interac requires card-present at terminal — use the on-device Void flow instead. Non-Interac cards work normally.
+4. **Interac cards:** Remote reversal is not available for Interac debit transactions. Interac requires card-present at terminal — use the on-device Interac void flow instead. Non-Interac cards work normally.
 
 #### Code
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Routes through the connected terminal SDK. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. The reversal appears in the device app transaction history.
+Routes through the connected terminal SDK. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. The reversal appears in the terminal app transaction history.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -710,7 +710,7 @@ For parameters, async result polling, and error codes — see the [Reversal](#re
 </TabItem>
 <TabItem value="backoffice" label="Backoffice">
 
-Sends directly to the payment gateway — no terminal required. Synchronous: the result is returned immediately in the response body. Does **not** appear in the device app transaction history; only in your POS/solution.
+Sends directly to the payment gateway — no terminal required. Synchronous: the result is returned immediately in the response body. Does **not** appear in the terminal app transaction history; only in your POS/solution.
 
 **Full reversal:**
 
@@ -782,7 +782,7 @@ curl --location --request POST 'https://cloud.handpoint.com/reversal' \
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Errors arrive in the polled result object (`GET /transaction-result/{id}`) — not in the initial 202 response. Check `finStatus`. Do not parse `statusMessage` for programmatic logic; it can change.
+Errors arrive in the transaction result object (`GET /transaction-result/{id}`) — not in the initial 202 response. Check `finStatus`. Do not parse `statusMessage` for programmatic logic; it can change.
 
 | `finStatus` | `statusMessage` | Meaning | What to do |
 |---|---|---|---|
@@ -819,8 +819,8 @@ Synchronous — errors are returned immediately in the response body:
 | Scenario | How to trigger |
 |---|---|
 | Success — full reversal | Complete a sale, note `transactionID`, send `POST /transactions` with `"operation": "reversal"` same day — poll until `finStatus: "AUTHORISED"` |
-| After batch close | Close the batch, attempt reversal — verify `finStatus: "DECLINED"` and `UNABLE_TO_FIND_MESSAGE_TO_REVERSE` in the polled result; route to Refund |
-| Already reversed | Send the same reversal a second time — verify error in polled result |
+| After batch close | Close the batch, attempt reversal — verify `finStatus: "DECLINED"` and `UNABLE_TO_FIND_MESSAGE_TO_REVERSE` in the transaction result; route to Refund |
+| Already reversed | Send the same reversal a second time — verify error in transaction result |
 | Terminal offline | Attempt reversal with terminal powered off — verify immediate 400 `error 1002` response |
 
 </TabItem>
@@ -832,7 +832,7 @@ Synchronous — errors are returned immediately in the response body:
 | After batch close | Close the batch, send reversal — verify `3153` error; route to post-settlement Refund instead |
 | Already reversed | Send the same reversal twice — verify `3051` error |
 | Partial reversal | Send with `amount` less than original (EPI with TMS enabled) — verify `httpStatus: "200"` and reduced charge |
-| Pre-auth capture reversal | After a pre-auth capture, send `originalGuid` = capture `transactionID` — verify `httpStatus: "200"` |
+| Pre-authorization capture reversal | After a pre-authorization capture, send `originalGuid` = capture `transactionID` — verify `httpStatus: "200"` |
 
 </TabItem>
 </Tabs>
@@ -851,7 +851,7 @@ Synchronous — errors are returned immediately in the response body:
 Modifies the tip amount on a completed sale before batch close.
 
 #### When to use it
-Use in restaurant/hospitality flows where the cardholder adds a tip after the initial transaction is approved. Do NOT use after batch close — send a Refund for the difference instead.
+Use in restaurant/hospitality flows where the cardholder adds a tip after the initial transaction is authorized. Do NOT use after batch close — send a Refund for the difference instead.
 
 #### Implementation notes
 
@@ -862,7 +862,7 @@ Use in restaurant/hospitality flows where the cardholder adds a tip after the in
 5. **Math:** the cardholder is charged `original_sale_amount + tip_amount` at settlement. Tip adjustment does not replace the original transaction amount.
 6. **Back-office path works cross-SDK:** a sale made via Android SDK can have its tip adjusted via Cloud API. The integration path used for the sale does not constrain the tip adjustment path.
 7. **`tipAdjustment()` is synchronous on the Android SDK** — it returns a `Boolean` directly. There is no `endOfTransaction` callback for this operation. `true` = adjustment accepted by the gateway; `false` = rejected. Check the return value immediately after the call.
-8. **TMS enablement** is set during onboarding by the Handpoint team. Integrators cannot check or enable this via API — contact your Handpoint integration engineer.
+8. **TMS enablement** is set during onboarding by Handpoint Integration Support. Integrators cannot check or enable this via API — contact your Handpoint integration engineer.
 9. iOS HiLite tip adjustment is via `HapiRemoteService.tipAdjustment()` — a server-side call. Use `transactionId` (the internal device number from the original sale's `responseFinanceStatus`) — NOT `eFTTransactionID`. See the iOS tab for the call signature.
 
 #### Code
@@ -957,13 +957,13 @@ hapiRemoteService.tipAdjustment(
 
 | Code | Meaning | Recovery |
 |---|---|---|
-| `ORIGINAL_NOT_FOUND` | Transaction ID not found | Verify the ID |
+| `ORIGINAL_NOT_FOUND` | GUID not found | Verify the ID |
 | `BATCH_ALREADY_CLOSED` | Batch has closed | Refund the tip amount instead |
 | `TIP_ADJUSTMENT_NOT_ENABLED` | TMS config not set | Contact Handpoint onboarding team |
 | `AMOUNT_EXCEEDS_LIMIT` | Tip exceeds allowed percentage | Verify tip amount |
 
 #### Testing
-Test tip adjustment on the TEST/DEMO merchant or staging device. TMS enablement must be configured — contact your Handpoint Integration Support engineer for staging TMS setup.
+Test tip adjustment on the TEST/DEMO merchant or debug terminal. TMS enablement must be configured — contact your Handpoint Integration Support engineer for staging TMS setup.
 
 ## Tokenization {#tokenization}
 
@@ -1108,7 +1108,7 @@ handpoint.tokenizeCard(
 | `expiryDateMMYY` | Token expiry (matches card expiry) |
 
 #### Testing
-Test tokens are returned on the TEST/DEMO merchant or staging device. Confirm with Paysafe that test tokens are accepted on the Paysafe API sandbox before running end-to-end tests.
+Test tokens are returned on the TEST/DEMO merchant or debug terminal. Confirm with Paysafe that test tokens are accepted on the Paysafe API sandbox before running end-to-end tests.
 
 
 </FlavorSection>
@@ -1125,7 +1125,7 @@ Reads the card at the terminal and stores it in the **TokenEx token vault** — 
 Use for **loyalty programs** and **card-matching** flows — identifying that the same card is being used across multiple visits or transactions. TokenEx tokens let you correlate card-present transactions to a loyalty account or stored profile without ever handling PAN data.
 
 :::caution No detokenization — not for MOTO / remote charging
-TokenEx tokens cannot be detokenized through Handpoint. They **cannot** be used for back-office MOTO charges or remote sales. If you need card-not-present charging from a stored token, see the proCharge flavor (EPI acquirer) or Paysafe single-use token flavor (Paysafe acquirer).
+TokenEx tokens cannot be detokenized through Handpoint. They **cannot** be used for back-office MOTO charges or remote sales. If you need card-not-present charging from a card token, see the Cygma flavor (EPI acquirer) or Paysafe single-use token flavor (Paysafe acquirer).
 :::
 
 #### Implementation notes
@@ -1230,16 +1230,16 @@ handpoint.tokenizeCard(
 | `expiryDateMMYY` | Token expiry (matches card expiry) |
 
 #### Testing
-Test tokens are returned on the TEST/DEMO merchant or staging device. Use the TokenEx sandbox to verify card-matching behavior before testing on production.
+Test tokens are returned on the TEST/DEMO merchant or debug terminal. Use the TokenEx sandbox to verify card-matching behavior before testing on production.
 
 
 </FlavorSection>
 
 
-## Void
+## Interac void {#void}
 
 :::info Interac merchants only
-Void applies exclusively to Interac debit transactions. For non-Interac card transactions, use Reversal instead — the Interac network does not support standard reversal.
+Interac void applies exclusively to Interac debit transactions. For non-Interac card transactions, use Reversal instead — the Interac network does not support standard reversal.
 :::
 
 #### What this does
@@ -1251,10 +1251,10 @@ Use specifically for Interac card transactions via TNS. The card must be physica
 #### Implementation notes
 
 1. **Interac / TNS only.** For non-Interac cards, use Reversal instead.
-2. The card must be inserted or tapped at the terminal — card-not-present void is not supported by the Interac network.
-3. Full amount only — partial voids are not supported.
+2. The card must be inserted or tapped at the terminal — card-not-present Interac void is not supported by the Interac network.
+3. Full amount only — partial reversals are not supported.
 4. **ISV UI note:** label this button **"VOID"** in your application — never "Refund" or "Reverse". This is an Interac network requirement.
-5. **SDK behaviour:** the Android SDK method called is `refund()`. The Handpoint gateway detects that the original transaction was processed via TNS (Interac) and automatically maps the refund request to a TNS VOID internally. You do not call a separate void function.
+5. **SDK behaviour:** the Android SDK method called is `refund()`. The Handpoint gateway detects that the original transaction was processed via TNS (Interac) and automatically maps the refund request to a TNS VOID internally. You do not call a separate Interac void function.
 
 See also: [Interac void — implementation guide](/reference/interac-void)
 
@@ -1278,7 +1278,7 @@ Content-Type: application/json
 }
 ```
 
-The gateway detects that the original transaction was Interac/TNS and maps to the correct void protocol automatically. Do not include a `transactionReference` — this is a subsequent operation.
+The gateway detects that the original transaction was Interac/TNS and maps to the correct Interac void protocol automatically. Do not include a `transactionReference` — this is a subsequent operation.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -1337,10 +1337,10 @@ handpoint.saleReversal(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | Must be `"refund"` |
-| `amount` | string | Yes | Full original sale amount in smallest currency unit as a string |
+| `amount` | string | Yes | Full original sale amount in minor units as a string |
 | `currency` | string | Yes | Must be `"CAD"` for Interac |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 | `originalTransactionId` | string | Yes | `transactionID` from the original Interac sale result |
 
 #### Errors
@@ -1373,12 +1373,12 @@ If you are building for merchants that process **Interac card** transactions, th
 |---|---|---|
 | **EMV Sale** | ✅ | All integration paths — [see Sale section](#sale) |
 | **EMV VOID** | ✅ | Same-day, before settlement cut-off, card must be present — [see below](#interac-void) |
-| Remote reversal | ❌ | Not available — card must be present at terminal; no back-office void path |
+| Remote reversal | ❌ | Not available — card must be present at terminal; no back-office Interac void path |
 | MOTO / Remote sale | ❌ | Interac network does not support card-not-present |
 | Credit Refund | ❌ | Not available for Interac — use VOID (same-day) instead |
 | Pre-authorization | ❌ | Explicitly rejected by Interac network |
 | Tip adjustment | ❌ | Not supported |
-| Key Entry Sale | ❌ | Not supported on Interac |
+| Keyed entry | ❌ | Not supported on Interac |
 
 ### EMV VOID {#interac-void}
 
@@ -1391,7 +1391,7 @@ The VOID is the only post-sale correction available for Interac card transaction
 :::
 
 :::info SDK behaviour
-Call `refund()` — the Handpoint gateway detects that the original transaction was Interac/TNS and maps the request to a TNS VOID automatically. You do not call a separate void function.
+Call `refund()` — the Handpoint gateway detects that the original transaction was Interac/TNS and maps the request to a TNS VOID automatically. You do not call a separate Interac void function.
 :::
 
 :::note txnFeed / Analytics

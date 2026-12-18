@@ -17,7 +17,7 @@ Available via **Android SDK** and **Cloud API**. For now, only on **EPI**.
 
 ## Overview
 
-Remote sale and keyed entry sale transactions carry more fraud risk than card-present ones — there's no chip, no PIN, no physical card to inspect. Address Verification Service (AVS) is the acquirer's way of checking a piece of the cardholder's billing information against what the issuer has on file for that card, alongside the card number and CVV. It's one of the standard risk signals issuers and acquirers use when deciding whether to approve a card-not-present transaction, on top of the usual authorization checks.
+Remote sale and keyed entry sale transactions carry more fraud risk than card-present ones — there's no chip, no PIN, no physical card to inspect. Address Verification Service (AVS) is the acquirer's way of checking a piece of the cardholder's billing information against what the issuer has on file for that card, alongside the PAN and CVV. It's one of the standard risk signals issuers and acquirers use when deciding whether to approve a card-not-present transaction, on top of the usual authorization checks.
 
 This feature adds a `Billing` object — a postal code and, optionally, a street address — to a remote sale or Remote pre-authorization. Handpoint doesn't validate the address or run any lookup: you (or the cardholder, via the on-device prompt) supply the data, and the gateway forwards it to the acquirer as part of the authorization request.
 
@@ -106,7 +106,7 @@ Do not combine `enableAvsFields` with `billing` — they are mutually exclusive.
 
 ### Remote pre-authorization with billing
 
-Pre-Auth accepts the same `billing` / `enableAvsFields` options as Sale.
+Pre-authorization accepts the same `billing` / `enableAvsFields` options as Sale.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -175,7 +175,7 @@ Store the following locally. Don't persist the raw billing address in clear text
 
 | Field to store | Source | Notes |
 |---|---|---|
-| `originalTransactionId` | `TransactionResult.transactionId` / API transaction id | Needed to link any later void or refund. |
+| `originalTransactionId` | `TransactionResult.transactionId` / API GUID | Needed to link any later void or refund. |
 | `billingSent` | Whether you set billing on this transaction | Your own local flag — useful for reconciliation alongside the AVS result. |
 | `billingZipCode` (optional) | Your local variable at transaction time | Store only what your reconciliation process needs. |
 | `billingAddress` | Not stored in clear text | Mask, truncate, or omit per your data retention policy. |

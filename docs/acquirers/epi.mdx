@@ -53,7 +53,7 @@ Partial reversals are **not supported** on American Express transactions via EPI
 
 <FlavorSection description="On-device · chip, contactless, or magstripe" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova","javascript-sdk","windows-sdk"]}>
 
-Standard chip or contactless card-present payment — the cardholder taps, inserts, or swipes their card at the terminal. The terminal handles card entry mode automatically.
+Standard chip or contactless card-present payment — the cardholder taps, inserts, or swipes their card at the terminal. The terminal handles card entry automatically.
 
 #### When to use it
 Use for standard retail and hospitality transactions where the cardholder is physically present and the amount is fixed before checkout. For a final amount that may change after authorization (e.g. restaurant tab), use pre-authorization instead.
@@ -79,7 +79,7 @@ Content-Type: application/json
 }
 ```
 
-Amount is in the **smallest currency unit** — `"1000"` = $10.00 USD. The `transactionReference` (UUID v4) lets you poll the result via `GET /transaction-result/{transactionResultId}` if no `callbackUrl` is provided.
+Amount is in the **minor unit** — `"1000"` = $10.00 USD. The `transactionReference` (UUID v4) lets you poll the result via `GET /transaction-result/{transactionResultId}` if no `callbackUrl` is provided.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -193,11 +193,11 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"sale"` |
-| `amount` | string / BigInteger | Yes | Smallest currency unit — `"1000"` = $10.00 |
+| `amount` | string / BigInteger | Yes | Minor unit — `"1000"` = $10.00 |
 | `currency` | string | Yes | ISO 4217 code, e.g. `"USD"`, `"EUR"`, `"CAD"` |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
-| `transactionReference` | string | No (Cloud API / JS SDK) | UUID v4 — send on original transactions only; omit on reversals and linked refunds |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
+| `transactionReference` | string | No (Cloud API / JavaScript SDK) | UUID v4 — send on original transactions only; omit on reversals and linked refunds |
 | `customerReference` | string | No | Merchant reference forwarded to the acquirer |
 | `callbackUrl` | string | No (Cloud API) | URL to receive the result via POST; if omitted, poll `GET /transaction-result/{id}` |
 
@@ -208,7 +208,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | `customerReference` | `String?` | Merchant reference echoed in `TransactionResult` |
 | `tipConfiguration` | `TipConfiguration?` | Pre-configure tip prompt on the terminal |
 | `pinBypass` | `Boolean` | Offer PIN bypass where acquirer-supported |
-| `checkDuplicates` | `Boolean` | Enable duplicate detection on the gateway |
+| `checkDuplicates` | `Boolean` | Enable duplicate check on the gateway |
 | `merchantAuth` | `MerchantAuth?` | Override MID/TID for multi-MID merchants |
 
 #### Errors
@@ -249,17 +249,17 @@ On `DECLINED`: `finStatus` is `"DECLINED"`, `totalAmount` is `0`, `authorisation
 </FlavorSection>
 
 
-### Key Entry Sale {#key-entry-sale}
+### Keyed entry {#key-entry-sale}
 
 <FlavorSection description="On-device · operator keys card number" paths={["cloud-api","android-pax","javascript-sdk","windows-sdk"]}>
 
-Commands a PAX terminal to display a **manual card entry screen** — the cashier types the cardholder's card number, expiry, and CVV directly on the terminal's touchscreen. The terminal tokenizes the entry internally and processes it as a MOTO transaction. The ISV system never handles raw card data.
+Commands a PAX terminal to display a **manual card entry screen** — the cashier types the cardholder's PAN, expiry, and CVV directly on the terminal's touchscreen. The terminal tokenizes the entry internally and processes it as a MOTO transaction. The ISV system never handles raw card data.
 
 #### When to use it
-Use for phone orders where the cardholder reads their card details aloud to a call centre agent, or in-person situations where the card cannot be read electronically. The PAX terminal must be present in your environment and running in integrated mode.
+Use for MOTO where the cardholder reads their card details aloud to a call centre agent, or in-person situations where the card cannot be read electronically. The PAX terminal must be present in your environment and running in integrated mode.
 
 :::info Card data stays on the terminal
-Unlike [remote sale](#remote-sale) (which uses a stored card token), key entry sale requires the PAX terminal to be physically present. The operator's system sends the command; the terminal's screen collects the card details.
+Unlike [remote sale](#remote-sale) (which uses a stored card token), keyed entry requires the PAX terminal to be physically present. The operator's system sends the command; the terminal's screen collects the card details.
 :::
 
 #### Code
@@ -282,7 +282,7 @@ Content-Type: application/json
 }
 ```
 
-Amount in **smallest currency unit**. The terminal shows a card entry screen — the operator types card details on device.
+Amount in **minor units**. The terminal shows a card entry screen — the operator types card details on the terminal.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -309,7 +309,7 @@ if (result.finStatus === 'AUTHORISED') {
 }
 ```
 
-Terminal displays the manual card entry screen — the operator types card details on the device.
+Terminal displays the manual card entry screen — the operator types card details on the terminal.
 
 </TabItem>
 <TabItem value="windows-sdk" label="Windows (.NET)">
@@ -333,7 +333,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 
 #### Address Verification (AVS)
 
-EPI supports optional Address Verification on Key Entry Sale. The terminal can prompt for the cardholder's billing postal code after card entry, or you can pass it programmatically.
+EPI supports optional Address Verification on keyed entry. The terminal can prompt for the cardholder's billing postal code after card entry, or you can pass it programmatically.
 
 <Tabs groupId="integration-path">
 <TabItem value="android-pax" label="Android (PAX)">
@@ -365,10 +365,10 @@ See [AVS](/reference/avs) for prerequisites and edge cases.
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"moToSale"` — triggers card entry screen on terminal |
-| `amount` | string | Yes | Smallest currency unit — `"1000"` = $10.00 |
+| `amount` | string | Yes | Minor unit — `"1000"` = $10.00 |
 | `currency` | string | Yes | ISO 4217 code |
 | `serial_number` | string | Yes (Cloud API) | PAX terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 | `transactionReference` | string | No | UUID v4 for idempotency and status queries |
 
 #### Errors
@@ -377,17 +377,17 @@ See [AVS](/reference/avs) for prerequisites and edge cases.
 |---|---|---|
 | `DECLINED` | Issuer declined | Ask cardholder to provide another card |
 | `CANCELLED` | Operator canceled on terminal | No action required |
-| `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint team |
+| `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint Integration Support |
 
 
 </FlavorSection>
 
 
-### Key entry pre-authorization {#key-entry-pre-auth}
+### Keyed entry pre-authorization {#key-entry-pre-auth}
 
 <FlavorSection description="On-device · operator keys card number for a pre-auth" paths={["cloud-api","android-pax","javascript-sdk","windows-sdk"]}>
 
-Same terminal flow as Key Entry Sale — the cashier types card details on the PAX terminal's touchscreen — but sends a pre-authorization instead of a sale. The authorized hold can be captured or released later.
+Same terminal flow as keyed entry — the cashier types card details on the PAX terminal's touchscreen — but sends a pre-authorization instead of a sale. The authorized hold can be captured or released later.
 
 #### Code
 
@@ -409,7 +409,7 @@ Content-Type: application/json
 }
 ```
 
-Amount in **smallest currency unit**. The terminal shows a card entry screen.
+Amount in **minor units**. The terminal shows a card entry screen.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -436,7 +436,7 @@ if (result.finStatus === 'AUTHORISED') {
 }
 ```
 
-Terminal displays the manual card entry screen — the operator types card details on the device.
+Terminal displays the manual card entry screen — the operator types card details on the terminal.
 
 </TabItem>
 <TabItem value="windows-sdk" label="Windows (.NET)">
@@ -458,7 +458,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 
 #### Address Verification (AVS)
 
-AVS applies to key entry pre-authorization the same way it applies to Key Entry Sale. The terminal can prompt for the cardholder's billing postal code after card entry, or you can pass it programmatically via `MoToOptions`.
+AVS applies to keyed entry pre-authorization the same way it applies to keyed entry. The terminal can prompt for the cardholder's billing postal code after card entry, or you can pass it programmatically via `MoToOptions`.
 
 :::info
 See [AVS](/reference/avs) for prerequisites, field reference, and edge cases.
@@ -470,7 +470,7 @@ See [AVS](/reference/avs) for prerequisites, field reference, and edge cases.
 |---|---|---|
 | `DECLINED` | Issuer declined the hold | Ask cardholder to provide another card |
 | `CANCELLED` | Operator canceled on terminal | No action required |
-| `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint team |
+| `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint Integration Support |
 
 </FlavorSection>
 
@@ -482,10 +482,10 @@ See [AVS](/reference/avs) for prerequisites, field reference, and edge cases.
 A **card-not-present sale** submitted directly to the gateway using a stored card token — no terminal or card reader required. The ISV system sends the charge via REST API or Android SDK using a token previously issued by a supported token provider.
 
 #### When to use it
-Use for recurring billing, subscription charges, or any scenario where you hold a card-on-file token from a prior tokenization or card-present transaction. A card token must already exist before this operation can be sent.
+Use for recurring billing, subscription charges, or any scenario where you hold a card token from a prior tokenization or card-present transaction. A card token must already exist before this operation can be sent.
 
 :::info No raw card data — tokens only
-Handpoint back-office MOTO does not accept raw PAN, expiry, or CVV from the ISV. All charges use a `cardToken` issued by a supported provider (e.g. ProCharge, Paysafe, TokenEx). The token provider de-tokenizes at processing time — the ISV never handles card data.
+Handpoint back-office MOTO does not accept raw PAN, expiry, or CVV from the ISV. All charges use a `cardToken` issued by a supported provider (e.g. Cygma, Paysafe, TokenEx). The token provider de-tokenizes at processing time — the ISV never handles card data.
 :::
 
 
@@ -665,7 +665,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 |---|---|---|
 | `DECLINED` | Issuer declined | Request another payment method from the customer |
 | `INVALID_TOKEN` | Token not recognised or expired | Verify token and token provider match acquirer |
-| `MOTO_NOT_ENABLED` | MOTO not provisioned for this merchant | Contact Handpoint team |
+| `MOTO_NOT_ENABLED` | MOTO not provisioned for this merchant | Contact Handpoint Integration Support |
 
 
 </FlavorSection>
@@ -853,7 +853,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 </FlavorSection>
 
 
-### Sale with Tokenization {#sale-and-tokenize}
+### Sale and tokenize {#sale-and-tokenize}
 
 <FlavorSection description="On-device · stores card token for future charges" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova","javascript-sdk","windows-sdk"]}>
 
@@ -980,7 +980,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 
 | Field | Description |
 |---|---|
-| `cardToken` | Opaque token string issued by the acquirer's token provider. Store this — do not log or expose it. |
+| `cardToken` | Card token issued by the acquirer's token provider. Store this — do not log or expose it. |
 | `finStatus` | `AUTHORISED` on success |
 
 #### Using the token for future charges
@@ -1009,7 +1009,7 @@ Returns funds to a cardholder's account for a card-present transaction. The card
 
 **Linked refund** (recommended): includes `originalTransactionId` — the gateway validates the original transaction and caps the refund at the original amount. Include partial amounts for partial refunds.
 
-**Unlinked refund**: omit `originalTransactionId` — sends a standalone credit without referencing the original sale. Some acquirers restrict unlinked refunds; check your acquirer agreement.
+**Unlinked refund**: omit `originalTransactionId` — sends the refund without referencing the original sale. Some acquirers restrict unlinked refunds; check your acquirer agreement.
 
 :::caution Same payment method
 Per merchant configuration, the **same card** used in the original sale must be presented. Physical card inserts and mobile wallet taps (Apple Pay, Google Pay) produce **different PAN tokens** — if same-card verification is enabled and the original sale was a physical insert, a wallet tap at refund time will decline. Advise the cardholder to use the same payment method they used at purchase.
@@ -1148,10 +1148,10 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"refund"` |
-| `amount` | string | Yes | Refund amount in smallest currency unit. Can be less than original for partial refund |
+| `amount` | string | Yes | Refund amount in minor units. Can be less than original for partial refund |
 | `currency` | string | Yes | ISO 4217 code — must match original sale |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type |
 | `originalTransactionId` | string | Linked only | `transactionID` from the original sale result. Do NOT combine with `transactionReference` |
 | `transactionReference` | string | Unlinked only (Cloud API) | UUID v4 — include on unlinked refunds; omit on linked refunds |
 
@@ -1245,7 +1245,7 @@ handpoint.motoRefund(
 |---|---|---|
 | `DECLINED` | Amount exceeds original or issuer declined | Reduce to at most the original amount |
 | `ORIGINAL_NOT_FOUND` | `originalGuid` not found | Verify the GUID is from the MOTO sale result |
-| `MOTO_NOT_ENABLED` | MOTO not provisioned | Contact Handpoint team |
+| `MOTO_NOT_ENABLED` | MOTO not provisioned | Contact Handpoint Integration Support |
 
 
 </FlavorSection>
@@ -1278,7 +1278,7 @@ Use when a transaction needs to be canceled before the batch closes (same busine
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Routes through the connected terminal SDK — the reversal is processed by the device and **appears in the device app transaction history**. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. Amount in minor units.
+Routes through the connected terminal SDK — the reversal is processed by the terminal and **appears in the terminal app transaction history**. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. Amount in minor units.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -1409,7 +1409,7 @@ Use when the final amount is lower than the authorized amount and the batch is s
 1. **US and Canada merchants only.** Requires TMS enablement per merchant — contact your Handpoint integration engineer to enable partial reversal for a specific merchant account.
 2. The partial reversal uses the MasterCard flag in ISO 8583 internally.
 3. The result is non-cumulative — you cannot chain multiple partial reversals. The amount you send is the new final authorized amount, not a delta.
-4. Available via Cloud API and Android SDK (PAX). Not supported on HiLite or iOS paths.
+4. Available via Cloud API and Android PAX. Not supported on HiLite or iOS paths.
 
 #### Code
 
@@ -1431,7 +1431,7 @@ Content-Type: application/json
 }
 ```
 
-Send `amount` less than the original authorized amount. The gateway recognises this as a partial reversal. Do not include a `transactionReference` — this is a subsequent operation linked to the original sale's reference.
+Send `amount` less than the original authorized amount. The gateway recognises this as a partial reversal. Do not include a `transactionReference` — this is a subsequent operation linked to the original sale's transaction reference.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -1482,7 +1482,7 @@ hapi.saleReversal(
 | `amount` | string | Yes | New final amount as a string (not a delta). Must be less than original authorized amount |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original sale |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
 
 #### Errors
@@ -1491,10 +1491,10 @@ hapi.saleReversal(
 |---|---|---|
 | `AMOUNT_EXCEEDS_ORIGINAL` | New amount is greater than original | Correct the amount |
 | `OPERATION_NOT_SUPPORTED` | Partial reversal not enabled for this merchant | Contact Handpoint to enable in TMS |
-| `ORIGINAL_NOT_FOUND` | Reference not found | Verify reference |
+| `ORIGINAL_NOT_FOUND` | GUID not found | Verify GUID |
 
 #### Testing
-Test partial reversals on the staging device (PAX debug) or TEST/DEMO merchant. Amount must be less than the original authorized amount. Verify that partial reversal is enabled for your test merchant before testing.
+Test partial reversals on the debug terminal or TEST/DEMO merchant. Amount must be less than the original authorized amount. Verify that partial reversal is enabled for your DEMO merchant before testing.
 
 
 #### Parameters
@@ -1506,7 +1506,7 @@ Test partial reversals on the staging device (PAX debug) or TEST/DEMO merchant. 
 | `operation` | string | Yes | Must be `"saleReversal"` |
 | `amount` | string | Yes | Full original sale amount in **minor units** as a string, e.g. `"1100"` = $11.00 |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original sale |
-| `terminal_type` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `serial_number` | string | Yes | Terminal serial number |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
 | `callbackUrl` | string | No | URL to receive the transaction result via HTTP POST when complete |
@@ -1516,18 +1516,18 @@ Test partial reversals on the staging device (PAX debug) or TEST/DEMO merchant. 
 
 | Name | Type | Description |
 |---|---|---|
-| `amount` | `BigInteger` | Full original sale amount in minor currency units |
+| `amount` | `BigInteger` | Full original sale amount in minor units |
 | `currency` | `Currency` | Currency of the original sale |
 | `originalTransactionID` | `String` | `transactionID` from the original sale result |
 
 #### Errors
 
-Errors arrive in the polled result object, not in the initial 202. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized.
+Errors arrive in the transaction result object, not in the initial 202. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized.
 
 | `finStatus` | `statusMessage` | Meaning | What to do |
 |---|---|---|---|
 | `DECLINED` | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE.` | `originalTransactionId` not found in the open batch | Verify the GUID; if the batch has closed, send a Refund instead |
-| `FAILED` | `Transaction failed, error: Error getting advanced transaction status...` | `originalTransactionId` not found (pre-auth reversal path) | Verify the GUID is from the pre-auth create result |
+| `FAILED` | `Transaction failed, error: Error getting advanced transaction status...` | `originalTransactionId` not found (pre-authorization reversal path) | Verify the GUID is from the pre-authorization create result |
 
 **Immediate HTTP errors** (returned before the 202):
 
@@ -1538,7 +1538,7 @@ Errors arrive in the polled result object, not in the initial 202. Check `finSta
 
 #### Testing
 
-Test reversals on the TEST/DEMO merchant or staging device.
+Test reversals on the TEST/DEMO merchant or debug terminal.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -1555,7 +1555,7 @@ Test reversals on the TEST/DEMO merchant or staging device.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `hapi.saleReversal()` same day — verify no card prompt, `finStatus == AUTHORISED` |
-| After cut-off | Close batch, then call `hapi.saleReversal()` — verify `DECLINED` or error |
+| After cut-off | Run batch close, then call `hapi.saleReversal()` — verify `DECLINED` or error |
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
@@ -1568,7 +1568,7 @@ Same as Android PAX.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `heftClient.saleVoidWithAmount:currency:transaction:` same day — verify success |
-| After cut-off | Close batch, attempt void — verify failure in delegate |
+| After cut-off | Run batch close, attempt reversal — verify failure in delegate |
 
 </TabItem>
 <TabItem value="cordova" label="Cordova">
@@ -1576,7 +1576,7 @@ Same as Android PAX.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `handpoint.saleReversal()` same day — verify `AUTHORISED` |
-| After cut-off | Close batch, attempt reversal — verify error |
+| After cut-off | Run batch close, attempt reversal — verify error |
 
 </TabItem>
 </Tabs>
@@ -1592,18 +1592,18 @@ Same as Android PAX.
 :::note Cloud API vs. back office — what's the difference?
 | Path | How it works | Transaction history |
 |---|---|---|
-| **Cloud API** | Routes through the connected terminal SDK — the device processes the reversal | Appears in device app transaction history |
-| **Back office** | Sends directly to the payment gateway — no terminal or SDK involved | Appears in your POS/solution only — **not** in the device app |
+| **Cloud API** | Routes through the connected terminal SDK — the terminal processes the reversal | Appears in terminal app transaction history |
+| **Back office** | Sends directly to the payment gateway — no terminal or SDK involved | Appears in your POS/solution only — **not** in the terminal app |
 
 Both paths use the same `ApiKeyCloud` credential.
 :::
 
 #### What this does
-Cancels any unsettled transaction — sale, MOTO, pre-auth capture, or refund — without the cardholder returning to the terminal.
+Cancels any unsettled transaction — sale, MOTO, pre-authorization capture, or refund — without the cardholder returning to the terminal.
 
 #### When to use it
-- **Cloud API path:** Use when you have a terminal online and want the reversal recorded in the device transaction history.
-- **Back-office path:** Use when the terminal is unavailable, or when the original transaction was fully server-side (MOTO, pre-auth via Cloud API). No MOTO or TMS enablement required for full reversals.
+- **Cloud API path:** Use when you have a terminal online and want the reversal recorded in the terminal transaction history.
+- **Back-office path:** Use when the terminal is unavailable, or when the original transaction was fully server-side (MOTO, pre-authorization via Cloud API). No MOTO or TMS enablement required for full reversals.
 
 #### Implementation notes
 
@@ -1616,7 +1616,7 @@ Cancels any unsettled transaction — sale, MOTO, pre-auth capture, or refund �
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Routes through the connected terminal SDK. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. The reversal appears in the device app transaction history.
+Routes through the connected terminal SDK. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. The reversal appears in the terminal app transaction history.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -1646,7 +1646,7 @@ For parameters, async result polling, and error codes — see the [Reversal](#re
 </TabItem>
 <TabItem value="backoffice" label="Backoffice">
 
-Sends directly to the payment gateway — no terminal required. Synchronous: the result is returned immediately in the response body. Does **not** appear in the device app transaction history; only in your POS/solution.
+Sends directly to the payment gateway — no terminal required. Synchronous: the result is returned immediately in the response body. Does **not** appear in the terminal app transaction history; only in your POS/solution.
 
 **Full reversal:**
 
@@ -1718,7 +1718,7 @@ curl --location --request POST 'https://cloud.handpoint.com/reversal' \
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Errors arrive in the polled result object (`GET /transaction-result/{id}`) — not in the initial 202 response. Check `finStatus`. Do not parse `statusMessage` for programmatic logic; it can change.
+Errors arrive in the transaction result object (`GET /transaction-result/{id}`) — not in the initial 202 response. Check `finStatus`. Do not parse `statusMessage` for programmatic logic; it can change.
 
 | `finStatus` | `statusMessage` | Meaning | What to do |
 |---|---|---|---|
@@ -1755,8 +1755,8 @@ Synchronous — errors are returned immediately in the response body:
 | Scenario | How to trigger |
 |---|---|
 | Success — full reversal | Complete a sale, note `transactionID`, send `POST /transactions` with `"operation": "reversal"` same day — poll until `finStatus: "AUTHORISED"` |
-| After batch close | Close the batch (`POST /batch/close`), attempt reversal — verify `finStatus: "DECLINED"` and `UNABLE_TO_FIND_MESSAGE_TO_REVERSE` in the polled result; route to Refund |
-| Already reversed | Send the same reversal a second time — verify error in polled result |
+| After batch close | Close the batch (`POST /batch/close`), attempt reversal — verify `finStatus: "DECLINED"` and `UNABLE_TO_FIND_MESSAGE_TO_REVERSE` in the transaction result; route to Refund |
+| Already reversed | Send the same reversal a second time — verify error in transaction result |
 | Terminal offline | Attempt reversal with terminal powered off — verify immediate 400 `error 1002` response |
 
 </TabItem>
@@ -1768,7 +1768,7 @@ Synchronous — errors are returned immediately in the response body:
 | After batch close | Close the batch, send reversal — verify `3153` error; route to post-settlement Refund instead |
 | Already reversed | Send the same reversal twice — verify `3051` error |
 | Partial reversal | Send with `amount` less than original (EPI with TMS enabled) — verify `httpStatus: "200"` and reduced charge |
-| Pre-auth capture reversal | After a pre-auth capture, send `originalGuid` = capture `transactionID` — verify `httpStatus: "200"` |
+| Pre-authorization capture reversal | After a pre-authorization capture, send `originalGuid` = capture `transactionID` — verify `httpStatus: "200"` |
 
 </TabItem>
 </Tabs>
@@ -1783,7 +1783,7 @@ Synchronous — errors are returned immediately in the response body:
 Modifies the tip amount on a completed sale before batch close.
 
 #### When to use it
-Use in restaurant/hospitality flows where the cardholder adds a tip after the initial transaction is approved. Do NOT use after batch close — send a Refund for the difference instead.
+Use in restaurant/hospitality flows where the cardholder adds a tip after the initial transaction is authorized. Do NOT use after batch close — send a Refund for the difference instead.
 
 #### Implementation notes
 
@@ -1794,7 +1794,7 @@ Use in restaurant/hospitality flows where the cardholder adds a tip after the in
 5. **Math:** the cardholder is charged `original_sale_amount + tip_amount` at settlement. Tip adjustment does not replace the original transaction amount.
 6. **Back-office path works cross-SDK:** a sale made via Android SDK can have its tip adjusted via Cloud API. The integration path used for the sale does not constrain the tip adjustment path.
 7. **`tipAdjustment()` is synchronous on the Android SDK** — it returns a `Boolean` directly. There is no `endOfTransaction` callback for this operation. `true` = adjustment accepted by the gateway; `false` = rejected. Check the return value immediately after the call.
-8. **TMS enablement** is set during onboarding by the Handpoint team. Integrators cannot check or enable this via API — contact your Handpoint integration engineer.
+8. **TMS enablement** is set during onboarding by Handpoint Integration Support. Integrators cannot check or enable this via API — contact your Handpoint integration engineer.
 9. iOS HiLite tip adjustment is via `HapiRemoteService.tipAdjustment()` — a server-side call. Use `transactionId` (the internal device number from the original sale's `responseFinanceStatus`) — NOT `eFTTransactionID`. See the iOS tab for the call signature.
 
 
@@ -1891,13 +1891,13 @@ hapiRemoteService.tipAdjustment(
 
 | Code | Meaning | Recovery |
 |---|---|---|
-| `ORIGINAL_NOT_FOUND` | Transaction ID not found | Verify the ID |
+| `ORIGINAL_NOT_FOUND` | GUID not found | Verify the ID |
 | `BATCH_ALREADY_CLOSED` | Batch has closed | Refund the tip amount instead |
 | `TIP_ADJUSTMENT_NOT_ENABLED` | TMS config not set | Contact Handpoint onboarding team |
 | `AMOUNT_EXCEEDS_LIMIT` | Tip exceeds allowed percentage | Verify tip amount |
 
 #### Testing
-Test tip adjustment on the TEST/DEMO merchant or staging device. TMS enablement must be configured — contact your Handpoint Integration Support engineer for staging TMS setup.
+Test tip adjustment on the TEST/DEMO merchant or debug terminal. TMS enablement must be configured — contact your Handpoint Integration Support engineer for staging TMS setup.
 
 ## Pre-authorization
 
@@ -1907,23 +1907,23 @@ Places a hold on funds without capturing them, allowing the final amount to be a
 #### When to use it
 Use for hotel check-ins, car rentals, or any flow where the final amount is unknown at the time of card interaction. Do NOT use for standard retail — use Sale instead.
 
-#### Pre-Auth is a bundle of operations
+#### Pre-authorization is a bundle of operations {#pre-auth-is-a-bundle-of-operations}
 
-Supporting pre-auth means supporting the full lifecycle:
+Supporting pre-authorization means supporting the full lifecycle:
 
 | Operation | Description |
 |---|---|
 | **Create** | Place the initial hold |
 | **Increase / Decrease** | Adjust the held amount before capture — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease) |
 | **Capture** | Finalise and charge the held amount |
-| **Pre-Auth Reversal** | Release the hold without charging (pre-capture) |
+| **Pre-authorization reversal** | Release the hold without charging (pre-capture) |
 | **Capture reversal** | Cancel a completed capture (pre-settlement) — see separate section |
 
 #### Implementation notes
 
-1. A pre-auth creates an authorization hold on the cardholder's account. Funds are not captured until you send a Capture.
-2. The hold typically expires after 7–30 days depending on the card network and issuer. Always capture or void before expiry.
-3. Increase / Decrease adjusts the hold with a **delta**, not a new total, and always references the original pre-auth `transactionID`. Not available on every acquirer — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease).
+1. A pre-authorization creates an authorization hold on the cardholder's account. Funds are not captured until you send a Capture.
+2. The hold typically expires after 7–30 days depending on the card network and issuer. Always capture or reverse before expiry.
+3. Increase / Decrease adjusts the hold with a **delta**, not a new total, and always references the original pre-authorization `transactionID`. Not available on every acquirer — see the [pre-authorization guide](/reference/pre-authorization-guide#increase-decrease).
 4. Always reverse unused pre-authorizations — unreleased holds affect the cardholder's available credit.
 
 
@@ -1976,11 +1976,11 @@ handpoint.preAuthorization(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | Must be `"preAuthorization"` |
-| `amount` | string | Yes | Authorization amount in smallest currency unit as a string |
+| `amount` | string | Yes | Authorization amount in minor units as a string |
 | `currency` | string | Yes | ISO 4217 currency code |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
-| `transactionReference` | string | No (Cloud API) | UUID v4. Send on Pre-Auth create. Do not send on Capture, Void, or Increase. Enables status queries and groups all lifecycle operations. Not supported on HiLite paths |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
+| `transactionReference` | string | No (Cloud API) | UUID v4. Send on pre-authorization create. Do not send on Capture, pre-authorization reversal, or Increase. Enables status queries and groups all lifecycle operations. Not supported on HiLite paths |
 
 :::note Android SDK — multi-MID
 The Android SDK `preAuthorization()` accepts an optional `MerchantAuthOptions` (not plain `Options`) to override the merchant ID and terminal ID per acquirer. See [Authentication](/reference/authentication) for details.
@@ -1988,7 +1988,7 @@ The Android SDK `preAuthorization()` accepts an optional `MerchantAuthOptions` (
 
 #### Testing
 
-Test pre-auth on the TEST/DEMO merchant or staging device.
+Test pre-authorization on the TEST/DEMO merchant or debug terminal.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -1997,8 +1997,8 @@ Test pre-auth on the TEST/DEMO merchant or staging device.
 |---|---|
 | Create hold | Send with `transactionReference` — verify `finStatus: AUTHORISED` and no amount settled yet |
 | Full lifecycle | Create → Capture → query `/status/all` — verify both operations in chain |
-| Release without capture | Create → Void — verify hold released, no settlement |
-| `transactionReference` on subsequent ops | Send `transactionReference` on Capture or Void — verify it is not accepted |
+| Release without capture | Create → Pre-authorization reversal — verify hold released, no settlement |
+| `transactionReference` on subsequent ops | Send `transactionReference` on Capture or pre-authorization reversal — verify it is not accepted |
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -2007,17 +2007,17 @@ Test pre-auth on the TEST/DEMO merchant or staging device.
 |---|---|
 | Create | `hapi.preAuthorization()` — verify `AUTHORISED` in `endOfTransaction` |
 | Full lifecycle | Create → `hapi.preAuthorizationCapture()` — verify both results |
-| Void unused hold | Create → `hapi.preAuthorizationReversal(originalTransactionID)` — verify `AUTHORISED` and no capture |
+| Reverse unused hold | Create → `hapi.preAuthorizationReversal(originalTransactionID)` — verify `AUTHORISED` and no capture |
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
 
-Pre-auth is not supported on HiLite — use Cloud API.
+Pre-authorization is not supported on HiLite — use Cloud API.
 
 </TabItem>
 <TabItem value="ios-hilite" label="iOS (HiLite)">
 
-Pre-auth is not supported on iOS HiLite — use Cloud API.
+Pre-authorization is not supported on iOS HiLite — use Cloud API.
 
 </TabItem>
 <TabItem value="cordova" label="Cordova">
@@ -2038,10 +2038,10 @@ For complete lifecycle test scenarios, see [Testing Edge Cases](/reference/testi
 
 Captures the funds from a previously created pre-authorization (completion).
 
-**When to use:** When you know the final amount and are ready to settle. Send the actual charged amount — it may differ from the original pre-auth amount.
+**When to use:** When you know the final amount and are ready to settle. Send the actual charged amount — it may differ from the original pre-authorization amount.
 
 **Implementation notes:**
-1. The capture amount can be less than the pre-auth amount. Most acquirers also allow a small overage (check your acquirer rules).
+1. The capture amount can be less than the pre-authorization amount. Most acquirers also allow a small overage (check your acquirer rules).
 2. You must capture before the hold expires (typically 7–30 days).
 3. After capture, a standard refund process applies if the cardholder requests a return.
 
@@ -2098,7 +2098,7 @@ handpoint.preAuthorizationCapture(
 
 | Parameter | Type | Description |
 |---|---|---|
-| `amount` | `BigInteger` | Capture amount in minor currency units |
+| `amount` | `BigInteger` | Capture amount in minor units |
 | `currency` | `Currency` | Currency of the original pre-authorization |
 | `originalTransactionID` | `String` | `transactionID` from the pre-authorization result |
 | `options` | `Options?` | Optional — supports `customerReference` |
@@ -2113,10 +2113,10 @@ The Android SDK `preAuthorizationCapture()` does not accept a `tipAmount` parame
 
 | HTTP | `code` | `message` | Meaning | What to do |
 |---|---|---|---|---|
-| `400` | `5001` | `NullPointerException` | `originalGuid` not found | Verify the GUID is the `transactionID` from the pre-auth create result. Code `5001` for this endpoint always means the original transaction was not found |
-| `400` | `4066` | `Partial reversal amount exceeds original amount` | `capturedAmount` exceeds the pre-auth hold amount | Reduce the capture amount |
-| `400` | `3051` | `Already reversed` | Pre-auth was already voided | Check your records — void and capture are mutually exclusive; you cannot capture after a void |
-| `400` | `3211` | *(pre-auth already settled)* | Pre-auth has already been captured — a second capture is not possible | Verify state via the TXN Feed API; if the first capture succeeded, issue a refund if needed |
+| `400` | `5001` | `NullPointerException` | `originalGuid` not found | Verify the GUID is the `transactionID` from the pre-authorization create result. Code `5001` for this endpoint always means the original transaction was not found |
+| `400` | `4066` | `Partial reversal amount exceeds original amount` | `capturedAmount` exceeds the pre-authorization hold amount | Reduce the capture amount |
+| `400` | `3051` | `Already reversed` | Pre-authorization was already reversed | Check your records — pre-authorization reversal and capture are mutually exclusive; you cannot capture after a pre-authorization reversal |
+| `400` | `3211` | *(pre-authorization already settled)* | Pre-authorization has already been captured — a second capture is not possible | Verify state via the Transaction Feed API; if the first capture succeeded, issue a refund if needed |
 | `403` | — | `No valid key found in header` | Invalid API key | Check `ApiKeyCloud` header |
 | `422` | `VALIDATION_FAILED` | Missing required field | Request body is missing `originalGuid` or `capturedAmount` | See `details` array in response for the specific field |
 
@@ -2127,7 +2127,7 @@ The Android SDK `preAuthorizationCapture()` does not accept a `tipAmount` parame
 
 | Scenario | How to trigger |
 |---|---|
-| Capture full hold amount | `capturedAmount` = original Pre-Auth amount — verify `AUTHORISED` |
+| Capture full hold amount | `capturedAmount` = original pre-authorization amount — verify `AUTHORISED` |
 | Capture partial amount | `capturedAmount` < original amount — verify settled amount in portal |
 | Capture with tip | Include `tipAmount` — verify total settled = `capturedAmount + tipAmount` |
 | Invalid `originalGuid` | Use a random UUID — verify `ORIGINAL_NOT_FOUND` |
@@ -2160,16 +2160,16 @@ Not supported on iOS HiLite.
 </TabItem>
 </Tabs>
 
-### Pre-Auth Reversal {#pre-auth-reversal}
+### Pre-authorization reversal {#pre-auth-reversal}
 
-#### Pre-Auth Reversal
+#### Pre-authorization reversal
 
 Releases a pre-authorization hold without capturing funds.
 
-**When to use:** When a booking is canceled or the pre-auth is no longer needed. Always reverse unused pre-auths — unreleased holds affect cardholder available credit.
+**When to use:** When a booking is canceled or the pre-authorization is no longer needed. Always reverse unused pre-authorizations — unreleased holds affect cardholder available credit.
 
 :::note Timing — not same-day restricted
-Reversing a pre-auth hold is **not** subject to the same-day cut-off that applies to sale reversals. You can reverse the hold at any point before it expires — typically **7–30 days** from the original authorization, depending on the card network and issuer. After expiry the hold is released automatically by the network. See [pre-authorization hold durations](/reference/pre-authorization-guide#hold-durations) for card-brand rules.
+Reversing a pre-authorization hold is **not** subject to the same-day cut-off that applies to full reversals. You can reverse the hold at any point before it expires — typically **7–30 days** from the original authorization, depending on the card network and issuer. After expiry the hold is released automatically by the network. See [pre-authorization hold durations](/reference/pre-authorization-guide#hold-durations) for card-brand rules.
 :::
 
 <Tabs groupId="integration-path">
@@ -2213,20 +2213,20 @@ handpoint.preAuthorizationReversal(
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | Must be `"preAuthorizationReversal"` |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 | `originalTransactionId` | string | Yes | `transactionID` from the pre-authorization result |
 
 #### Errors
 
-Void is a with-reader operation — errors arrive in the polled result, not in the initial 202 response.
+Pre-authorization reversal is a with-reader operation — errors arrive in the transaction result, not in the initial 202 response.
 
 | `finStatus` | Meaning | What to do |
 |---|---|---|
-| `DECLINED` / `FAILED` | `originalTransactionId` not found | Verify the GUID is the `transactionID` from the pre-auth create result |
-| `DECLINED` | Pre-auth has already been captured or voided — hold no longer exists | Check transaction state before voiding |
+| `DECLINED` / `FAILED` | `originalTransactionId` not found | Verify the GUID is the `transactionID` from the pre-authorization create result |
+| `DECLINED` | Pre-authorization has already been captured or voided — hold no longer exists | Check transaction state before voiding |
 
 :::note
-There is no separate "already voided" error code — attempting to void an already-captured or already-voided pre-auth returns a `DECLINED` or `FAILED` result. Always check the `finStatus` field in the polled result.
+There is no separate "already voided" error code — attempting to reverse an already-captured or already-reversed pre-authorization returns a `DECLINED` or `FAILED` result. Always check the `finStatus` field in the transaction result.
 :::
 
 #### Testing
@@ -2236,16 +2236,16 @@ There is no separate "already voided" error code — attempting to void an alrea
 
 | Scenario | How to trigger |
 |---|---|
-| Void before capture | Create Pre-Auth → send Void — verify `AUTHORISED` and no settlement in portal |
-| Void after capture | Create → Capture → Void — verify whether acquirer supports post-capture void |
-| Invalid reference | Use a random `originalTransactionId` — verify `ORIGINAL_NOT_FOUND` |
+| Pre-authorization reversal before capture | Create pre-authorization → send pre-authorization reversal — verify `AUTHORISED` and no settlement in portal |
+| Pre-authorization reversal after capture | Create → Capture → Pre-authorization reversal — verify whether acquirer supports post-capture reversal |
+| Invalid GUID | Use a random `originalTransactionId` — verify `ORIGINAL_NOT_FOUND` |
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
 | Scenario | How to trigger |
 |---|---|
-| Void | `hapi.preAuthorizationReversal(originalTransactionID)` before capture |
+| Pre-authorization reversal | `hapi.preAuthorizationReversal(originalTransactionID)` before capture |
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
@@ -2262,7 +2262,7 @@ Not supported on iOS HiLite.
 
 | Scenario | How to trigger |
 |---|---|
-| Void | `handpoint.preAuthorizationReversal({ originalTransactionID: "..." })` before capture |
+| Pre-authorization reversal | `handpoint.preAuthorizationReversal({ originalTransactionID: "..." })` before capture |
 
 </TabItem>
 </Tabs>
@@ -2273,9 +2273,9 @@ Not supported on iOS HiLite.
 
 Reverses a completed pre-authorization capture — releasing the funds withheld and returning the transaction to `AUTHORISED` state.
 
-**When to use:** When a pre-auth was captured in error and the merchant needs to fully cancel the capture before overnight settlement.
+**When to use:** When a pre-authorization was captured in error and the merchant needs to fully cancel the capture before overnight settlement.
 
-**How it differs from Pre-Auth Reversal:** Pre-Auth Reversal releases the *hold* before capture. Capture reversal cancels the *capture* after it has been accepted.
+**How it differs from pre-authorization reversal:** Pre-authorization reversal releases the *hold* before capture. Capture reversal cancels the *capture* after it has been accepted.
 
 **Implementation notes:**
 1. Must be sent before the batch closes / overnight settlement. After settlement, only a Refund is possible.
@@ -2302,7 +2302,7 @@ Content-Type: application/json
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
-The same `preAuthorizationReversal()` method is used regardless of whether the original pre-auth has been captured or not — the SDK/gateway determines the correct operation:
+The same `preAuthorizationReversal()` method is used regardless of whether the original pre-authorization has been captured or not — the SDK/gateway determines the correct operation:
 
 ```kotlin
 // Works for both: releasing a hold (pre-capture) AND reversing a capture (post-capture)
@@ -2343,11 +2343,11 @@ hapi.preAuthorizationReversal("01236fc0-8192-11eb-9aca-ad4b0e95f241", options)
 
 #### Errors
 
-Pre-authorization capture reversal goes through the reader (Cloud API: `POST /transactions` with `operation: "preAuthorizationReversal"`). The HTTP 202 is always returned immediately; errors appear only in the polled result. Do not parse `statusMessage` for programmatic logic — it can be localized.
+Pre-authorization capture reversal goes through the reader (Cloud API: `POST /transactions` with `operation: "preAuthorizationReversal"`). The HTTP 202 is always returned immediately; errors appear only in the transaction result. Do not parse `statusMessage` for programmatic logic — it can be localized.
 
 | `finStatus` | Meaning | What to do |
 |---|---|---|
-| `DECLINED` | Pre-auth GUID not found, already fully reversed, or transaction already settled | Verify `originalTransactionId`; if settled, issue a Refund instead |
+| `DECLINED` | Pre-authorization GUID not found, already fully reversed, or transaction already settled | Verify `originalTransactionId`; if settled, issue a Refund instead |
 | `FAILED` | Gateway or terminal error | Check `errorMessage`; if transient, retry; if persistent, contact support |
 
 **Immediate HTTP errors** (returned before the 202):
@@ -2363,24 +2363,24 @@ Pre-authorization capture reversal goes through the reader (Cloud API: `POST /tr
 
 
 
-### proCharge Token {#procharge}
+### Cygma token {#procharge}
 
 <FlavorSection description="EPI · proCharge vault — detokenization by gateway; ISV stays out of PCI scope" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova"]}>
 
 #### What this does
-Reads the card at the terminal and stores it in the **proCharge token vault** — a PCI-compliant service operated by EPI. The vault stores the PAN and expiry date (no CVV). Handpoint returns a `cardToken` your system can store for future card-not-present charges.
+Reads the card at the terminal and stores it in the **Cygma token vault** — a PCI-compliant service operated by EPI. The vault stores the PAN and expiry date (no CVV). Handpoint returns a `cardToken` your system can store for future card-not-present charges.
 
 #### When to use it
-Use when you want to charge a returning customer without requiring them to present their card again — subscriptions, recurring billing, "save my card" flows. The ISV stores only the opaque token; the PAN never leaves the EPI vault, keeping you out of PCI scope.
+Use when you want to charge a returning customer without requiring them to present their card again — subscriptions, recurring billing, "save my card" flows. The ISV stores only the card token; the PAN never leaves the EPI vault, keeping you out of PCI scope.
 
 #### How detokenization works
-When you send a MOTO sale with a proCharge `cardToken`, the Handpoint Gateway retrieves the PAN from the vault internally and forwards the authorization to EPI — the ISV never sees the raw card number. Your system handles tokens only.
+When you send a MOTO sale with a Cygma `cardToken`, the Handpoint Gateway retrieves the PAN from the vault internally and forwards the authorization to EPI — the ISV never sees the raw PAN. Your system handles tokens only.
 
 #### Implementation notes
 
 1. **Token contents:** PAN + expiry date stored; CVV is never stored (PCI requirement).
-2. **Token scope:** proCharge tokens are specific to the EPI merchant configuration — a token from one merchant cannot be used on another, and test tokens are not valid in production.
-3. **Deferred tokenization:** You can retrieve a token from a previously completed transaction that was not tokenized at the time — no card re-swipe needed (Cloud API) or requires the PAX device to be connected (Android SDK 7.1013.1+).
+2. **Token scope:** Cygma tokens are specific to the EPI merchant configuration — a token from one merchant cannot be used on another, and test tokens are not valid in production.
+3. **Deferred tokenization:** You can retrieve a token from a previously completed transaction that was not tokenized at the time — no card re-swipe needed (Cloud API) or requires the PAX terminal to be connected (Android SDK 7.1013.1+).
 4. **Future charges:** Use the `cardToken` in [remote sale](#remote-sale) — Cloud API `POST /moto/sale` or Android SDK `hapi.motoSale()`.
 
 #### Code
@@ -2440,7 +2440,7 @@ Eligible transaction types: `sale`, `refund`, `preAuthorizationCapture`, `moToSa
 ```
 
 :::note Canceled / reversed transactions
-A token can be retrieved from a canceled or reversed transaction — the card is tokenized during the EMV read, before the authorization outcome. On a **partial approval that the cardholder declines** (terminal auto-reverses the partial charge), the final polled result has `finStatus: "CANCELLED"` and `transactionID` of the auto-reversal. Calling `/token` with the reversal's ID returns error `3112`. Instead, use `originalEFTTransactionID` from the polled result — that is the original `SALE`'s ID and is eligible for deferred tokenization.
+A token can be retrieved from a canceled or reversed transaction — the card is tokenized during the EMV read, before the authorization outcome. On a **partial approval that the cardholder declines** (the terminal sends an automatic reversal of the partial charge), the final transaction result has `finStatus: "CANCELLED"` and `transactionID` of the automatic reversal. Calling `/token` with the reversal's ID returns error `3112`. Instead, use `originalEFTTransactionID` from the transaction result — that is the original `SALE`'s ID and is eligible for deferred tokenization.
 :::
 
 </TabItem>
@@ -2461,7 +2461,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 }
 ```
 
-**Deferred tokenization** (SDK 7.1013.1+) — retrieve token from a prior transaction, PAX device must be connected:
+**Deferred tokenization** (SDK 7.1013.1+) — retrieve token from a prior transaction, PAX terminal must be connected:
 ```kotlin
 // eftTransactionID is the EFTTransactionID (UUID) from the original sale result
 // NOT transactionID (the internal card-reader number)
@@ -2523,17 +2523,17 @@ handpoint.tokenizeCard(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | `"tokenizeCard"` for tokenize-only, `"saleAndTokenizeCard"` for sale+tokenize |
-| `amount` | string | Yes (saleAndTokenizeCard) | Amount in smallest currency unit as a string |
+| `amount` | string | Yes (saleAndTokenizeCard) | Amount in minor units as a string |
 | `currency` | string | Yes (saleAndTokenizeCard) | ISO 4217 currency code |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 
 **Get card token — Android SDK** (`hapi.deferredTokenization(eftTransactionID)`):
 
 | Parameter | Type | Description |
 |---|---|---|
 | `eftTransactionID` | `String` | `EFTTransactionID` (UUID) from the original transaction — NOT `transactionID` |
-| **Returns** | `Boolean` | `true` if command sent to device; result arrives via `endOfTransaction` |
+| **Returns** | `Boolean` | `true` if command sent to the terminal; result arrives via `endOfTransaction` |
 
 **Get card token — Cloud API** (`GET /transactions/{transactionID}/token`):
 
@@ -2545,7 +2545,7 @@ handpoint.tokenizeCard(
 
 | Field | Description |
 |---|---|
-| `cardToken` | Opaque proCharge token. Store this — use for future [remote sale](#remote-sale) charges |
+| `cardToken` | Opaque Cygma token. Store this — use for future [remote sale](#remote-sale) charges |
 | `cardTokenProvider` | Token issuer — `"EPI"` or `"PROCHARGE"` |
 | `expiryDateMMYY` | Token expiry (matches card expiry) |
 
@@ -2553,12 +2553,12 @@ handpoint.tokenizeCard(
 
 | Code | Meaning | Recovery |
 |---|---|---|
-| `3112` | Transaction type is not eligible for deferred tokenization | Pass the `SALE` `transactionID`, not a reversal's. For a partial approval → cancel, use `originalEFTTransactionID` from the polled result, or the `type: "SALE"` entry in `/status/all` |
-| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint team |
+| `3112` | Transaction type is not eligible for deferred tokenization | Pass the `SALE` `transactionID`, not a reversal's. For a partial approval → cancel, use `originalEFTTransactionID` from the transaction result, or the `type: "SALE"` entry in `/status/all` |
+| `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint Integration Support |
 | `CARD_READ_ERROR` | Terminal failed to read card | Retry; ask customer to try again |
 
 #### Testing
-Test tokens are returned on the TEST/DEMO merchant or staging device. Test tokens are not valid in production and cannot be used in `POST /moto/sale` on a live merchant.
+Test tokens are returned on the TEST/DEMO merchant or debug terminal. Test tokens are not valid in production and cannot be used in `POST /moto/sale` on a live merchant.
 
 
 </FlavorSection>
@@ -2649,7 +2649,7 @@ Content-Type: application/json
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `serialNumber` | string | Yes | Terminal serial number |
-| `deviceType` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `deviceType` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `batchNumber` | string | No (batch close) / Yes (Summary, Detail) | Batch number to close or query. Omit on batch close to target the currently open batch |
 
 #### Errors
@@ -2660,4 +2660,4 @@ Content-Type: application/json
 | `NO_TRANSACTIONS` | No transactions in current batch | No action needed |
 
 #### Testing
-Test batch close on the staging device (PAX debug). Batch operations are server-side REST API calls — no card interaction required.
+Test batch close on the debug terminal. Batch operations are server-side REST API calls — no card interaction required.

@@ -1,24 +1,24 @@
 ---
-title: Transaction recovery — Cloud REST API
+title: Transaction recovery — Cloud API
 sidebar_position: 4
-description: How to implement robust transaction recovery when integrating directly with the Handpoint Cloud REST API using transactionReference.
+description: How to implement robust transaction recovery when integrating directly with the Handpoint Cloud API using transactionReference.
 ---
 
-# Transaction recovery — Cloud REST API
+# Transaction recovery — Cloud API {#transaction-recovery--cloud-rest-api}
 
-When integrating directly with the Handpoint Cloud REST API, results are delivered to your `callbackUrl`. If your server is temporarily unreachable, or the device loses connectivity before the result arrives, the callback may never fire.
+When integrating directly with the Handpoint Cloud API, results are delivered to your `callbackUrl`. If your server is temporarily unreachable, or the terminal loses connectivity before the result arrives, the callback may never fire.
 
 The `transactionReference` you supply in the request body is the key to recovering the outcome at any later point.
 
 :::info Applicable operations
-This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **Pre-Auth**.
+This recovery pattern applies to operations where a card is physically read and an acquirer authorization may have occurred: **Sale**, **Refund (on-device)**, **MOTO Sale (on-device)**, **MOTO Refund (on-device)**, and **pre-authorization**.
 
-It does **not** apply to: reversals, tip adjustment, pre-auth capture, or pre-auth increase. If a callback is lost for those operations, it is safe to retry the operation — no card is charged on your behalf without an explicit authorization.
+It does **not** apply to: reversals, tip adjustment, pre-authorization capture, or pre-authorization increase. If a callback is lost for those operations, it is safe to retry the operation — no card is charged on your behalf without an explicit authorization.
 :::
 
 ## How results are normally delivered
 
-You supply a `transactionReference` (a UUID you generate) in the POST body when starting a transaction. When the transaction completes, the device POSTs the result to your `callbackUrl`.
+You supply a `transactionReference` (a UUID you generate) in the POST body when starting a transaction. When the transaction completes, the terminal POSTs the result to your `callbackUrl`.
 
 ```bash
 curl -X POST https://cloud.handpoint.com/transactions \
@@ -39,9 +39,9 @@ curl -X POST https://cloud.handpoint.com/transactions \
 
 | `finStatus` | Meaning | What to do |
 |---|---|---|
-| `IN_PROGRESS` | Transaction still processing on device or host | Keep polling |
+| `IN_PROGRESS` | Transaction in progress on terminal or host | Keep polling |
 | `UNDEFINED` | Terminal sent the request to the gateway but did not receive a response before the connection timed out. The transaction **may or may not** have been authorized. | **Not final.** Stop polling this endpoint. Call `GET /transactions/{ref}/status` on `transactions.handpoint.com` to recover the acquirer outcome — see [`UNDEFINED` recovery](#undefined-network-loss-during-authorisation) below. |
-| `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
+| `AUTHORISED` | Authorized — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
@@ -81,7 +81,7 @@ T+Ns   Application timeout fires (e.g. 90 s, no callback received)
 
 ### Step 1 — Generate and persist `transactionReference` before the request
 
-Generate a UUID and save it to your database **before** sending the POST. This ensures you have the reference even if your server crashes mid-request.
+Generate a UUID and save it to your database **before** sending the POST. This ensures you have the transaction reference even if your server crashes mid-request.
 
 ```python
 import uuid, requests
@@ -104,9 +104,9 @@ response = requests.post(
 )
 ```
 
-### Step 2 — Make your callback endpoint idempotent
+### Step 2 — Make your callback URL idempotent {#step-2--make-your-callback-endpoint-idempotent}
 
-Your `callbackUrl` endpoint should be idempotent — the device may POST the result more than once if it does not receive an HTTP 200 acknowledgement. Use `transactionReference` as the idempotency key:
+Your `callbackUrl` endpoint should be idempotent — the terminal may POST the result more than once if it does not receive an HTTP 200 acknowledgement. Use `transactionReference` to deduplicate:
 
 ```python
 @app.route('/handpoint/result', methods=['POST'])
@@ -131,7 +131,7 @@ def handpoint_callback():
 
 ### Step 3 — Run two concurrent recovery threads
 
-Start both threads when your application timeout fires. Thread A polls the terminal result channel — the terminal's delivery is always authoritative. Thread B polls the acquirer status endpoint as a supplementary check. The two threads are complementary: a result from Thread A cancels Thread B; Thread B guides the overall strategy but never replaces Thread A.
+Start both threads when your application timeout fires. Thread A polls the terminal result channel — the terminal's delivery is always authoritative. Thread B polls the acquirer status query as a supplementary check. The two threads are complementary: a result from Thread A cancels Thread B; Thread B guides the overall strategy but never replaces Thread A.
 
 ```python
 import time, threading
@@ -280,7 +280,7 @@ threading.Thread(target=poll_acquirer_status, args=(ref, 'PAXA920', '0821599465'
 
 ## Recovering on server restart
 
-If your server restarts before the callback arrived, query all pending references on startup and restart both recovery threads for each:
+If your server restarts before the callback arrived, query all pending transaction references on startup and restart both recovery threads for each:
 
 ```python
 def recover_on_startup():
@@ -342,7 +342,7 @@ When the terminal's internet connection restores, the SDK automatically retries 
 
 Your callback handler must therefore:
 1. Be idempotent (deduplicate on `transactionReference`).
-2. Accept a callback for a reference previously marked `UNDEFINED` and update the record accordingly — do **not** silently drop callbacks for references already in your database.
+2. Accept a callback for a transaction reference previously marked `UNDEFINED` and update the record accordingly — do **not** silently drop callbacks for transaction references already in your database.
 
 ```python
 @app.route('/handpoint/result', methods=['POST'])
@@ -364,13 +364,13 @@ def handpoint_callback():
 ```
 
 :::tip
-Part 1 (status endpoint) resolves within seconds when the acquirer has a record. Part 2 (delayed callback) is the fallback for when the terminal was offline and the SDK queued the result internally. Implement both — they are complementary, not alternatives.
+Part 1 (status query) resolves within seconds when the acquirer has a record. Part 2 (delayed callback) is the fallback for when the terminal was offline and the SDK queued the result internally. Implement both — they are complementary, not alternatives.
 :::
 
 ---
 
 :::warning Never retry the original transaction on timeout alone
-If the status endpoint is unreachable (network error on your side), do **not** retry the payment. Retry the status query until you get a definitive answer.
+If the status query is unreachable (network error on your side), do **not** retry the payment. Retry the status query until you get a definitive answer.
 :::
 
 ## Partial approvals (US only) {#partial-approvals-us-only}
@@ -405,10 +405,10 @@ PARTIAL_APPROVAL from /status (not final)
 
 ### If the result never reaches the terminal
 
-If the device goes offline while waiting for the cardholder to accept or decline, Thread A will not receive a result. Use `pingDevice` to check reachability:
+If the terminal goes offline while waiting for the cardholder to accept or decline, Thread A will not receive a result. Use `pingDevice` to check reachability:
 
-- **Device offline**: prompt the ISV to reconnect the device. The terminal will show the accept/decline prompt again when it reconnects and the SDK retries.
-- **Device online but no result after 31 s**: recheck `/status`. If `/status` still shows `PARTIAL_APPROVAL`, the cardholder has not yet decided — keep waiting.
+- **Terminal offline**: prompt the ISV to reconnect the terminal. The terminal will show the accept/decline prompt again when it reconnects and the SDK retries.
+- **Terminal online but no result after 31 s**: recheck `/status`. If `/status` still shows `PARTIAL_APPROVAL`, the cardholder has not yet decided — keep waiting.
 
 :::warning
 Never record a `PARTIAL_APPROVAL` from the `/status` endpoint as a settled charge. The cardholder may decline and the SDK may reverse — your final outcome comes from the terminal result channel (Thread A), not the acquirer status channel.

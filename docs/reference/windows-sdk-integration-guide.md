@@ -12,7 +12,7 @@ The Windows SDK connects via the Handpoint Cloud (PAX) or Bluetooth (HiLite). Lo
 
 ## What is the Windows SDK?
 
-The Handpoint Windows SDK (`HandpointSDK`) is a .NET package for Windows desktop POS applications. It connects to PAX SmartPOS terminals via the Handpoint Cloud, or to HiLite readers via Bluetooth, and exposes a strongly-typed C# interface with event callbacks.
+The Handpoint Windows SDK (`HandpointSDK`) is a .NET package for Windows desktop POS applications. It connects to PAX terminals via the Handpoint Cloud, or to HiLite readers via Bluetooth, and exposes a strongly-typed C# interface with event callbacks.
 
 Choose this path when you are building .NET-based Windows POS software and want a native SDK experience rather than raw REST calls.
 
@@ -20,7 +20,7 @@ Choose this path when you are building .NET-based Windows POS software and want 
 
 | ✅ Good fit | ❌ Not a good fit |
 |---|---|
-| Your POS is a .NET Windows desktop application | Your backend is server-side (Python, PHP, Node.js) — use the [Cloud REST API](/reference/cloud-api-integration-guide) |
+| Your POS is a .NET Windows desktop application | Your backend is server-side (Python, PHP, Node.js) — use the [Cloud API](/reference/cloud-api-integration-guide) |
 | You prefer a strongly-typed C# interface with event callbacks | You need mobile / iOS support |
 | You're targeting PAX Cloud or HiLite Bluetooth from a Windows app | You need cross-platform support |
 
@@ -58,7 +58,7 @@ Bluetooth (HiLite) mode does not require `cloudApiKey`.
 Contact your Handpoint Integration Support engineer for:
 - A merchant `sharedSecret`
 - A DEMO merchant `cloudApiKey` (PAX Cloud)
-- A PAX DEMO terminal or HiLite reader
+- A PAX debug terminal or HiLite reader
 
 ### 2. Install the SDK
 
@@ -121,7 +121,7 @@ public class PaymentHandler : Events.Required, Events.Status
 
 ## Connecting to a terminal
 
-### PAX SmartPOS — Cloud
+### PAX — Cloud {#pax-smartpos--cloud}
 
 ```csharp
 // Direct connect by serial number + model
@@ -225,9 +225,9 @@ hapi.GetTransactionStatus(transactionReference);
 | **Refund** | `hapi.Refund(amount, currency, options?)` |
 | **Reversal** | `hapi.SaleReversal(amount, currency, options?)` |
 | **Pre-authorization** | `hapi.PreAuthorization(amount, currency, options?)` |
-| **Pre-Auth Capture** | `hapi.PreAuthorizationCapture(amount, currency, options?)` |
-| **Pre-Auth Increase** | `hapi.PreAuthorizationIncrease(amount, currency, options?)` |
-| **Pre-Auth Reversal** | `hapi.PreAuthorizationReversal(amount, currency, options?)` |
+| **Pre-authorization capture** | `hapi.PreAuthorizationCapture(amount, currency, options?)` |
+| **Pre-authorization increase** | `hapi.PreAuthorizationIncrease(amount, currency, options?)` |
+| **Pre-authorization reversal** | `hapi.PreAuthorizationReversal(amount, currency, options?)` |
 | **MOTO Sale** | `hapi.MoToSale(amount, currency, options?)` |
 | **Tokenize Card** | `hapi.TokenizeCard(options?)` |
 | **Sale and tokenize** | `hapi.SaleAndTokenizeCard(amount, currency, options?)` |
@@ -235,7 +235,7 @@ hapi.GetTransactionStatus(transactionReference);
 | **Get Transaction Status** | `hapi.GetTransactionStatus(transactionReference)` |
 | **Stop transaction** | `hapi.StopCurrentTransaction()` |
 
-Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `cloud-api` column (same underlying path as Cloud REST API for PAX).
+Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `cloud-api` column (same underlying path as Cloud API for PAX).
 
 ## Simulator (no hardware)
 

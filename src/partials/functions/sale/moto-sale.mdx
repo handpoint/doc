@@ -1,13 +1,13 @@
 A **card-not-present sale** submitted directly to the gateway using a stored card token — no terminal or card reader required. The ISV system sends the charge via REST API or Android SDK using a token previously issued by a supported token provider.
 
 #### When to use it
-Use for recurring billing, subscription charges, or any scenario where you hold a card-on-file token from a prior tokenization or card-present transaction. A card token must already exist before this operation can be sent.
+Use for recurring billing, subscription charges, or any scenario where you hold a card token from a prior tokenization or card-present transaction. A card token must already exist before this operation can be sent.
 
 #### How to obtain a card token
 
 | Method | How | When to use |
 |---|---|---|
-| **Sale & Tokenize** (`saleAndTokenizeCard`) | Charges the card and issues a token in one step | Only when getting the token alongside the sale is a hard requirement — if the tokenization step fails, the entire authorization also fails |
+| **Sale and tokenize** (`saleAndTokenizeCard`) | Charges the card and issues a token in one step | Only when getting the token alongside the sale is a hard requirement — if the tokenization step fails, the entire authorization also fails |
 | **Tokenize Only** (`tokenizeCard`) | No charge — reads the card and stores a token | Loyalty enrolment, "save my card" flows, or any time you need a token without a payment |
 | **Deferred — GET token after sale** (recommended) | Do a regular sale, then call `GET /transactions/{id}/token` (back-office REST, no terminal needed) | Preferred for recurring billing — decouples the token from the sale; a tokenization failure doesn't affect the transaction result |
 
@@ -116,4 +116,4 @@ handpoint.motoSale(
 |---|---|---|
 | `DECLINED` | Issuer declined | Request another payment method from the customer |
 | `INVALID_TOKEN` | Token not recognised or expired | Verify token and token provider match acquirer |
-| `MOTO_NOT_ENABLED` | MOTO not provisioned for this merchant | Contact Handpoint team |
+| `MOTO_NOT_ENABLED` | MOTO not provisioned for this merchant | Contact Handpoint Integration Support |
