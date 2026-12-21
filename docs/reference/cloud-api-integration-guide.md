@@ -179,14 +179,13 @@ curl -X POST https://cloud.handpoint.com/transactions \
 ```json
 {
   "statusMessage": "Operation Accepted",
-  "transactionResultId": "082104578-1786020446467",
   "transactionReference": "e0b8ea26-f9b7-4eee-b7a2-a5d9032ea47f"
 }
 ```
 
-`transactionReference` is echoed back only when you included it in the request body. `transactionResultId` is always present and is required for polling.
+`transactionReference` is echoed back only when you included it in the request body. When the request has a `callbackUrl`, the response has **no `transactionResultId`**, so there is nothing to poll. Store your `transactionReference`: if the callback does not arrive, it is the only key for [transaction recovery](/reference/transaction-recovery-cloud-api).
 
-The terminal processes the transaction. When complete, Handpoint POSTs the `TransactionResult` to your `callbackUrl` with the `auth-token` header set to your `token` value. Respond with any `2xx` to acknowledge receipt.
+The terminal processes the transaction. When complete, the terminal (not the Handpoint Cloud) POSTs the `TransactionResult` to your `callbackUrl` with the `AUTH-TOKEN` header set to your `token` value. Your endpoint must be reachable from the merchant's network, and the Cloud API refuses a `callbackUrl` that contains `localhost` or `127.0.0.1`. Respond with any `2xx` to acknowledge receipt. For the full callback reference, see [callback URL delivery](/reference/callback-url).
 
 **Callback payload — `AUTHORISED`:**
 
@@ -236,7 +235,7 @@ The terminal processes the transaction. When complete, Handpoint POSTs the `Tran
 Store `transactionID` from every `AUTHORISED` result — you'll need it for reversals and tip adjustments. Use `transactionReference` to correlate with your own system's record. For the full schema (70+ fields including EMV fields, tokenization, and terminal status): [Transaction result object →](/reference/transaction-result-object)
 
 :::warning SSL certificate requirement for callbacks
-Your `callbackUrl` must use a TLS certificate from a CA supported by Android 5–10 (the OS range running on PAX terminals). Self-signed certificates will not work. Standard certificates from Let's Encrypt, DigiCert, and similar CAs are supported.
+Your `callbackUrl` must use a TLS certificate from a CA supported by Android 5.1–12 (the OS range running on PAX terminals). Self-signed certificates will not work. Standard certificates from Let's Encrypt, DigiCert, and similar CAs are supported.
 :::
 
 ### Option B — Polling

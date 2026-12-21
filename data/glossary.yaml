@@ -117,7 +117,7 @@ terms:
     sources: ["docs/reference/hilite-vs-pax.md", "docs/get-started/index.mdx", "docs/reference/cloud-api-integration-guide.md"]
   - term: "Callback URL"
     category: products-and-integration
-    definition: "An HTTPS endpoint that the ISV supplies in a request. Handpoint sends the transaction result to it when the transaction completes."
+    definition: "An HTTPS endpoint that the ISV supplies in a request. The terminal sends the transaction result to it when the transaction completes."
     identifiers: ["callbackUrl", "callbackURL"]
     sources: ["docs/reference/callback-url.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/transaction-recovery.md"]
   - term: "Cloud API"
