@@ -90,7 +90,7 @@ See [Development hardware](/reference/development-hardware) to identify your ter
 Contact your Handpoint Integration Support engineer for:
 - Merchant `sharedSecret`
 - DEMO merchant `cloudApiKey`
-- A PAX DEMO or debug terminal
+- A production terminal on a DEMO merchant, or a debug terminal
 
 ### 2. Add the SDK dependency
 
