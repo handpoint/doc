@@ -2895,7 +2895,15 @@ export const referenceIndex = [
     "heading": "How it works",
     "anchor": "how-it-works",
     "level": 2,
-    "content": "Add two fields to any request: SSL certificate compatibility — Android 5.1–12\nPAX terminals run Android 5.1 through 12. The terminal initiates the HTTPS connection to your and must verify your TLS certificate against its built-in CA trust store. Older Android versions have a limited set of trusted Certificate Authorities. Your endpoint's SSL certificate must be issued by a widely recognized CA — DigiCert, GlobalSign, or Comodo/Sectigo are all confirmed to work. Self-signed certificates and certificates from newer or uncommon issuers cause a silent TLS handshake failure: the terminal cannot deliver the result, you receive no error, and the result is only recoverable via polling. The initial response is still with a — the card-present flow is unchanged. When the transaction completes, Handpo"
+    "content": "Add two fields to any request: The response is . When the request has a , the response has no : Without a , you cannot poll for this transaction. Always send a and store it before you send the request: it is the only key for recovery."
+  },
+  {
+    "pageTitle": "Callback URL delivery",
+    "pagePath": "/reference/callback-url",
+    "heading": "The terminal sends the callback",
+    "anchor": "the-terminal-sends-the-callback",
+    "level": 3,
+    "content": "The comes from the payment terminal, on the merchant's network, not from the Handpoint Cloud. Your must meet these conditions: The merchant's network can reach it. If that network limits outbound traffic, allow the terminal to connect to your callback host.\nIt uses a public hostname. The Cloud API refuses a request whose contains or . The response is with an HTML body, and the terminal gets no command.\nIts TLS certificate is from a certificate authority (CA) that the terminal trusts. See the warning below. TLS certificate compatibility — Android 5.1–12\nPAX terminals run Android 5.1 through 12. The terminal opens the HTTPS connection to your and must verify your TLS certificate against its built-in CA trust store. Older Android versions trust fewer CAs. Your endpoint's certificate must come"
   },
   {
     "pageTitle": "Callback URL delivery",
@@ -2903,7 +2911,7 @@ export const referenceIndex = [
     "heading": "Callback delivery",
     "anchor": "callback-delivery",
     "level": 2,
-    "content": "Handpoint sends an HTTP to your : The header value is exactly the you sent in the original request. Validate it server-side to verify the delivery is genuine and matches the transaction you expect. The payload is identical to the polling result — the same JSON object you would receive from . See transaction result object for the full field reference."
+    "content": "The terminal sends an HTTP to your : The header value is exactly the that you sent in the original request. The terminal also sends the same value in . Validate the value on your server to make sure that the delivery is genuine and matches the transaction you expect. Read , and compare header names without case: some frameworks and proxies change header names to lowercase (). Do not depend on : some proxies, for example nginx with its default settings, drop header names that contain an underscore. The payload is the same as the polling result: the same JSON object that returns. See transaction result object for the full field reference."
   },
   {
     "pageTitle": "Callback URL delivery",
@@ -2911,15 +2919,15 @@ export const referenceIndex = [
     "heading": "Token requirements",
     "anchor": "token-requirements",
     "level": 2,
-    "content": "Generate a unique value per transaction — a UUID v4 is ideal\nStore it alongside the before sending the request\nValidate the header on receipt to confirm the delivery belongs to your transaction\nDo not reuse tokens across transactions — the token is the only way to match a callback delivery to an originating request"
+    "content": "Generate a unique value for each transaction. A UUID v4 is ideal.\nStore it with the before you send the request.\nValidate the header on receipt to confirm that the delivery belongs to your transaction.\nDo not reuse tokens across transactions. The token is the only way to match a callback delivery to the request that started it."
   },
   {
     "pageTitle": "Callback URL delivery",
     "pagePath": "/reference/callback-url",
     "heading": "Recovery flow — same as polling",
-    "anchor": "recovery-flow-same-as-polling",
+    "anchor": "recovery-flow--same-as-polling",
     "level": 2,
-    "content": "Callback delivery does not replace the recovery flow. If your server is temporarily unavailable, restarts, or misses the delivery for any reason, use the standard recovery path: This returns the full status chain for the you sent in the original request, regardless of whether you used polling or callback delivery. See transaction recovery for the complete recovery guide and per-SDK equivalents ( on Android PAX). Retry schedule\nIf your endpoint returns a non-2xx, the terminal retries: every 5 seconds for the first 100 seconds, then exponential backoff (4s → 8s → 16s → … capped at 15 minutes), for up to 2 days. Any stops retries. See Callback retry schedule for the full table and per-attempt timeout values."
+    "content": "A callback URL does not replace the recovery flow. If your server is temporarily unavailable, restarts, or misses the delivery for any other reason, use the standard recovery path: This returns the full status chain for the that you sent in the original request, for both delivery methods. With a callback URL, this is the only way to get a result that your endpoint missed, because there is no to poll. See transaction recovery for the complete recovery guide and the equivalent for each SDK ( on Android PAX). Retry schedule\nIf your endpoint returns a non-2xx status, the terminal sends the result again: every 5 seconds for the first 100 seconds, then with exponential backoff (4s → 8s → 16s → … capped at 15 minutes), for up to 2 days. Any stops the retries. Make your handler idempotent, because"
   },
   {
     "pageTitle": "Callback URL delivery",
@@ -2927,7 +2935,7 @@ export const referenceIndex = [
     "heading": "When to use callback vs polling",
     "anchor": "when-to-use-callback-vs-polling",
     "level": 2,
-    "content": "Both methods work together\nYou can send a and still poll as a fallback. The result is the same either way."
+    "content": "Callback and polling do not combine\nWhen you send a , there is no to poll. If the callback does not arrive, use the recovery flow with your . Do not call ."
   },
   {
     "pageTitle": "Device Management Commands",
@@ -3087,7 +3095,7 @@ export const referenceIndex = [
     "heading": "Option A — Callback URL (recommended)",
     "anchor": "option-a--callback-recommended",
     "level": 3,
-    "content": "Your server receives the result as an HTTP POST to your . Supply a to authenticate the incoming callback URL request — it is echoed as the header of the callback. Immediate response — 202 Accepted: is echoed back only when you included it in the request body. is always present and is required for polling. The terminal processes the transaction. When complete, Handpoint POSTs the to your with the header set to your value. Respond with any to acknowledge receipt. Callback payload — : Callback payload — : Store from every result — you'll need it for reversals and tip adjustments. Use to correlate with your own system's record. For the full schema (70+ fields including EMV fields, tokenization, and terminal status): Transaction result object → SSL certificate requirement for callbacks\nYour mus"
+    "content": "Your server receives the result as an HTTP POST to your . Supply a to authenticate the incoming callback URL request — it is echoed as the header of the callback. Immediate response — 202 Accepted: is echoed back only when you included it in the request body. When the request has a , the response has no , so there is nothing to poll. Store your : if the callback does not arrive, it is the only key for transaction recovery. The terminal processes the transaction. When complete, the terminal (not the Handpoint Cloud) POSTs the to your with the header set to your value. Your endpoint must be reachable from the merchant's network, and the Cloud API refuses a that contains or . Respond with any to acknowledge receipt. For the full callback reference, see callback URL delivery. Callback payload "
   },
   {
     "pageTitle": "Cloud API — Integration Guide",
@@ -5119,7 +5127,7 @@ export const referenceIndex = [
     "heading": "Callback URL",
     "anchor": "callback-url",
     "level": 3,
-    "content": "An HTTPS endpoint that the ISV supplies in a request. Handpoint sends the transaction result to it when the transaction completes. Identifiers: ,"
+    "content": "An HTTPS endpoint that the ISV supplies in a request. The terminal sends the transaction result to it when the transaction completes. Identifiers: ,"
   },
   {
     "pageTitle": "Glossary",

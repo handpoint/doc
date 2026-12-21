@@ -133,7 +133,7 @@ curl https://cloud.handpoint.com/transaction-result/082104578-1788700677769 \
 | `currency` | string | **Yes** | — | ISO 4217 alpha-3 — `"USD"`, `"GBP"`, `"EUR"` |
 | `transactionReference` | string | Recommended | auto-UUID | UUID v4. Persist before sending — required for recovery via `GET /transactions/{ref}/status`. Only honoured for `sale`, `refund`, `saleAndTokenizeCard`, `preAuthorization`. |
 | `callbackUrl` | string | No | — | HTTPS endpoint. Result POSTed here when complete. |
-| `token` | string | No | — | Sent as `auth-token` header on the callback POST. Use a unique value per request. |
+| `token` | string | No | — | Sent back in the `AUTH-TOKEN` header of the callback POST. Use a unique value per request. |
 | `customerReference` | string | No | — | Free-text merchant reference stored with the transaction. |
 | `duplicate_check` | boolean | No | `true` | When `true` (default), the terminal detects duplicate transactions by **card and amount** — not by `transactionReference`. A duplicate prompt can fire even with a brand-new reference. If a duplicate is detected, a **30-second confirmation prompt** is shown on the terminal screen. **Accept** → a new authorization is sent; the final result uses the same `transactionReference` but a **new `transactionID`** — always use `transactionID` from the final result. **Timeout (~30 s)** → `finStatus: FAILED`, `statusMessage: "DUPLICATE_CHECK_SCREEN:_TIMEOUT"`; not charged. Set `false` only when intentionally replaying a transaction reference after an `UNDEFINED` recovery and confirming the transaction was not charged. |
 | `bypassOptions` | object | No | — | `{ "signatureBypass": bool, "pinBypass": bool }` — see [bypassOptions](#bypassoptions) |

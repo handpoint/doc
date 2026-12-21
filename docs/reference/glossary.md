@@ -106,7 +106,7 @@ The Handpoint REST API for operations that go directly to the payment gateway, w
 <a id="callbackurl"></a>
 ### Callback URL {#callback-url}
 
-An HTTPS endpoint that the ISV supplies in a request. Handpoint sends the transaction result to it when the transaction completes.
+An HTTPS endpoint that the ISV supplies in a request. The terminal sends the transaction result to it when the transaction completes.
 
 Identifiers: `callbackUrl`, `callbackURL`
 
