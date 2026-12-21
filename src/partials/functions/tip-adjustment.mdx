@@ -1,22 +1,10 @@
 ## Tip adjustment
 
-#### What this does
-Modifies the tip amount on a completed sale before batch close.
+Modifies the tip amount on a completed sale **before batch close**. Used in restaurant/hospitality flows where the cardholder signs a paper receipt and adds a tip after the initial authorization.
 
-#### When to use it
-Use in restaurant/hospitality flows where the cardholder adds a tip after the initial transaction is authorized. Do NOT use after batch close — send a Refund for the difference instead.
-
-#### Implementation notes
-
-1. **Last adjustment wins.** Each call replaces the previous tip value — there is no accumulation. If the cardholder adds $2 and then changes it to $5, send $5 as the full tip. To void a tip that was already set, send `amount: 0`.
-2. **Deadline: before batch close.** The cut-off time is determined by your acquirer and the merchant's onboarding configuration, not by a fixed clock time. Contact your Handpoint integration engineer for the exact cut-off for your merchant. After close, the transaction has settled and only a post-settlement Refund is possible.
-3. **Acquirer-specific restriction — TSYS:** tip adjustment is only available on transactions where **no tip was collected on-screen during the original sale** (tip-at-table flow). If the original sale included an on-screen tip prompt, TSYS will reject the tip adjustment. For TSYS merchants using on-screen tips, use tip adjustment only when the sale was processed without a tip prompt.
-4. **No card required.** The terminal must be connected and idle. The cardholder does not need to be present.
-5. **Math:** the cardholder is charged `original_sale_amount + tip_amount` at settlement. Tip adjustment does not replace the original transaction amount.
-6. **Back-office path works cross-SDK:** a sale made via Android SDK can have its tip adjusted via Cloud API. The integration path used for the sale does not constrain the tip adjustment path.
-7. **`tipAdjustment()` is synchronous on the Android SDK** — it returns a `Boolean` directly. There is no `endOfTransaction` callback for this operation. `true` = adjustment accepted by the gateway; `false` = rejected. Check the return value immediately after the call.
-8. **TMS enablement** is set during onboarding by Handpoint Integration Support. Integrators cannot check or enable this via API — contact your Handpoint integration engineer.
-9. iOS HiLite tip adjustment is via `HapiRemoteService.tipAdjustment()` — a server-side call. Use `transactionId` (the internal device number from the original sale's `responseFinanceStatus`) — NOT `eFTTransactionID`. See the iOS tab for the call signature.
+:::info Full guide
+For acquirer restrictions, batch-close deadline, cross-SDK usage, iOS HiLite specifics, and the Sale with Tip vs Tip Adjustment comparison, see the [Tipping Guide](/reference/tipping-guide).
+:::
 
 {/* ACQUIRER_NOTE_INJECTION_POINT */}
 
@@ -68,18 +56,26 @@ val accepted: Boolean = hapi.tipAdjustment(
 </TabItem>
 <TabItem value="ios-hilite" label="iOS (HiLite)">
 
-```swift
-// Tip adjustment via server-side call using HapiRemoteService
-// Use transactionId (internal device number) from the original sale's responseFinanceStatus
+```objc
+// Objective-C — tipAdjustment is a C function declared in HapiRemoteService.h
+#include "HapiRemoteService.h"
+
+// Call setupHandpointApiConnection once at startup (not per-adjustment)
+NSString* sharedSecret = @"YOUR_SHARED_SECRET";
+setupHandpointApiConnection(sharedSecret);
+
+// Tip adjust — use transactionId from the original sale's responseFinanceStatus
 // NOT eFTTransactionID — they are different fields
-hapiRemoteService.tipAdjustment(
-    transaction: originalInfo.transactionId,
-    tipAmount: 900
-) { success in
-    if success {
-        // tip recorded
+NSString* transaction = @"01236fc0-8192-11eb-9aca-ad4b0e95f241";
+BOOL sent = tipAdjustment(transaction, 900, ^(TipAdjustmentStatus status) {
+    if (status == TipAdjustmentAuthorised) {
+        // Tip adjustment approved
+    } else if (status == TipAdjustmentDeclined) {
+        // Declined — do not retry
+    } else if (status == TipAdjustmentFailed) {
+        // System error or timeout — safe to retry once
     }
-}
+});
 ```
 
 </TabItem>
@@ -95,20 +91,100 @@ hapiRemoteService.tipAdjustment(
 
 #### Parameters
 
-**Back office** — `POST /transactions/{transactionID}/tip-adjustment`:
+<Tabs groupId="integration-path">
+<TabItem value="backoffice" label="Back office">
+
+Amount in **major currency units** — `9.00` = $9.00. Synchronous — result returned immediately.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `{transactionID}` | string (path) | Yes | `transactionID` from the original sale result |
-| `amount` | number | Yes | Tip amount in major currency units (e.g. `9.00` for $9.00). `0` to void an existing tip |
+| `{transactionID}` | string (path) | Yes | `transactionID` from the original sale result (in the URL path) |
+| `amount` | number | Yes | Tip amount in **major currency units**, e.g. `9.00` for $9.00. Send `0` to void an existing tip |
+| `taxInformation.taxAmount` | number | No | Tax amount in major currency units (e.g. `1.50`). Note: **different format** from `POST /transactions`, where tax is a string in minor units. `0` corrects the tax of the tip adjustment to zero |
+| `taxInformation.taxExempt` | boolean | No | [Level 2](/reference/level-2-purchasing-data#tip-adjustment) tax-exempt flag. When `true`, `taxAmount`, if sent, must be `0` |
 
-**Android SDK** — `tipAdjustment(tipAmount, currency, originalTransactionID)`:
+</TabItem>
+<TabItem value="android-pax" label="Android (PAX)">
 
-| Parameter | Type | Description |
+Returns `Boolean` synchronously — no `endOfTransaction` callback fires.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `tipAmount` | `BigInteger` | Yes | Tip amount in minor currency units, e.g. `BigInteger("900")` = $9.00. `BigInteger("0")` to void |
+| `currency` | `Currency` | Yes | Currency of the original transaction, e.g. `Currency.USD` |
+| `originalTransactionID` | `String` | Yes | `transactionID` from the original sale result |
+
+</TabItem>
+<TabItem value="android-hilite" label="Android (HiLite)">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `tipAmount` | `BigInteger` | Yes | Tip amount in minor currency units, e.g. `BigInteger("900")` = $9.00. `BigInteger("0")` to void |
+| `currency` | `Currency` | Yes | Currency of the original transaction, e.g. `Currency.USD` |
+| `originalTransactionID` | `String` | Yes | `transactionID` from the original sale result |
+
+</TabItem>
+<TabItem value="ios-hilite" label="iOS (HiLite)">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `transaction` | `NSString *` | Yes | `transactionId` from the original sale result (note: NOT `eFTTransactionID`) |
+| `tipAmount` | integer | Yes | Tip amount in minor currency units, e.g. `900` = $9.00. `0` to void |
+| `callback` | block | Yes | `TipAdjustmentStatus`: `TipAdjustmentAuthorised`, `TipAdjustmentDeclined`, or `TipAdjustmentFailed` |
+
+</TabItem>
+<TabItem value="cordova" label="Cordova">
+
+<NotSupported
+  reason="tipAdjustment is not implemented in the Cordova plugin — calling it has no effect on either Android or iOS. Use the Cloud API or Android SDK directly."
+  useInstead="Cloud API (Backoffice) or Android SDK (PAX)"
+/>
+
+</TabItem>
+</Tabs>
+
+#### Response
+
+<Tabs>
+<TabItem value="success" label="Success">
+
+```json
+{
+  "statusMessage": "tip adjusted",
+  "batchNumber": "123",
+  "taxInformation": {
+    "taxAmount": 1.50,
+    "taxAmountIdentifier": "1"
+  }
+}
+```
+
+`taxInformation` is only present when the gateway returns it. `taxAmountIdentifier` is `"1"` for local sales tax, `"2"` for tax exempt.
+
+</TabItem>
+<TabItem value="batch-closed" label="Batch Closed">
+
+The batch has already been closed — tip adjustments are only available on unsettled transactions in the current open batch.
+
+```json
+{
+  "error": {
+    "statusCode": 400,
+    "name": "BadRequestError",
+    "message": "Tip adjustment not available — batch has closed"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+| Field | Type | Description |
 |---|---|---|
-| `tipAmount` | `BigInteger` | Tip amount in minor units. `BigInteger("0")` to void |
-| `currency` | `Currency` | Currency of the original transaction |
-| `originalTransactionID` | `String` | `transactionID` from the original sale result |
+| `statusMessage` | string | `"tip adjusted"` on success |
+| `batchNumber` | string | The current open batch number, if returned by the acquirer. May be absent |
+| `taxInformation.taxAmount` | number | The tax amount recorded by the gateway, in major units. Absent when not returned |
+| `taxInformation.taxAmountIdentifier` | string | `"1"` local sales tax, `"2"` tax exempt. Absent when not returned |
 
 #### Errors
 
@@ -118,6 +194,7 @@ hapiRemoteService.tipAdjustment(
 | `BATCH_ALREADY_CLOSED` | Batch has closed | Refund the tip amount instead |
 | `TIP_ADJUSTMENT_NOT_ENABLED` | TMS config not set | Contact Handpoint onboarding team |
 | `AMOUNT_EXCEEDS_LIMIT` | Tip exceeds allowed percentage | Verify tip amount |
+| `400` (Level 2 validation) | Invalid `taxInformation`, for example a non-zero `taxAmount` with `taxExempt` `true`, or an unsupported field | Fix the field — see [Level 2 validation errors](/reference/level-2-purchasing-data#validation-errors) |
 
 #### Testing
-Test tip adjustment on the TEST/DEMO merchant or debug terminal. TMS enablement must be configured — contact your Handpoint Integration Support engineer for staging TMS setup.
+Test tip adjustment on the TEST/DEMO merchant or debug terminal. Tip adjustment is enabled by default — no additional configuration required. See the [Tipping guide](/reference/tipping-guide) for full details on tip-at-table flows.

@@ -38,7 +38,7 @@ Content-Type: application/json
   "amount": "1100",
   "currency": "USD",
   "terminal_type": "PAXA920",
-  "serial_number": "0821599465",
+  "serial_number": "082104578",
   "originalTransactionId": "f2075470-9194-11f1-90c9-a73194216a3b"
 }
 ```
@@ -47,7 +47,7 @@ Response:
 ```json
 {
   "statusMessage": "Operation Accepted",
-  "transactionResultId": "0821599465-1786020446467"
+  "transactionResultId": "082104578-1786020446467"
 }
 ```
 
@@ -86,7 +86,9 @@ curl --location --request POST 'https://cloud.handpoint.com/reversal' \
 
 `amount` is the new final charge — not a delta. Must be less than the original authorized amount. Non-cumulative: you cannot chain partial reversals.
 
-**Response — 200 OK:**
+<Tabs>
+<TabItem value="success" label="Success">
+
 ```json
 {
     "agreementNumber": "123456789010102",
@@ -100,28 +102,67 @@ curl --location --request POST 'https://cloud.handpoint.com/reversal' \
 }
 ```
 
-**Response — 400 Error:**
+</TabItem>
+<TabItem value="not-found" label="Not Found">
+
+`originalGuid` not found — no transaction to reverse. Check that the GUID is the `transactionID` from the original result, not `eFTTransactionID`.
+
 ```json
 {
-    "code": "3153",
-    "message": "Unable to find message to reverse."
+    "error": {
+        "statusCode": 400,
+        "name": "BadRequestError",
+        "message": "Viscus operation failed",
+        "details": {
+            "status": 404,
+            "body": {
+                "error": {
+                    "errorGuid": "c3d26950-bd86-11f1-94eb-17355119bd39",
+                    "reason": "Original transaction not found",
+                    "errorCode": "3158",
+                    "httpStatus": "404"
+                }
+            }
+        }
+    }
 }
 ```
 
 </TabItem>
 </Tabs>
 
+</TabItem>
+</Tabs>
+
 #### Parameters
 
-**Cloud API** — `POST /transactions`: see [Reversal](#reversal) section for the full parameter list.
+<Tabs groupId="integration-path">
+<TabItem value="cloud-api" label="Cloud API">
 
-**Back office** — `POST /reversal`:
+Routes through the terminal — same parameters as the on-device [Reversal](#reversal). Amount in **minor units** (e.g. `"1100"` = $11.00).
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `operation` | string | Yes | Must be `"saleReversal"` |
+| `amount` | string | Yes | Original sale amount in smallest currency unit, e.g. `"1100"` = $11.00 |
+| `currency` | string | Yes | ISO 4217 code — must match the original sale |
+| `terminal_type` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `serial_number` | string | Yes | Terminal serial number |
+| `originalTransactionId` | string | Yes | `transactionID` from the original transaction result |
+
+</TabItem>
+<TabItem value="backoffice" label="Back office">
+
+Direct to the gateway — no terminal required. Amount in **major units** — `"8.00"` = $8.00. Synchronous — result returned immediately.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `originalGuid` | string | Yes | `transactionID` from the original transaction result (any type) |
 | `amount` | string | No | New final amount in **major units** as a decimal string, e.g. `"8.00"`. Omit for a full reversal. Required when `currency` is provided |
 | `currency` | string | No | ISO 4217 currency code. Required when `amount` is provided |
+
+</TabItem>
+</Tabs>
 
 #### Errors
 
@@ -133,11 +174,11 @@ Errors arrive in the transaction result — see [Reversal — Errors](#reversal)
 </TabItem>
 <TabItem value="backoffice" label="Backoffice">
 
-Synchronous — errors are returned immediately in the response body:
+Synchronous — errors are returned immediately in the response body as a Viscus error object. Relevant fields are in `error.details.body.error`:
 
-| HTTP | `code` | `message` | Meaning | What to do |
+| HTTP | `errorCode` | `reason` | Meaning | What to do |
 |---|---|---|---|---|
-| `400` | `3153` | `Unable to find message to reverse.` | `originalGuid` not found or batch already closed | Verify the GUID; if batch closed, send a post-settlement Refund |
+| `400` | `3158` | `Original transaction not found` | `originalGuid` not found | Verify the GUID is the `transactionID` from the original result (not `eFTTransactionID`). If the batch has already closed, send a post-settlement Refund instead |
 | `400` | `3051` | `Already reversed` | Transaction has already been reversed | No further action needed |
 | `400` | `4066` | `Partial reversal amount exceeds original amount` | `amount` exceeds the original transaction amount | Omit `amount` for a full reversal, or reduce below the original amount |
 | `403` | — | `No valid key found in header` | Invalid API key | Check `ApiKeyCloud` header |

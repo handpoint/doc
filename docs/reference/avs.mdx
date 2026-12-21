@@ -1,7 +1,7 @@
 ---
 title: "AVS"
 sidebar_label: "AVS"
-description: "Attach the cardholder's billing address to a remote sale or keyed entry sale so the acquirer can use it during authorization."
+description: "Attach the cardholder's billing address to a Remote Sale or Remote Pre-Authorization so the acquirer can use it during authorization."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 # AVS
 
-Attach the cardholder's billing address to a remote sale or keyed entry pre-authorization, so the acquirer can use it during authorization.
+Attach the cardholder's billing address to a Remote Sale or Remote Pre-Authorization, so the acquirer can use it during authorization.
 
 :::info Availability
 Available via **Android SDK** and **Cloud API**. For now, only on **EPI**.
@@ -111,22 +111,7 @@ Pre-authorization accepts the same `billing` / `enableAvsFields` options as Sale
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-```http
-POST https://cloud.handpoint.com/moto/preauthorization
-ApiKeyCloud: YOUR_MERCHANT_API_KEY
-Content-Type: application/json
-
-{
-  "amount": "33.09",
-  "currency": "USD",
-  "cardToken": "YOUR_STORED_CARD_TOKEN",
-  "transactionReference": "a2b3c4d5-0000-0000-0000-111122223333",
-  "billing": {
-    "zipCode": "10001",
-    "address": "123 Main St"
-  }
-}
-```
+Use the Android SDK path — the Cloud API keyed-entry MOTO pre-auth (`operation: moToPreAuthorization` on `POST /transactions`) collects billing data directly on the terminal's card entry screen. A separate `billing` object in the Cloud API request is not required.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -135,11 +120,11 @@ Content-Type: application/json
 // Option A — supply billing data from your own UI
 val billing = Billing(zipCode = "10001", address = "123 Main St")
 val options = MoToOptions(cardToken = "YOUR_STORED_CARD_TOKEN", billing = billing)
-hapi.motoPreAuthorization(BigInteger("1000"), Currency.USD, options)
+hapi.motoPreauthorization(BigInteger("1000"), Currency.USD, options)
 
 // Option B — terminal prompts for zip code
 val options = MoToOptions(cardToken = "YOUR_STORED_CARD_TOKEN", enableAvsFields = true)
-hapi.motoPreAuthorization(BigInteger("1000"), Currency.USD, options)
+hapi.motoPreauthorization(BigInteger("1000"), Currency.USD, options)
 ```
 
 </TabItem>
@@ -157,7 +142,25 @@ Use this to conditionally show or hide billing fields in your own UI — the `"A
 
 ## What comes back
 
-The issuer/acquirer returns an AVS result alongside the usual approve/decline outcome for a remote sale or keyed entry sale with billing data attached, on both the native SDK and Cloud API.
+The issuer/acquirer returns an AVS result alongside the usual approve/decline outcome for a remote sale or keyed entry sale with billing data attached. Starting with REST API 2.31.0, `TransactionResult` (via `/transaction-result/{id}`) and `GET /transactions/{ref}/status` include an `addressVerification.resultCode` field for MOTO Sale and MOTO Pre-Authorization when an AVS result is available.
+
+| `resultCode` | Meaning |
+|---|---|
+| `FULL_MATCH` | Postal code and street address both match |
+| `EXACT_MATCH` | Exact match (issuer-specific variant of full match) |
+| `ADDRESS_MATCH` | Street address matches; postal code does not |
+| `ZIP_MATCH` | 5-digit postal code matches; address does not |
+| `ZIP9_MATCH` | 9-digit postal code matches; address does not |
+| `NO_MATCH` | Neither postal code nor address matches |
+| `UNSUPPORTED` | Card type or issuer does not support AVS |
+| `INTERNATIONAL` | Non-US card — issuer does not participate in AVS |
+| `RETRY` | Issuer system unavailable; try again |
+| `UNAVAILABLE` | AVS not available for this transaction |
+| `UNKNOWN` | Result code not recognised; treat as unverified |
+
+:::note
+A match does not guarantee fraud prevention — an approved transaction with `FULL_MATCH` can still be disputed. A mismatch does not mean the transaction must be declined; the decision remains with you and your acquirer. The field is omitted from the response when no AVS result is returned (for example, on card-present transactions).
+:::
 
 ## Edge cases
 

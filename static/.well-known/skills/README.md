@@ -32,7 +32,7 @@ A third layer exists for Handpoint staff only — the internal reference files i
 | `docs/reference/android-hilite-integration-guide.md` | `paths/android-hilite.md` |
 | `docs/reference/ios-hilite-integration-guide.md` | `paths/ios-hilite.md` |
 | `docs/reference/backoffice-integration-guide.md` | `optional/back-office.md` |
-| `docs/reference/error-codes.md` | Relevant `acquirers/` and `paths/` files |
+| `docs/reference/error-codes.mdx` | Relevant `acquirers/` and `paths/` files |
 | `src/data/acquirerCaps.js` (capability matrix source) | All affected `acquirers/*.md` capability tables |
 
 ---
@@ -74,7 +74,7 @@ Run through this list after every change before marking it done. This is the fas
 ### 4. Error code or known issue discovered
 
 - [ ] Added to the `## Known error codes` table in the relevant skill file
-- [ ] Added to `docs/reference/error-codes.md`
+- [ ] Added to `docs/reference/error-codes.mdx`
 - [ ] If it affects a specific acquirer flow, add a note in the acquirer MDX page
 
 ---

@@ -46,7 +46,16 @@ Include a `tipConfiguration` object in the sale request. The terminal presents p
 | `skipEnabled` | boolean | `true` to show a "SKIP" option |
 | `footer` | string | Optional message shown on the tip screen |
 
-The result includes `tipAmount` (in minor units) and `totalAmount` (base + tip). See the acquirer page for full examples: [EPI](/acquirers/epi#sale-with-tip) · [Paysafe](/acquirers/paysafe#sale-with-tip) · [emerchantpay](/acquirers/emerchantpay#sale-with-tip) · [Paystrax](/acquirers/paystrax#sale-with-tip).
+The result includes `tipAmount` (in minor units) and `totalAmount` (base + tip). See the acquirer page for full examples: [EPI](/acquirers/epi#sale-and-tip) · [Paysafe](/acquirers/paysafe#sale-and-tip) · [emerchantpay](/acquirers/emerchantpay#sale-and-tip) · [Paystrax](/acquirers/paystrax#sale-and-tip).
+
+:::note iOS HiLite — tipping configured in Handpoint Portal (TMS)
+The iOS HiLite SDK's `SaleOptions` has no `tipConfiguration` parameter — all tipping is configured at the terminal level in the [Handpoint Portal](https://portal.handpoint.com):
+
+- **Sale with Tip**: Enable **"Tip at the table supported"** on the terminal's profile. The cardholder selects a tip on the reader; the result is returned in `FinanceResponseInfo.gratuityAmount` / `gratuityPercentage`.
+- **Tip Adjustment**: Enable **"Tip adjustment supported"** on the terminal's profile. Without this toggle, tip adjustment calls are rejected.
+
+Contact your Handpoint account team to enable either feature.
+:::
 
 ## Tip adjustment — post-sale, before settlement
 

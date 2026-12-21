@@ -311,6 +311,7 @@ See [Fee mitigation](/reference/fee-mitigation) for the fee programs.
 `capturedAmount` and `tipAmount` are **major-unit decimal strings** — consistent with all Cloud API back-office (no-reader) calls. `"95.00"` captures $95.00. This differs from on-device operations (Android SDK `preAuthorizationCapture`), which take minor-unit integers (`BigInteger("9500")`).
 :::
 
+
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
@@ -452,7 +453,7 @@ The same `preAuthorizationReversal` operation is used for both pre-authorization
 **Partial capture reversal (EPI only):** EPI supports reversing part of a capture — for example, if you captured $95 but only $70 should have been charged, you can reverse $25 rather than the full capture amount. On other acquirers, capture reversal is full-amount only.
 
 :::info Acquirer support
-Not all acquirers support capture reversal. Check the [acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) for current support per acquirer and integration path.
+Not all acquirers support capture reversal. Check your acquirer page for current support: [EPI](/acquirers/epi#pre-auth-capture-reversal) · [TSYS](/acquirers/tsys#pre-auth-capture-reversal) · [EmerchantPay](/acquirers/emerchantpay#pre-auth-capture-reversal) · [Paystrax](/acquirers/paystrax#pre-auth-capture-reversal).
 :::
 
 <Tabs groupId="integration-path">

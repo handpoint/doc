@@ -74,7 +74,7 @@ terms:
   - term: "Multi-MID"
     category: parties-and-accounts
     definition: "A per-transaction override of the default MID and TID for a merchant. It routes transactions to different merchant accounts."
-    sources: ["docs/reference/hilite-vs-pax.md", "docs/get-started/index.mdx", "docs/guides/clinic.mdx"]
+    sources: ["docs/reference/hilite-vs-pax.md", "docs/get-started/index.mdx", "docs/guides/practice-management.mdx"]
   - term: "Partner account"
     category: parties-and-accounts
     definition: "The TMS account of a partner, such as an ISV. New merchants are created under it."
@@ -86,7 +86,7 @@ terms:
   - term: "Sub-MID"
     category: parties-and-accounts
     definition: "The MID of a sub-merchant. The software sends the external ID of the sub-merchant with a transaction to choose its Sub-MID."
-    sources: ["docs/reference/multi-mid.md", "docs/guides/clinic.mdx", "docs/guides/events.mdx"]
+    sources: ["docs/reference/multi-mid.md", "docs/guides/practice-management.mdx", "docs/guides/events.mdx"]
   - term: "Sub-merchant"
     category: parties-and-accounts
     definition: "A business under the merchant agreement of a Multi-MID merchant, with its own Sub-MID and its own name."
@@ -168,7 +168,7 @@ terms:
   - term: "TMS API"
     category: products-and-integration
     definition: "The server-side APIs of TMS that manage merchants, terminals and feature configuration. They need a partner-level API key, which ISV partners receive."
-    sources: ["docs/back-office/tms-apis.md", "docs/back-office/device-commands.md", "docs/reference/surcharging.mdx"]
+    sources: ["docs/back-office/tms-apis.md", "docs/reference/cloud-api-device-commands.md", "docs/reference/surcharging.mdx"]
   - term: "Transaction Feed API"
     category: products-and-integration
     definition: "A reporting API that returns processed transaction data. Clients use it for reconciliation and recovery."
@@ -206,7 +206,7 @@ terms:
   - term: "Password protection"
     category: credentials-and-security
     definition: "A terminal setting that requires a PIN to open the configuration screen."
-    sources: ["docs/back-office/device-commands.md"]
+    sources: ["docs/reference/cloud-api-device-commands.md"]
   - term: "PCI scope"
     category: credentials-and-security
     definition: "The set of systems that store, process or send raw card data and must follow PCI rules. Tokens and P2PE keep an integrator out of scope."
@@ -241,7 +241,7 @@ terms:
   - term: "Device commands"
     category: devices-and-connection
     definition: "The Cloud API commands that configure or control a PAX terminal remotely, such as reboot, display language, brightness and unattended mode."
-    sources: ["docs/back-office/device-commands.md"]
+    sources: ["docs/reference/cloud-api-device-commands.md"]
   - term: "Device discovery"
     category: devices-and-connection
     definition: "The process that finds a HiLite reader by scan or by the list of paired devices. The app then connects to the chosen device."
@@ -249,7 +249,7 @@ terms:
   - term: "Display language"
     category: devices-and-connection
     definition: "The language that the terminal shows on its display. A language tag sets it."
-    sources: ["docs/back-office/device-commands.md"]
+    sources: ["docs/reference/cloud-api-device-commands.md"]
   - term: "ECR"
     category: devices-and-connection
     definition: "An electronic cash register. It is also a terminal form factor that integrates with a point of sale."
@@ -290,7 +290,7 @@ terms:
   - term: "Reboot"
     category: devices-and-connection
     definition: "A remote restart of the terminal. A forced reboot ignores an active transaction."
-    sources: ["docs/back-office/device-commands.md"]
+    sources: ["docs/reference/cloud-api-device-commands.md"]
   - term: "Scanner"
     category: devices-and-connection
     definition: "The terminal function that reads QR codes and barcodes. The SDK reports the scan results as events."
@@ -298,12 +298,12 @@ terms:
   - term: "Screen brightness"
     category: devices-and-connection
     definition: "The minimum and maximum brightness level of the terminal display."
-    sources: ["docs/back-office/device-commands.md"]
+    sources: ["docs/reference/cloud-api-device-commands.md"]
   - term: "Serial number"
     category: devices-and-connection
     definition: "The identifier of a physical terminal. It is assigned to a merchant in TMS, and a Cloud API request uses it to name the terminal."
     identifiers: ["serial_number", "serialNumber"]
-    sources: ["docs/reference/android-sdk-setup.md", "docs/reference/android-cloud-api-integration-guide.md", "docs/reference/error-codes.md"]
+    sources: ["docs/reference/android-sdk-setup.md", "docs/reference/android-cloud-api-integration-guide.md", "docs/reference/error-codes.mdx"]
   - term: "Standalone mode"
     category: devices-and-connection
     definition: "A terminal state in which the terminal takes payments with no connection to a POS app."
@@ -326,7 +326,7 @@ terms:
   - term: "Unattended mode"
     category: devices-and-connection
     definition: "A terminal mode, also called kiosk mode, for use with no operator. The terminal hides the navigation bar and keeps the payment screen in the foreground."
-    sources: ["docs/back-office/device-commands.md", "docs/reference/transaction-reference.md", "static/.well-known/skills/paths/ecommerce.md"]
+    sources: ["docs/reference/cloud-api-device-commands.md", "docs/reference/transaction-reference.md", "static/.well-known/skills/paths/ecommerce.md"]
   - term: "Virtual terminal"
     category: devices-and-connection
     definition: "A gateway-side construct for MOTO processing that appears in the device list. Transactions never go to it directly."
@@ -367,7 +367,7 @@ terms:
   - term: "Hold duration"
     category: transaction-types
     definition: "The time that a pre-authorization hold lasts, which depends on the card network and issuer. An expired hold cannot be captured."
-    sources: ["docs/reference/pre-authorization-guide.md", "docs/guides/clinic.mdx", "src/partials/functions/pre-auth-void.mdx"]
+    sources: ["docs/reference/pre-authorization-guide.md", "docs/guides/practice-management.mdx", "src/partials/functions/pre-auth-void.mdx"]
   - term: "Installment"
     category: transaction-types
     definition: "The budget number of a sale that the cardholder pays in installments."
@@ -434,7 +434,7 @@ terms:
     category: transaction-types
     definition: "An operation that releases a pre-authorization hold without a charge."
     identifiers: ["preAuthorizationReversal", "PreAuthorizationReversal", "PRE_AUTHORIZATION_REVERSAL"]
-    sources: ["docs/reference/pre-authorization-guide.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/error-codes.md"]
+    sources: ["docs/reference/pre-authorization-guide.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/error-codes.mdx"]
   - term: "Refund"
     category: transaction-types
     definition: "A return of funds to a cardholder, either linked to the original transaction or sent without a link."
@@ -460,7 +460,7 @@ terms:
   - term: "Remote sale"
     category: transaction-types
     definition: "A synchronous back-office charge of a stored card token. The cardholder and the terminal are not present."
-    sources: ["docs/reference/avs.mdx", "docs/reference/error-codes.md", "docs/reference/glossary.md"]
+    sources: ["docs/reference/avs.mdx", "docs/reference/error-codes.mdx", "docs/reference/glossary.md"]
   - term: "Requested amount"
     category: transaction-types
     definition: "The amount that the ISV asks for in a request. After a partial approval or a tip, the total amount differs from it."
@@ -470,7 +470,7 @@ terms:
     category: transaction-types
     definition: "A card-present payment that authorizes and captures the amount in one step. The final result arrives later."
     identifiers: ["SALE"]
-    sources: ["docs/reference/testing-edge-cases.md", "docs/reference/backoffice-integration-guide.md", "docs/reference/error-codes.md"]
+    sources: ["docs/reference/testing-edge-cases.md", "docs/reference/backoffice-integration-guide.md", "docs/reference/error-codes.mdx"]
   - term: "Sale and tokenize"
     category: transaction-types
     definition: "An operation that charges the card and issues a card token in one step."
@@ -528,12 +528,12 @@ terms:
     category: results-and-statuses
     definition: "A final status that means the cardholder or terminal canceled the transaction. The terminal can cancel after the issuer approves."
     identifiers: ["CANCELLED"]
-    sources: ["docs/reference/transaction-result-object.md", "docs/reference/partial-approval.md", "docs/reference/error-codes.md"]
+    sources: ["docs/reference/transaction-result-object.md", "docs/reference/partial-approval.md", "docs/reference/error-codes.mdx"]
   - term: "Captured"
     category: results-and-statuses
     definition: "A status that means a pre-authorization was captured."
     identifiers: ["CAPTURED"]
-    sources: ["docs/reference/transaction-result-object.md", "docs/reference/pre-authorization-guide.md", "docs/reference/error-codes.md"]
+    sources: ["docs/reference/transaction-result-object.md", "docs/reference/pre-authorization-guide.md", "docs/reference/error-codes.mdx"]
   - term: "Declined"
     category: results-and-statuses
     definition: "A final status that means the issuer or gateway declined the transaction."
@@ -563,7 +563,7 @@ terms:
     category: results-and-statuses
     definition: "The human-readable text that the issuer returns for the outcome. The app shows it to the merchant with the financial status."
     identifiers: ["responseText"]
-    sources: ["docs/reference/validate-integration-android-sdk.md", "docs/reference/error-codes.md", "docs/reference/error-handling-guide.md"]
+    sources: ["docs/reference/validate-integration-android-sdk.md", "docs/reference/error-codes.mdx", "docs/reference/error-handling-guide.md"]
   - term: "Issuer response code"
     category: results-and-statuses
     definition: "The ISO 8583 code that the issuer or card network returns. It gives the reason for a decision."
@@ -667,7 +667,7 @@ terms:
   - term: "CVV"
     category: cards-and-card-data
     definition: "The card verification value, a 3-digit or 4-digit code. A merchant setting can make it mandatory for card-not-present transactions."
-    sources: ["docs/reference/error-codes.md", "docs/reference/moto-guide.md", "docs/reference/backoffice-integration-guide.md"]
+    sources: ["docs/reference/error-codes.mdx", "docs/reference/moto-guide.md", "docs/reference/backoffice-integration-guide.md"]
   - term: "Detokenization"
     category: cards-and-card-data
     definition: "The exchange of a token for the PAN and expiry at processing time. The ISV never handles the card data."
@@ -721,11 +721,11 @@ terms:
     category: cards-and-card-data
     definition: "The process that stores a card with a token provider and returns a card token. It can happen alone or with a sale."
     identifiers: ["TOKENIZATION", "TOKENIZE"]
-    sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/error-codes.md", "docs/reference/transaction-result-object.md"]
+    sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/error-codes.mdx", "docs/reference/transaction-result-object.md"]
   - term: "Batch"
     category: batches-and-settlement
     definition: "The group of transactions that the acquirer settles together after a batch close."
-    sources: ["docs/reference/backoffice-integration-guide.md", "docs/reference/validate-integration.mdx", "docs/reference/error-codes.md"]
+    sources: ["docs/reference/backoffice-integration-guide.md", "docs/reference/validate-integration.mdx", "docs/reference/error-codes.mdx"]
   - term: "Batch close"
     category: batches-and-settlement
     definition: "An operation that closes the open batch of transactions so that they settle. Reversals and tip adjustments are not possible after it."
@@ -979,7 +979,7 @@ terms:
     category: errors-and-recovery
     definition: "A value that the SDK, terminal or gateway returns to identify an error. The app must check codes and not parse localized messages."
     identifiers: ["errorCode"]
-    sources: ["docs/reference/error-codes.md", "docs/reference/backoffice-integration-guide.md", "docs/reference/error-handling-guide.md"]
+    sources: ["docs/reference/error-codes.mdx", "docs/reference/backoffice-integration-guide.md", "docs/reference/error-handling-guide.md"]
   - term: "Error detail"
     category: errors-and-recovery
     definition: "The human-readable explanation of an error in a result. The result has it when the status is DECLINED or FAILED."
@@ -988,7 +988,7 @@ terms:
   - term: "Error shape"
     category: errors-and-recovery
     definition: "The three response shapes for errors: asynchronous terminal error, flat synchronous error and nested synchronous error."
-    sources: ["docs/reference/error-codes.md", "docs/reference/error-handling-guide.md", "docs/reference/cloud-api-operations.md"]
+    sources: ["docs/reference/error-codes.mdx", "docs/reference/error-handling-guide.md", "docs/reference/cloud-api-operations.md"]
   - term: "Gateway error"
     category: errors-and-recovery
     definition: "An error that the gateway sets before it contacts the acquirer, for example a configuration or connection error."
@@ -997,7 +997,7 @@ terms:
     category: errors-and-recovery
     definition: "The UUID that Handpoint assigns to a completed transaction. Reversals, refunds, tip adjustments and token retrieval use it to point to the original."
     identifiers: ["transactionID", "TransactionID", "transactionId"]
-    sources: ["docs/reference/error-codes.md", "docs/get-started/index.mdx", "docs/reference/validate-integration.mdx"]
+    sources: ["docs/reference/error-codes.mdx", "docs/get-started/index.mdx", "docs/reference/validate-integration.mdx"]
   - term: "HTTP error"
     category: errors-and-recovery
     definition: "An error status that the Cloud API returns before the 202 response, without polling. The request is rejected and no card interaction occurs."
@@ -1017,7 +1017,7 @@ terms:
   - term: "Rate limit"
     category: errors-and-recovery
     definition: "The maximum number of requests that a merchant API key can send each second."
-    sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/error-codes.md"]
+    sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/error-codes.mdx"]
   - term: "Reason code"
     category: errors-and-recovery
     definition: "A field in customFields that states why a terminal sent a reversal. It has a generic marker and a specific cause code."
