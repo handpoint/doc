@@ -3695,10 +3695,10 @@ Not confirmed — use the Cloud API or Android PAX path.
 <FlavorSection description="EPI · Cygma vault — MOTO detokenization by gateway; ISV stays out of PCI scope" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova","backoffice"]}>
 
 #### What this does
-Reads the card at the terminal and stores it in the **Cygma token vault** — a PCI-compliant service operated by EPI. The vault stores the PAN and expiry date (no CVV). Handpoint returns a `cardToken` your system can store for future card-not-present charges.
+Reads the card at the terminal and stores it in the **Cygma token vault** — a PCI-compliant service. The vault stores the PAN and expiry date (no CVV). Handpoint returns a `cardToken` your system can store for future card-not-present charges.
 
 #### When to use it
-Use when you want to charge a returning customer without requiring them to present their card again — subscriptions, recurring billing, "save my card" flows. The ISV stores only the card token; the PAN never leaves the EPI vault, keeping you out of PCI scope.
+Use when you want to charge a returning customer without requiring them to present their card again — subscriptions, recurring billing, "save my card" flows. The ISV stores only the card token; the PAN never leaves the Cygma vault, keeping you out of PCI scope.
 
 #### How detokenization works
 When you send a MOTO sale with a Cygma `cardToken`, the Handpoint Gateway retrieves the PAN from the vault internally and forwards the authorization to EPI — the ISV never sees the raw PAN. Your system handles tokens only.
@@ -3706,7 +3706,7 @@ When you send a MOTO sale with a Cygma `cardToken`, the Handpoint Gateway retrie
 #### Implementation notes
 
 1. **Token contents:** PAN + expiry date stored; CVV is never stored (PCI requirement).
-2. **Token scope:** Cygma tokens are specific to the EPI merchant configuration — a token from one merchant cannot be used on another, and test tokens are not valid in production.
+2. **Token scope:** Test tokens are not valid in production.
 3. **Deferred tokenization (recommended):** Retrieve a token from a previously completed transaction — no card re-swipe needed. Via back-office REST (`GET /transactions/{id}/token`) — no terminal required, synchronous. Via Android SDK (`hapi.deferredTokenization()`, SDK 7.1013.1+) — requires PAX terminal connected.
 4. **Future charges:** Use the `cardToken` in [remote sale (MOTO)](#remote-sale) — back office `POST /moto/sale` or Android SDK `hapi.motoSale()`.
 
@@ -3778,7 +3778,6 @@ hapi.sale(BigInteger("1000"), Currency.USD, options)
 // Token arrives via endOfTransaction
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     val token = result.cardToken        // store for future motoSale()
-    val provider = result.cardTokenProvider  // "EPI" / "PROCHARGE"
 }
 ```
 
@@ -3867,7 +3866,6 @@ handpoint.tokenizeCard(
 | Field | Description |
 |---|---|
 | `cardToken` | Opaque Cygma token. Store this — use for future MOTO charges |
-| `cardTokenProvider` | Token issuer — `"EPI"` or `"PROCHARGE"` |
 | `expiryDateMMYY` | Token expiry (matches card expiry) |
 
 #### Errors

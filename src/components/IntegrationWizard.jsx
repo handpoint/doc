@@ -70,19 +70,19 @@ const ACQUIRER_REGIONS = {
 };
 
 // ─── Token providers (internal reference) ────────────────────────────────────
-// procharge: stores PAN + expiry → enables remote sale charges with stored token (EPI only)
+// cygma:     stores PAN + expiry → enables remote sale charges with stored token (EPI only)
 // paysafe:   Paysafe vault → card-present tokenization for Paysafe acquirers
 // tokenex:   third-party vault → card-present tokenization, supported by all acquirers
 
 const ACQUIRER_TOKEN_PROVIDERS = {
-  'epi':          ['procharge', 'tokenex'],
+  'epi':          ['cygma', 'tokenex'],
   'paysafe':      ['paysafe', 'tokenex'],
   'emerchantpay': ['tokenex'],
   'paystrax':     ['tokenex'],
 };
 
 const TOKEN_PROVIDERS = [
-  { value: 'procharge', label: 'ProCharge', icon: '🔐', desc: 'EPI\'s token service. Stores the full PAN and expiry date — enables card-not-present remote sale charges using stored tokens.' },
+  { value: 'cygma',     label: 'Cygma',     icon: '🔐', desc: 'Token vault for EPI. Stores the full PAN and expiry date — enables card-not-present remote sale charges using stored tokens.' },
   { value: 'paysafe',   label: 'Paysafe',   icon: '💳', desc: 'Paysafe\'s own vault. Supported for Paysafe acquirers — card-present tokenization and PCI-scope reduction.' },
   { value: 'tokenex',   label: 'TokenEx',   icon: '🏦', desc: 'Third-party card vault. Supported by all acquirers — card-present tokenization and PCI-scope reduction.' },
 ];
@@ -162,7 +162,7 @@ const FEATURE_GROUPS = [
     icon: '🏢',
     features: [
       { id: 'auto-refund',        label: 'Remote Refund (GUID)',                required: false, pathIndependent: true, capKey: 'refund',        desc: 'Refund via original transaction GUID using the REST API — no terminal or card re-presentation needed, regardless of your terminal integration path.' },
-      { id: 'remote-sale-token', label: 'Remote Sale with Card Token',         required: false, pathIndependent: true, capKey: 'remote-sale', tokenProviderNote: 'ProCharge (EPI) or Cygma — token must store the full PAN and expiry date to enable card-not-present charges.', desc: 'Charge a customer using a stored card token via the REST API — covers recurring billing, card-on-file, and remote sale scenarios. The token must come from a provider that stores full PAN and expiry (ProCharge for EPI, or Cygma).' },
+      { id: 'remote-sale-token', label: 'Remote Sale with Card Token',         required: false, pathIndependent: true, capKey: 'remote-sale', tokenProviderNote: 'Cygma — token must store the full PAN and expiry date to enable card-not-present charges.', desc: 'Charge a customer using a stored card token via the REST API — covers recurring billing, card-on-file, and remote sale scenarios. The token must come from a provider that stores full PAN and expiry (Cygma for EPI).' },
       { id: 'token-guid',    label: 'Get Token from Transaction GUID', required: false, pathIndependent: true, capKey: 'tokenization',             desc: 'Retrieve a card token from any past transaction using its GUID via the REST API — no new terminal interaction.' },
       { id: 'preauth-retry', label: 'Pre-Auth Capture Retry',          required: false, pathIndependent: true, capKey: 'pre-auth-capture-reversal', desc: 'Retry a failed pre-auth capture using the original auth GUID via the REST API — no customer re-presence needed.' },
       { id: 'batching',      label: 'Batch / EOD Settlement',          required: false, pathIndependent: true, capKey: 'batching',                  desc: 'Manually trigger end-of-day batch settlement via the REST API instead of relying on automatic settlement. Must be enabled in TMS.' },
@@ -312,7 +312,7 @@ const FEATURE_TESTS = {
   'reversal':         { label: 'Connection Loss Recovery', test: 'Simulate a connection drop mid-transaction. Your software must query transaction status on reconnect and send an automatic reversal when the outcome is ambiguous. This test also covers app-crash recovery.' },
   'pre-auth':         { label: 'Pre-Auth Lifecycle', test: 'Execute the full lifecycle: initial hold → increase → capture. Also test a pre-auth reversal (release without capturing). Verify the terminal is correctly freed after each step.' },
   'tip-adj':          { label: 'Tip Adjustment', test: 'Perform a backoffice tip adjustment on a completed transaction. Confirm the feature is unavailable on any transaction that already included an on-screen tip.' },
-  'remote-sale-token': { label: 'Remote Sale with Card Token', tokenProviderNote: 'ProCharge (EPI) or Cygma — token must store the full PAN and expiry date.', test: 'Retrieve a card token from a past transaction GUID, then process a remote sale using that token. Verify the charge succeeds without any terminal interaction, and that it works for both a one-off card-on-file charge and a scheduled recurring charge.' },
+  'remote-sale-token': { label: 'Remote Sale with Card Token', tokenProviderNote: 'Cygma — token must store the full PAN and expiry date.', test: 'Retrieve a card token from a past transaction GUID, then process a remote sale using that token. Verify the charge succeeds without any terminal interaction, and that it works for both a one-off card-on-file charge and a scheduled recurring charge.' },
   'partial-reversal': { label: 'Partial Reversal', test: 'Process a sale, then send a partial reversal to reduce the authorized amount before settlement. Confirm the terminal displays the updated amount and the batch reflects the reduced value.' },
   'batching':         { label: 'Batch / EOD Settlement', test: 'Trigger a manual end-of-day batch close via the Back Office API. Confirm all open transactions are settled and the batch report is returned.' },
   'auto-refund':       { label: 'Remote Refund (GUID)', test: 'Refund a transaction using only its GUID — confirm no terminal or card re-presentation is required.' },

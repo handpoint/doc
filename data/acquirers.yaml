@@ -190,7 +190,7 @@ acquirers:
         ios-hilite: public
         cordova: public
         flavors:
-          procharge:
+          cygma:
             label: "Cygma Token"
             cloud-api: public
             android-pax: public
@@ -419,7 +419,7 @@ acquirers:
         ios-hilite: public
         cordova: public
         flavors:
-          procharge:
+          cygma:
             label: "Cygma Token"
             cloud-api: public
             android-pax: public

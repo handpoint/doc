@@ -207,7 +207,7 @@ export const ACQUIRER_DETAILS = [
         "ios-hilite": "public",
         "cordova": "public",
         "flavors": {
-          "procharge": {
+          "cygma": {
             "label": "Cygma Token",
             "cloud-api": "public",
             "android-pax": "public",
@@ -453,7 +453,7 @@ export const ACQUIRER_DETAILS = [
         "ios-hilite": "public",
         "cordova": "public",
         "flavors": {
-          "procharge": {
+          "cygma": {
             "label": "Cygma Token",
             "cloud-api": "public",
             "android-pax": "public",

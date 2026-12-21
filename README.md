@@ -274,7 +274,7 @@ All ISV-facing content — code examples, parameters, errors, edge cases, and te
 | `pre-auth/pre-auth-void.mdx` | Pre-Auth Void |
 | `pre-auth-capture-void.mdx` | Pre-Auth Capture Reversal |
 | `moto.mdx` | MOTO (general) |
-| `tokenization/procharge.mdx` | ProCharge tokenization |
+| `tokenization/cygma.mdx` | Cygma tokenization |
 | `tokenization/paysafe-token.mdx` | Paysafe single-use token |
 | `tokenization/tokenex.mdx` | TokenEx tokenization |
 | `batching.mdx` | Batch operations |
@@ -487,7 +487,7 @@ src/
     pre-auth/             ← pre-auth-create, pre-auth-capture, pre-auth-void
     pre-auth-capture-reversal/ ← pre-auth-capture-void
     tip-adjustment/
-    tokenization/         ← procharge, paysafe-token, tokenex
+    tokenization/         ← cygma, paysafe-token, tokenex
     moto/, batching/, money-remittance/, void/
   components/             ← NotSupported.jsx, ComingSoon.jsx, FlavorSection.jsx
   css/                    ← custom styles

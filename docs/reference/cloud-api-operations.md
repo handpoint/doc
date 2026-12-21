@@ -179,7 +179,7 @@ curl https://cloud.handpoint.com/transaction-result/082104578-1788700034700 \
   "finStatus": "AUTHORISED",
   "statusMessage": "Approved or completed successfully",
   "authorisationCode": "123456",
-  "cardToken": "K33f40000000000093",
+  "cardToken": "K000000000000001a7",
   "transactionID": "e3303350-a9f3-11f1-a943-f9c9f04151d9",
   "maskedCardNumber": "************0936",
   "cardSchemeName": "VISA",
@@ -193,7 +193,7 @@ curl https://cloud.handpoint.com/transaction-result/082104578-1788700034700 \
 }
 ```
 
-The `cardToken` value (e.g. `"K33f40000000000093"`) is the Cygma token format. Store it for subsequent MOTO operations.
+The `cardToken` value (e.g. `"K000000000000001a7"`) is the Cygma token format. Store it for subsequent MOTO operations.
 
 **Request parameters** — same as [Sale](#sale) except:
 
@@ -263,7 +263,7 @@ curl https://cloud.handpoint.com/transaction-result/082104578-1788700678000 \
 {
   "finStatus": "PROCESSED",
   "statusMessage": "Approved or completed successfully",
-  "cardToken": "K33f40000000000093",
+  "cardToken": "K000000000000001a7",
   "maskedCardNumber": "************0936",
   "cardSchemeName": "VISA",
   "cardEntryType": "ICC",
@@ -833,7 +833,7 @@ curl -X POST https://cloud.handpoint.com/transactions \
   "currency": "USD",
   "terminal_type": "PAXA920PRO",
   "serial_number": "082104578",
-  "cardToken": "K33f40000000000093",
+  "cardToken": "K000000000000001a7",
   "transactionReference": "a1b2c3d4-0000-4000-8000-000000000001"
 }'
 ```
@@ -991,7 +991,7 @@ curl -X POST https://cloud.handpoint.com/transactions \
   "currency": "USD",
   "terminal_type": "PAXA920PRO",
   "serial_number": "082104578",
-  "cardToken": "K33f40000000000093"
+  "cardToken": "K000000000000001a7"
 }'
 ```
 
@@ -1038,7 +1038,7 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
   -d '{
   "amount": "20.00",
   "currency": "USD",
-  "cardToken": "K33f40000000000093",
+  "cardToken": "K000000000000001a7",
   "transactionReference": "a1b2c3d4-0000-4000-8000-000000000002",
   "customerReference": "ORDER-10042"
 }'
