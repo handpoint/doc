@@ -1539,7 +1539,7 @@ Each `Credential` object:
 | `tid` | string | No | Terminal ID at the acquirer. Max 23 chars. |
 | `mcc` | string | No | Merchant Category Code. |
 
-See [Multi-MID](/reference/multi-mid) for full usage and testing guidance.
+Use either `externalId` alone, or `acquirer` + at least one of `mid`/`tid`/`mcc`. Do not mix both forms in the same object. See [Multi-MID](/reference/multi-mid) for full usage and testing guidance.
 
 ---
 

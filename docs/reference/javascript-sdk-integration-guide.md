@@ -190,9 +190,9 @@ async function handleFinalResult(result, ref) {
 
 ## Operations — detailed reference
 
-All financial operations (except `tipadjustment`) return an `OperationStartedResult` object with:
+All financial operations (except `tipAdjustment`) return an `OperationStartedResult` object with:
 - `transactionReference` — a UUID generated client-side before the card is presented. **Save this before awaiting.**
-- `transactionResult` — a Promise that resolves with a `transactionResult` object.
+- `transactionResult` — a Promise that resolves with a `TransactionResult` object.
 
 ### Sale
 

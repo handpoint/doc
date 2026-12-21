@@ -524,7 +524,7 @@ session.onpaymentauthorized = async (event) => {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ paymentMethod: 'applepay', paymentToken: JSON.stringify(event.payment.token.paymentData) }),
   });
-  const { authorized } = await res.json();
+  const { approved } = await res.json();
   session.completePayment(approved ? ApplePaySession.STATUS_SUCCESS : ApplePaySession.STATUS_FAILURE);
 };
 

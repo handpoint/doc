@@ -82,7 +82,7 @@ All paths share the same gateway services: tipping and tip adjustment, preauthor
 | **Full-service / tableside** | Android SDK for all-in-one ordering and payment; Cloud API for a waitstand | A920 Pro (printer) or A6650 (ruggedized, larger screen); A35 at a waitstand | Embedded payments, split checks, tip at the table or on the receipt, tip adjustment, server attribution |
 | **Bars and tabs** | Cloud API, with gateway operations after the first swipe | PAX countertop at the bar, or a PAX handheld | Preauthorization, incremental authorization, capture, tip adjustment, token-based walkout recovery |
 | **Self-ordering kiosks** | Cloud API from your kiosk app | IM30 / IM25 (high IP rating), A35 (keypad, mounting) | Release the order only after a confirmed payment, status recovery, corrections from your portal |
-| **Curbside and delivery** | Android a handheld, or the SDK with a paired reader | PAX Android handheld, or phone/tablet with a HiLite reader | Card-present at the door, remote payment before dispatch |
+| **Curbside and delivery** | Android SDK on a handheld, or the SDK with a paired reader | PAX Android handheld, or phone/tablet with a HiLite reader | Card-present at the door, remote payment before dispatch |
 | **Food trucks and events** | Either path | Compact PAX device, Android handheld, or HiLite | Seamless SIM fallback, store-and-forward, digital receipts, real-time reporting |
 | **Phone orders and catering** | Cloud API; no terminal needed for card-on-file | Optional terminal for keyed MOTO | MOTO sale and preauthorization, token-based card-on-file, capture of the final amount |
 
@@ -129,7 +129,7 @@ Availability depends on the acquirer and integration path. See the [Functionalit
 | Sale and status | Take payment and know the true outcome, even when the response is lost | [Cloud API](/reference/cloud-api-integration-guide) · [Recovery](/reference/transaction-recovery-cloud-api) |
 | Tipping | On-screen tip prompts during payment | [Tipping guide](/reference/tipping-guide) |
 | Tip adjustment | Add or change the tip after the card is presented, before the batch closes | [Tipping guide](/reference/tipping-guide) |
-| Preauthorizationorization, increment, capture | Bar tabs, deposits and catering totals that change | [Operations](/reference/backoffice-integration-guide) |
+| Preauthorization, increment, capture | Bar tabs, deposits and catering totals that change | [Operations](/reference/backoffice-integration-guide) |
 | Reversal, partial reversal, refund | Corrections by transaction ID, without the terminal | [Operations](/reference/backoffice-integration-guide) |
 | Tokens | Recognize returning guests, pay with a card on file, and recover walkouts after a failed capture | [Tokenization](/reference/cloud-api-operations) |
 | MOTO | Phone and catering orders, keyed on the terminal or by token | [MOTO guide](/reference/moto-guide) |

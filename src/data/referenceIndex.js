@@ -3567,7 +3567,7 @@ export const referenceIndex = [
     "heading": "`merchantAuth`",
     "anchor": "merchantauth",
     "level": 3,
-    "content": "An array of objects for multi-MID scenarios. Overrides the merchant's default credentials for a specific acquirer. At most one credential per acquirer. Each object: See Multi-MID for full usage and testing guidance."
+    "content": "An array of objects for multi-MID scenarios. Overrides the merchant's default credentials for a specific acquirer. At most one credential per acquirer. Each object: Use either alone, or + at least one of //. Do not mix both forms in the same object. See Multi-MID for full usage and testing guidance."
   },
   {
     "pageTitle": "Cloud API — Operations Reference",
@@ -4735,7 +4735,7 @@ export const referenceIndex = [
     "heading": "Transaction types",
     "anchor": "transaction-types",
     "level": 3,
-    "content": "¹ A reversal cancels the authorization in full — no fee block appears in the result. Four rules explain every ❌ in that table. A remote sale with a card token carries no fee\nWhat it is. charges a card token that you saved earlier. No terminal takes\npart, no cardholder is present, and no screen is shown. Why it carries no fee. A fee is only valid when the customer knows about it and accepts it\nbefore the payment. On a terminal, the platform makes this happen in three places: The gateway cannot check that the merchant told the customer somewhere else. So a fee on this\nendpoint would be a charge that we cannot show to be valid. What the gateway does. It refuses a request with a on this endpoint, with HTTP , like\nany other operation that carries no fee. The transaction does not start. What you"
+    "content": "Four rules explain every ❌ in that table. A remote sale with a card token carries no fee\nWhat it is. charges a card token that you saved earlier. No terminal takes\npart, no cardholder is present, and no screen is shown. Why it carries no fee. A fee is only valid when the customer knows about it and accepts it\nbefore the payment. On a terminal, the platform makes this happen in three places: The gateway cannot check that the merchant told the customer somewhere else. So a fee on this\nendpoint would be a charge that we cannot show to be valid. What the gateway does. It refuses a request with a on this endpoint, with HTTP , like\nany other operation that carries no fee. The transaction does not start. What you do. Do not send to .\nA MOTO sale on the terminal ( on ) does carry a fee. The operat"
   },
   {
     "pageTitle": "Fee mitigation",
@@ -8783,7 +8783,7 @@ export const referenceIndex = [
     "heading": "Usage rules",
     "anchor": "usage-rules",
     "level": 3,
-    "content": "One per Credential object. No other fields allowed alongside it.\nOne Credential per acquirer. If the array has multiple entries (e.g., EPI and Interac/TNS), each must target a different acquirer.\niOS SDK: The iOS HiLite SDK does not support — see the iOS tab below for its separate pattern."
+    "content": "pattern (recommended): Pass alone. No other fields allowed in the same Credential object. Use this when Handpoint manages acquirer credentials (standard onboarding).\n+ fields pattern: Pass with at least one of , , or . Use this when the ISV supplies acquirer credentials directly.\nNever mix patterns: and must not appear in the same Credential object.\nOne Credential per acquirer. If the array has multiple entries (e.g., EPI and Interac/TNS), each must target a different acquirer.\niOS SDK: The iOS HiLite SDK does not support — see the iOS tab below for its separate pattern."
   },
   {
     "pageTitle": "Multi-MID",
@@ -8791,6 +8791,14 @@ export const referenceIndex = [
     "heading": "Code",
     "anchor": "code",
     "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Multi-MID",
+    "pagePath": "/reference/multi-mid",
+    "heading": "Using `externalId` (recommended)",
+    "anchor": "using-externalid-recommended",
+    "level": 3,
     "content": "Pass with the that maps to the sub-MID configured for the merchant in TMS. The value must exactly match a configured by the onboarding team — there is no fallback to the primary MID if it does not match. is optional — omit it to process against the primary MID. When included, the must be an exact match to a configured sub-MID."
   },
   {

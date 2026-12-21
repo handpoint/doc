@@ -55,11 +55,17 @@ Reconciliation is done via the [Transaction Feed API](/back-office/transaction-f
 
 | Field | Type | Required | Constraints | Description |
 |---|---|---|---|---|
-| `externalId` | string | Yes | Max 23 chars | Handpoint-assigned sub-merchant ID. Must exactly match a `subMerchantExternalId` configured by the Handpoint onboarding team. No other field may be present in the same object. |
+| `externalId` | string | One of `externalId` **or** `acquirer` | Max 23 chars | Handpoint-assigned sub-merchant ID. Must exactly match a `subMerchantExternalId` configured by the Handpoint onboarding team. When set, no other field may be present in the same object. |
+| `acquirer` | string | Required when `externalId` is absent | Known values: `"TSYS"`, `"TNS"`, `"ViscusDummy"` | Acquirer tag string. `"ViscusDummy"` is sandbox-only. |
+| `mid` | string | Optional | Max 23 chars | Merchant ID at the acquirer. At least one of `mid`, `tid`, or `mcc` must be present when using the `acquirer` pattern. |
+| `tid` | string | Optional | Max 23 chars | Terminal ID at the acquirer. |
+| `mcc` | string | Optional | — | Merchant Category Code. |
 
 ### Usage rules
 
-- **One `externalId` per Credential object.** No other fields allowed alongside it.
+- **`externalId` pattern (recommended):** Pass `externalId` alone. No other fields allowed in the same Credential object. Use this when Handpoint manages acquirer credentials (standard onboarding).
+- **`acquirer` + fields pattern:** Pass `acquirer` with at least one of `mid`, `tid`, or `mcc`. Use this when the ISV supplies acquirer credentials directly.
+- **Never mix patterns:** `externalId` and `acquirer` must not appear in the same Credential object.
 - **One Credential per acquirer.** If the array has multiple entries (e.g., EPI and Interac/TNS), each must target a different acquirer.
 - **iOS SDK:** The iOS HiLite SDK does not support `externalId` — see the iOS tab below for its separate pattern.
 
@@ -69,6 +75,8 @@ Reconciliation is done via the [Transaction Feed API](/back-office/transaction-f
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
+
+### Using `externalId` (recommended)
 
 Pass `merchantAuth` with the `externalId` that maps to the sub-MID configured for the merchant in TMS. The value must exactly match a `subMerchantExternalId` configured by the onboarding team — there is no fallback to the primary MID if it does not match.
 
@@ -127,6 +135,8 @@ Pass a `MerchantAuth` containing a `Credential` in the options. The recommended 
 The `externalId` strings are configured in the Handpoint Portal / TMS by the **onboarding team** when provisioning your sub-MIDs. Contact the onboarding team to get the `externalId` values for your merchant accounts before going live. An `externalId` that does not exactly match a provisioned sub-MID (case-sensitive) will result in a declined transaction (`"Invalid Merchant"`).
 :::
 
+**Using `externalId` (recommended)**
+
 ```kotlin
 val credential = Credential(externalId = "dr-smith")  // must match a sub-MID configured in Handpoint TMS
 val merchantAuth = MerchantAuth().apply { add(credential) }
@@ -144,6 +154,20 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 ```
 
 `externalId` is mutually exclusive with `acquirer`, `mid`, `tid`, and `mcc` — do not combine them on the same `Credential`.
+
+**Using raw acquirer credentials (alternative)**
+
+Use this only when `externalId` is not configured in Handpoint TMS for your sub-MIDs.
+
+```kotlin
+val credential = Credential(acquirer = Acquirer.TSYS, mid = "SUB_MERCHANT_ID", tid = "SUB_TERMINAL_ID")
+val merchantAuth = MerchantAuth().apply { add(credential) }
+
+val options = SaleOptions()
+options.merchantAuth = merchantAuth
+
+hapi.sale(BigInteger("5000"), Currency.USD, options)
+```
 
 The `MerchantAuth` overrides the terminal's default routing for this transaction only. All subsequent transactions revert to the default MID unless you supply another override.
 

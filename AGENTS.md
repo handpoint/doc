@@ -25,6 +25,7 @@ This file is for AI coding agents that work in this repository. People start wit
 5. When you change a page, also update its skill file in `static/.well-known/skills/`. The README section "Agent skills system" gives the pairs.
 6. Before you commit, read each sentence that you changed against the "Writing guidelines" in CONTRIBUTING.md. If you keep text that does not follow a guideline, say why in the pull request.
 7. Do not add a list of words to avoid. The glossary gives the term to use.
+8. Do not merge `docs/reference/acquirer-capabilities-matrix.mdx` or `docs/reference/full-matrix.mdx` to `main`. They are internal pages.
 
 ## Data model
 

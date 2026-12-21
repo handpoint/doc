@@ -450,7 +450,7 @@ Two files provide in-context guidance when using an AI coding agent to work on t
 | [`AGENTS.md`](AGENTS.md) | Any AI agent (Cursor, Copilot, Codex, Claude, etc.) | Read at session start |
 | `agent-harness-main/.agents/skills/docs-v2/SKILL.md` | Claude Code | Type `/docs-v2` in Claude Code |
 
-`AGENTS.md` covers the four-layer data model, both editing workflows (new capability, new flavor), the "never edit generated files" rules, and the full script reference — everything an agent needs to make correct changes without being walked through it each session.
+`AGENTS.md` gives the rules for agents, the data model with the two editing workflows (new capability, new flavor), and the facts that agents often get wrong.
 
 ## Tests
 
@@ -458,7 +458,7 @@ Two files provide in-context guidance when using an AI coding agent to work on t
 yarn test
 ```
 
-22 unit tests covering the generator script logic (capability visibility, frontmatter generation, summary table rendering).
+Jest unit tests for the scripts in `scripts/`: the acquirer-page generator, the glossary generator, the staging deployment and the Docusaurus configuration.
 
 ## Project structure
 
@@ -524,7 +524,7 @@ Docusaurus ≥ 3.10 requires these env vars to be set explicitly for org-type de
 ### Gitflow
 
 ```
-docs-v2  →  dev (staging review)  →  main (production)
+internal-preview (internal preview)  →  dev (staging review)  →  main (production)
 ```
 
-PRs always target `dev` first. Merge to `main` only after staging sign-off.
+Pull requests target `internal-preview`. Merge to `main` only after staging sign-off.
