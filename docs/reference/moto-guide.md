@@ -64,12 +64,12 @@ curl -X POST https://cloud.handpoint.com/transactions \
 }
 ```
 
-:::warning `transactionReference` not echoed for on-terminal MOTO (known platform bug — CUS-837)
+:::warning `transactionReference` not echoed for on-terminal MOTO
 The `transactionReference` you send is ignored by the Cloud API for `moToSale` — the returned result contains a system-generated transaction reference that does not match your value. This means `GET /transactions/{transactionReference}/status` will not find the transaction.
 
 **Workaround:** Use `transactionResultId` to poll for the result. Store both `transactionResultId` and your internal order ID before sending. If the poll times out, query the Transaction Feed API by serial number and time window to locate the transaction manually.
 
-Status: open as of 2026-09-05 (Handpoint Engineering, CUS-837).
+See [known issue KI-2026-008](/reference/known-issues).
 :::
 
 **Poll for result:**
@@ -93,7 +93,7 @@ HTTP 204 = in progress (no body — do not call `.json()`). HTTP 200 = result re
   "tipAmount": 0,
   "dueAmount": 0,
   "currency": "USD",
-  "cardSchemeName": "Visa",
+  "cardSchemeName": "VISA",
   "maskedCardNumber": "************2383",
   "authorisationCode": "123456",
   "issuerResponseCode": "00",
@@ -145,11 +145,14 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
   "amount": "10.00",
   "currency": "USD",
   "cardToken": "STORED_TOKEN_FROM_PRIOR_TRANSACTION",
-  "transactionReference": "550e8400-e29b-41d4-a716-446655440000"
+  "transactionReference": "550e8400-e29b-41d4-a716-446655440000",
+  "customerReference": "ORDER-10042"
 }'
 ```
 
 `amount` is in **major units** as a decimal string — `"10.00"` = $10.00.
+
+`customerReference` is optional free text for your own order or invoice number — max 50 characters (longer values return `422`). It is echoed in the response and stored on the transaction, so you can find the sale later in the [Transaction Feed](/back-office/transaction-feed-api) with a `customerReference` filter. `POST /moto/refund` accepts it too.
 
 **Success response (HTTP 200, synchronous):**
 ```json
@@ -167,6 +170,7 @@ curl -X POST https://cloud.handpoint.com/moto/sale \
   "maskedCardNumber": "************0936",
   "retrievalReferenceNumber": "0000821725814",
   "transactionReference": "your-uuid",
+  "customerReference": "ORDER-10042",
   "expiryDateMMYY": "1027",
   "acquirerTid": "ACQUIRER_TID",
   "serverDateTime": "20260821164400549",
@@ -195,7 +199,7 @@ Synchronous — HTTP 200 on success. `finStatus` is not returned; check `httpSta
 |---|---|---|---|
 | `3107` | CVV required | Mandatory CVV configured for CNP — not supported on token endpoint | Contact Handpoint to disable mandatory CVV for this merchant |
 | `5252` | Card token failure | Token provider is **down or unreachable** — the card token is valid | Retry later; if persistent, contact Handpoint to verify token provider availability |
-| `400 BadRequestError` | "Unable to perform Viscus operation" | Decline from the card network — cloudapi is wrapping a Viscus decline as a 400 instead of passing the decline response through (CUS-839, open) | Treat any 400 with this message as a possible decline; log the full response body |
+| `400 BadRequestError` | "Unable to perform Viscus operation" | Decline from the card network — cloudapi is wrapping a Viscus decline as a 400 instead of passing the decline response through (see [known issue KI-2026-009](/reference/known-issues)) | Treat any 400 with this message as a possible decline; log the full response body |
 
 Error `5252` does **not** mean the token is invalid or expired. Tokens don't expire. It means the token provider (Cygma, etc.) is temporarily unreachable. Retry the charge when the provider recovers.
 

@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 # Cloud API — Integration Guide
 
 :::info AI coding agents
-Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/cloud-api.md`](/.well-known/skills/paths/cloud-api.md)
+Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/cloud-api.md`](pathname:///.well-known/skills/paths/cloud-api.md)
 :::
 
 ## What is the Cloud API?
@@ -105,7 +105,7 @@ Benefits over the staging (`.io`) environment:
 - Uses production PAX terminals (no watermark)
 - Full EMV transaction flow — accurate behaviour
 - Any card works safely (your own personal cards, expired cards, etc.)
-- Trigger amounts available to force specific outcomes (`DECLINED`, `CANCELLED`, partial approval, etc.) — see [Trigger amounts](/reference/development-hardware#test-amounts)
+- Trigger amounts available to force specific outcomes (`DECLINED`, `CANCELLED`, partial approval, etc.) — see [Trigger amounts](/reference/development-hardware#trigger-amounts)
 
 :::info Tokenization on DEMO merchant
 To test MOTO/remote sale (card token), ask your Handpoint Integration Support engineer to enable tokenization on your DEMO merchant. This is a one-time Handpoint-side setup — no ISV or merchant action required. In production, EPI manages token provider assignment for live merchants.
@@ -157,7 +157,7 @@ Back-office endpoints (`POST /moto/sale`, `POST /moto/refund`, `POST /reversal`)
 
 ### Option A — Callback URL (recommended) {#option-a--callback-recommended}
 
-Your server receives the result as an HTTP POST to your `callbackUrl`. Supply a `token` to authenticate the incoming callback URL request — it is echoed in the `AUTH-TOKEN` header of the callback.
+Your server receives the result as an HTTP POST to your `callbackUrl`. Supply a `token` to authenticate the incoming callback URL request — it is echoed as the `auth-token` header of the callback.
 
 ```bash
 curl -X POST https://cloud.handpoint.com/transactions \
@@ -186,7 +186,7 @@ curl -X POST https://cloud.handpoint.com/transactions \
 
 `transactionReference` is echoed back only when you included it in the request body. `transactionResultId` is always present and is required for polling.
 
-The terminal processes the transaction. When complete, Handpoint POSTs the `TransactionResult` to your `callbackUrl` with the `AUTH-TOKEN` header set to your `token` value. Respond with any `2xx` to acknowledge receipt.
+The terminal processes the transaction. When complete, Handpoint POSTs the `TransactionResult` to your `callbackUrl` with the `auth-token` header set to your `token` value. Respond with any `2xx` to acknowledge receipt.
 
 **Callback payload — `AUTHORISED`:**
 
@@ -201,7 +201,7 @@ The terminal processes the transaction. When complete, Handpoint POSTs the `Tran
   "requestedAmount": 1000,
   "totalAmount": 1000,
   "currency": "USD",
-  "cardSchemeName": "Visa",
+  "cardSchemeName": "VISA",
   "maskedCardNumber": "************0936",
   "authorisationCode": "123456",
   "issuerResponseCode": "00",
@@ -226,7 +226,7 @@ The terminal processes the transaction. When complete, Handpoint POSTs the `Tran
   "requestedAmount": 1000,
   "totalAmount": 0,
   "currency": "USD",
-  "cardSchemeName": "Visa",
+  "cardSchemeName": "VISA",
   "maskedCardNumber": "************0936",
   "authorisationCode": "",
   "issuerResponseCode": "05"
@@ -283,7 +283,7 @@ result = resp.json()  # only on 200
 |---|---|---|
 | `IN_PROGRESS` | In progress on terminal or gateway | Keep polling. |
 | `UNDEFINED` | Result received but financial status unresolved | Keep polling. Do **not** retry — run the [recovery flow](/reference/transaction-recovery-cloud-api). |
-| `AUTHORISED` | Authorized — card charged | Wait for `transaction-result` delivery before saving as final. In rare cases (chip card removed mid-processing, internal card app decline), the SDK sends an automatic reversal and the final `transaction-result` resolves to `DECLINED`. Always poll until the result is delivered — do not act on a `/status` `AUTHORISED` alone. |
+| `AUTHORISED` | Authorized — card charged | Wait for `transaction-result` delivery before saving as final. In rare cases (chip card removed mid-processing, internal card app decline), the SDK sends an automatic reversal and the final `transaction-result` resolves to `DECLINED`. Always poll until the result is delivered — do not act on a `/status` `AUTHORISED` alone. If `/status` returns `AUTHORISED` with an empty `transactionID`, re-poll after 2–3 s — the issuer response has not yet been persisted. Never save a sale as settled when `transactionID` is empty. See [AUTHORISED with empty transactionID](/reference/transaction-recovery-cloud-api#authorised-empty-transaction-id). Note: `/status` and `transaction-result` can return different `finStatus` values for the same transaction — see [finStatus divergence](/reference/transaction-recovery-cloud-api#status-vs-transaction-result-divergence). |
 | `DECLINED` | Declined by issuer or gateway | Final. Card not charged. Safe to retry after cardholder action. |
 | `FAILED` | Technical failure | Final. Run [recovery flow](/reference/transaction-recovery-cloud-api) before retrying. |
 | `CANCELLED` | Canceled at terminal | Final. Card not charged. Safe to retry. |
@@ -305,7 +305,7 @@ result = resp.json()  # only on 200
   "requestedAmount": 1000,
   "totalAmount": 1000,
   "currency": "USD",
-  "cardSchemeName": "Visa",
+  "cardSchemeName": "VISA",
   "maskedCardNumber": "************0936",
   "authorisationCode": "123456",
   "issuerResponseCode": "00"
@@ -381,6 +381,47 @@ The fix is the same as for partial approvals: never act on a `/status` result �
 **To reproduce in testing:** insert a chip card, wait until the terminal shows "Processing..." (after PIN entry), then quickly pull the card out. The terminal and SDK handle the automatic reversal. Verify your integration receives and records the final `DECLINED` result, not the intermediate `AUTHORISED`.
 
 Do not ignore `PARTIAL_APPROVAL` — the cardholder was charged `totalAmount` and expects either a receipt or confirmation that the charge was reversed.
+
+### HTTP client timeout for the initial POST
+
+Set your HTTP client's **connect + read timeout** for `POST /transactions` to at least **30 seconds**.
+
+The Cloud API does not return `202 Accepted` until it has verified the terminal is reachable: internally it makes up to 3 ping attempts (2 s each) and up to 3 ack attempts (2.5 s each) before accepting the request. Under congested network conditions this can approach 15 s. A 5 s client timeout regularly cancels the POST while the terminal has already begun processing — the POS then has no `transactionResultId` and must fall back to recovery polling, which is where the [empty transactionID race](#authorised-empty-transaction-id) is most likely to be hit.
+
+**Reuse your HTTP client.** The first request on a new TCP connection includes DNS resolution, TCP handshake, and TLS negotiation — typically 3–4 s — while subsequent requests over the same keep-alive connection take ~1 s. Use a persistent/pooled HTTP client so each transaction request does not pay the full connection setup cost. If your POS server restarts frequently, budget for the connection setup time when setting your timeout.
+
+If your timeout fires before you receive the `202`, treat it as a network error — no card interaction may have occurred — and use the [recovery flow](/reference/transaction-recovery-cloud-api) with the `transactionReference` you persisted before sending. Check `/status` by reference before retrying.
+
+Do not confuse the HTTP client timeout with your application-level result timeout. The result (via callback or polling `transaction-result`) can take up to 6 minutes for a full EMV fallback path — that timeout governs when to start background recovery, not when to give up on the initial POST.
+
+### Checking whether the terminal is busy {#checking-terminal-busy}
+
+There is no REST endpoint that returns the terminal's current transaction state. `POST /transactions` with `operation: pingDevice` only proves the terminal is reachable — the reply is a `DeviceInfo` object with app/SDK/firmware/battery fields and no busy flag, and the **terminal responds to pings even mid-transaction**.
+
+The closest proxy is `stopCurrentTransaction`:
+
+```bash
+curl -X POST https://cloud.handpoint.com/transactions \
+  -H "ApiKeyCloud: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "operation": "stopCurrentTransaction",
+  "terminal_type": "PAXA920PRO",
+  "serial_number": "1850025030"
+}'
+```
+
+| Response | Meaning | Action |
+|---|---|---|
+| `202 Accepted` | The stop was delivered to the terminal — but the terminal may still approve. Keep polling the **original** operation's `transactionResultId`; the result may be `CANCELLED` (stop honoured) or `AUTHORISED` (card had already been read) | Poll the original `transactionResultId` for the actual outcome |
+| Error `1003` | Card is mid-authorisation — the result will arrive within seconds | Wait for the result; do not send a new request |
+| Error `1005` | Terminal is idle — it never received the request, or already finished | Query `/status` by reference to find the outcome |
+
+Send `stopCurrentTransaction` when your application gives up waiting rather than holding an open polling loop until the terminal times out naturally.
+
+:::note No transaction-status events over REST
+The terminal publishes real-time progress events (`waiting for card`, `reading card`, `processing`) per transaction on its device channel. The Android and Windows SDKs receive these. The Cloud REST API does not expose them — `POST /transactions` opens the Pusher channel only for the ack and closes it shortly after. REST integrators cannot observe in-flight transaction state; use `stopCurrentTransaction` as the busy-check proxy.
+:::
 
 ### HTTP errors on the initial POST
 
@@ -479,7 +520,7 @@ These are distinct from `finStatus: FAILED` in the result — an HTTP error mean
 
 ### Callback authentication
 
-Validate every inbound callback before processing it. Check that the `AUTH-TOKEN` header matches the `token` you supplied in the original request:
+Validate every inbound callback before processing it. Check that the `auth-token` header matches the `token` you supplied in the original request (HTTP/2 lowercases headers — `auth-token` and `AUTH-TOKEN` refer to the same header; HTTP header comparison is always case-insensitive):
 
 ```python
 # Python / Flask
@@ -494,7 +535,7 @@ def handpoint_callback():
 
 An unauthenticated callback URL can produce phantom transaction records if a third party posts to it. Keep `token` out of your source code — load it from an environment variable.
 
-### Callback retry schedule
+### Callback retry schedule {#callback-retry-schedule}
 
 If your endpoint returns a non-2xx status code, or the connection times out, the terminal automatically retries delivery on the following schedule:
 
@@ -539,18 +580,77 @@ The table below covers all payment operations supported on the Cloud API path. C
 | **Reversal** | On-device reversal (same-day, pre-settlement) | [EPI](/acquirers/epi#reversal) · [Paysafe](/acquirers/paysafe#reversal) · [emerchantpay](/acquirers/emerchantpay#reversal) · [Paystrax](/acquirers/paystrax#reversal) |
 | **Remote reversal** | Back-office reversal via Cloud API (no terminal required) | [EPI](/acquirers/epi#remote-reversal) · [Paysafe](/acquirers/paysafe#remote-reversal) · [emerchantpay](/acquirers/emerchantpay#remote-reversal) · [Paystrax](/acquirers/paystrax#remote-reversal) |
 | **Tip adjustment** | Adjust tip after sale, before batch close | [EPI](/acquirers/epi#tip-adjustment) · [Paysafe](/acquirers/paysafe#tip-adjustment) |
-| **Pre-authorization** | Create hold (card-present); capture, increase/decrease, reversal, capture reversal are back-office (no terminal interaction) | [EPI](/acquirers/epi#pre-authorization) · [emerchantpay](/acquirers/emerchantpay#pre-authorization) · [Paystrax](/acquirers/paystrax#pre-authorization) |
+| **Pre-authorization** | Create hold (card-present); capture, increase/decrease, reversal, capture reversal are back-office (no terminal interaction) | [EPI](/acquirers/epi#pre-auth) · [EmerchantPay](/acquirers/emerchantpay#pre-auth) · [Paystrax](/acquirers/paystrax#pre-auth) |
 | **MOTO (remote sale)** | Card-not-present sale using a card token | [EPI](/acquirers/epi#remote-sale) · [emerchantpay](/acquirers/emerchantpay#remote-sale) |
 | **Tokenization** | Store card for future charges, deferred tokenization | [EPI](/acquirers/epi#tokenization) · [Paysafe](/acquirers/paysafe#tokenization) · [emerchantpay](/acquirers/emerchantpay#tokenization) · [Paystrax](/acquirers/paystrax#tokenization) |
 | **Batch Operations** | Batch close, summary, detail — back-office path | [EPI](/acquirers/epi#batch-close) |
+| **Device Management** | Kiosk/unattended mode, locale, brightness, reboot schedule — no card interaction required | [All acquirers](/reference/cloud-api-device-commands) |
 
-For the full matrix across all integration paths: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix).
+For per-acquirer feature availability across all integration paths, open your acquirer page: [EPI](/acquirers/epi) · [TSYS](/acquirers/tsys) · [EmerchantPay](/acquirers/emerchantpay) · [Paystrax](/acquirers/paystrax) · [PAYSAFE](/acquirers/paysafe).
 
 :::tip Pre-authorization: only Create requires the terminal
 The initial pre-authorization Create goes through the PAX terminal — the cardholder presents their card and a hold is placed. Every subsequent operation in the lifecycle (increase/decrease, capture, pre-authorization reversal, capture reversal) is a **back-office operation** submitted directly to the Handpoint API from your server. The cardholder does not need to be present and the terminal does not need to be actively attended. You can capture or release a hold hours or days later with a single API call.
 
 → [Pre-authorization guide](/reference/pre-authorization-guide) — full lifecycle, code examples for all steps, and acquirer support matrix.
 :::
+
+:::tip Device Management: acquirer-independent
+All Device Management Commands work identically regardless of acquirer. They use the same `ApiKeyCloud` and the same endpoint base (`/devices/{type}/{serial}/{command}`), and they can be called from your POS application at any time — before, between, or after transactions.
+:::
+
+## Device Management Commands
+
+Device commands let your POS application control the terminal experience remotely — no cardholder interaction needed. They share the same authentication and endpoint base as payment operations.
+
+```http
+POST https://cloud.handpoint.com/devices/{terminal_type}/{serial_number}/{command}
+ApiKeyCloud: YOUR_MERCHANT_API_KEY
+Content-Type: application/json
+```
+
+All commands return `202 Accepted` with `{"status": "Accepted"}` immediately. Delivery is asynchronous.
+
+### Common integration flows
+
+**Kiosk / unattended deployment**
+
+Lock the terminal to the payment screen and prevent cardholder access to settings, history, and analytics. Use `set-security-policy` to configure restrictions independently — you can hide the tab bar without blocking system UI, or require a PIN to exit without dimming the screen.
+
+```http
+POST /devices/PAXA920/{serial}/set-security-policy
+{ "hideTabBar": true, "blockSystemUI": true, "passwordToExit": true }
+```
+
+On App 4.14.1 and 4.15.0 the tab bar reappears after a reboot, so send the policy again after each restart. See the [known issue](/reference/cloud-api-device-commands#set-security-policy).
+
+**Idle-screen brightness**
+
+Dim the terminal automatically between transactions to save energy. The screen restores to full brightness when a transaction starts.
+
+```http
+POST /devices/PAXA920/{serial}/set-security-policy
+{ "brightness": true }
+```
+
+**Locale change**
+
+Switch the terminal display language without physical access — useful when a deployment moves to a different region or when multi-language support is required at the same site.
+
+```http
+POST /devices/PAXA920/{serial}/set-locale
+{ "locale": "fr_FR" }
+```
+
+**Scheduled maintenance reboot**
+
+Schedule a nightly reboot during off-hours to satisfy PCI requirements and clear any accumulated state. The reboot fires at a random minute within the specified hour so devices don't all restart simultaneously.
+
+```http
+POST /devices/PAXA920/{serial}/set-reboot-time
+{ "hour": 2 }
+```
+
+→ [Full Device Management reference](/reference/cloud-api-device-commands) — all commands, parameters, error responses, and URL path parameter details.
 
 ## Rate limits
 

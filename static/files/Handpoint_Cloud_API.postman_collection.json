@@ -411,7 +411,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"operation\": \"sale\",\n  \"amount\": \"1000\",             // minor units — 1000 = 10.00 | ISO 4217 exponent 2 for EUR/USD/GBP/CAD\n  \"currency\": \"{{currency}}\",   // ISO 4217 three-letter code: EUR, USD, GBP, CAD...\n  \"terminal_type\": \"{{terminal_type}}\",  // from GET /devices — e.g. PAXA920, PAXA920PRO\n  \"serial_number\": \"{{serial_number}}\",   // from GET /devices — 8-10 digit serial\n  \"transactionReference\": \"{{TXN_REF_ID}}\", // UUID v4 — unique per sale — persist BEFORE sending\n  \"callbackUrl\": \"https://your-server.com/handpoint/result\", // HTTPS only — CA-signed cert required (no self-signed certs)\n  \"token\": \"my-secret-webhook-token\" // echoed as AUTH-TOKEN header in the callback POST — verify before processing\n}",
+              "raw": "{\n  \"operation\": \"sale\",\n  \"amount\": \"1000\",             // minor units — 1000 = 10.00 | ISO 4217 exponent 2 for EUR/USD/GBP/CAD\n  \"currency\": \"{{currency}}\",   // ISO 4217 three-letter code: EUR, USD, GBP, CAD...\n  \"terminal_type\": \"{{terminal_type}}\",  // from GET /devices — e.g. PAXA920, PAXA920PRO\n  \"serial_number\": \"{{serial_number}}\",   // from GET /devices — 8-10 digit serial\n  \"transactionReference\": \"{{TXN_REF_ID}}\", // UUID v4 — unique per sale — persist BEFORE sending\n  \"callbackUrl\": \"https://your-server.com/handpoint/result\", // HTTPS only — CA-signed cert required (no self-signed certs)\n  \"token\": \"my-secret-webhook-token\" // echoed as auth-token header in the callback POST — verify before processing\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -427,7 +427,7 @@
                 "transactions"
               ]
             },
-            "description": "Sale with callback delivery. Handpoint POSTs the `TransactionResult` to your `callbackUrl` when the transaction completes — no polling needed.\n\n**Additional fields vs. polling:**\n\n| Field | Type | Notes |\n|---|---|---|\n| `callbackUrl` | string | HTTPS URL your server listens on. Must use a CA-signed TLS cert (Android 5–10 compatible — Let's Encrypt, DigiCert, etc.). Self-signed certs will silently fail. |\n| `token` | string | Arbitrary string echoed as the `AUTH-TOKEN` header in the callback POST. Use to authenticate incoming webhooks — verify this matches before processing the result. |\n\n**Callback delivery:** Your server must respond `2xx` to acknowledge. Handpoint may retry on non-2xx. Make your handler idempotent — deduplicate on `transactionReference`.\n\n**Fallback:** If the callback is not received (network outage, server restart), recover via `GET /transaction-result/{TXN_RESULT_ID}` or `GET /transactions/{TXN_REF_ID}/status`.\n\n**`merchantReceipt` / `customerReceipt`:** returns a URL (`https://receipts.handpoint.io/...`) when the receipt was successfully uploaded to cloud storage, or raw HTML if the upload failed. Integrators must handle both formats.\n\n**transactionReference:** transactionReference must be a UUID v4, unique per request. Do NOT reuse it on retries — send a new UUID each time you retry the same order."
+            "description": "Sale with callback delivery. Handpoint POSTs the `TransactionResult` to your `callbackUrl` when the transaction completes — no polling needed.\n\n**Additional fields vs. polling:**\n\n| Field | Type | Notes |\n|---|---|---|\n| `callbackUrl` | string | HTTPS URL your server listens on. Must use a CA-signed TLS cert (Android 5–10 compatible — Let's Encrypt, DigiCert, etc.). Self-signed certs will silently fail. |\n| `token` | string | Arbitrary string echoed as the `auth-token` header in the callback POST. Use to authenticate incoming webhooks — verify this matches before processing the result. |\n\n**Callback delivery:** Your server must respond `2xx` to acknowledge. Handpoint may retry on non-2xx. Make your handler idempotent — deduplicate on `transactionReference`.\n\n**Fallback:** If the callback is not received (network outage, server restart), recover via `GET /transaction-result/{TXN_RESULT_ID}` or `GET /transactions/{TXN_REF_ID}/status`.\n\n**`merchantReceipt` / `customerReceipt`:** returns a URL (`https://receipts.handpoint.io/...`) when the receipt was successfully uploaded to cloud storage, or raw HTML if the upload failed. Integrators must handle both formats.\n\n**transactionReference:** transactionReference must be a UUID v4, unique per request. Do NOT reuse it on retries — send a new UUID each time you retry the same order."
           },
           "response": [
             {
@@ -446,7 +446,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operation\": \"sale\",\n  \"amount\": \"1000\",             // minor units — 1000 = 10.00 | ISO 4217 exponent 2 for EUR/USD/GBP/CAD\n  \"currency\": \"{{currency}}\",   // ISO 4217 three-letter code: EUR, USD, GBP, CAD...\n  \"terminal_type\": \"{{terminal_type}}\",  // from GET /devices — e.g. PAXA920, PAXA920PRO\n  \"serial_number\": \"{{serial_number}}\",   // from GET /devices — 8-10 digit serial\n  \"transactionReference\": \"{{TXN_REF_ID}}\", // UUID v4 — unique per sale — persist BEFORE sending\n  \"callbackUrl\": \"https://your-server.com/handpoint/result\", // HTTPS only — CA-signed cert required (no self-signed certs)\n  \"token\": \"my-secret-webhook-token\" // echoed as AUTH-TOKEN header in the callback POST — verify before processing\n}",
+                  "raw": "{\n  \"operation\": \"sale\",\n  \"amount\": \"1000\",             // minor units — 1000 = 10.00 | ISO 4217 exponent 2 for EUR/USD/GBP/CAD\n  \"currency\": \"{{currency}}\",   // ISO 4217 three-letter code: EUR, USD, GBP, CAD...\n  \"terminal_type\": \"{{terminal_type}}\",  // from GET /devices — e.g. PAXA920, PAXA920PRO\n  \"serial_number\": \"{{serial_number}}\",   // from GET /devices — 8-10 digit serial\n  \"transactionReference\": \"{{TXN_REF_ID}}\", // UUID v4 — unique per sale — persist BEFORE sending\n  \"callbackUrl\": \"https://your-server.com/handpoint/result\", // HTTPS only — CA-signed cert required (no self-signed certs)\n  \"token\": \"my-secret-webhook-token\" // echoed as auth-token header in the callback POST — verify before processing\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -462,7 +462,7 @@
                     "transactions"
                   ]
                 },
-                "description": "Sale with callback delivery. Handpoint POSTs the `TransactionResult` to your `callbackUrl` when the transaction completes — no polling needed.\n\n**Additional fields vs. polling:**\n\n| Field | Type | Notes |\n|---|---|---|\n| `callbackUrl` | string | HTTPS URL your server listens on. Must use a CA-signed TLS cert (Android 5–10 compatible — Let's Encrypt, DigiCert, etc.). Self-signed certs will silently fail. |\n| `token` | string | Arbitrary string echoed as the `AUTH-TOKEN` header in the callback POST. Use to authenticate incoming webhooks — verify this matches before processing the result. |\n\n**Callback delivery:** Your server must respond `2xx` to acknowledge. Handpoint may retry on non-2xx. Make your handler idempotent — deduplicate on `transactionReference`.\n\n**Fallback:** If the callback is not received (network outage, server restart), recover via `GET /transaction-result/{TXN_RESULT_ID}` or `GET /transactions/{TXN_REF_ID}/status`."
+                "description": "Sale with callback delivery. Handpoint POSTs the `TransactionResult` to your `callbackUrl` when the transaction completes — no polling needed.\n\n**Additional fields vs. polling:**\n\n| Field | Type | Notes |\n|---|---|---|\n| `callbackUrl` | string | HTTPS URL your server listens on. Must use a CA-signed TLS cert (Android 5–10 compatible — Let's Encrypt, DigiCert, etc.). Self-signed certs will silently fail. |\n| `token` | string | Arbitrary string echoed as the `auth-token` header in the callback POST. Use to authenticate incoming webhooks — verify this matches before processing the result. |\n\n**Callback delivery:** Your server must respond `2xx` to acknowledge. Handpoint may retry on non-2xx. Make your handler idempotent — deduplicate on `transactionReference`.\n\n**Fallback:** If the callback is not received (network outage, server restart), recover via `GET /transaction-result/{TXN_RESULT_ID}` or `GET /transactions/{TXN_REF_ID}/status`."
               },
               "status": "Accepted",
               "code": 202,
@@ -1364,7 +1364,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": \"10.00\",\n  \"currency\": \"{{currency}}\",\n  \"cardToken\": \"{{card_token}}\",\n  \"transactionReference\": \"{{TXN_REF_ID}}\"\n}",
+              "raw": "{\n  \"amount\": \"10.00\",\n  \"currency\": \"{{currency}}\",\n  \"cardToken\": \"{{card_token}}\",\n  \"transactionReference\": \"{{TXN_REF_ID}}\",\n  \"customerReference\": \"ORDER-10042\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3456,7 +3456,7 @@
                 "transactions"
               ]
             },
-            "description": "Cancels the operation currently in progress on the terminal. Use after a polling timeout to free the terminal for the next transaction.\n\n**When to use:**\n- Your poll loop exhausted with `UNDEFINED` or no result and the terminal is stuck showing a processing screen\n- An on-terminal MOTO (`moToSale`) timed out but no operator is present to cancel\n\n**After sending:** poll this request's `TXN_RESULT_ID` until `finStatus: CANCELLED` before sending any new terminal request. Sending a new transaction while stop is in progress returns error `1001 Device is busy`.\n\n**Response codes:**\n- **202 Accepted** — stop request delivered to terminal. Poll `transaction-result/{transactionResultId}` to confirm the in-flight transaction was cancelled (the ongoing transaction's result arrives there).\n- **400 error 1005** — no transaction is currently in progress on this terminal (immediate response, no polling).\n- **400 error 1003** — cancel not allowed; the transaction is already being processed at the acquirer and cannot be interrupted."
+            "description": "Cancels the operation currently in progress on the terminal. Use after a polling timeout to free the terminal for the next transaction.\n\n**When to use:**\n- Your poll loop exhausted with `UNDEFINED` or no result and the terminal is stuck showing a processing screen\n- An on-terminal MOTO (`moToSale`) timed out but no operator is present to cancel\n\n**After sending:** keep polling the **original** operation's `transactionResultId` until it resolves (`CANCELLED` if the stop was honoured, its normal outcome if the card had already been read) before sending any new terminal request. This stop request's own `TXN_RESULT_ID` never delivers a result (it stays `204`), so don't poll it. Sending a new transaction while stop is in progress returns error `1001 Device is busy`.\n\n**Response codes:**\n- **202 Accepted** — stop request delivered to terminal. Confirm the outcome on the original operation's `transaction-result/{transactionResultId}` (the one returned by that operation's 202), not this request's.\n- **400 error 1005** — no transaction is currently in progress on this terminal (immediate response, no polling).\n- **400 error 1003** — cancel not allowed; the transaction is already being processed at the acquirer and cannot be interrupted."
           },
           "response": [
             {
@@ -3695,6 +3695,133 @@
                 }
               ],
               "body": "// 202 Accepted — command accepted for delivery to the terminal.\n// Delivery is asynchronous. There is no poll result."
+            }
+          ]
+        },
+        {
+          "name": "Set Security Policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "ApiKeyCloud",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  // All fields are optional — omit any field to leave that setting unchanged.\n  \"hideTabBar\": true,        // true = hide History/Analytics/Settings tabs | false = restore\n  \"blockSystemUI\": true,     // true = lock Android status & nav bars | false = restore\n  \"brightness\": true,        // true = dim to minimum when idle, restore on transaction | false = disable auto-dim\n  \"passwordToExit\": true     // true = require PIN to lift restrictions | false = remove PIN requirement\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://cloud.handpoint.{{env}}/devices/{{terminal_type}}/{{serial_number}}/set-security-policy",
+              "protocol": "https",
+              "host": [
+                "cloud.handpoint.{{env}}"
+              ],
+              "path": [
+                "devices",
+                "{{terminal_type}}",
+                "{{serial_number}}",
+                "set-security-policy"
+              ]
+            },
+            "description": "Configures individual terminal security restrictions. Each field is an independent nullable boolean — send only the fields you want to change. An empty body `{}` is accepted and changes nothing.\n\n| Field | `true` | `false` |\n|---|---|---|\n| `hideTabBar` | Hides the History, Analytics and Settings tabs | Restores the tabs |\n| `blockSystemUI` | Locks Android status and navigation bars | Restores system bars |\n| `brightness` | Dims screen to minimum when idle; restores on transaction start | Disables auto-dim |\n| `passwordToExit` | Requires a PIN before any active restriction can be lifted | Removes PIN requirement |\n\nChanges take effect immediately and the app navigates to the payment screen on receipt. The policy is stored on the terminal and survives app restarts and reboots, except that on App 4.14.1 and 4.15.0 `hideTabBar` is not re-applied after a reboot (the tab bar reappears; other restrictions stay). Until a fix ships, send the policy again after each restart.\n\n**Requires:** Handpoint Payments App 4.14.1+ · Cloud API 2.33.0+\n\n**Response:** `202 Accepted` with `{\"status\":\"Accepted\"}` — delivery is asynchronous. No poll result.\n\n**Offline:** returns `400` with error `1002` if the terminal is offline or not in integrated mode."
+          },
+          "response": [
+            {
+              "name": "202 Accepted — command delivered to terminal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "ApiKeyCloud",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"hideTabBar\":true,\"blockSystemUI\":true}"
+                },
+                "url": {
+                  "raw": "https://cloud.handpoint.{{env}}/devices/{{terminal_type}}/{{serial_number}}/set-security-policy",
+                  "protocol": "https",
+                  "host": [
+                    "cloud.handpoint.{{env}}"
+                  ],
+                  "path": [
+                    "devices",
+                    "{{terminal_type}}",
+                    "{{serial_number}}",
+                    "set-security-policy"
+                  ]
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"status\":\"Accepted\"}"
+            },
+            {
+              "name": "400 Bad Request — terminal offline or not in integrated mode",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "ApiKeyCloud",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"hideTabBar\":true}"
+                },
+                "url": {
+                  "raw": "https://cloud.handpoint.{{env}}/devices/{{terminal_type}}/{{serial_number}}/set-security-policy",
+                  "protocol": "https",
+                  "host": [
+                    "cloud.handpoint.{{env}}"
+                  ],
+                  "path": [
+                    "devices",
+                    "{{terminal_type}}",
+                    "{{serial_number}}",
+                    "set-security-policy"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"error\":{\"statusCode\":400,\"name\":\"BadRequestError\",\"message\":\"{\\\"error\\\":1002,\\\"message\\\":\\\"No device listening at the other end of the secure channel\\\"}\"}}"
             }
           ]
         },
@@ -4349,10 +4476,10 @@
           },
           "response": [
             {
-              "name": "200 — Batch Summary (staging dummy)",
+              "name": "200 — Batch Summary (OPEN batch)",
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"httpStatus\": \"200\",\n  \"batchNumber\": \"123\",\n  \"transactionCount\": \"10\",\n  \"netAmount\": \"1000.00\",\n  \"closedAt\": \"20260909201309025\",\n  \"issuerResponseCode\": \"00\",\n  \"issuerResponseText\": \"Batch summary retrieved\",\n  \"batchSummaryGuid\": \"e00d2c20-ac8a-11f1-82a2-0545c651983f\",\n  \"batchStatus\": \"CLOSED\"\n}",
+              "body": "{\n  \"httpStatus\": \"200\",\n  \"batchNumber\": \"133\",\n  \"transactionCount\": \"12\",\n  \"netAmount\": \"644397\",\n  \"issuerResponseCode\": \"00\",\n  \"issuerResponseText\": \"DATA RETRIEVED\",\n  \"customFields\": {\n    \"entry\": [\n      {\n        \"key\": \"salesCount\",\n        \"value\": \"11\"\n      },\n      {\n        \"key\": \"refundsCount\",\n        \"value\": \"1\"\n      }\n    ]\n  },\n  \"batchSummaryGuid\": \"1ef0c830-bbe4-11f1-9efa-074a901f9b3c\",\n  \"batchStatus\": \"OPEN\"\n}",
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -4476,7 +4603,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"serialNumber\": \"{{serial_number}}\",\n  \"deviceType\": \"{{terminal_type}}\",\n  \"batchNumber\": \"123\"\n  // \"rrn\": \"0000909387899\"  // optional — filter to a specific transaction by RRN\n}",
+              "raw": "{\n  \"serialNumber\": \"{{serial_number}}\",\n  \"deviceType\": \"{{terminal_type}}\",\n  \"batchNumber\": \"123\"\n  // \"retrievalReferenceNumber\": \"627121800441\"  // optional — pagination cursor: pass the oldest retrievalReferenceNumber from the previous page to fetch the next page\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4493,14 +4620,44 @@
                 "detail"
               ]
             },
-            "description": "Returns line-item detail for a specific batch. Optionally filter by RRN (Retrieval Reference Number).\n\n**EPI only** — requires an EPI acquirer integration.\n\n**Fields:**\n\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `serialNumber` | string | Yes | Terminal serial number |\n| `deviceType` | string | Yes | Terminal model, e.g. `PAXA920` |\n| `batchNumber` | string | Yes | Batch number to retrieve |\n| `rrn` | string | No | Filter to a single transaction by Retrieval Reference Number |"
+            "description": "Returns up to 5 line-item transactions per page for a specific batch, in descending order (newest first). Use `retrievalReferenceNumber` for cursor-based pagination.\n\n**Pagination:** On the first call, omit `retrievalReferenceNumber`. Each response item includes a `retrievalReferenceNumber`. Pass the `retrievalReferenceNumber` of the **last (oldest) item** to get the next page. Stop when `details` is empty.\n\n**EPI only** — requires an EPI acquirer integration.\n\n**Fields:**\n\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `serialNumber` | string | Yes | Terminal serial number |\n| `deviceType` | string | Yes | Terminal model, e.g. `PAXA920` |\n| `batchNumber` | string | Yes | Batch number to retrieve |\n| `retrievalReferenceNumber` | string | No | Pagination cursor — pass the oldest `retrievalReferenceNumber` from the previous page to fetch the next page |"
           },
           "response": [
             {
-              "name": "200 — Batch Detail",
+              "name": "200 — Page 1 (first call, no cursor)",
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"httpStatus\": \"200\",\n  \"batchNumber\": \"123\",\n  \"transactions\": []\n}",
+              "body": "{\n  \"httpStatus\": \"200\",\n  \"batchNumber\": \"132\",\n  \"closedAt\": \"20260928214051578\",\n  \"issuerResponseCode\": \"00\",\n  \"issuerResponseText\": \"DATA RETRIEVED\",\n  \"details\": [\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627121800445\",\n      \"amount\": \"1200\"\n    },\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627121800444\",\n      \"amount\": \"1002\"\n    },\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627121800443\",\n      \"amount\": \"21000\"\n    },\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627121800442\",\n      \"amount\": \"27000\"\n    },\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627121800441\",\n      \"amount\": \"26000\"\n    }\n  ],\n  \"batchDetailGuid\": \"f02e9130-bbe3-11f1-9efa-074a901f9b3c\",\n  \"customFields\": {\n    \"entry\": {\n      \"key\": \"issuerBatchCloseLocalTimestamp\",\n      \"value\": \"2026-09-28T02:40:51\"\n    }\n  },\n  \"batchStatus\": \"CLOSED\"\n}",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "originalRequest": {}
+            },
+            {
+              "name": "200 — Page 2 (with retrievalReferenceNumber cursor)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"httpStatus\": \"200\",\n  \"batchNumber\": \"132\",\n  \"closedAt\": \"20260928214051578\",\n  \"issuerResponseCode\": \"00\",\n  \"issuerResponseText\": \"DATA RETRIEVED\",\n  \"details\": [\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627121800440\",\n      \"amount\": \"19001\"\n    },\n    {\n      \"transactionType\": \"REFUND\",\n      \"retrievalReferenceNumber\": \"627121800439\",\n      \"amount\": \"1857\"\n    },\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627121800438\",\n      \"amount\": \"5542\"\n    },\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627120800437\",\n      \"amount\": \"1683\"\n    },\n    {\n      \"transactionType\": \"SALE\",\n      \"retrievalReferenceNumber\": \"627120800436\",\n      \"amount\": \"1347\"\n    }\n  ],\n  \"batchDetailGuid\": \"0b9d45b0-bbe4-11f1-9da8-4ba186f642f0\",\n  \"customFields\": {\n    \"entry\": {\n      \"key\": \"issuerBatchCloseLocalTimestamp\",\n      \"value\": \"2026-09-28T02:40:51\"\n    }\n  },\n  \"batchStatus\": \"CLOSED\"\n}",
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "originalRequest": {}
+            },
+            {
+              "name": "200 — Empty page (stop — no more transactions)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"httpStatus\": \"200\",\n  \"batchNumber\": \"132\",\n  \"closedAt\": \"20260928214051578\",\n  \"issuerResponseCode\": \"00\",\n  \"issuerResponseText\": \"DATA RETRIEVED\",\n  \"details\": [],\n  \"batchDetailGuid\": \"a1b2c3d4-0000-0000-0000-000000000000\",\n  \"batchStatus\": \"CLOSED\"\n}",
               "_postman_previewlanguage": "json",
               "header": [
                 {

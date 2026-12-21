@@ -64,26 +64,52 @@ handpoint.preAuthorizationCapture(
 </TabItem>
 </Tabs>
 
-**Back office** — `POST /preauthorization/capture`:
+#### Parameters
+
+<Tabs groupId="integration-path">
+<TabItem value="backoffice" label="Back office">
+
+Amount in **major currency units** — `"95.00"` = $95.00. Synchronous — result returned immediately.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `originalGuid` | string | Yes | `transactionID` from the pre-authorization result (UUID v4) |
-| `capturedAmount` | string | Yes | Capture amount in **major currency units** as a decimal string, e.g. `"95.00"` for $95.00 |
-| `tipAmount` | string | No | Optional tip amount in **major currency units** as a decimal string |
+| `capturedAmount` | string | Yes | Capture amount in **major currency units**, e.g. `"95.00"` for $95.00; at most 12 digits, or 13 characters with a decimal point, no leading zeros except a single `0` before the decimal point, as in `0.50` |
+| `tipAmount` | string | No | Optional tip in **major currency units** — Cloud API only; not supported in SDK paths |
+| `taxInformation` | object | No | [Level 2](/reference/level-2-purchasing-data) tax data: `taxAmount` (string, **major currency units**, e.g. `"9.50"`) and `taxExempt` (boolean). `taxAmount` is required: `"0"` when `taxExempt` is `true`, greater than `"0"` otherwise, and never above `capturedAmount`. Must be sent with `purchaseOrderNumber` |
+| `purchaseOrderNumber` | string | No | [Level 2](/reference/level-2-purchasing-data) purchase order number. Must be sent with `taxInformation`. Alphanumeric, max 25 characters |
 
-**Android SDK** — `preAuthorizationCapture(amount, currency, originalTransactionID, options?)`:
+</TabItem>
+<TabItem value="android-pax" label="Android (PAX)">
 
-| Parameter | Type | Description |
-|---|---|---|
-| `amount` | `BigInteger` | Capture amount in minor units |
-| `currency` | `Currency` | Currency of the original pre-authorization |
-| `originalTransactionID` | `String` | `transactionID` from the pre-authorization result |
-| `options` | `Options?` | Optional — supports `customerReference` |
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `BigInteger` | Yes | Capture amount in smallest unit, e.g. `BigInteger("9500")` = $95.00 |
+| `currency` | `Currency` | Yes | Currency of the original pre-authorization, e.g. `Currency.USD` |
+| `originalTransactionID` | `String` | Yes | `transactionID` from the pre-authorization result |
+| `options` | `Options?` | No | Optional — supports `customerReference` |
 
-:::note
-The Android SDK `preAuthorizationCapture()` does not accept a `tipAmount` parameter. `tipAmount` is a Cloud API-only field.
-:::
+</TabItem>
+<TabItem value="android-hilite" label="Android (HiLite)">
+
+<ComingSoon />
+
+</TabItem>
+<TabItem value="ios-hilite" label="iOS (HiLite)">
+
+<ComingSoon />
+
+</TabItem>
+<TabItem value="cordova" label="Cordova">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | number | Yes | Capture amount in smallest currency unit, e.g. `9500` = $95.00 |
+| `currency` | string | Yes | Currency constant, e.g. `handpoint.Currency.USD` |
+| `originalTransactionID` | string | Yes | `transactionID` from the pre-authorization result |
+
+</TabItem>
+</Tabs>
 
 #### Errors
 
@@ -95,7 +121,9 @@ The Android SDK `preAuthorizationCapture()` does not accept a `tipAmount` parame
 | `400` | `4066` | `Partial reversal amount exceeds original amount` | `capturedAmount` exceeds the pre-authorization hold amount | Reduce the capture amount |
 | `400` | `3051` | `Already reversed` | Pre-authorization was already reversed | Check your records — pre-authorization reversal and capture are mutually exclusive; you cannot capture after a reversal |
 | `400` | `3211` | *(pre-authorization already settled)* | Pre-authorization has already been captured — a second capture is not possible | Verify state via the Transaction Feed API; if the first capture succeeded, issue a refund if needed |
-| `403` | — | `No valid key found in header` | Invalid API key | Check `ApiKeyCLoud` header |
+| `400` | — | `Invalid capturedAmount, must be in the major unit of currency (20.50 is 20.50 EUR)` | `capturedAmount` doesn't match the format above | Send a decimal string such as `"95.00"` |
+| `400` | — | *(Level 2 validation message)* | Invalid `taxInformation` or `purchaseOrderNumber`, for example `Invalid taxInformation.taxAmount, must not exceed capturedAmount` | Fix the field — see [Level 2 validation errors](/reference/level-2-purchasing-data#validation-errors) |
+| `403` | — | `No valid key found in header` | Invalid API key | Check `ApiKeyCloud` header |
 | `422` | `VALIDATION_FAILED` | Missing required field | Request body is missing `originalGuid` or `capturedAmount` | See `details` array in response for the specific field |
 
 #### Testing

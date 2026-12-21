@@ -13,7 +13,7 @@ acquirers:
     name: "EPI"
     geography: "US, Canada"
     status: active
-    skip-generate: true  # MDX is hand-crafted; generator still includes EPI in llms.txt / acquirers.js
+    processor: tsys
     card-brands: [VISA, MC, Discover]
     interac: false
     reversal-partial: true
@@ -29,6 +29,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           emv-sale:
             label: "EMV Sale"
@@ -37,10 +39,14 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           key-entry-sale:
             label: "Keyed entry"
             cloud-api: public
             android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
           moto-sale:
             label: "Remote sale (MOTO)"
             cloud-api: not-supported
@@ -53,6 +59,8 @@ acquirers:
             android-pax: public
             android-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           sale-and-tokenize:
             label: "Sale with Tokenization"
             cloud-api: public
@@ -60,12 +68,16 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       refund:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           card-present:
             label: "EMV Refund"
@@ -74,18 +86,30 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           moto-refund:
             label: "Remote refund (MOTO)"
             cloud-api: not-supported
             android-pax: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
             backoffice: public
+          key-entry-refund:
+            label: "Key Entry Refund"
+            cloud-api: public
+            android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
       reversal:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         backoffice: public
         flavors:
           reversal:
@@ -95,6 +119,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           remote-reversal:
             label: "Remote reversal"
             cloud-api: public
@@ -112,7 +138,45 @@ acquirers:
         android-hilite: not-supported
         ios-hilite: not-supported
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         backoffice: public
+        flavors:
+          pre-auth-create:
+            label: "Pre-Auth Create"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          key-entry-pre-auth:
+            label: "Key Entry Pre-Auth"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-adjust:
+            label: "Pre-Auth Adjust (Increase / Decrease)"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-capture:
+            label: "Pre-Auth Capture"
+            backoffice: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-void:
+            label: "Pre-Auth Reversal"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       moto:
         cloud-api: public
         android-pax: public
@@ -127,7 +191,7 @@ acquirers:
         cordova: public
         flavors:
           procharge:
-            label: "proCharge Token"
+            label: "Cygma Token"
             cloud-api: public
             android-pax: public
             android-hilite: public
@@ -159,6 +223,12 @@ acquirers:
         # A modifier, not an operation. So it has no partial and no CAPABILITY_LABELS
         # entry, and it renders nowhere. Same model as avs-for-moto.
         # Full detail: docs/reference/fee-mitigation.mdx
+        # NOTE: fee-mitigation (fee programs: surcharge, cash discount, dual pricing, admin fee)
+        # is NOT the same as surchargeAmount (@HapiExperimental in 7.1014.0).
+        # Targeting Android SDK 7.1015.0. Once published, set:
+        #   android-pax: public
+        #   min-sdk:
+        #     android-pax: "7.1015.0"
         cloud-api: coming-soon
         android-pax: public
       level-2:
@@ -166,22 +236,21 @@ acquirers:
         # connection (EPI) sends it to the acquirer. Android SDK 7.1015.0+.
         # A modifier like fee-mitigation: no partial and no CAPABILITY_LABELS entry.
         cloud-api: coming-soon
-        android-pax: public
-  tsys-tns:
-    name: "Paysafe + Interac"
-    geography: "Canada"
+        android-pax: coming-soon
+
+  tsys:
+    name: "TSYS"
+    geography: "US, Canada"
     status: active
-    card-brands: [VISA, MC, Discover, Interac]
-    interac: true
+    processor: tsys
+    card-brands: [VISA, MC, Discover]
+    interac: false
+    reversal-partial: true
     notes: >
-      Gateway routes automatically: Interac cards go to TNS, all other cards go to TSYS.
-      IMPORTANT for ISVs: for Interac card transactions, show a VOID button — not Refund
-      or Reverse. The only post-sale operation for Interac transactions is VOID (full
-      amount, card must be present at terminal). Standard refund is not available for
-      Interac.
-      BATCHING: Batch close is only available for TSYS (non-Interac) transactions.
-      Interac (TNS) transactions settle independently and do not participate in the TSYS
-      batch close.
+      TSYS. Batch auto-closes ~11pm EST (host-capture). Partial
+      reversal available for US and Canada — uses the MasterCard flag in ISO 8583.
+      Tip adjustment only available on transactions processed without an on-screen tip
+      (tip-at-table flow).
     capabilities:
       sale:
         cloud-api: public
@@ -189,6 +258,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           emv-sale:
             label: "EMV Sale"
@@ -197,10 +268,14 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           key-entry-sale:
             label: "Keyed entry"
             cloud-api: public
             android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
           moto-sale:
             label: "Remote sale (MOTO)"
             cloud-api: not-supported
@@ -213,6 +288,8 @@ acquirers:
             android-pax: public
             android-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           sale-and-tokenize:
             label: "Sale with Tokenization"
             cloud-api: public
@@ -220,12 +297,16 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       refund:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           card-present:
             label: "EMV Refund"
@@ -234,6 +315,227 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          moto-refund:
+            label: "Remote Refund (MOTO)"
+            cloud-api: not-supported
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+            backoffice: public
+          key-entry-refund:
+            label: "Key Entry Refund"
+            cloud-api: public
+            android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
+      reversal:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
+        backoffice: public
+        flavors:
+          reversal:
+            label: "Reversal"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          remote-reversal:
+            label: "Remote Reversal"
+            cloud-api: public
+            backoffice: public
+      tip-adjustment:
+        cloud-api: not-supported
+        android-pax: public
+        android-hilite: public
+        ios-hilite: not-supported
+        cordova: public
+        backoffice: public
+      pre-auth:
+        cloud-api: public
+        android-pax: public
+        android-hilite: not-supported
+        ios-hilite: not-supported
+        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
+        backoffice: public
+        flavors:
+          pre-auth-create:
+            label: "Pre-Auth Create"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          key-entry-pre-auth:
+            label: "Key Entry Pre-Auth"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-adjust:
+            label: "Pre-Auth Adjust (Increase / Decrease)"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-capture:
+            label: "Pre-Auth Capture"
+            backoffice: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-void:
+            label: "Pre-Auth Reversal"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+      moto:
+        cloud-api: public
+        android-pax: public
+        android-hilite: not-supported
+        ios-hilite: not-supported
+        cordova: not-supported
+      tokenization:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+        flavors:
+          procharge:
+            label: "Cygma Token"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            backoffice: public
+      batching:
+        cloud-api: not-supported
+        android-pax: not-supported
+        android-hilite: not-supported
+        ios-hilite: not-supported
+        cordova: not-supported
+        backoffice: public
+      pre-auth-capture-reversal:
+        cloud-api: public
+        android-pax: public
+        android-hilite: not-supported
+        ios-hilite: not-supported
+        cordova: not-supported
+        backoffice: public
+      avs-for-moto:
+        cloud-api: public
+        android-pax: public
+      fee-mitigation:
+        # Same note as EPI: targeting Android SDK 7.1015.0. Once published, set:
+        #   android-pax: public
+        #   min-sdk:
+        #     android-pax: "7.1015.0"
+        cloud-api: coming-soon
+        android-pax: coming-soon
+
+  paysafe:
+    name: "PAYSAFE"
+    geography: "US & Canada"
+    status: active
+    processor: tsys
+    card-brands: [VISA, MC, AMEX, Discover, Interac]
+    interac: true
+    notes: >
+      PAYSAFE merchants may be onboarded on TSYS, TNS, or both. When a merchant has
+      both processors configured, the Handpoint gateway routes based on card type:
+      Interac cards → TNS (card-present only), all other cards → TSYS.
+      INTERAC VOID: For Interac card transactions, show VOID in your UI — not Refund
+      or Reverse. The only post-sale correction is VOID (full amount, card must be
+      present at terminal). Standard refund is not available for Interac.
+      BATCHING: Batch close applies to TSYS (non-Interac) transactions only. TNS
+      (Interac) transactions settle independently and do not participate in the TSYS batch.
+      Paysafe single-use token: requires merchant onboarding by Paysafe/Handpoint
+      before use.
+    capabilities:
+      sale:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
+        flavors:
+          emv-sale:
+            label: "EMV Sale"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          key-entry-sale:
+            label: "Key Entry Sale"
+            cloud-api: public
+            android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
+          moto-sale:
+            label: "Remote Sale (MOTO)"
+            cloud-api: not-supported
+            android-pax: public
+            cordova: public
+            backoffice: public
+          sale-and-tip:
+            label: "Sale with Tip"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          sale-and-paysafe-token:
+            label: "Sale with Paysafe Token"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+      refund:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
+        flavors:
+          card-present:
+            label: "EMV Refund"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           moto-refund:
             label: "Remote refund (MOTO)"
             cloud-api: not-supported
@@ -246,6 +548,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         backoffice: public
         flavors:
           reversal:
@@ -255,6 +559,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           remote-reversal:
             label: "Remote reversal"
             cloud-api: public
@@ -285,6 +591,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           paysafe-token:
             label: "Paysafe single-use token"
@@ -293,6 +601,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           tokenex:
             label: "TokenEx"
             cloud-api: public
@@ -300,13 +610,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
-      batching:
-        cloud-api: not-supported
-        android-pax: not-supported
-        android-hilite: not-supported
-        ios-hilite: not-supported
-        cordova: not-supported
-        backoffice: public
+            javascript-sdk: public
+            windows-sdk: public
       void:
         cloud-api: public
         android-pax: public
@@ -316,24 +621,25 @@ acquirers:
       interac:
         cloud-api: public
         android-pax: public
-        android-hilite: public
-        ios-hilite: public
-        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
 
-  tns:
-    name: "TNS (Interac)"
+  tsys-tns:
+    name: "PAYSAFE + Interac"
     geography: "Canada"
     status: deprecated
-    card-brands: [Interac]
+    processor: tsys
+    card-brands: [VISA, MC, Discover, Interac]
     interac: true
     notes: >
-      TNS processes Interac card-present transactions only. The only post-sale operation
-      is VOID — full amount, card must be inserted or tapped, must occur before settlement.
-      Show VOID in your UI, not Refund. Credit refunds are not supported by Interac network.
-      Pre-authorization is explicitly rejected (BAD_REQUEST).
-      Sale with tip: confirmed in production (1,000+ Interac transactions) — tip is
-      included in the authorized total (F4); no separate tip breakdown field sent to TNS.
-      Tip adjustment is hard-blocked at the protocol validator.
+      Gateway routes automatically: Interac cards go to TNS, all other cards go to TSYS.
+      IMPORTANT for ISVs: for Interac card transactions, show a VOID button — not Refund
+      or Reverse. The only post-sale operation for Interac transactions is VOID (full
+      amount, card must be present at terminal). Standard refund is not available for
+      Interac.
+      BATCHING: Batch close is only available for TSYS (non-Interac) transactions.
+      Interac (TNS) transactions settle independently and do not participate in the TSYS
+      batch close.
     capabilities:
       sale:
         cloud-api: public
@@ -341,39 +647,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
-        flavors:
-          sale-and-tip:
-            label: "Sale with tip"
-            cloud-api: public
-            android-pax: public
-            android-hilite: public
-            cordova: public
-      void:
-        cloud-api: public
-        android-pax: public
-        android-hilite: public
-        ios-hilite: public
-        cordova: public
-
-  paysafe-tsys:
-    name: "Paysafe"
-    geography: "US"
-    status: active
-    card-brands: [VISA, MC, AMEX, Discover, Interac]
-    interac: true
-    notes: >
-      Paysafe uses TSYS + TNS routing infrastructure. MOTO, partial reversal, and
-      pre-authorization are not available.
-      Tokenization: single-use Paysafe token — requires merchant onboarding by
-      Paysafe/Handpoint before use.
-      Interac transactions follow TNS void-only rules — see Interac void guide.
-    capabilities:
-      sale:
-        cloud-api: public
-        android-pax: public
-        android-hilite: public
-        ios-hilite: public
-        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           emv-sale:
             label: "EMV Sale"
@@ -382,25 +657,45 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
-          sale-and-tokenize:
-            label: "Sale with Paysafe Token"
+            javascript-sdk: public
+            windows-sdk: public
+          key-entry-sale:
+            label: "Key Entry Sale"
             cloud-api: public
             android-pax: public
-            android-hilite: public
-            ios-hilite: public
+            javascript-sdk: public
+            windows-sdk: public
+          moto-sale:
+            label: "Remote Sale (MOTO)"
+            cloud-api: not-supported
+            android-pax: public
             cordova: public
+            backoffice: public
           sale-and-tip:
             label: "Sale with tip"
             cloud-api: public
             android-pax: public
             android-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          sale-and-tokenize:
+            label: "Sale with Tokenization"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       refund:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           card-present:
             label: "EMV Refund"
@@ -409,12 +704,22 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          moto-refund:
+            label: "Remote Refund (MOTO)"
+            cloud-api: not-supported
+            android-pax: public
+            cordova: public
+            backoffice: public
       reversal:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         backoffice: public
         flavors:
           reversal:
@@ -424,6 +729,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           remote-reversal:
             label: "Remote reversal"
             cloud-api: public
@@ -435,6 +742,19 @@ acquirers:
         ios-hilite: not-supported
         cordova: public
         backoffice: public
+      pre-auth:
+        cloud-api: not-supported
+        android-pax: not-supported
+        android-hilite: not-supported
+        ios-hilite: not-supported
+        cordova: not-supported
+        backoffice: not-supported
+      moto:
+        cloud-api: public
+        android-pax: public
+        android-hilite: not-supported
+        ios-hilite: not-supported
+        cordova: not-supported
       tokenization:
         cloud-api: public
         android-pax: public
@@ -456,11 +776,181 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+      void:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+      interac:
+        cloud-api: public
+        android-pax: public
+        javascript-sdk: public
+        windows-sdk: public
 
-  omnipay-emp:
+  tns:
+    name: "TNS (Interac)"
+    geography: "Canada"
+    status: deprecated
+    card-brands: [Interac]
+    interac: true
+    notes: >
+      TNS processes Interac card-present transactions only. The only post-sale operation
+      is VOID — full amount, card must be inserted or tapped, must occur before settlement.
+      Show VOID in your UI, not Refund. Credit refunds are not supported by Interac network.
+      Pre-authorization is explicitly rejected (BAD_REQUEST).
+      Sale with Tip: confirmed in production (1,000+ Interac transactions) — tip is
+      included in the authorized total (F4); no separate tip breakdown field sent to TNS.
+      Tip adjustment is hard-blocked at the protocol validator.
+    capabilities:
+      sale:
+        cloud-api: public
+        android-pax: public
+        javascript-sdk: public
+        windows-sdk: public
+        flavors:
+          sale-and-tip:
+            label: "Sale with Tip"
+            cloud-api: public
+            android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
+      void:
+        cloud-api: public
+        android-pax: public
+        javascript-sdk: public
+        windows-sdk: public
+
+  paysafe-tsys:
+    name: "PAYSAFE (US legacy)"
+    geography: "US"
+    status: deprecated
+    processor: tsys
+    card-brands: [VISA, MC, AMEX, Discover, Interac]
+    interac: true
+    notes: >
+      Paysafe uses TSYS + TNS routing infrastructure. MOTO, partial reversal, and
+      pre-authorization are not available.
+      Tokenization: single-use Paysafe token — requires merchant onboarding by
+      Paysafe/Handpoint before use.
+      Interac transactions follow TNS void-only rules — see Interac VOID guide.
+    capabilities:
+      sale:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
+        flavors:
+          emv-sale:
+            label: "EMV Sale"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          sale-and-tokenize:
+            label: "Sale with Paysafe Token"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          sale-and-tip:
+            label: "Sale with Tip"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+      refund:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
+        flavors:
+          card-present:
+            label: "EMV Refund"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+      reversal:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
+        backoffice: public
+        flavors:
+          reversal:
+            label: "Reversal"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          remote-reversal:
+            label: "Remote Reversal"
+            cloud-api: public
+            backoffice: public
+      tip-adjustment:
+        cloud-api: not-supported
+        android-pax: public
+        android-hilite: public
+        ios-hilite: not-supported
+        cordova: public
+        backoffice: public
+      tokenization:
+        cloud-api: public
+        android-pax: public
+        android-hilite: public
+        ios-hilite: public
+        cordova: public
+        javascript-sdk: public
+        windows-sdk: public
+        flavors:
+          paysafe-token:
+            label: "Paysafe Single-Use Token"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          tokenex:
+            label: "TokenEx"
+            cloud-api: public
+            android-pax: public
+            android-hilite: public
+            ios-hilite: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+
+  emerchantpay:
     name: "emerchantpay"
     geography: "EU"
     status: active
+    processor: omnipay
     card-brands: [VISA, MC, AMEX, UnionPay]
     interac: false
     notes: >
@@ -481,6 +971,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           emv-sale:
             label: "EMV Sale"
@@ -489,10 +981,14 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           key-entry-sale:
             label: "Keyed entry"
             cloud-api: public
             android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
           moto-sale:
             label: "Remote sale (MOTO)"
             cloud-api: not-supported
@@ -506,18 +1002,24 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           sale-and-tip:
             label: "Sale with tip"
             cloud-api: public
             android-pax: public
             android-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       refund:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           card-present:
             label: "EMV Refund"
@@ -526,18 +1028,30 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           moto-refund:
             label: "Remote refund (MOTO)"
             cloud-api: not-supported
             android-pax: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
             backoffice: public
+          key-entry-refund:
+            label: "Key Entry Refund"
+            cloud-api: public
+            android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
       reversal:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         backoffice: public
         flavors:
           reversal:
@@ -547,6 +1061,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           remote-reversal:
             label: "Remote reversal"
             cloud-api: public
@@ -557,7 +1073,38 @@ acquirers:
         android-hilite: not-supported
         ios-hilite: not-supported
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         backoffice: public
+        flavors:
+          pre-auth-create:
+            label: "Pre-Auth Create"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          key-entry-pre-auth:
+            label: "Key Entry Pre-Auth"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-capture:
+            label: "Pre-Auth Capture"
+            backoffice: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-void:
+            label: "Pre-Auth Reversal"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       moto:
         cloud-api: public
         android-pax: public
@@ -570,6 +1117,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           tokenex:
             label: "TokenEx"
@@ -578,6 +1127,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       money-remittance:
         cloud-api: public
         android-pax: public
@@ -648,10 +1199,11 @@ acquirers:
         ios-hilite: public
         cordova: public
 
-  omnipay-paystrax:
+  paystrax:
     name: "Paystrax"
     geography: "EU"
     status: active
+    processor: omnipay
     card-brands: [VISA, MC, AMEX, UnionPay]
     interac: false
     notes: >
@@ -672,6 +1224,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           emv-sale:
             label: "EMV Sale"
@@ -680,10 +1234,14 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           key-entry-sale:
             label: "Keyed entry"
             cloud-api: public
             android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
           moto-sale:
             label: "Remote sale (MOTO)"
             cloud-api: not-supported
@@ -697,18 +1255,24 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           sale-and-tip:
             label: "Sale with tip"
             cloud-api: public
             android-pax: public
             android-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       refund:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           card-present:
             label: "EMV Refund"
@@ -717,18 +1281,30 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           moto-refund:
             label: "Remote refund (MOTO)"
             cloud-api: not-supported
             android-pax: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
             backoffice: public
+          key-entry-refund:
+            label: "Key Entry Refund"
+            cloud-api: public
+            android-pax: public
+            javascript-sdk: public
+            windows-sdk: public
       reversal:
         cloud-api: public
         android-pax: public
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         backoffice: public
         flavors:
           reversal:
@@ -738,6 +1314,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
           remote-reversal:
             label: "Remote reversal"
             cloud-api: public
@@ -754,7 +1332,38 @@ acquirers:
         android-hilite: not-supported
         ios-hilite: not-supported
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         backoffice: public
+        flavors:
+          pre-auth-create:
+            label: "Pre-Auth Create"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          key-entry-pre-auth:
+            label: "Key Entry Pre-Auth"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-capture:
+            label: "Pre-Auth Capture"
+            backoffice: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
+          pre-auth-void:
+            label: "Pre-Auth Reversal"
+            cloud-api: public
+            android-pax: public
+            cordova: public
+            javascript-sdk: public
+            windows-sdk: public
       moto:
         cloud-api: public
         android-pax: public
@@ -767,6 +1376,8 @@ acquirers:
         android-hilite: public
         ios-hilite: public
         cordova: public
+        javascript-sdk: public
+        windows-sdk: public
         flavors:
           tokenex:
             label: "TokenEx"
@@ -775,6 +1386,8 @@ acquirers:
             android-hilite: public
             ios-hilite: public
             cordova: public
+            javascript-sdk: public
+            windows-sdk: public
 
   teya:
     name: "TEYA (Borgun)"
@@ -882,12 +1495,6 @@ acquirers:
       moto:
         cloud-api: public
         android-pax: public
-        android-hilite: not-supported
-        ios-hilite: not-supported
-        cordova: not-supported
-      batching:
-        cloud-api: public
-        android-pax: not-supported
         android-hilite: not-supported
         ios-hilite: not-supported
         cordova: not-supported

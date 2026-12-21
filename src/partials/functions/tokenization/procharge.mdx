@@ -12,7 +12,7 @@ When you send a MOTO sale with a Cygma `cardToken`, the Handpoint Gateway retrie
 1. **Token contents:** PAN + expiry date stored; CVV is never stored (PCI requirement).
 2. **Token scope:** Cygma tokens are specific to the EPI merchant configuration — a token from one merchant cannot be used on another, and test tokens are not valid in production.
 3. **Deferred tokenization (recommended):** Retrieve a token from a previously completed transaction — no card re-swipe needed. Via back-office REST (`GET /transactions/{id}/token`) — no terminal required, synchronous. Via Android SDK (`hapi.deferredTokenization()`, SDK 7.1013.1+) — requires PAX terminal connected.
-4. **Future charges:** Use the `cardToken` in [remote sale (MOTO)](#moto-sale) — back office `POST /moto/sale` or Android SDK `hapi.motoSale()`.
+4. **Future charges:** Use the `cardToken` in [remote sale (MOTO)](#remote-sale) — back office `POST /moto/sale` or Android SDK `hapi.motoSale()`.
 
 #### Code
 

@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 # Android HiLite — Integration Guide {#android-sdk-hilite--integration-guide}
 
 :::info AI coding agents
-Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/android-hilite.md`](/.well-known/skills/paths/android-hilite.md)
+Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/android-hilite.md`](pathname:///.well-known/skills/paths/android-hilite.md)
 :::
 
 ## What is this integration path?
@@ -134,7 +134,7 @@ class MainActivity : AppCompatActivity(), Events.MposRequired {
         val credentials = HandpointCredentials(
             sharedSecret = "0102030405060708091011121314151617181920212223242526272829303132"
         )
-        hapi = HapiFactory.getHapiInstance(this, this, credentials)
+        hapi = HapiFactory.getAsyncInterface(this, this, credentials, Settings())
     }
 
     // Required: fires when an operation completes
@@ -217,7 +217,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 HiLite does not support `getTransactionStatus`. If the result is not delivered:
 
 1. Mark the transaction as pending in your database.
-2. If a Cloud API key is available, poll `GET https://cloud.handpoint.com/transactions/{transactionReference}` from your server.
+2. If a Cloud API key is available, poll `GET https://transactions.handpoint.com/transactions/{transactionReference}/status/all` from your server.
 3. On `AUTHORISED` with no prior record, send a remote reversal via the Cloud API.
 
 Always persist `transactionReference` before starting a transaction.
@@ -239,7 +239,26 @@ Always persist `transactionReference` before starting a transaction.
 
 \* Available server-side via [remote sale & refund guide](/reference/moto-guide) — no reader required.
 
-Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `android-hilite` column.
+Acquirer-specific availability: see your acquirer's page for supported features: [EPI](/acquirers/epi) · [PAYSAFE](/acquirers/paysafe) · [EmerchantPay](/acquirers/emerchantpay) · [Paystrax](/acquirers/paystrax).
+
+## Device management
+
+Methods available on the `Hapi` instance for managing the HiLite connection and terminal state.
+
+| Method | Signature | Notes |
+|---|---|---|
+| **Disconnect** | `hapi.disconnect(): Boolean` | Stops the active Bluetooth connection or reconnection attempt. Do not call mid-transaction — it ignores current state. |
+| **Get paired devices** | `hapi.getPairedDevices(method: ConnectionMethod): List<Device>` | Returns all terminals paired via the specified connection type. Use `ConnectionMethod.BLUETOOTH` for HiLite. |
+| **Get EMV configuration** | `hapi.getEMVConfiguration(): Boolean` | Async; fetches the EMV configuration report from the terminal. Result delivered via `Events.ReportResult`. |
+| **Flash reset** | `hapi.deleteDeviceConfig()` | Sends a command to delete the terminal's stored configuration (factory-style reset). |
+| **Set locale** | `hapi.setLocale(locale: SupportedLocales)` | Sets the SDK UI language and regional number/date formatting. |
+| **Get manufacturer** | `hapi.getDeviceManufacturer(): Manufacturer` | Returns `Manufacturer.DATECS` for all HiLite hardware. |
+| **Print receipt** | `hapi.printReceipt(receipt: String, printer: Device): Boolean` | Sends a receipt string to the HiLite's built-in printer. |
+| **Update** | `hapi.update(device: Device): Boolean` | Triggers a firmware update on the connected HiLite. The device reboots as part of the update. |
+
+:::note HiLite limitations
+`stopCurrentTransaction()` always returns `false` on HiLite (BluetoothConnection is not an AndroidPaymentConnection). `getTransactionStatus()` is PAX-only and is not available on HiLite.
+:::
 
 ## Validation & certification
 
@@ -253,3 +272,8 @@ Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquir
 → Full scenario checklist: [Validate your integration](/reference/validate-integration)
 
 → Error codes: [Error codes](/reference/error-codes)
+
+## See Also
+
+- [Android Objects Reference](/reference/android-objects-reference) — full type definitions for transaction results, options, and enums
+- [Android Events Reference](/reference/android-events-reference) — all SDK callback events and their payloads

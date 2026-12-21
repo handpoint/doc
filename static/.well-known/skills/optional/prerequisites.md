@@ -27,7 +27,7 @@ The partner/acquirer provides two types of credentials depending on the integrat
 | Android SDK — HiLite | `sharedSecret` → `hapi.init()` | `cloudApiKey` → txnFeedAPI only (not passed to SDK) |
 | iOS SDK — HiLite | `sharedSecret` → `HapiManager(apiKey:)` | `cloudApiKey` → txnFeedAPI only (not passed to SDK) |
 | Cordova plugin | `sharedSecret` → `HAPI.init({ apiKey: '...' })` | — |
-| Transaction Feed API | — | `cloudApiKey` → `Authorization: Bearer` header |
+| Transaction Feed API | — | `cloudApiKey` → `AnalyticsApiKey` header |
 | Windows SDK / JavaScript SDK | `cloudApiKey` | REST API wrappers — command the terminal via the Handpoint Cloud |
 
 `cloudApiKey` and `ApiKeyCloud` are the same credential — the REST API, txnFeedAPI, and deprecated wrappers all use the same API key.

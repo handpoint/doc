@@ -83,17 +83,22 @@ A change to this text breaks code, a link or a quote. Leave it as it is:
 
 ### Generated files
 
-`yarn generate` writes these files, and it replaces any edit in them. Edit their source, then run `yarn generate`.
+`yarn generate` writes these files, and it replaces any edit in them. Edit their source, run `yarn generate`, and commit the generated files with the source.
 
 | Generated file | Source |
 |---|---|
-| The page of each active acquirer in `data/acquirers.yaml` that has no `skip-generate`, for example `docs/acquirers/omnipay-emp.mdx`. These pages are not in the repository. The deploy workflow writes them before each build. | `data/acquirers.yaml`, `src/partials/functions/` |
-| `src/data/acquirers.js`, `src/data/acquirerDetails.js`, `static/llms.txt` | `data/acquirers.yaml` |
+| The page of each active acquirer in `data/acquirers.yaml` that has no `skip-generate`, for example `docs/acquirers/epi.mdx` | `data/acquirers.yaml`, `data/capabilities.yaml`, `data/processors.yaml`, `src/partials/functions/` |
+| `src/data/acquirers.js`, `src/data/acquirerDetails.js`, `src/data/acquirerMatrix.js`, `src/data/capabilities.js`, `static/llms.txt` | `data/acquirers.yaml`, `data/capabilities.yaml` |
+| `src/data/referenceIndex.js` | The pages in `docs/reference/` |
 | `docs/reference/glossary.md` | `data/glossary.yaml` |
+
+`docs/acquirers/smartboard.mdx` is not generated. Edit it directly.
+
+After you change a YAML file or a partial, run `node scripts/validate.js`. It stops with exit code 1 when the YAML files and the partials do not agree. [AGENTS.md](AGENTS.md) explains the data model.
 
 ### Before you open a pull request
 
-1. Run `yarn generate`. Do not commit the generated acquirer pages.
+1. Run `yarn generate` and `node scripts/validate.js`. Commit the generated files.
 2. Read the text that you changed against these guidelines. If you keep text that does not follow a guideline, for example a quote, you can say why in the pull request.
 3. Run `yarn test`.
 4. Run `yarn docusaurus clear && yarn build`. The build passes even when a link or an anchor is broken, so read the warnings in its output.

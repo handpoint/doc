@@ -54,7 +54,11 @@ This is an **Interac network requirement**. Showing "Refund" is incorrect and mi
 
 ## Code
 
-### Android SDK (PAX + HiLite)
+:::note Supported integration paths
+Interac is supported on **PAX terminals only** — Cloud API, Android SDK (PAX), JavaScript SDK, and Windows SDK. HiLite readers (Android and iOS) do not support Interac. There is no back-office / card-not-present path for Interac.
+:::
+
+### Android SDK (PAX)
 
 ```kotlin
 // For Interac transactions: call refund() — gateway maps to TNS VOID
@@ -66,23 +70,26 @@ hapi.refund(
 )
 ```
 
-### iOS SDK (HiLite)
-
-```swift
-// For Interac transactions: call refund — gateway maps to TNS VOID
-heftClient.refundWithAmount(originalAmount, currency: "CAD", cardholder: true)
-```
-
 ### REST API
 
+:::note Gateway mapping
+The gateway maps a `refund` operation to a TNS VOID internally when the original transaction was processed via Interac. Always send `operation: "refund"` — do **not** send `"action": "VOID"`.
+
+**Constraints:** card must be present at the terminal; full amount only (partial not supported); CAD only.
+:::
+
 ```http
-POST https://cloud.handpoint.com/transaction
+POST https://cloud.handpoint.com/transactions
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 Content-Type: application/json
 
 {
-  "action": "VOID",
-  "original_transaction_reference": "original-transaction-id"
+  "operation": "refund",
+  "amount": "<amount in minor units>",
+  "currency": "CAD",
+  "terminal_type": "PAXA920",
+  "serial_number": "<serial>",
+  "originalTransactionId": "<transactionID from original sale>"
 }
 ```
 
