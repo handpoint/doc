@@ -90,7 +90,7 @@ See [Development hardware](/reference/development-hardware) to identify your ter
 Contact your Handpoint Integration Support engineer for:
 - Merchant `sharedSecret`
 - DEMO merchant `cloudApiKey`
-- A PAX DEMO or debug terminal
+- A production terminal on a DEMO merchant, or a debug terminal
 
 ### 2. Add the SDK dependency
 
@@ -345,7 +345,6 @@ hapi.sale(BigInteger("1000"), Currency.USD, options)
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     if (result.finStatus == FinancialStatus.AUTHORISED) {
         val token = result.cardToken          // store securely for future motoSale()
-        // result.cardTokenProvider           // "EPI" / "PROCHARGE" — identifies the vault
     }
 }
 ```

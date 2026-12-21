@@ -841,9 +841,7 @@ A separate merchant ID for AMEX that the merchant needs with some acquirers. Wit
 <a id="procharge"></a>
 ### Cygma {#cygma}
 
-A PCI-compliant token vault that EPI operates. It stores the PAN and expiry and supports MOTO charges with the token.
-
-Identifiers: `PROCHARGE`
+A PCI-compliant token vault. It stores the PAN and expiry and supports MOTO charges with the token.
 
 ### emerchantpay {#emerchantpay}
 

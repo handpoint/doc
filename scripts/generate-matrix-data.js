@@ -39,7 +39,7 @@ const CAP_LABELS = {
   'pre-auth-capture':      'Pre-Auth Capture',
   'pre-auth-void':         'Pre-Auth Reversal',
   'pre-auth-capture-reversal': 'Capture Reversal',
-  'procharge':             'Cygma Token',
+  'cygma':                 'Cygma Token',
   'paysafe-token':         'Paysafe Single-Use Token',
   'tokenex':               'TokenEx',
   'tip-adjustment':        'Tip Adjustment',
@@ -69,7 +69,7 @@ const SECTIONS_DEF = [
   { label: 'Refund',           capIds: ['card-present','moto-refund','key-entry-refund'] },
   { label: 'Reversal',         capIds: ['reversal','remote-reversal'] },
   { label: 'Pre-Authorization',capIds: ['pre-auth-create','key-entry-pre-auth','pre-auth-capture','pre-auth-void','pre-auth-capture-reversal'] },
-  { label: 'Tokenization',     capIds: ['procharge','paysafe-token','tokenex'] },
+  { label: 'Tokenization',     capIds: ['cygma','paysafe-token','tokenex'] },
   { label: 'Operations',       capIds: ['tip-adjustment','moto','batching','void','money-remittance','interac','avs-for-moto','fee-mitigation'] },
 ];
 
@@ -109,7 +109,7 @@ const EXTRACTORS = {
   'pre-auth-capture':          c => c['pre-auth']?.flavors?.['pre-auth-capture']    || null,
   'pre-auth-void':             c => c['pre-auth']?.flavors?.['pre-auth-void']       || null,
   'pre-auth-capture-reversal': c => c['pre-auth-capture-reversal']                  || null,
-  'procharge':                 c => c.tokenization?.flavors?.['procharge']           || null,
+  'cygma':                     c => c.tokenization?.flavors?.['cygma']               || null,
   'paysafe-token':             c => c.tokenization?.flavors?.['paysafe-token']       || null,
   'tokenex':                   c => c.tokenization?.flavors?.['tokenex']             || null,
   'tip-adjustment':            c => flatPaths(c['tip-adjustment']),

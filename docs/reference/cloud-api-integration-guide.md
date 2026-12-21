@@ -123,7 +123,7 @@ Not sure which type of terminal you have? See [Development hardware](/reference/
 
 Contact your Handpoint Integration Support engineer to receive:
 - A DEMO merchant API key (for `cloud.handpoint.com`)
-- Access to a PAX terminal on a DEMO merchant (or a debug terminal + `.io` key for lower-level testing)
+- Access to a production terminal on a DEMO merchant (or a debug terminal + `.io` key for lower-level testing)
 
 ### 2. Download the Postman collection
 

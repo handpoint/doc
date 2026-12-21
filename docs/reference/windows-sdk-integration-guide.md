@@ -58,7 +58,7 @@ Bluetooth (HiLite) mode does not require `cloudApiKey`.
 Contact your Handpoint Integration Support engineer for:
 - A merchant `sharedSecret`
 - A DEMO merchant `cloudApiKey` (PAX Cloud)
-- A PAX debug terminal or HiLite reader
+- A production terminal on a DEMO merchant, or a HiLite reader
 
 ### 2. Install the SDK
 

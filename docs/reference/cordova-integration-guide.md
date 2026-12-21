@@ -61,7 +61,7 @@ handpoint.endOfTransaction DOM event
 
 Contact your Handpoint Integration Support engineer for:
 - A merchant API key (PAX Cloud) or SSK (HiLite)
-- A debug terminal or HiLite reader
+- A production terminal on a DEMO merchant, or a HiLite reader
 
 ### 2. Install the plugin
 

@@ -706,7 +706,7 @@ export const MATRIX_SECTIONS = [
     "label": "Tokenization",
     "rows": [
       {
-        "id": "procharge",
+        "id": "cygma",
         "label": "Cygma Token",
         "refs": [],
         "byAcquirer": {

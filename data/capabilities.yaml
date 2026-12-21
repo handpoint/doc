@@ -113,7 +113,8 @@ capabilities:
     panel-label: "Tokenization"
     partials: [tokenization]
     flavors:
-      procharge:
+      cygma:
+        anchor: procharge
         description: "EPI · Cygma vault — MOTO detokenization by gateway; ISV stays out of PCI scope"
       paysafe-token:
         description: "Paysafe · single-use token — for use on Paysafe APIs; consult Paysafe team"

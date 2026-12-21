@@ -320,7 +320,7 @@ paths:
         No terminal, no card interaction, no polling.
 
         `amount` is in major-unit decimal string format — `"10.00"` = $10.00.
-        Token source: EPI ProCharge/EPI token, EmerchantPay token, Paystrax token.
+        Token source: EPI Cygma token, EmerchantPay token, Paystrax token.
 
         **Success:** HTTP 200. Note: `finStatus` is NOT in the response.
         Check `httpStatus: 200` (integer) for success.

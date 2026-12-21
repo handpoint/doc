@@ -134,7 +134,7 @@ handpoint.refund(
 | `originalTransactionId` | string | No | Links refund to original sale (linked refund). Do NOT combine with `transactionReference` |
 | `transactionReference` | string | No | UUID v4. **Unlinked refunds only** — omit on linked refunds |
 | `callbackUrl` | string | No | URL to receive the transaction result via HTTP POST when complete. If omitted, poll `GET /transaction-result/{transactionResultId}` |
-| `token` | string | No | Opaque value included with the push notification for caller identification. Only used when `callbackUrl` is set |
+| `token` | string | No | A value that you generate. The terminal sends it back in the `AUTH-TOKEN` header of the callback request. Only used when `callbackUrl` is set |
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">

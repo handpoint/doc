@@ -671,7 +671,7 @@ terms:
   - term: "Detokenization"
     category: cards-and-card-data
     definition: "The exchange of a token for the PAN and expiry at processing time. The ISV never handles the card data."
-    sources: ["src/partials/functions/tokenization/tokenex.mdx", "src/partials/functions/tokenization/paysafe-token.mdx", "src/partials/functions/tokenization/procharge.mdx"]
+    sources: ["src/partials/functions/tokenization/tokenex.mdx", "src/partials/functions/tokenization/paysafe-token.mdx", "src/partials/functions/tokenization/cygma.mdx"]
   - term: "EMV"
     category: cards-and-card-data
     definition: "The standard for chip cards and contactless cards. A chip or contactless transaction carries EMV fields that the terminal reads from the card."
@@ -766,8 +766,7 @@ terms:
     sources: ["static/.well-known/skills/acquirers/emerchantpay.md", "static/.well-known/skills/acquirers/paystrax.md"]
   - term: "Cygma"
     category: acquirers-and-token-providers
-    definition: "A PCI-compliant token vault that EPI operates. It stores the PAN and expiry and supports MOTO charges with the token."
-    identifiers: ["PROCHARGE"]
+    definition: "A PCI-compliant token vault. It stores the PAN and expiry and supports MOTO charges with the token."
     sources: ["docs/reference/glossary.md", "docs/reference/moto-guide.md", "docs/reference/android-pax-integration-guide.md"]
   - term: "emerchantpay"
     category: acquirers-and-token-providers
