@@ -259,7 +259,7 @@ The Cloud API delivers transaction results in two ways — implement at least on
 
 **Option A — Callback URL (recommended for server-to-server integrations):**
 
-Include `callbackURL` in your `POST /transactions` body. Handpoint POSTs the `TransactionResult` JSON to your endpoint when the transaction completes. Your endpoint must return `HTTP 200` within 5 seconds.
+Include `callbackURL` in your `POST /transactions` body. The terminal POSTs the `TransactionResult` JSON to your endpoint when the transaction completes. Your endpoint must return `HTTP 200` within 5 seconds.
 
 ```javascript
 body: JSON.stringify({

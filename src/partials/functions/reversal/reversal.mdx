@@ -152,7 +152,7 @@ Routes through the terminal. Amount in **minor units** (e.g. `"1100"` = $11.00).
 | `serial_number` | string | Yes | Terminal serial number |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
 | `callbackUrl` | string | No | URL to receive the result via HTTP POST. If omitted, poll `GET /transaction-result/{transactionResultId}` |
-| `token` | string | No | Opaque value included with the push notification. Only used when `callbackUrl` is set |
+| `token` | string | No | A value that you generate. The terminal sends it back in the `AUTH-TOKEN` header of the callback request. Only used when `callbackUrl` is set |
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">

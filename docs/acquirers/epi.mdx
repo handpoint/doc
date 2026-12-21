@@ -203,7 +203,7 @@ public void EndOfTransaction(TransactionResult result, Device device)
 | `transactionReference` | string | No | UUID v4 — send on original transactions only; omit on reversals and linked refunds |
 | `customerReference` | string | No | Merchant reference forwarded to the acquirer |
 | `callbackUrl` | string | No | URL to receive the result via POST; if omitted, poll `GET /transaction-result/{id}` |
-| `token` | string | No | Opaque value included with the push notification. Only used when `callbackUrl` is set |
+| `token` | string | No | A value that you generate. The terminal sends it back in the `AUTH-TOKEN` header of the callback request. Only used when `callbackUrl` is set |
 | `taxInformation` | object | No | [Level 2](/reference/level-2-purchasing-data) tax data: `taxAmount` (string, minor units) and `taxExempt` (boolean). `taxAmount` is required: `"0"` when `taxExempt` is `true`, greater than `"0"` otherwise, and never above `amount`. Must be sent with `purchaseOrderNumber`. Level II data needs Android SDK 7.1015 or later on the terminal. Terminals on 7.1014.x reject requests that carry it. |
 | `purchaseOrderNumber` | string | No | [Level 2](/reference/level-2-purchasing-data) purchase order number. Must be sent with `taxInformation`. Alphanumeric, max 25 characters. Level II data needs Android SDK 7.1015 or later on the terminal. Terminals on 7.1014.x reject requests that carry it. |
 
@@ -2038,7 +2038,7 @@ Routes through the terminal. Amount in **minor units** (e.g. `"1100"` = $11.00).
 | `serial_number` | string | Yes | Terminal serial number |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
 | `callbackUrl` | string | No | URL to receive the result via HTTP POST. If omitted, poll `GET /transaction-result/{transactionResultId}` |
-| `token` | string | No | Opaque value included with the push notification. Only used when `callbackUrl` is set |
+| `token` | string | No | A value that you generate. The terminal sends it back in the `AUTH-TOKEN` header of the callback request. Only used when `callbackUrl` is set |
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">

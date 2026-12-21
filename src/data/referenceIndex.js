@@ -1807,7 +1807,7 @@ export const referenceIndex = [
     "heading": "1. Request credentials",
     "anchor": "1-request-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for:\nMerchant DEMO merchant A PAX DEMO or debug terminal"
+    "content": "Contact your Handpoint Integration Support engineer for:\nMerchant DEMO merchant A production terminal on a DEMO merchant, or a debug terminal"
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -3063,7 +3063,7 @@ export const referenceIndex = [
     "heading": "1. Request your test credentials",
     "anchor": "1-request-your-test-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer to receive:\nA DEMO merchant API key (for )\nAccess to a PAX terminal on a DEMO merchant (or a debug terminal + key for lower-level testing)"
+    "content": "Contact your Handpoint Integration Support engineer to receive:\nA DEMO merchant API key (for )\nAccess to a production terminal on a DEMO merchant (or a debug terminal + key for lower-level testing)"
   },
   {
     "pageTitle": "Cloud API — Integration Guide",
@@ -3719,7 +3719,7 @@ export const referenceIndex = [
     "heading": "1. Request credentials",
     "anchor": "1-request-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for:\nA merchant API key (PAX Cloud) or SSK (HiLite)\nA debug terminal or HiLite reader"
+    "content": "Contact your Handpoint Integration Support engineer for:\nA merchant API key (PAX Cloud) or SSK (HiLite)\nA production terminal on a DEMO merchant, or a HiLite reader"
   },
   {
     "pageTitle": "Cordova SDK — Integration Guide",
@@ -7975,7 +7975,7 @@ export const referenceIndex = [
     "heading": "1. Request credentials",
     "anchor": "1-request-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for:\nA DEMO merchant API key\nA PAX terminal on a DEMO merchant (or a debug terminal for lower-level testing)"
+    "content": "Contact your Handpoint Integration Support engineer for:\nA DEMO merchant API key\nA production terminal on a DEMO merchant (or a debug terminal for lower-level testing)"
   },
   {
     "pageTitle": "JavaScript SDK — Integration Guide",
@@ -11415,7 +11415,7 @@ export const referenceIndex = [
     "heading": "2.6 Callback URL vs polling",
     "anchor": "2-6-callback-url-vs-polling",
     "level": 3,
-    "content": "The Cloud API delivers transaction results in two ways — implement at least one, preferably both: Option A — Callback URL (recommended for server-to-server integrations): Include in your body. Handpoint POSTs the JSON to your endpoint when the transaction completes. Your endpoint must return within 5 seconds. Option B — Polling : Poll the returned in the 202 body. Handle (still processing) by waiting and retrying; handle as the final result. See §2.1 for the polling loop. Required regardless of which option you use:\nThe pending is persisted before the POST request is sent.\nYour application can recover from a restart mid-transaction using the reference. Test (callback URL): Verify your endpoint receives the POST and returns 200 within 5 seconds for a standard approved sale. Test with a decl"
+    "content": "The Cloud API delivers transaction results in two ways — implement at least one, preferably both: Option A — Callback URL (recommended for server-to-server integrations): Include in your body. The terminal POSTs the JSON to your endpoint when the transaction completes. Your endpoint must return within 5 seconds. Option B — Polling : Poll the returned in the 202 body. Handle (still processing) by waiting and retrying; handle as the final result. See §2.1 for the polling loop. Required regardless of which option you use:\nThe pending is persisted before the POST request is sent.\nYour application can recover from a restart mid-transaction using the reference. Test (callback URL): Verify your endpoint receives the POST and returns 200 within 5 seconds for a standard approved sale. Test with a d"
   },
   {
     "pageTitle": "Validation — Cloud API / REST API",
@@ -11887,7 +11887,7 @@ export const referenceIndex = [
     "heading": "1. Request credentials",
     "anchor": "1-request-credentials",
     "level": 3,
-    "content": "Contact your Handpoint Integration Support engineer for:\nA merchant A DEMO merchant (PAX Cloud)\nA PAX debug terminal or HiLite reader"
+    "content": "Contact your Handpoint Integration Support engineer for:\nA merchant A DEMO merchant (PAX Cloud)\nA production terminal on a DEMO merchant, or a HiLite reader"
   },
   {
     "pageTitle": "Windows SDK (.NET) — Integration Guide",
