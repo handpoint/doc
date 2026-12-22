@@ -2823,7 +2823,7 @@ export const referenceIndex = [
     "heading": "Tip adjustment (EPI only)",
     "anchor": "tip-adjustment-epi-only",
     "level": 2,
-    "content": "Adjust a tip after sale, before batch close. Not supported on emerchantpay or Paystrax — include the tip amount in the original sale body for those acquirers. Via Cloud API (): is the from the original sale result. is in major currency units (dollars/euros/etc.) — means $8.00, not $0.08. Response — HTTP 200: Call this after the sale completes and before batch close — adjustments are not possible after the batch has closed. Tip adjustment is mutually exclusive with sale with tip\nIf the original sale used (cardholder selected tip on the terminal), do not also post a tip adjustment — it will overwrite the cardholder-selected amount. To undo a tip adjustment, send — not A reversal cancels the entire sale. To remove or correct a tip, post another tip adjustment with . Last write before batch cl"
+    "content": "Adjust a tip after sale, before batch close. Not supported on emerchantpay or Paystrax — include the tip amount in the original sale body for those acquirers. Via Cloud API (): is the from the original sale result. is a major-unit decimal string (dollars/euros/etc.) — means $8.00, not $0.08. A JSON number such as is still accepted for compatibility but is deprecated. Response — HTTP 200: Call this after the sale completes and before batch close — adjustments are not possible after the batch has closed. Tip adjustment is mutually exclusive with sale with tip\nIf the original sale used (cardholder selected tip on the terminal), do not also post a tip adjustment — it will overwrite the cardholder-selected amount. To undo a tip adjustment, send — not A reversal cancels the entire sale. To remov"
   },
   {
     "pageTitle": "Back-office REST API — Integration Guide",
@@ -6351,7 +6351,7 @@ export const referenceIndex = [
     "heading": "Cygma",
     "anchor": "cygma",
     "level": 3,
-    "content": "A PCI-compliant token vault that EPI operates. It stores the PAN and expiry and supports MOTO charges with the token. Identifiers:"
+    "content": "A PCI-compliant token vault. It stores the PAN and expiry and supports MOTO charges with the token."
   },
   {
     "pageTitle": "Glossary",
@@ -9927,7 +9927,7 @@ export const referenceIndex = [
     "heading": "Tip adjustment — post-sale, before settlement",
     "anchor": "tip-adjustment-post-sale-before-settlement",
     "level": 2,
-    "content": "The sale closes at the base amount. After the guest leaves, staff enters the tip from the signed receipt. Your system posts a back-office call before the batch closes and settles. Supported acquirers: EPI and Paysafe only. emerchantpay and Paystrax settle automatically and do not support post-sale tip adjustment — use sale with tip or pre-authorization capture with for those acquirers. is from the original sale result. is in major currency units — = $8.00. Response — HTTP 200: Before batch close only\nTip adjustments submitted after batch close are silently dropped — no error is returned. Enforce a cut-off window for tip entry and schedule your batch close after that window. For EPI, this is typically before 11 PM EST. Not compatible with sale with tip\nIf was used in the original sale reque"
+    "content": "The sale closes at the base amount. After the guest leaves, staff enters the tip from the signed receipt. Your system posts a back-office call before the batch closes and settles. Supported acquirers: EPI and Paysafe only. emerchantpay and Paystrax settle automatically and do not support post-sale tip adjustment — use sale with tip or pre-authorization capture with for those acquirers. is from the original sale result. is a major-unit decimal string — = $8.00. A JSON number is still accepted for compatibility but is deprecated. Response — HTTP 200: Before batch close only\nTip adjustments submitted after batch close are silently dropped — no error is returned. Enforce a cut-off window for tip entry and schedule your batch close after that window. For EPI, this is typically before 11 PM EST."
   },
   {
     "pageTitle": "Tipping Guide",

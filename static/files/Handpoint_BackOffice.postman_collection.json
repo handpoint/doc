@@ -149,7 +149,7 @@
     },
     {
       "name": "Back-Office Operations",
-      "description": "All requests in this folder go directly to the Handpoint gateway — no terminal, no cardholder interaction, no polling. Each returns a synchronous HTTP 200/400 response.\n\n**Amount units vary by endpoint:**\n- Reversal: major units decimal string (`\"10.00\"`) — or omit for full reversal\n- Remote Sale / Refund: major units decimal string (`\"10.00\"` = €10.00)\n- Tip Adjustment: major units **number** (`5` = $5.00, no quotes)\n- Pre-Auth Increase / Decrease / Capture: major units decimal string\n\n**Success check:** HTTP 200 + `httpStatus: 200` + `issuerResponseCode: \"00\"` (or `statusMessage: \"reversed\"` for Reversal). No `finStatus`.",
+      "description": "All requests in this folder go directly to the Handpoint gateway — no terminal, no cardholder interaction, no polling. Each returns a synchronous HTTP 200/400 response.\n\n**Amount units vary by endpoint:**\n- Reversal: major units decimal string (`\"10.00\"`) — or omit for full reversal\n- Remote Sale / Refund: major units decimal string (`\"10.00\"` = €10.00)\n- Tip Adjustment: major units **number** (`5` = $5.00, no quotes)\n- Pre-Auth Increase / Decrease / Capture: major units decimal string\n\n**Success check:** HTTP 200 + `httpStatus: 200` + `issuerResponseCode: \"00\"` (or `statusMessage: \"reversed\"` for Reversal). No `finStatus`.\n\n**Amount units:** Every amount is a JSON string. Major units of currency (f.ex. 10.00 is 10.00 GBP).",
       "item": [
         {
           "name": "Reversal",
@@ -421,7 +421,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": 8\n}",
+              "raw": "{\n  \"amount\": \"8.00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -439,7 +439,7 @@
                 "tip-adjustment"
               ]
             },
-            "description": "Adds a tip to a completed sale before the batch closes. EPI merchants only.\n\n**`GUID`:** the `transactionID` from the sale result (the GUID variable in this collection).\n\n**`amount`:** tip in **major currency units** as a number — NOT minor units. `5` = $5.00, `5.25` = $5.25. Do NOT send `500` expecting $5.00.\n\n**Constraints:**\n- Must be called before the day's batch closes (~11 PM EST for most EPI merchants)\n- Not available on HiLite paths or Cordova\n- Not available on EmerchantPay or Paystrax (use `amount` in the original sale request for those acquirers)\n- `transactionID` must come from a SALE — not a reversal or pre-auth\n\n**On success:** HTTP 200, body `{\"statusMessage\": \"tip adjusted\"}`.\n**On failure after batch close:** HTTP 400 with error specific to acquirer."
+            "description": "Adds a tip to a completed sale before the batch closes. EPI merchants only.\n\n**`GUID`:** the `transactionID` from the sale result (the GUID variable in this collection).\n\n**`amount`:** tip in **major currency units** as a decimal string — NOT minor units. `\"5.00\"` = $5.00, `\"5.25\"` = $5.25. A JSON number is still accepted but deprecated. Do NOT send `500` expecting $5.00.\n\n**Constraints:**\n- Must be called before the day's batch closes (~11 PM EST for most EPI merchants)\n- Not available on HiLite paths or Cordova\n- Not available on EmerchantPay or Paystrax (use `amount` in the original sale request for those acquirers)\n- `transactionID` must come from a SALE — not a reversal or pre-auth\n\n**On success:** HTTP 200, body `{\"statusMessage\": \"tip adjusted\"}`.\n**On failure after batch close:** HTTP 400 with error specific to acquirer."
           },
           "response": [
             {
@@ -466,7 +466,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"amount\": 8\n}",
+                  "raw": "{\n  \"amount\": \"8.00\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -501,7 +501,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\"amount\": 5}"
+                  "raw": "{\"amount\": \"5.00\"}"
                 },
                 "url": {
                   "raw": "https://cloud.handpoint.{{env}}/transactions/04a25de0-3386-11f1-909c-f50efeae2190/tip-adjustment",
@@ -606,7 +606,7 @@
         },
         {
           "name": "Pre-Authorization (Back-Office)",
-          "description": "Back-office lifecycle steps for an existing pre-authorization hold.\n\n**Pre-Authorization Create** is a card-present operation handled by your SDK integration (Android SDK, iOS SDK, PAX, or Cloud API). Once the hold is placed, use these endpoints to adjust, capture, or reverse it — no terminal required.\n\n**`originalTransactionId`:** the `efttransactionID` / `EFTTransactionID` from the Pre-Auth Create result. Set this as your `GUID` collection variable.\n\n**Supported acquirers:** EPI, EmerchantPay, Paystrax.",
+          "description": "Back-office lifecycle steps for an existing pre-authorization hold.\n\n**Pre-Authorization Create** is a card-present operation handled by your SDK integration (Android SDK, iOS SDK, PAX, or Cloud API). Once the hold is placed, use these endpoints to adjust, capture, or reverse it — no terminal required.\n\n**`originalTransactionId`:** the `efttransactionID` / `EFTTransactionID` from the Pre-Auth Create result. Set this as your `GUID` collection variable.\n\n**Supported acquirers:** EPI, EmerchantPay, Paystrax.\n\n**Amount units:** Every amount is a JSON string. Major units of currency (f.ex. 10.00 is 10.00 GBP).",
           "item": [
             {
               "name": "Pre-Auth Increase / Decrease",
