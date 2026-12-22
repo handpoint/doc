@@ -69,25 +69,35 @@ Install the Payments App RC version on the debug device and run a test transacti
 
 **3. Configure Nexus**
 
-`build.gradle` (project level):
-```groovy
-allprojects {
+`settings.gradle.kts`:
+```kotlin
+import java.util.Properties
+
+// Gradle does not read local.properties by itself: load it explicitly.
+val localProps = Properties().also { props ->
+    File(rootDir, "local.properties").takeIf { it.exists() }?.inputStream()?.use(props::load)
+}
+
+dependencyResolutionManagement {
     repositories {
+        google()
+        mavenCentral()
         maven {
-            url 'https://nexus.handpoint.ninja/repository/maven-releases/'
+            name = "Handpoint Nexus"
+            url = uri("https://nexus.handpoint.ninja/repository/public/")
             credentials {
-                username = NEXUS_USERNAME  // from local.properties — never commit
-                password = NEXUS_PASSWORD
+                username = localProps.getProperty("nexusUsername")
+                password = localProps.getProperty("nexusPassword")
             }
         }
     }
 }
 ```
 
-`local.properties` (add to `.gitignore`):
+`local.properties` (add to `.gitignore`, never commit):
 ```
-nexus.username=YOUR_NEXUS_USERNAME
-nexus.password=YOUR_NEXUS_PASSWORD
+nexusUsername=YOUR_NEXUS_USERNAME
+nexusPassword=YOUR_NEXUS_PASSWORD
 ```
 
 **4. Add the SDK dependency**
