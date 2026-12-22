@@ -357,22 +357,58 @@ Send the **base amount**. The Android SDK adds the tip, the fee and the tax:
 amount = base + tip + fee.amount + tax
 ```
 
-- The rule applies to a sale on every card entry (chip, contactless and swipe) and to a MOTO sale,
-  which has no tip. The card amount (EMV tag `9F02`) is the same value.
+- The rule applies to a sale on every card entry (chip, contactless and swipe), to a sale and
+  tokenize, and to a MOTO sale, which has no tip. The card amount (EMV tag `9F02`) is the same value.
 - `tax` is `taxInformation.taxAmount`, or `0` when `taxExempt` is `true`. The SDK uses the deprecated
   `taxAmount` only when `taxInformation` is not set.
-- A pre-authorization uses the same rule. Its amount includes the fee and the tax, and its capture
-  uses the rule too. The total of the capture is never above the amount that was authorized.
+- Today a pre-authorization does not use the rule. Its amount has no fee and no tax.
+- A pre-authorization capture will use the rule too. The total of the capture is never above the
+  amount that was authorized.
 
 :::note Coming soon
 The capture rule comes with Android SDK 7.1015.0. Until then, the SDK captures the amount that you
 send, and sends the fee and the tax as fields only.
 :::
 
-:::warning Do not put the tax in `amount`
-Before Android SDK 7.1014.5, the SDK did not add `taxInformation.taxAmount`. If your integration puts
-the tax in `amount`, the customer pays it two times.
+[The amount for each operation](#amount-table) gives the rule for every operation, on the Android
+SDK and on the Cloud API.
+
+:::warning Breaking change in Android SDK 7.1014.5
+From Android SDK 7.1014.5, a magstripe (swipe) sale adds the surcharge and the tax to `amount`, as a
+chip or contactless sale does. From 7.1015.0, it adds `fee.amount` too. Before 7.1014.5, a magstripe
+sale added only the tip.
+
+If your integration puts the fee or the tax in `amount` on a swipe, the customer now pays them two
+times. Send the base amount on every card entry.
 :::
+
+## The amount for each operation {#amount-table}
+
+What `amount` contains depends on the operation and on where you send the request.
+
+- **The Android SDK and Cloud API `POST /transactions`.** The request goes to the terminal. Send the
+  **base amount**. The terminal adds the tip, the fee and the tax.
+- **The full-amount endpoints.** Cloud API `POST /moto/sale`, `POST /preauthorization/capture`, and
+  the other requests that go directly to the gateway (the gateway REST API). Send the **full amount**:
+  base + tip + fee + tax. Nothing is added to it.
+
+On both paths, the gateway receives the full amount. When a fee does not apply to the card, for
+example a surcharge on a debit card, the gateway subtracts `fee.amount` and `fee.taxOnFee` from it.
+
+| Operation | Android SDK and Cloud API `POST /transactions` | Full-amount endpoints |
+|---|---|---|
+| Sale | The base amount. The terminal adds the tip, the fee and the tax | The full amount |
+| Sale and tokenize | The base amount. The terminal adds the tip, the fee and the tax | The full amount |
+| MOTO sale | The base amount. The terminal adds the fee and the tax. A MOTO sale has no tip | The full amount: base + fee + tax. A MOTO sale has no tip |
+| Pre-authorization | The base amount. It has no fee and no tax. The Android SDK drops them, and `POST /transactions` refuses `fee` and `taxInformation` | The amount of the hold. It has no fee and no tax |
+| Pre-authorization increase | The amount to add to the hold. It has no fee and no tax | The amount to add to the hold. It has no fee and no tax |
+| Refund | The refund total, with the returned fee in it. Send no `fee` and no tax. See [Surcharging — Refunds](/reference/surcharging#refunds) | The refund total. The request has no fee field |
+| MOTO refund | The refund total, with the returned fee in it. Send no `fee` and no tax | The refund total. `POST /moto/refund` has no fee field |
+| Reversal | The full amount of the original transaction: base + tip + fee + tax. The SDK uses this amount for an automatic reversal | The full amount of the original transaction |
+| Tip adjustment | The tip only. It carries no fee | The tip only. It carries no fee |
+
+The Android SDK and `POST /transactions` take amounts in minor units. `POST /moto/sale`,
+`POST /moto/refund` and `POST /preauthorization/capture` take amounts in major units.
 
 ## Code {#code}
 

@@ -937,6 +937,10 @@ Identifiers: `dualPricing`, `DUAL_PRICING`
 
 A group of programs that recover card processing costs: surcharge, dual pricing, cash discount and admin fee.
 
+### Full amount {#full-amount}
+
+The amount with the tip, the fee and the tax in it: base + tip + fee + tax. The endpoints that go directly to the gateway take it.
+
 ### Surcharge {#surcharge}
 
 A fee mitigation program in which the merchant adds a fee for the use of a credit card.

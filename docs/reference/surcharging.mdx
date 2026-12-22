@@ -114,13 +114,13 @@ Omit the surcharge field entirely when surcharging is off or the merchant waived
 
 ## How the amount is assembled {#amount-semantics}
 
-:::danger The two paths differ
-The Cloud API and the Android SDK expect the transaction amount to be built differently. Sending an Android-shaped amount to the Cloud API overcharges the cardholder by the surcharge and tax; sending a Cloud-shaped amount to the SDK double-counts them.
+:::warning The endpoints differ
+The Android SDK and Cloud API `POST /transactions` expect the base amount: the terminal adds the surcharge and the tax. Cloud API `POST /moto/sale`, `POST /preauthorization/capture` and the other requests that go directly to the gateway expect the full amount. If you send the full amount to the terminal, the customer pays the surcharge and the tax two times.
 :::
 
 | Path | What `amount` must contain | Result |
 |---|---|---|
-| **Cloud API** | The **total**, surcharge and tax already included | `amount: 5562`, `surchargeAmount: 162`, `taxAmount: 400` |
+| **Cloud API** | It depends on the endpoint and the operation. See [the amount for each operation](/reference/fee-mitigation#amount-table) | — |
 | **Android SDK** — sale, MOTO sale | The **base only** — the SDK adds surcharge and tax on top | `sale(5000)` with `surchargeAmount = 162`, `taxAmount = 400` → 5562 charged |
 | **Android SDK** — pre-authorization capture | The **base only** — the SDK adds fee and tax on top (7.1015.0, coming soon) | See [how the SDK builds the amount](/reference/fee-mitigation#amount) |
 | **Android SDK and Cloud API** — refund, MOTO refund | The **refund total** — set no surcharge, fee or tax field | See [Refunds](#refunds) |
@@ -130,7 +130,7 @@ The Cloud API and the Android SDK expect the transaction amount to be built diff
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-`surchargeAmount` is the portion of `amount` that is the surcharge — it is **already included** in `amount`, not added to it.
+`surchargeAmount` is deprecated in favor of [`fee`](/reference/fee-mitigation#code). Send the **base** amount. The terminal adds `surchargeAmount` and `taxAmount` to it. They are not already included in `amount`.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -139,7 +139,7 @@ Content-Type: application/json
 
 {
   "operation": "sale",
-  "amount": "5562",
+  "amount": "5000",
   "surchargeAmount": "162",
   "taxAmount": "400",
   "currency": "USD",
@@ -149,7 +149,7 @@ Content-Type: application/json
 }
 ```
 
-Both `surchargeAmount` and `taxAmount` are optional strings in the minor unit of currency. Omit them when they do not apply.
+The terminal charges `5000 + 162 + 400 = 5562`. Both `surchargeAmount` and `taxAmount` are optional strings in the minor unit of currency. Omit them when they do not apply.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
