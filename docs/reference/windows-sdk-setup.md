@@ -43,7 +43,7 @@ Install-Package HandpointSDK
 ### Internal Nexus feed (for RC builds)
 
 ```bash
-dotnet nuget add source "http://nexus.handpoint.ninja:8081/repository/nuget-hosted/index.json" \
+dotnet nuget add source "https://nexus.handpoint.ninja/repository/nuget-hosted/index.json" \
   --name handpoint-nexus \
   --username <nexus_user> --password <nexus_password>
 

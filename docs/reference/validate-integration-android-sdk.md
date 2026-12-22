@@ -39,8 +39,7 @@ dependencyResolutionManagement {
         mavenCentral()
         maven {
             name = "Handpoint Nexus"
-            url = uri("http://nexus.handpoint.ninja:8081/repository/public/")
-            isAllowInsecureProtocol = true
+            url = uri("https://nexus.handpoint.ninja/repository/public/")
             credentials {
                 username = "YOUR_USERNAME"
                 password = "YOUR_PASSWORD"
