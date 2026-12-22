@@ -312,6 +312,7 @@ any other operation that carries no fee. The transaction does not start.
 
 **A pre-authorization and its capture carry the fee** for a surcharge and an admin fee. The amount
 of the pre-authorization includes the fee and the tax, so the hold covers what the customer will pay.
+See [the amount for each operation](#amount-table).
 The capture carries the fee again, and the total of the capture must not be above the amount that
 the pre-authorization authorized. Three rules follow.
 
@@ -361,13 +362,18 @@ amount = base + tip + fee.amount + tax
   tokenize, and to a MOTO sale, which has no tip. The card amount (EMV tag `9F02`) is the same value.
 - `tax` is `taxInformation.taxAmount`, or `0` when `taxExempt` is `true`. The SDK uses the deprecated
   `taxAmount` only when `taxInformation` is not set.
-- Today a pre-authorization does not use the rule. Its amount has no fee and no tax.
+- From Android SDK 7.1016.0, a pre-authorization uses the rule, with no tip. Its amount includes
+  the fee and the tax, so the hold covers what the customer will pay. The deprecated
+  `surchargeAmount` and `taxAmount` are not applied to a pre-authorization. Before 7.1016.0, the SDK
+  drops the fee and the tax on a pre-authorization.
+- A pre-authorization increase carries no fee and no tax.
 - A pre-authorization capture will use the rule too. The total of the capture is never above the
   amount that was authorized.
 
-:::note Coming soon
-The capture rule comes with Android SDK 7.1015.0. Until then, the SDK captures the amount that you
-send, and sends the fee and the tax as fields only.
+:::note Coming soon: the capture rule
+Today the SDK captures the amount that you send, and sends the fee and the tax as fields only. So
+send the full amount on a capture: base + fee + tax. When the capture rule comes, send the base
+amount, and the SDK adds the fee and the tax.
 :::
 
 [The amount for each operation](#amount-table) gives the rule for every operation, on the Android
@@ -400,8 +406,9 @@ example a surcharge on a debit card, the gateway subtracts `fee.amount` and `fee
 | Sale | The base amount. The terminal adds the tip, the fee and the tax | The full amount |
 | Sale and tokenize | The base amount. The terminal adds the tip, the fee and the tax | The full amount |
 | MOTO sale | The base amount. The terminal adds the fee and the tax. A MOTO sale has no tip | The full amount: base + fee + tax. A MOTO sale has no tip |
-| Pre-authorization | The base amount. It has no fee and no tax. The Android SDK drops them, and `POST /transactions` refuses `fee` and `taxInformation` | The amount of the hold. It has no fee and no tax |
+| Pre-authorization | The base amount. From Android SDK 7.1016.0, the terminal adds the fee and the tax. A pre-authorization has no tip. On `POST /transactions`, `fee` and `taxInformation` are coming soon: today they return `400` | The full amount: base + fee + tax |
 | Pre-authorization increase | The amount to add to the hold. It has no fee and no tax | The amount to add to the hold. It has no fee and no tax |
+| Pre-authorization capture | Today the full amount: base + fee + tax. The SDK sends `fee` and `taxInformation` as fields only. Coming soon: the base amount, and the terminal adds the fee and the tax. Send no `tipConfiguration` on `POST /transactions` | `POST /preauthorization/capture`: `capturedAmount` is the full amount, base + fee + tax. `tipAmount` is a separate field, and the gateway adds it |
 | Refund | The refund total, with the returned fee in it. Send no `fee` and no tax. See [Surcharging — Refunds](/reference/surcharging#refunds) | The refund total. The request has no fee field |
 | MOTO refund | The refund total, with the returned fee in it. Send no `fee` and no tax | The refund total. `POST /moto/refund` has no fee field |
 | Reversal | The full amount of the original transaction: base + tip + fee + tax. The SDK uses this amount for an automatic reversal | The full amount of the original transaction |
@@ -753,8 +760,10 @@ The table says what to build. These decisions are not in a release yet:
 
 - **Decision 7, `feeCalculation`:** planned. No component reads it yet, and today the two booleans
   are the settings. It will be a Console terminal parameter (MPP-573, PRODUCT-210).
-- **Decision 8, fee on a pre-authorization:** today (Android SDK 7.1016.0) the SDK drops the fee on
-  a pre-authorization. SDKS-519 (wave 3 of PRODUCT-26) changes this.
+- **Decision 8, fee on a pre-authorization:** Android SDK 7.1016.0 adds the fee and the tax to the
+  amount of a pre-authorization and a MOTO pre-authorization. Earlier versions drop them. Cloud API
+  `POST /transactions` does not accept a `fee` on a `preAuthorization` yet. The capture rule, where
+  the SDK adds the fee and the tax to the captured amount, is coming soon.
 - **Decision 10, error `4273`:** coming soon (GW-877). Today the gateway drops the fee and the
   transaction continues. The Cloud API already refuses it with HTTP 400.
 :::
