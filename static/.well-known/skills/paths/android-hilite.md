@@ -17,12 +17,9 @@ The HiLite is a Bluetooth card reader with no manual entry screen. The following
 
 ## Gradle setup
 
-Same as PAX path. Add to `build.gradle`:
+Same as PAX path. Add the Handpoint Nexus repository, with credentials, to `settings.gradle.kts` (see `optional/prerequisites.md`, step 3). Then add the SDK to `app/build.gradle`:
 
 ```groovy
-repositories {
-    maven { url 'https://nexus.handpoint.ninja/repository/maven-releases/' }
-}
 dependencies {
     implementation 'com.handpoint.api:sdk:7.x.x'
 }
