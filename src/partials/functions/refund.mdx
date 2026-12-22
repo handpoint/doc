@@ -1,7 +1,7 @@
 ## Refund
 
 #### What this does
-Returns funds to a cardholder's account, either linked to a specific original transaction or as a standalone credit.
+Returns funds to a cardholder's account, either linked to a specific original transaction or as an unlinked refund.
 
 #### When to use it
 Use for returning goods or services after settlement has occurred. For cancellations before settlement, use Reversal instead — it is faster and does not incur interchange fees. Partial refunds (amount less than original) are supported at the protocol level for all acquirers.
@@ -9,8 +9,8 @@ Use for returning goods or services after settlement has occurred. For cancellat
 #### Implementation notes
 
 1. **Linked refund** (recommended): includes `originalTransactionId` — the gateway validates the original transaction and caps the refund at the original amount plus any tip.
-2. **Unlinked refund**: omit `originalTransactionId` — sends a standalone credit. Some acquirers restrict unlinked refunds; check your acquirer agreement. Include a `transactionReference` UUID v4 on unlinked refunds so you can query status via the status endpoint.
-3. Amount is in the smallest currency unit. Partial refund: set `amount` less than the original transaction amount.
+2. **Unlinked refund**: omit `originalTransactionId` — sends it with no link to an original transaction. Some acquirers restrict unlinked refunds; check your acquirer agreement. Include a `transactionReference` UUID v4 on unlinked refunds so you can run a status query.
+3. Amount is in minor units. Partial refund: set `amount` less than the original transaction amount.
 4. **Card present required (per merchant configuration).** The cardholder must present their payment method at the terminal. Per merchant configuration, the **same card used in the original sale** must be presented. Physical card insert and mobile wallet (Apple Pay, Google Pay, Samsung Pay) generate **different PAN tokens** — if same-card verification is enabled and the original sale was a physical card insert, a wallet tap at refund time will produce a different token and the linked refund will be declined (and vice versa). Advise the cardholder to use the same payment method they used for the original purchase.
 5. Refunds are valid up to **12 months** after the original sale date.
 6. **`transactionReference` (Cloud API):** Do NOT include on linked refunds (subsequent operation). Include on unlinked refunds (original operation). HiLite paths do not support `transactionReference`.
@@ -121,33 +121,77 @@ handpoint.refund(
 
 #### Parameters
 
+<Tabs groupId="integration-path">
+<TabItem value="cloud-api" label="Cloud API">
+
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `operation` | string | Yes (Cloud API) | Must be `"refund"` |
-| `amount` | string | Yes | Refund amount in smallest currency unit as a string |
+| `operation` | string | Yes | Must be `"refund"` |
+| `amount` | string | Yes | Refund amount in minor units as a string |
 | `currency` | string | Yes | ISO 4217 currency code |
-| `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes | Terminal type, e.g. `"PAXA920"` |
+| `serial_number` | string | Yes | Target terminal serial number |
 | `originalTransactionId` | string | No | Links refund to original sale (linked refund). Do NOT combine with `transactionReference` |
-| `transactionReference` | string | No (Cloud API) | UUID v4. **Unlinked refunds only** — omit on linked refunds. Not supported on HiLite paths |
-| `callbackUrl` | string | No (Cloud API) | URL to receive the transaction result via HTTP POST when complete. If omitted, poll `GET /transaction-result/{transactionResultId}` for the outcome |
-| `token` | string | No (Cloud API) | Opaque value included alongside the result in the push notification, for caller identification. Only used when `callbackUrl` is set |
+| `transactionReference` | string | No | UUID v4. **Unlinked refunds only** — omit on linked refunds |
+| `callbackUrl` | string | No | URL to receive the transaction result via HTTP POST when complete. If omitted, poll `GET /transaction-result/{transactionResultId}` |
+| `token` | string | No | A value that you generate. The terminal sends it back in the `AUTH-TOKEN` header of the callback request. Only used when `callbackUrl` is set |
 
-**Android SDK — `RefundOptions` fields** (pass as optional third argument to `hapi.refund()`):
+</TabItem>
+<TabItem value="android-pax" label="Android (PAX)">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `BigInteger` | Yes | Refund amount in smallest currency unit |
+| `currency` | `Currency` | Yes | Currency enum, e.g. `Currency.USD` |
+| `originalTransactionID` | `String?` | No | `transactionID` from the original sale — omit for an unlinked refund |
+| `options` | `RefundOptions?` | No | Optional — see fields below |
+
+**`RefundOptions` fields:**
 
 | Field | Type | Description |
 |---|---|---|
-| `customerReference` | `String?` | Merchant reference echoed in `TransactionResult.customerReference` and forwarded to the acquirer |
-| `checkDuplicates` | `Boolean` | `true` (default) to enable duplicate transaction detection on the gateway |
-| `pinBypass` | `Boolean` | `true` to offer a PIN bypass option to the cardholder (where acquirer-supported) |
-| `signatureBypass` | `Boolean` | `true` to skip signature capture (where acquirer-supported) |
-| `merchantAuth` | `MerchantAuth?` | Override merchant ID / terminal ID for multi-MID support |
-| `metadata` | `Metadata?` | Custom key-value pairs echoed in the result and stored in the transaction feed |
-| `moneyRemittanceOptions` | `MoneyRemittanceOptions?` | Money remittance fields (`fullName`, `countryCode`) for regulated money transfer refunds |
+| `customerReference` | `String?` | Merchant reference echoed in result and forwarded to the acquirer |
+| `checkDuplicates` | `Boolean` | `true` (default) to enable duplicate detection on the gateway |
+| `pinBypass` | `Boolean` | `true` to offer PIN bypass to the cardholder (acquirer-dependent) |
+| `signatureBypass` | `Boolean` | `true` to skip signature capture (acquirer-dependent) |
+| `merchantAuth` | `MerchantAuth?` | Override merchant ID / terminal ID for multi-MID |
+| `metadata` | `Metadata?` | Custom key-value pairs echoed in result and stored in txn feed |
+| `moneyRemittanceOptions` | `MoneyRemittanceOptions?` | Money remittance fields (`fullName`, `countryCode`) for regulated remittance refunds |
+
+</TabItem>
+<TabItem value="android-hilite" label="Android (HiLite)">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `BigInteger` | Yes | Refund amount in smallest currency unit |
+| `currency` | `Currency` | Yes | Currency enum, e.g. `Currency.USD` |
+| `originalTransactionID` | `String?` | No | `transactionID` from the original sale — omit for an unlinked refund |
+| `options` | `RefundOptions?` | No | Optional — same fields as Android PAX above |
+
+</TabItem>
+<TabItem value="ios-hilite" label="iOS (HiLite)">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `NSInteger` | Yes | Refund amount in smallest currency unit |
+| `currency` | `NSString *` | Yes | ISO 4217 currency code as string, e.g. `@"USD"` |
+| `transaction` | `NSString *` | No | `transactionID` from the original sale — omit for an unlinked refund |
+
+</TabItem>
+<TabItem value="cordova" label="Cordova">
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `amount` | number | Yes | Refund amount in smallest currency unit |
+| `currency` | string | Yes | Currency constant, e.g. `handpoint.Currency.USD` |
+| `originalTransactionID` | string | No | `transactionID` from the original sale — omit for an unlinked refund |
+
+</TabItem>
+</Tabs>
 
 #### Errors
 
-Errors arrive in the polled result object (HTTP 200), not in the initial 202. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized based on the card or terminal locale.
+Errors arrive in the transaction result object (HTTP 200), not in the initial 202. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized based on the card or terminal locale.
 
 :::caution Amount validation happens after card presentation
 For linked refunds, the terminal prompts the cardholder to present their card **before** validating the refund amount against the original transaction. If the amount exceeds the original, the result is `finStatus: DECLINED` — but the cardholder has already tapped or inserted their card. Design your UX to pre-validate the amount on the ISV side before sending the request.
@@ -164,12 +208,12 @@ For linked refunds, the terminal prompts the cardholder to present their card **
 
 | HTTP | `message` | Meaning | What to do |
 |---|---|---|---|
-| `403` | `No valid key found in header` | Invalid API key | Check `ApiKeyCLoud` header |
+| `403` | `No valid key found in header` | Invalid API key | Check `ApiKeyCloud` header |
 | `400` | `{"error":1001,"message":"Device is busy"}` | Terminal busy | Wait and retry with backoff |
 
 #### Testing
 
-Test against the TEST/DEMO merchant or staging device. Use [trigger amounts](../reference/development-hardware#trigger-amounts) to simulate declined or timeout responses.
+Test against the TEST/DEMO merchant or debug terminal. Use [trigger amounts](../reference/development-hardware#trigger-amounts) to simulate declined or timeout responses.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">

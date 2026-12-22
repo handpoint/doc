@@ -1,14 +1,14 @@
 ---
 id: partial-approval
-title: Partial Approvals
+title: Partial approvals
 description: How to handle partial approvals in the US — the /status timing trap, accept and decline flows, correct reversal amount (totalAmount not requestedAmount), and /status/all chain fetching.
 ---
 
-# Partial Approvals
+# Partial approvals
 
 ## Overview
 
-A **partial approval** occurs when an issuer authorizes less than the requested sale amount — for example, a $37.57 sale approved for $11.00 because the card's available balance is insufficient. This is most common on prepaid and debit cards with a fixed remaining balance.
+A **partial approval** occurs when an issuer authorizes less than the requested sale amount — for example, a $37.57 sale authorized for $11.00 because the card's available balance is insufficient. This is most common on prepaid and debit cards with a fixed remaining balance.
 
 The cardholder is prompted on-terminal to accept or decline the partial amount. Both outcomes require specific handling by the integration.
 
@@ -33,7 +33,7 @@ Fulfil the order at `totalAmount`. Display `totalAmount` on the receipt. Prompt 
 Even when your solution does not accept partial amounts, you must handle the `PARTIAL_APPROVAL` result gracefully:
 
 1. **Immediately reverse** the partially approved amount — `POST /reversal` (Cloud API) or `hapi.saleReversal(totalAmount, …)` (Android/Windows/Cordova) using **`totalAmount`** (the authorized amount), not `requestedAmount`.
-2. **Display** a message such as *"Insufficient funds on this card — transaction cancelled"* or similar.
+2. **Display** a message such as *"Insufficient funds on this card — transaction canceled"* or similar.
 3. **Log both transactions** in your history: the original partial approval sale and the reversal. Both receipts must be available (one for each transaction), as required by card network rules.
 
 :::danger Never use `requestedAmount` for the reversal
@@ -45,7 +45,7 @@ The issuer only authorized `totalAmount`. Reversing `requestedAmount` (the origi
 Partial approval handling is **required for Handpoint integration certification**:
 
 - **Self-validation test:** use trigger amount `3757` (minor units, e.g. `BigInteger("3757")` or `"3757"` in the Cloud API). Test all three scenarios: cardholder accepts, cardholder declines, and ISV-initiated reversal.
-- **Handpoint certification:** after submitting your application to Handpoint for certification review, partial approval flows will be validated by the Handpoint integration team as part of the standard test script.
+- **Handpoint certification:** after submitting your application to Handpoint for certification review, partial approval flows will be validated by Handpoint Integration Support as part of the standard test script.
 
 Even if your merchants are not in an MCC that requires partial approval today, you must still demonstrate that your integration handles `PARTIAL_APPROVAL` correctly — the feature is enabled by default and must be handled to pass certification.
 
@@ -54,7 +54,7 @@ Even if your merchants are not in an MCC that requires partial approval today, y
 :::warning
 `GET https://transactions.handpoint.io/transactions/{transactionReference}/status` returns `finStatus: AUTHORISED` as soon as the issuer responds — **before** the cardholder has accepted or declined the partial at the terminal. The cardholder has up to approximately 60 seconds to decide on the terminal (plus additional time if connectivity drops).
 
-An integration that reads `AUTHORISED` from `/status` at this point and marks the transaction as settled may later find the cardholder cancelled, triggering an SDK-initiated auto-reversal that contradicts the saved record.
+An integration that reads `AUTHORISED` from `/status` at this point and marks the transaction as settled may later find the cardholder canceled, triggering an SDK-initiated automatic reversal that contradicts the saved record.
 :::
 
 **Secondary signal from `/status`:** Even though `finStatus` is `AUTHORISED`, the amount fields reveal that a partial approval is in progress:
@@ -107,14 +107,14 @@ An integration that reads `AUTHORISED` from `/status` at this point and marks th
 
 Do not save the transaction as a sale. Prompt the cardholder to use a different payment method.
 
-To log the full chain (the CANCELLED partial + the SDK-generated reversal), fetch `/status/all`:
+To log the full chain (the `CANCELLED` partial + the SDK-generated reversal), fetch `/status/all`:
 
 ```http
 GET https://transactions.handpoint.io/transactions/{transactionReference}/status/all
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-Response is an array of all transactions linked to this reference:
+Response is an array of all transactions linked to this transaction reference:
 
 ```json
 [
@@ -132,7 +132,7 @@ Response is an array of all transactions linked to this reference:
 ]
 ```
 
-## Reversing a partial approval (ISV does not support partial approvals)
+## Reversing a partial approval (ISV does not support partial approvals) {#reversing-a-partial-approval}
 
 If your integration does not accept partial approvals, reverse the transaction immediately after receiving `PARTIAL_APPROVAL`:
 
@@ -164,7 +164,7 @@ For acquirers that require an explicit `amount` on the reversal (e.g. EPI), incl
 Check with your acquirer during onboarding whether `amount` is required.
 
 After a successful reversal (`finStatus: AUTHORISED`):
-- Display "Insufficient funds on this card — transaction cancelled" or equivalent.
+- Display "Insufficient funds on this card — transaction canceled" or equivalent.
 - Prompt the cardholder to use a different payment method.
 - **Log both transactions** in your history: the original `PARTIAL_APPROVAL` sale and the reversal. Card network rules require both receipts to be available.
 
@@ -198,6 +198,6 @@ transaction-result finStatus = PARTIAL_APPROVAL
 
 ## Related pages
 
-- [Transaction Recovery](/reference/transaction-recovery-cloud-api) — handling connectivity loss mid-transaction
-- [Terminal Reversals](/reference/terminal-reversals) — when the terminal reverses automatically
-- [Transaction Result Object](/reference/transaction-result-object) — full schema for all result fields
+- [Transaction recovery](/reference/transaction-recovery-cloud-api) — handling connectivity loss mid-transaction
+- [Automatic reversals](/reference/terminal-reversals) — when the terminal reverses automatically
+- [Transaction result object](/reference/transaction-result-object) — full schema for all result fields

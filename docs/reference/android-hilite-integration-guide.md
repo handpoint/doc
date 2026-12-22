@@ -1,5 +1,5 @@
 ---
-title: Android SDK (HiLite) — Integration Guide
+title: Android HiLite — Integration Guide
 sidebar_position: 3
 description: Step-by-step guide to integrating the Handpoint Android SDK with a HiLite Bluetooth card reader — setup, device discovery, transaction flow, and certification.
 ---
@@ -7,10 +7,10 @@ description: Step-by-step guide to integrating the Handpoint Android SDK with a 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Android SDK (HiLite) — Integration Guide
+# Android HiLite — Integration Guide {#android-sdk-hilite--integration-guide}
 
 :::info AI coding agents
-Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/android-hilite.md`](/.well-known/skills/paths/android-hilite.md)
+Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/android-hilite.md`](pathname:///.well-known/skills/paths/android-hilite.md)
 :::
 
 ## What is this integration path?
@@ -28,12 +28,12 @@ Choose this path when merchants need to accept payments away from a fixed counte
 | You want a compact, battery-powered card reader | You need iOS support — use the [iOS HiLite path](/reference/ios-hilite-integration-guide) |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## Capabilities not available on HiLite
 
-- **Pre-authorization** — no on-device pre-auth flow on HiLite
+- **Pre-authorization** — no on-device pre-authorization flow on HiLite
 - **Remote sale on-terminal** — HiLite has no manual card entry keypad
 - **`getTransactionStatus` polling** — currently PAX only
 
@@ -134,7 +134,7 @@ class MainActivity : AppCompatActivity(), Events.MposRequired {
         val credentials = HandpointCredentials(
             sharedSecret = "0102030405060708091011121314151617181920212223242526272829303132"
         )
-        hapi = HapiFactory.getHapiInstance(this, this, credentials)
+        hapi = HapiFactory.getAsyncInterface(this, this, credentials, Settings())
     }
 
     // Required: fires when an operation completes
@@ -217,7 +217,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 HiLite does not support `getTransactionStatus`. If the result is not delivered:
 
 1. Mark the transaction as pending in your database.
-2. If a Cloud API key is available, poll `GET https://cloud.handpoint.com/transactions/{transactionReference}` from your server.
+2. If a Cloud API key is available, poll `GET https://transactions.handpoint.com/transactions/{transactionReference}/status/all` from your server.
 3. On `AUTHORISED` with no prior record, send a remote reversal via the Cloud API.
 
 Always persist `transactionReference` before starting a transaction.
@@ -230,16 +230,35 @@ Always persist `transactionReference` before starting a transaction.
 | **Refund** | ✅ |
 | **Reversal** | ✅ |
 | **Tokenization** | ✅ |
-| **Pre-Authorization** | ❌ HiLite SDK — ✅\* initial requires terminal; capture/increase via Back Office |
-| **MOTO Sale** | ❌ (no keypad) — ✅\* remote sale via Back Office (EPI/EMP, card token) |
-| **Tip Adjustment** | ✅ (EPI, PAYSAFE — non-Interac cards only) |
-| **Partial Reversal** | ❌ HiLite SDK — ✅\* via Back Office REST API (EPI only) |
+| **Pre-authorization** | ❌ HiLite SDK — ✅\* initial requires terminal; capture/increase via back office |
+| **MOTO Sale** | ❌ (no keypad) — ✅\* remote sale via back office (EPI/EMP, card token) |
+| **Tip adjustment** | ✅ (EPI, Paysafe — non-Interac cards only) |
+| **Partial reversal** | ❌ HiLite SDK — ✅\* via back-office REST API (EPI only) |
 | **stopCurrentTransaction** | ❌ (returns false silently — BluetoothConnection is not AndroidPaymentConnection) |
 | **Get Transaction Status** | ❌ (PAX only) |
 
-\* Available server-side via [Remote Sale & Refund guide](/reference/moto-guide) — no reader required.
+\* Available server-side via [remote sale & refund guide](/reference/moto-guide) — no reader required.
 
-Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `android-hilite` column.
+Acquirer-specific availability: see your acquirer's page for supported features: [EPI](/acquirers/epi) · [PAYSAFE](/acquirers/paysafe) · [EmerchantPay](/acquirers/emerchantpay) · [Paystrax](/acquirers/paystrax).
+
+## Device management
+
+Methods available on the `Hapi` instance for managing the HiLite connection and terminal state.
+
+| Method | Signature | Notes |
+|---|---|---|
+| **Disconnect** | `hapi.disconnect(): Boolean` | Stops the active Bluetooth connection or reconnection attempt. Do not call mid-transaction — it ignores current state. |
+| **Get paired devices** | `hapi.getPairedDevices(method: ConnectionMethod): List<Device>` | Returns all terminals paired via the specified connection type. Use `ConnectionMethod.BLUETOOTH` for HiLite. |
+| **Get EMV configuration** | `hapi.getEMVConfiguration(): Boolean` | Async; fetches the EMV configuration report from the terminal. Result delivered via `Events.ReportResult`. |
+| **Flash reset** | `hapi.deleteDeviceConfig()` | Sends a command to delete the terminal's stored configuration (factory-style reset). |
+| **Set locale** | `hapi.setLocale(locale: SupportedLocales)` | Sets the SDK UI language and regional number/date formatting. |
+| **Get manufacturer** | `hapi.getDeviceManufacturer(): Manufacturer` | Returns `Manufacturer.DATECS` for all HiLite hardware. |
+| **Print receipt** | `hapi.printReceipt(receipt: String, printer: Device): Boolean` | Sends a receipt string to the HiLite's built-in printer. |
+| **Update** | `hapi.update(device: Device): Boolean` | Triggers a firmware update on the connected HiLite. The device reboots as part of the update. |
+
+:::note HiLite limitations
+`stopCurrentTransaction()` always returns `false` on HiLite (BluetoothConnection is not an AndroidPaymentConnection). `getTransactionStatus()` is PAX-only and is not available on HiLite.
+:::
 
 ## Validation & certification
 
@@ -253,3 +272,8 @@ Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquir
 → Full scenario checklist: [Validate your integration](/reference/validate-integration)
 
 → Error codes: [Error codes](/reference/error-codes)
+
+## See Also
+
+- [Android Objects Reference](/reference/android-objects-reference) — full type definitions for transaction results, options, and enums
+- [Android Events Reference](/reference/android-events-reference) — all SDK callback events and their payloads

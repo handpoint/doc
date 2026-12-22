@@ -1,521 +1,682 @@
 ---
 id: smartboard
-title: SmartBoard (eCommerce)
-description: "Handpoint SmartBoard: Europe-only Card-Not-Present payment gateway for eCommerce. Covers HPP, Direct, Hosted Payment Fields, 3DS v2 / SCA, recurring payments, and test credentials."
-geography: "EU"
+title: "Smartboard"
+description: "Handpoint's European eCommerce gateway — Direct integration, Hosted Payment Fields, Hosted Payment Page, and Pay Button. Supports SALE, VERIFY, PREAUTH and management operations over HTTPS."
+geography: "Europe"
 status: active
-last-reviewed: "2026-08-04"
+pagination_next: null
+pagination_prev: null
 ---
 
-# SmartBoard (eCommerce)
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
-SmartBoard is Handpoint's Card-Not-Present (CNP) payment gateway for European eCommerce. It is powered by the CardStream/P3 platform and is completely separate from Handpoint's card-present SDK stack. SmartBoard is available to merchants in the European Economic Area (EEA) and the UK.
+# Smartboard
 
-Merchants who already use a Handpoint card-present acquirer (EmerchantPay, Lloyds, etc.) can additionally use SmartBoard for online CNP transactions — no separate acquiring relationship is required because SmartBoard **is** the gateway.
+Smartboard is Handpoint's European eCommerce payment gateway. It accepts online card payments over HTTPS with no terminal hardware required. Four integration methods cover the full range of PCI scope and UX requirements.
 
-:::info Europe-only
-SmartBoard is available only to merchants operating in the European Economic Area, Monaco, or the United Kingdom. It is not available to US or non-European merchants.
-:::
+## Integration methods
 
-Full reference documentation is available at [developer-ecomm.handpoint.com](https://developer-ecomm.handpoint.com).
-
----
-
-## Integration paths
-
-Choose the method that matches your PCI appetite and feature requirements.
-
-| Method | How it works | PCI scope | Supports 3DS | Supports recurring/MIT | Google Pay / Apple Pay |
-|---|---|---|---|---|---|
-| **Hosted Payment Page (HPP)** | Browser redirects to a Handpoint-hosted form; card data never touches your server | Lowest | Automatic — no extra code | CIT card-on-file only | No |
-| **Direct** | Server-to-server API — card data passes through your server | Higher | Manual `threeDSRedirectURL` flow required | Full MIT / standing orders | Yes (via separate flow) |
-| **Hosted Payment Fields (HPF)** | iFrame fields embedded in your page; card data posts directly to gateway | Low | Manual redirect flow required | Full MIT / standing orders | Yes |
-| **Batch** | Bulk file upload for deferred processing | Varies | Not applicable | Supported | No |
-
-**Quickest path:** Use HPP. It handles 3DS, card collection, and SCA entirely on Handpoint infrastructure. If you need recurring/MIT without cardholder involvement, or Google/Apple Pay, use Direct or HPF.
-
----
-
-## Operations
-
-| Action | Description | HPP | Direct / HPF |
+| Method | PCI scope | Card data handled by | Best for |
 |---|---|---|---|
-| `SALE` | Authorise and settle a payment | Yes | Yes |
-| `VERIFY` | Zero-value card check — no funds held | Yes | Yes |
-| `PREAUTH` | Authorise only; capture later via `SALE` with `xref` | Yes | Yes |
-| `REFUND` | Credit back to a previously settled transaction | No | Yes |
-| `CANCEL` | Void an unsettled authorisation | No | Yes |
-| `QUERY` | Retrieve the current state of a transaction | No | Yes |
+| [Direct Integration](#direct-integration) | High (SAQ D) | Merchant server | Full control; recurring/CA |
+| [Hosted Payment Fields (HPF)](#hosted-payment-fields-hpf) | Low (SAQ A) | Gateway iframes | Custom-branded card form |
+| [Hosted Payment Page (HPP)](#hosted-payment-page-hpp) | Low (SAQ A) | Gateway-hosted page | Fastest integration; Apple Pay and Google Pay built in |
 
-Transaction `type` values:
-
-| Value | Meaning | 3DS required (EU) |
-|---|---|---|
-| `1` | E-commerce (ECOM) — cardholder-initiated online | Yes |
-| `2` | MOTO — cardholder dictates details by phone/mail | No |
-| `9` | Continuous Authority (CA) — merchant-initiated recurring | No |
+Apple Pay and Google Pay work with Direct, HPF and HPP — see [Apple Pay and Google Pay](#apple-pay-and-google-pay).
+| [Pay Button](#pay-button) | Low (SAQ A) | Gateway-hosted page | No-code / link-based payments |
 
 ---
 
-## Hosted Payment Page (HPP)
+## Authentication
 
-### When to use
+All requests use the same authentication scheme. Each request must include:
 
-HPP is the right choice when you want to accept online payments with minimal PCI burden and no 3DS complexity. Handpoint hosts the entire payment form and manages the 3DS challenge on your behalf. The cardholder is redirected back to your site once payment is complete.
+| Field | Description |
+|---|---|
+| `merchantID` | Your Merchant ID, provided during onboarding |
+| `merchantPwd` | Optional password for additional security |
+| `signature` | SHA-512 hash of the request fields plus your secret key (see below) |
 
-**Limitations:** HPP supports only `SALE`, `VERIFY`, and `PREAUTH`. Refunds, cancellations, and fully unattended recurring payments require a Direct or HPF integration. Google Pay and Apple Pay are not available via HPP.
+**Signature calculation:**
 
-### How it works
+1. Collect all request fields (excluding `signature` itself)
+2. Sort them by field name in byte (ASCII) order, like PHP `ksort`
+3. Encode them as `key=value` pairs joined with `&`, exactly as PHP `http_build_query` / `urlencode` does: keep `A–Z a–z 0–9 - _ .`, turn spaces into `+`, percent-encode everything else as uppercase `%XX` of the UTF-8 bytes
+4. Normalise line breaks: replace `%0D%0A`, `%0A%0D` and `%0D` with `%0A`
+5. Append your secret key and hash the result with SHA-512 (plain SHA-512, not HMAC); send the lowercase hex digest
 
-1. Your server renders an HTML form containing hidden fields that describe the transaction.
-2. The cardholder submits the form; their browser POSTs directly to the Handpoint HPP URL.
-3. Handpoint collects card details, runs 3DS, and processes the payment.
-4. The cardholder's browser is redirected to your `redirectURL` with the result as POST parameters.
-5. Optionally, Handpoint also POSTs the result to your `callbackURL` for server-side processing.
-
-### Key request fields
-
-| Field | Required | Description |
-|---|---|---|
-| `merchantID` | Yes | Your Merchant Account ID (provided during onboarding) |
-| `action` | Yes | `SALE`, `VERIFY`, or `PREAUTH` |
-| `type` | Yes | `1` (ECOM) or `2` (MOTO) |
-| `amount` | Yes | Integer in minor currency units (e.g. `1099` = £10.99) |
-| `currencyCode` | Yes | ISO 4217 numeric (e.g. `826` = GBP, `978` = EUR) |
-| `countryCode` | Yes | ISO 3166-1 numeric (e.g. `826` = UK) |
-| `redirectURL` | Yes | Fully-qualified URL where the browser is sent after payment |
-| `signature` | Yes* | SHA-512 HMAC of the sorted request fields — see [Signature calculation](#signature-calculation) |
-| `callbackURL` | No | Server-to-server POST copy of the response |
-| `orderRef` | No | Free-text order reference stored with the transaction |
-| `transactionUnique` | No | Your own unique transaction ID to prevent replay attacks |
-| `xref` | No | Cross-reference to a previous transaction (for card-on-file repeat purchases) |
-| `customerEmail` | No | Pre-populates the email field and enables customer receipt emails |
-
-*Signature is mandatory on most merchant accounts and strongly recommended on all.
-
-### Example — SALE form (HTML)
-
-```html
-<!-- HPP SALE: £10.01 in GBP. Replace merchantID and signature with your own values. -->
-<form
-  id="paynow"
-  method="post"
-  action="https://commerce-api.handpoint.com/hosted/modal/"
-  data-hostedforms-modal>
-
-  <input type="hidden" name="merchantID"        value="155928" />
-  <input type="hidden" name="action"            value="SALE" />
-  <input type="hidden" name="type"              value="1" />
-  <input type="hidden" name="currencyCode"      value="826" />
-  <input type="hidden" name="countryCode"       value="826" />
-  <input type="hidden" name="amount"            value="1001" />
-  <input type="hidden" name="orderRef"          value="order-12345" />
-  <input type="hidden" name="redirectURL"       value="https://yoursite.com/payment-result" />
-  <input type="hidden" name="callbackURL"       value="https://yoursite.com/payment-callback" />
-  <input type="hidden" name="transactionUnique" value="unique-id-abc123" />
-  <input type="hidden" name="signature"         value="<SHA-512 signature>" />
-
-  <input type="submit" value="Pay Now" />
-</form>
-
-<!-- Optional: load the lightbox library to show HPP as a modal overlay -->
-<script src="https://commerce-api.handpoint.com/sdk/web/v1/js/hostedforms.min.js"></script>
+```
+signature = sha512( php_urlencode( ksort( fields ) ) + secret_key )
 ```
 
-Remove `data-hostedforms-modal` and the `<script>` tag to redirect to a full-page HPP instead of a modal. The HPP can also be embedded in an `<iframe>`.
-
-### Example — HPP using the PHP SDK
-
-```php
-<?php
-require('gateway.php');
-use \P3\SDK\Gateway;
-
-Gateway::$merchantID     = '155928';       // your merchant ID
-Gateway::$merchantSecret = 'YourSecret';  // your signing secret
-
-$request = [
-    'action'            => 'SALE',
-    'type'              => 1,
-    'currencyCode'      => 826,
-    'countryCode'       => 826,
-    'amount'            => 1001,            // £10.01
-    'orderRef'          => 'order-12345',
-    'redirectURL'       => 'https://yoursite.com/payment-result',
-    'callbackURL'       => 'https://yoursite.com/payment-callback',
-    'transactionUnique' => uniqid(),
-];
-
-// Outputs a signed <form> pointing at the gateway's hosted page
-echo Gateway::hostedRequest($request, ['submitText' => 'Pay Now']);
-```
-
-### Response handling
-
-The gateway POSTs response fields to your `redirectURL`. Always verify the `signature` before trusting any field:
-
-```php
-<?php
-require('gateway.php');
-use \P3\SDK\Gateway;
-
-Gateway::$merchantSecret = 'YourSecret';
-
-try {
-    Gateway::verifyResponse($_POST);
-} catch (\RuntimeException $e) {
-    die('Invalid gateway response: ' . $e->getMessage());
-}
-
-if ($_POST['responseCode'] === 0) {
-    // Payment authorised — safe to fulfil the order
-    $xref = $_POST['xref'];  // store this for refunds / repeat charges
-    echo 'Payment approved. Auth code: ' . $_POST['authorisationCode'];
-} else {
-    echo 'Payment failed: ' . $_POST['responseMessage'];
-}
-```
-
-:::warning Use `callbackURL` for backend updates
-The browser redirect to `redirectURL` can be interrupted if the cardholder closes the tab. Use `callbackURL` for reliable server-to-server notification when updating your order management system.
+:::caution Use a PHP-compatible encoder
+Most languages' default form encoders differ from PHP `urlencode` on a few characters, and the gateway rejects the signature whenever a field value contains one of them. Node's `URLSearchParams` leaves `*` unencoded and Python's `urlencode` leaves `~` unencoded — both fail only for some values. .NET's `HttpUtility.UrlEncode` writes lowercase hex (`%3a`) and fails on any request with a URL field. Use the encoders below.
 :::
+
+<Tabs>
+<TabItem value="php" label="PHP">
+
+```php
+function sign(array $fields, string $secret): string {
+    ksort($fields);
+    $str = http_build_query($fields, '', '&');
+    $str = preg_replace('/%0D%0A|%0A%0D|%0D/i', '%0A', $str);
+    return hash('SHA512', $str . $secret);
+}
+```
+
+</TabItem>
+<TabItem value="node" label="Node.js">
+
+```javascript
+const crypto = require('crypto');
+
+// Same output as PHP urlencode()
+function phpUrlEncode(value) {
+  return encodeURIComponent(String(value))
+    .replace(/[!'()*~]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+    .replace(/%20/g, '+');
+}
+
+function sign(fields, secret) {
+  const str = Object.keys(fields).sort()
+    .map(k => `${phpUrlEncode(k)}=${phpUrlEncode(fields[k])}`).join('&')
+    .replace(/%0D%0A|%0A%0D|%0D/gi, '%0A');
+  return crypto.createHash('sha512').update(str + secret).digest('hex');
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import hashlib
+from urllib.parse import quote_plus
+
+def php_urlencode(value):
+    # quote_plus matches PHP urlencode except that it leaves "~" alone
+    return quote_plus(str(value), safe="").replace("~", "%7E")
+
+def sign(fields, secret):
+    s = "&".join(f"{php_urlencode(k)}={php_urlencode(v)}" for k, v in sorted(fields.items()))
+    s = s.replace("%0D%0A", "%0A").replace("%0A%0D", "%0A").replace("%0D", "%0A")
+    return hashlib.sha512((s + secret).encode("utf-8")).hexdigest()
+```
+
+</TabItem>
+<TabItem value="csharp" label="C#">
+
+```csharp
+using System.Security.Cryptography;
+using System.Text;
+
+// Same output as PHP urlencode()
+static string PhpUrlEncode(string value)
+{
+    var sb = new StringBuilder();
+    foreach (var b in Encoding.UTF8.GetBytes(value))
+    {
+        var c = (char)b;
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.')
+            sb.Append(c);
+        else if (c == ' ')
+            sb.Append('+');
+        else
+            sb.Append('%').Append(b.ToString("X2"));
+    }
+    return sb.ToString();
+}
+
+static string Sign(IDictionary<string, string> fields, string secret)
+{
+    var str = string.Join("&", fields.OrderBy(f => f.Key, StringComparer.Ordinal)
+                                     .Select(f => $"{PhpUrlEncode(f.Key)}={PhpUrlEncode(f.Value)}"));
+    str = str.Replace("%0D%0A", "%0A").Replace("%0A%0D", "%0A").Replace("%0D", "%0A");
+    return Convert.ToHexString(SHA512.HashData(Encoding.UTF8.GetBytes(str + secret))).ToLowerInvariant();
+}
+```
+
+</TabItem>
+</Tabs>
+
+Gateway responses are signed the same way: remove `signature` from the response fields, sign the rest, and compare. The one exception is the Apple Pay merchant-validation response, which is Apple's own session object — see [Apple Pay merchant validation](#apple-pay-merchant-validation).
+
+If `merchantPwd` is included, hash it with SHA512 before adding it to the field list.
+
+---
+
+## Transaction types
+
+### Supported operations per integration
+
+| Operation | Direct | HPF | HPP | Pay Button |
+|---|---|---|---|---|
+| SALE | ✓ | ✓ | ✓ | ✓ |
+| VERIFY | ✓ | ✓ | ✓ | ✓ |
+| PREAUTH | ✓ | ✓ | ✓ | ✓ |
+| REFUND\_SALE | ✓ | ✓ | — | — |
+| REFUND | ✓ | ✓ | — | — |
+| CAPTURE | ✓ | ✓ | — | — |
+| CANCEL | ✓ | ✓ | — | — |
+| QUERY | ✓ | ✓ | — | — |
+
+### Payment type codes
+
+| `type` | Payment type |
+|---|---|
+| `1` | ECOM — standard online card payment |
+| `2` | MOTO — mail order / telephone order (back-office entry) |
+| `9` | CA — Continuous Authority (recurring/subscriptions) — Direct and HPF only |
+
+---
+
+## Shared request fields
+
+These fields apply across all integration methods.
+
+### Mandatory
+
+| Field | Type | Description |
+|---|---|---|
+| `merchantID` | string | Your Merchant ID |
+| `signature` | string | HMAC-SHA512 request signature |
+| `action` | string | `SALE`, `VERIFY`, `PREAUTH`, `REFUND_SALE`, `REFUND`, `CAPTURE`, `CANCEL`, `QUERY` |
+| `amount` | integer | Amount in minor units (e.g. `1099` for £10.99) |
+| `type` | integer | Payment type: `1` (ECOM), `2` (MOTO), `9` (CA) |
+| `countryCode` | string | ISO 3166-1 two-letter country code |
+| `currencyCode` | string | ISO 4217 three-letter currency code |
+
+### Common optional
+
+| Field | Type | Description |
+|---|---|---|
+| `merchantPwd` | string | Optional merchant password |
+| `transactionUnique` | string | Integrator-defined unique reference |
+| `orderRef` | string | Order reference shown on statements |
+| `captureDelay` | integer | Days before automatic capture (`-1` = manual capture) |
+| `xref` | string | Reference to a previous transaction (tokenisation, refunds) |
+| `redirectURL` | string | Where the cardholder is sent after payment (mandatory for HPP) |
+| `callbackURL` | string | URL for a server-to-server POST copy of the response |
+| `remoteAddress` | string | Cardholder's IP address |
+
+### Response fields (always returned)
+
+| Field | Description |
+|---|---|
+| `responseCode` | `0` = success; non-zero = decline/error |
+| `responseStatus` | `0` = approved, `1` = referred, `2` = declined, `3` = retry |
+| `responseMessage` | Human-readable result message |
+| `transactionID` | Gateway transaction ID |
+| `xref` | Cross-reference for future transactions |
+| `state` | Transaction state (`captured`, `approved`, `declined`, …) |
+| `cardNumberMask` | Masked PAN (e.g. `4929 **** **** 0001`) |
+| `cardType` | Card type name |
+| `cardScheme` | Card scheme (Visa, Mastercard, …) |
+| `cardIssuer` | Issuing bank name |
+| `cardIssuerCountry` | Issuing country name |
+| `timestamp` | Gateway timestamp |
 
 ---
 
 ## Direct Integration
 
-Direct integration is a server-to-server API. Your server sends card data (PAN, expiry, CVV) and receives an immediate response. Because card data passes through your server you take on additional PCI scope, but you gain full control over all transaction types and the checkout UX.
+The merchant server collects card data and posts it directly to the gateway. No iframes or redirects for card capture.
 
-**Endpoint:** `POST https://commerce-api.handpoint.com/direct/`
+**When to use:** You need full control over the payment form, support recurring/CA payments, or require management operations (CAPTURE, CANCEL, QUERY) server-side.
 
-All requests use `Content-Type: application/x-www-form-urlencoded`.
+**PCI note:** Your server touches raw card data — SAQ D applies. SSL certificate required.
 
-### Key additional request fields (beyond HPP fields)
+### Additional mandatory fields
 
-| Field | Required | Description |
-|---|---|---|
-| `cardNumber` | Yes | Full PAN |
-| `cardExpiryMonth` | Yes | `MM` |
-| `cardExpiryYear` | Yes | `YY` |
-| `cardCVV` | Yes | 3–4 digit CVV |
-| `remoteAddress` | Yes (ECOM) | Cardholder's IP address — required for 3DS |
-| `threeDSRedirectURL` | Yes (ECOM) | HTTPS URL the ACS redirects back to after a 3DS challenge |
-| `customerAddress` | Recommended | For AVS checking |
-| `customerPostCode` | Recommended | For AVS checking |
+| Field | Description |
+|---|---|
+| `cardNumber` | Full PAN |
+| `cardExpiryMonth` | Two-digit expiry month |
+| `cardExpiryYear` | Two-digit expiry year |
+| `cardCVV` | Card security code |
 
-### Example — Direct SALE with 3DS (PHP)
+### 3D Secure
 
-This example covers the full two-step flow: initial submission, then handling a 3DS challenge redirect.
+Direct integration requires your server to manage the 3DS challenge redirect. The gateway returns an `acsUrl` and `threeDSMethodData` for the initial method URL call, then a challenge URL after the `creq`. See the legacy portal for the full 3DS flow example.
 
-```php
-<?php
-session_start();
-require('gateway.php');
-use \P3\SDK\Gateway;
+### Recurring / Continuous Authority
 
-Gateway::$merchantID     = '155928';
-Gateway::$merchantSecret = 'YourSecret';
-
-$pageUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http')
-         . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-
-// --- Step 1: Initial submission ---
-if (!isset($_GET['acs'])) {
-    $req = [
-        'action'             => 'SALE',
-        'type'               => 1,              // ECOM
-        'currencyCode'       => 826,            // GBP
-        'countryCode'        => 826,
-        'amount'             => 1250,           // £12.50
-        'cardNumber'         => '4929421234600821',
-        'cardExpiryMonth'    => 12,
-        'cardExpiryYear'     => 26,
-        'cardCVV'            => '356',
-        'customerName'       => 'Jane Smith',
-        'customerEmail'      => 'jane@example.com',
-        'customerAddress'    => 'Flat 6 Primrose Rise, 347 Lavender Road, Northampton',
-        'customerPostCode'   => 'NN17 8YG',
-        'orderRef'           => 'ORDER-' . time(),
-        'transactionUnique'  => uniqid(),
-        'remoteAddress'      => $_SERVER['REMOTE_ADDR'],
-        'threeDSRedirectURL' => $pageUrl . '&acs=1',
-    ];
-
-    try {
-        $response = Gateway::directRequest($req);
-    } catch (\Exception $e) {
-        die('Gateway error: ' . $e->getMessage());
-    }
-
-    if ($response['responseCode'] === Gateway::RC_3DS_AUTHENTICATION_REQUIRED) {
-        // Store pending response and redirect cardholder to ACS
-        $_SESSION['pending_response'] = $response;
-        header('Location: ' . $response['threeDSURL']);
-        exit;
-    }
-}
-
-// --- Step 2: Resume after 3DS ACS redirect ---
-if (isset($_GET['acs'])) {
-    $pending = $_SESSION['pending_response'] ?? null;
-    unset($_SESSION['pending_response']);
-
-    if (!$pending) {
-        die('No pending transaction found');
-    }
-
-    $req = array_merge($pending, $_POST);
-    $req['threeDSRedirectURL'] = $pageUrl . '&acs=1';
-
-    try {
-        $response = Gateway::directRequest($req);
-    } catch (\Exception $e) {
-        die('3DS completion error: ' . $e->getMessage());
-    }
-}
-
-// --- Handle final response ---
-if (($response['responseCode'] ?? -1) === Gateway::RC_SUCCESS) {
-    echo 'Authorised. xref: ' . $response['xref'];
-} else {
-    echo 'Declined: ' . $response['responseMessage'];
-}
-```
-
-### Example — Direct SALE with curl
-
-```bash
-curl -X POST https://commerce-api.handpoint.com/direct/ \
-  -H 'Content-Type: application/x-www-form-urlencoded' \
-  --data-urlencode "merchantID=155928" \
-  --data-urlencode "action=SALE" \
-  --data-urlencode "type=1" \
-  --data-urlencode "currencyCode=826" \
-  --data-urlencode "countryCode=826" \
-  --data-urlencode "amount=1250" \
-  --data-urlencode "cardNumber=4929421234600821" \
-  --data-urlencode "cardExpiryMonth=12" \
-  --data-urlencode "cardExpiryYear=26" \
-  --data-urlencode "cardCVV=356" \
-  --data-urlencode "customerName=Jane Smith" \
-  --data-urlencode "orderRef=ORDER-001" \
-  --data-urlencode "transactionUnique=abc-123" \
-  --data-urlencode "remoteAddress=203.0.113.42" \
-  --data-urlencode "threeDSRedirectURL=https://yoursite.com/payment?acs=1" \
-  --data-urlencode "signature=<SHA-512 signature>"
-```
-
-Response fields are returned as `application/x-www-form-urlencoded`. Key fields: `responseCode` (0 = success), `xref` (store for refunds/repeat), `authorisationCode`, `threeDSURL` (present when 3DS challenge is required).
+Set `type=9` and `rtAgreementType` to `recurring`, `instalment`, or `unscheduled`. Use `xref` from the initial CIT to reference the cardholder's stored credential in subsequent MIT transactions.
 
 ---
 
 ## Hosted Payment Fields (HPF)
 
-Hosted Payment Fields embed lightweight iFrame inputs for the card number, expiry date, and CVV directly in your checkout page. The sensitive field values are never available to your JavaScript — they are sent directly from the iFrame to the gateway.
+The gateway injects iframes for the card number and CVV fields only. Your page controls everything else. On submit, the gateway returns a payment token; your server then calls the Direct API with that token — never touching raw card data.
 
-HPF gives you a fully custom checkout design while keeping card data off your server, similar to Stripe Elements. Use HPF instead of Direct when you want a native-feeling UI without the full PCI burden of handling raw PANs server-side, but need capabilities that HPP does not offer (recurring, digital wallets, REFUND/CANCEL actions).
+**When to use:** You want a custom-branded card form with minimum PCI burden.
 
-Contact Handpoint support to have HPF enabled and configured on your merchant account.
+**PCI note:** SAQ A — your server never sees card data.
+
+### JavaScript library
+
+Load the HPF library from the gateway and construct fields programmatically:
+
+```html
+<script src="https://commerce-api.handpoint.com/sdk/web/v1/js/hostedfields.min.js"></script>
+```
+
+Fields are injected into named containers and styled via CSS classes. The library exposes:
+
+- `hostedFields.create(config)` — build the iframes  
+- `hostedFields.submit()` — tokenise and submit  
+- Form events: `validated`, `tokenised`, `error`  
+- Field events: `focus`, `blur`, `change`, `valid`, `invalid`
+
+### Digital wallets
+
+The HPF library covers card fields only — it does not render Apple Pay or Google Pay buttons. On an HPF checkout you add the wallet buttons yourself with Apple's and Google's JavaScript, and your server sends the wallet token to the Direct API in place of the HPF token. See [Apple Pay and Google Pay on Direct and HPF](#on-direct-and-hpf-your-own-buttons). If you'd rather not build that, the [Hosted Payment Page](#hosted-payment-page-hpp) shows both wallets with no extra code.
 
 ---
 
-## 3DS / SCA
+## Hosted Payment Page (HPP)
 
-### Overview
+The cardholder is redirected (or shown a lightbox/iframe) to a gateway-hosted page that handles all card data collection, 3DS, and wallet support. Your server sends a signed POST; the gateway redirects back to your `redirectURL` with the result.
 
-3-D Secure version 2 (EMV 3DS) is **mandatory** for all ECOM (`type=1`) transactions processed in the EEA, UK, and Monaco under PSD2. The gateway supports both 3DS v1 and v2; v2 is strongly enforced and used by default.
+**When to use:** You want the fastest integration with the lowest PCI overhead, including Apple Pay and Google Pay without any wallet code, and don't need advanced recurring.
 
-MOTO (`type=2`) and merchant-initiated transactions (`type=9`) are outside PSD2 scope and do not require 3DS.
+**PCI note:** SAQ A — `redirectURL` is mandatory.
 
-PSD2 countries include: Austria, Belgium, Bulgaria, Croatia, Cyprus, Czech Republic, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Ireland, Italy, Latvia, Liechtenstein, Lithuania, Luxembourg, Malta, Monaco, Netherlands, Norway, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden, and the UK.
-
-### HPP — zero extra work
-
-When using the Hosted Payment Page, 3DS is handled entirely by the gateway. No additional fields or redirect handling are required on your end.
-
-### Direct / HPF — redirect flow
-
-1. Submit the initial transaction including `remoteAddress` and `threeDSRedirectURL`.
-2. If the gateway returns `responseCode = 65802` (`RC_3DS_AUTHENTICATION_REQUIRED`), redirect the cardholder to `response['threeDSURL']`.
-3. The ACS authenticates the cardholder and redirects back to your `threeDSRedirectURL` with POST data.
-4. Merge the ACS POST data with your stored original response and resubmit to the Direct endpoint.
-5. The gateway returns the final authorisation result.
-
-### Key 3DS response fields
+### HPP-only fields
 
 | Field | Description |
 |---|---|
-| `threeDSEnabled` | `Y` if 3DS is enabled on the merchant account |
-| `threeDSEnrolled` | `Y` = enrolled, `N` = not enrolled, `U` = unable to verify |
-| `threeDSAuthenticated` | `Y` = authenticated, `A` = attempted, `N` = not authenticated, `R` = rejected |
-| `threeDSECI` | Electronic Commerce Indicator (`05`/`02` = full auth, `06`/`01` = attempted, `07`/`00` = not authenticated) |
-| `threeDSCAVV` | Cardholder Authentication Verification Value |
-| `threeDSXID` | Unique 3DS transaction identifier |
+| `formResponsive` | `1` to enable responsive layout |
+| `formAllowCancel` | `1` to show a cancel button |
+| `formAmountEditable` | `1` to let the cardholder change the amount (e.g. donations) |
+| `allowedPaymentMethods` | Comma-separated list to restrict payment methods |
+| `customerName`, `customerEmail`, etc. | Pre-fill customer details |
+| `cardCVVMandatory`, `customerNameMandatory`, … | Make specific fields mandatory |
 
-### SCA exemptions
+### Embed modes
 
-Pass `scaExemption` in the request to request an exemption:
+<Tabs>
+<TabItem value="redirect" label="Full redirect">
 
-| Value | Exemption type |
+```http
+POST https://commerce-api.handpoint.com/hosted/
+Content-Type: application/x-www-form-urlencoded
+
+merchantID=...&action=SALE&amount=1099&type=1&...&signature=...
+```
+
+The cardholder is sent to the payment page; after payment they are redirected back to `redirectURL`.
+
+</TabItem>
+<TabItem value="lightbox" label="Lightbox / Modal">
+
+Post the same signed fields to `/hosted/modal/` and load `hostedforms.min.js`. The payment page opens in a full-screen overlay (an iframe) above your page, and the result is posted to `redirectURL` inside that overlay.
+
+```html
+<form id="payForm" method="post" action="https://commerce-api.handpoint.com/hosted/modal/" data-hostedform-modal>
+  <input type="hidden" name="merchantID" value="...">
+  <input type="hidden" name="action" value="SALE">
+  <input type="hidden" name="type" value="1">
+  <input type="hidden" name="amount" value="1099">
+  <input type="hidden" name="currencyCode" value="826">
+  <input type="hidden" name="countryCode" value="826">
+  <input type="hidden" name="transactionUnique" value="...">
+  <input type="hidden" name="orderRef" value="Order 1234">
+  <input type="hidden" name="redirectURL" value="https://shop.example.com/payment/result">
+  <input type="hidden" name="signature" value="...">  <!-- computed on your server -->
+  <button type="submit">Pay</button>
+</form>
+
+<script src="https://commerce-api.handpoint.com/sdk/web/v1/js/hostedforms.min.js"></script>
+<script>
+  new window.hostedForms.classes.Form(document.getElementById('payForm'), { modal: true });
+  // or with jQuery: $('#payForm').hostedForm({ modal: true });
+</script>
+```
+
+The overlay iframe is created with `allow="payment *"`, so Apple Pay and Google Pay work inside it.
+
+</TabItem>
+<TabItem value="iframe" label="iframe embed">
+
+Embed the payment page inside an `<iframe>` in your own page. Same signed POST, result returns to `redirectURL`. Useful when you need the payment form inline without a full redirect.
+
+</TabItem>
+</Tabs>
+
+### Limitations
+
+- Only `type=1` (ECOM) and `type=2` (MOTO) — no Continuous Authority
+- Management operations (REFUND, CANCEL, CAPTURE, QUERY) require Direct or HPF
+
+---
+
+## Pay Button
+
+Creates a branded payment link, QR code, or embeddable button — no server-side code required.
+
+**When to use:** Simple one-off payments, donation pages, or anywhere you need a payment link without a full integration.
+
+### Basic (no-code)
+
+Generate a pay button directly from the Handpoint Virtual Terminal. Choose the action (SALE, PREAUTH, VERIFY), currency, amount, and copy the generated button HTML, link, or QR code.
+
+### Advanced (programmatic)
+
+Build the button URL manually for dynamic amounts or custom references:
+
+```
+https://commerce-api.handpoint.com/button/?fields=<base64>
+```
+
+Where `<base64>` is a URL-safe Base64 encoding of the URL-encoded signed field string (same signature scheme as Direct/HPF/HPP).
+
+**Mandatory fields for Pay Button:**
+
+| Field | Description |
 |---|---|
-| `lowvalue` | Transaction below €30 (subject to cumulative velocity limits) |
-| `trusted` | Merchant is on the cardholder's trusted beneficiary list |
-| `risk` | Transaction Risk Analysis (TRA) — requires agreement with payment provider |
-| `corporate` | Secured corporate payment |
-| `delegated` | Delegated authentication by merchant |
-
-The issuing bank can refuse any exemption and soft-decline with `responseCode = 65` (SCA required). The gateway retries with 3DS automatically when configured to do so.
-
----
-
-## Recurring payments
-
-### CIT vs MIT
-
-| Type | Initiator | SCA required | `type` | `rtAgreementType` |
-|---|---|---|---|---|
-| CIT — card-on-file | Consumer | Yes (ECOM) | `1` | `cardonfile` |
-| CIT — subscription sign-up | Consumer | Yes (ECOM) | `1` | `recurring` or `instalment` |
-| MIT — subsequent recurring | Merchant | No | `9` | `recurring` or `instalment` |
-| MIT — unscheduled COF | Merchant | No | `2` | `unscheduled` |
-| MIT — resubmission / reauth | Merchant | No | `2` | `resubmission` / `reauthorisation` |
-
-### First transaction (CIT)
-
-The initial consumer-initiated transaction must include `rtAgreementType`. Store the `xref` returned — it is required for all subsequent MITs.
-
-```php
-$req = [
-    'action'             => 'SALE',
-    'type'               => 1,               // ECOM — cardholder present
-    'amount'             => 999,
-    'currencyCode'       => 826,
-    'countryCode'        => 826,
-    'cardNumber'         => '5573471234567898',
-    'cardExpiryMonth'    => 6,
-    'cardExpiryYear'     => 27,
-    'cardCVV'            => '159',
-    'orderRef'           => 'SUB-SIGNUP',
-    'rtAgreementType'    => 'recurring',
-    'initiator'          => 'consumer',
-    'remoteAddress'      => $_SERVER['REMOTE_ADDR'],
-    'threeDSRedirectURL' => $pageUrl . '&acs=1',
-];
-
-$response   = Gateway::directRequest($req);
-$storedXref = $response['xref'];             // save this in your database
-```
-
-### Subsequent transaction (MIT)
-
-```php
-$req = [
-    'action'          => 'SALE',
-    'type'            => 9,               // Continuous Authority
-    'amount'          => 999,
-    'currencyCode'    => 826,
-    'countryCode'     => 826,
-    'orderRef'        => 'SUB-RENEWAL-2',
-    'xref'            => $storedXref,     // reference to the original CIT
-    'rtAgreementType' => 'recurring',
-    'initiator'       => 'merchant',
-];
-
-$response = Gateway::directRequest($req);
-```
-
-The `xref` chain can extend across multiple MITs. `xref` values expire after 13 months; card schemes may impose shorter limits.
-
-:::warning HPP limitation
-Full MIT / standing-order recurring (where the cardholder is not present at all) is **not** supported via the Hosted Payment Page. Use Direct or HPF for unattended recurring charges.
-:::
+| `merchantID` | Your Merchant ID |
+| `amount` | Amount in minor units |
+| `action` | `SALE`, `PREAUTH`, or `VERIFY` |
+| `type` | `1` (ECOM) or `2` (MOTO) |
+| `redirectURL` | Where to send the customer after payment |
+| `countryCode` | ISO country code |
+| `currencyCode` | ISO currency code |
+| `signature` | SHA-512 signature (see [Authentication](#authentication)) |
 
 ---
 
-## Signature calculation
+## Apple Pay and Google Pay
 
-All requests should be signed to prevent tampering. The signature is a SHA-512 hash of the URL-encoded request fields (sorted by ASCII key order) concatenated with your merchant secret.
+There are two ways to offer the wallets. Both use the same merchant account and both settle like card payments.
 
-```php
-<?php
-/**
- * Generate a SmartBoard request signature.
- *
- * @param array  $fields  Associative array of request fields (no 'signature' key)
- * @param string $secret  Your merchant secret
- * @return string         SHA-512 hex signature
- */
-function signRequest(array $fields, string $secret): string {
-    ksort($fields);
-    $str = http_build_query($fields, '', '&');
-    $str = preg_replace('/%0D%0A|%0A%0D|%0D/i', '%0A', $str); // normalise line endings
-    return hash('SHA512', $str . $secret);
-}
-
-$fields = [
-    'merchantID'        => '155928',
-    'action'            => 'SALE',
-    'type'              => '1',
-    'currencyCode'      => '826',
-    'countryCode'       => '826',
-    'amount'            => '1001',
-    'orderRef'          => 'order-12345',
-    'transactionUnique' => 'abc-123',
-];
-
-$fields['signature'] = signRequest($fields, 'YourMerchantSecret');
-```
-
-The PHP SDK (`Gateway::directRequest` and `Gateway::hostedRequest`) handles signing automatically. Manual signing is only needed when building raw form posts or integrating in another language.
-
----
-
-## Test credentials
-
-Test accounts are connected to a simulator and do not hit real acquiring networks. You receive a test `merchantID` and `merchantSecret` during onboarding.
-
-### Test cards
-
-| Scheme | Card number | CVV | Address |
-|---|---|---|---|
-| Mastercard Debit | `5573 4712 3456 7898` | `159` | Merevale Avenue, Leicester, LE10 2BU |
-| Visa Credit | `4929 4212 3460 0821` | `356` | Flat 6 Primrose Rise, 347 Lavender Road, Northampton, NN17 8YG |
-| Visa Credit | `4543 0599 9999 9982` | `110` | 76 Roseby Avenue, Manchester, M63X 7TH |
-| Mastercard Credit | `5301 2500 7000 0191` | `419` | 25 The Larches, Narborough, Leicester, LE10 2RT |
-| Amex | `3742 454554 00001` | `4887` | The Hunts Way, Southampton, SO18 1GW |
-
-Use any future expiry date. CVV and address values above return "matched" on AVS/CV2 checks.
-
-### Test amounts (minor currency units)
-
-| Amount range | Auth result |
-|---|---|
-| 100 – 2499 | Approved (`responseCode = 0`) |
-| 2500 – 4999 | Approved, rejected at settlement |
-| 5000 – 9999 | Referred (`responseCode = 1`) — resubmit with `authorisationCode` to approve |
-| 10000 – 14999 | Declined (`responseCode = 5`) |
-| 15000 – 19999 | Declined — keep card (`responseCode = 4`) |
-| 20000 – 24999 | SCA soft-decline (`responseCode = 65`), then approved after 3DS |
-
-Any amount outside these ranges returns `responseCode = 66311` (Invalid Test Amount).
-
-### 3DS simulation (expiry month)
-
-The simulator uses the card **expiry month** to control the 3DS outcome:
-
-| Expiry month | `threeDSAuthenticated` | Behaviour |
+| | Hosted Payment Page (incl. modal) | Direct / HPF |
 |---|---|---|
-| `01` (January) | `Y` | Frictionless — fully authenticated |
-| `04` (April) | `A` | Attempted authentication |
-| `02` (February) | `N` | Not authenticated |
-| `12` (December) | `C` | Challenge — cardholder must complete ACS dialog |
+| Who shows the buttons | The gateway's payment page | You, with Apple's and Google's JavaScript |
+| Apple Pay merchant validation | Done by the gateway | Your server calls the gateway ([below](#apple-pay-merchant-validation)) |
+| Apple Pay domain registration | Full page: not needed. Modal / iframe: your page's domain ([below](#apple-pay-in-the-modal)) | Each checkout domain must be registered |
+| Wallet token handling | None | Send the token in `paymentToken` with `paymentMethod` |
+| Code needed | None beyond your HPP integration | Button, validation call, token forwarding |
 
-Use expiry month `12` to test the full 3DS redirect flow in development.
+### Before you start
+
+- **Wallets are enabled per merchant account** by Handpoint (or your partner). Ask support to enable Apple Pay and/or Google Pay on each merchant account you'll use, including test accounts.
+- **Google Pay needs your Google Merchant ID**, from the [Google Pay & Wallet Console](https://pay.google.com/business/console/). Send it to support — it is configured on the merchant account by us, you can't set it yourself. On the Hosted Payment Page it must be set on **every** merchant account that offers Google Pay, test accounts included: without it Google rejects the request with `OR_BIBED_06`, even in `TEST`.
+- **Apple Pay needs no Apple certificates or Apple merchant ID from you.** Apple Pay on the web runs on Handpoint's platform credentials. You don't need an Apple Developer account for production, and there is no CSR or certificate exchange.
+
+### On the Hosted Payment Page
+
+Nothing to build for the full-page version; the modal needs one extra step for Apple Pay ([below](#apple-pay-in-the-modal)). When the merchant account has the wallets enabled, the payment page shows the Apple Pay button (Safari, on a device with a card in Wallet) and the Google Pay button (supported browsers) next to the card form, in both the full-page and [modal](#embed-modes) versions. The gateway handles merchant validation, decryption, and 3-D Secure.
+
+The result reaches your `redirectURL` / `callbackURL` like any card payment, with `paymentMethod` set to `applepay` or `googlepay` and the masked card number in `cardNumberMask`.
+
+- **Google Pay approval:** Google must approve your integration before the button works in its `PRODUCTION` environment; until then Google shows error `OR_BIBED_11`. In the Google Pay & Wallet Console, register the domain the payment runs on — for the HPP that is the gateway domain, `commerce-api.handpoint.com`. Because `PRODUCTION` only works after approval, capture the Google Pay screens on a test merchant account (Google `TEST`, see [Testing](#testing-wallets)), and ask support to give that test account your real business name so the page doesn't show a test name.
+- **Load `hostedforms.min.js` from the gateway** (`/sdk/web/v1/js/hostedforms.min.js`), not a saved copy — older versions don't set `allow="payment"` on the overlay iframe, which blocks both wallets in the modal.
+- **Book orders from `callbackURL`, not `redirectURL`.** `redirectURL` is delivered by the cardholder's browser — if they close it before the redirect (or the modal's iframe fails to post), you never see an approved payment. `callbackURL` is posted server-to-server by the gateway. Use it as the source of truth and `redirectURL` only for the confirmation page. Verify the signature on both, and process each `xref` only once — the same result can arrive more than once.
+
+#### Apple Pay in the modal
+
+When the payment page runs inside an iframe — the [modal](#embed-modes) or your own `<iframe>` — Apple validates the merchant against the domain of **your** page (the one in the browser's address bar), not the gateway's. Without the steps below, the Apple Pay sheet opens and closes immediately.
+
+1. **Register your page's domain** on the merchant account: ask support for the Apple Pay domain verification file, host it unchanged and with no file extension at `https://<your-domain>/.well-known/apple-developer-merchantid-domain-association`, keep it there permanently, and send support the exact hostname(s). Registration fails if Apple can't fetch the file at that moment. Do this for your test merchant account and test domain too.
+2. **Pass that domain in the signed request** with `applePayCheckoutOptions`, a JSON object with the same hostname (no `https://`):
+
+   ```html
+   <input type="hidden" name="applePayCheckoutOptions" value='{"domainName":"shop.example.com"}'>
+   ```
+
+   Sign it like every other field.
+3. **Allow payments in the iframe.** `hostedforms.min.js` (loaded from the gateway) adds `allow="payment *"` to the overlay; on your own `<iframe>` add `allow="payment"`.
+
+Apple Pay inside a cross-origin iframe needs Safari 17 / iOS 17 / macOS Sonoma or later, and third-party browsers on iOS (Chrome, Firefox) may not show it there. In those cases the Apple Pay button doesn't appear and card payment and Google Pay are unaffected. The full-page version has none of these requirements.
+
+### On Direct and HPF (your own buttons)
+
+Use this when the wallet buttons sit on your own checkout page. Your server sends the wallet token to the Direct API endpoint you already use, in place of card details or the HPF token:
+
+| Field | Value |
+|---|---|
+| `paymentMethod` | `applepay` or `googlepay` |
+| `paymentToken` | The wallet token, in the exact form shown below |
+
+Everything else in the request (`merchantID`, `action`, `amount`, `currencyCode`, `countryCode`, `transactionUnique`, 3-D Secure fields, `signature`) is unchanged.
+
+#### Google Pay
+
+Configure Google Pay with the gateway as the tokenisation gateway:
+
+```javascript
+const cardMethod = {
+  type: 'CARD',
+  parameters: {
+    allowedAuthMethods: ['PAN_ONLY', 'CRYPTOGRAM_3DS'],
+    allowedCardNetworks: ['MASTERCARD', 'VISA'],
+  },
+  tokenizationSpecification: {
+    type: 'PAYMENT_GATEWAY',
+    parameters: { gateway: 'crst', gatewayMerchantId: '<your merchantID>' },
+  },
+};
+
+// TEST on test merchant accounts, PRODUCTION on live ones (after Google's approval)
+const client = new google.payments.api.PaymentsClient({ environment: 'TEST' });
+
+const paymentData = await client.loadPaymentData({
+  apiVersion: 2, apiVersionMinor: 0,
+  allowedPaymentMethods: [cardMethod],
+  transactionInfo: { totalPriceStatus: 'FINAL', totalPrice: '10.99', currencyCode: 'GBP', countryCode: 'GB' },
+  merchantInfo: { merchantName: 'Your Store' /* , merchantId: '<Google Merchant ID>' in PRODUCTION */ },
+});
+
+// Send ONLY this string to your server, then to the gateway as paymentToken
+const token = paymentData.paymentMethodData.tokenizationData.token;
+```
+
+- `paymentToken` = `paymentMethodData.tokenizationData.token`, exactly as Google returns it. Sending the whole `paymentData` object is rejected.
+- Cards saved in the customer's Google account (`PAN_ONLY`) go through 3-D Secure like a manually entered card, so include your usual 3DS fields and handle `responseCode = 65802`. Device tokens (`CRYPTOGRAM_3DS`) carry their own authentication.
+
+#### Apple Pay merchant validation
+
+Each time the Apple Pay sheet opens, Safari fires `onvalidatemerchant` and you must return an Apple merchant session. You don't call Apple yourself: your server asks the gateway, which calls Apple with Handpoint's platform credentials.
+
+`POST https://commerce-api.handpoint.com/hosted/` (form-encoded, signed like any request):
+
+| Field | Value |
+|---|---|
+| `merchantID` | Your merchant ID |
+| `process` | `applepay.validateMerchant` |
+| `validationURL` | `event.validationURL` from the Apple Pay event |
+| `domainName` | The domain your checkout page runs on — must be registered (below) |
+| `displayName` | Optional; your store name, 64 characters max, constant for the store |
+| `signature` | Request signature |
+
+The response is Apple's merchant session JSON. Pass it unchanged to `session.completeMerchantValidation()`. **Don't run the gateway response-signature check on it** — its `signature` field is Apple's, not the gateway's. Make this call from your server, because the signature needs your secret key.
+
+**Register each checkout domain.** Apple only issues sessions for domains registered against your merchant account:
+
+1. Ask support for the Apple Pay domain verification file and host it, unchanged and with no file extension, at `https://<your-domain>/.well-known/apple-developer-merchantid-domain-association`. Keep it there permanently — Apple can re-check it at any time.
+2. Send support the exact hostnames (for example `shop.example.com`, and `www.shop.example.com` if used). Registration fails if Apple can't fetch the file at that moment.
+3. Register test and staging domains on the test merchant account the same way.
+
+#### Apple Pay payment
+
+Send `event.payment.token.paymentData` — not the whole token — as JSON (Base64-encoded JSON is also accepted).
+
+```javascript
+const session = new ApplePaySession(3, {
+  countryCode: 'GB', currencyCode: 'GBP',
+  supportedNetworks: ['visa', 'masterCard'],
+  merchantCapabilities: ['supports3DS'],
+  total: { label: 'Your Store', amount: '10.99' },
+});
+
+session.onvalidatemerchant = async (event) => {
+  const res = await fetch('/applepay/validate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ validationURL: event.validationURL }),
+  });
+  session.completeMerchantValidation(await res.json());
+};
+
+session.onpaymentauthorized = async (event) => {
+  const res = await fetch('/wallet/pay', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paymentMethod: 'applepay', paymentToken: JSON.stringify(event.payment.token.paymentData) }),
+  });
+  const { approved } = await res.json();
+  session.completePayment(approved ? ApplePaySession.STATUS_SUCCESS : ApplePaySession.STATUS_FAILURE);
+};
+
+session.begin();
+```
+
+Server side (`sign()` is the function from [Authentication](#authentication)):
+
+<Tabs>
+<TabItem value="node" label="Node.js">
+
+```javascript
+// POST /applepay/validate
+app.post('/applepay/validate', async (req, res) => {
+  const fields = {
+    merchantID: MERCHANT_ID,
+    process: 'applepay.validateMerchant',
+    validationURL: req.body.validationURL,
+    domainName: 'shop.example.com',
+    displayName: 'Your Store',
+  };
+  fields.signature = sign(fields, MERCHANT_SECRET);
+  const gw = await fetch('https://commerce-api.handpoint.com/hosted/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(fields),
+  });
+  res.type('application/json').send(await gw.text());   // pass through unchanged
+});
+
+// POST /wallet/pay — your existing Direct API call with the wallet fields
+app.post('/wallet/pay', async (req, res) => {
+  const fields = {
+    merchantID: MERCHANT_ID, action: 'SALE', type: '1',
+    amount: '1099', currencyCode: '826', countryCode: '826',
+    transactionUnique: orderId, orderRef: `Order ${orderId}`,
+    paymentMethod: req.body.paymentMethod,     // 'applepay' | 'googlepay'
+    paymentToken: req.body.paymentToken,
+  };
+  fields.signature = sign(fields, MERCHANT_SECRET);
+  const gw = await fetch('https://commerce-api.handpoint.com/direct/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(fields),
+  });
+  const result = Object.fromEntries(new URLSearchParams(await gw.text()));
+  // verify result.signature here, then:
+  res.json({ approved: result.responseCode === '0' });
+});
+```
+
+</TabItem>
+<TabItem value="csharp" label="C#">
+
+```csharp
+// POST /applepay/validate
+app.MapPost("/applepay/validate", async (ValidateRequest req, HttpClient http) =>
+{
+    var fields = new Dictionary<string, string>
+    {
+        ["merchantID"] = merchantId,
+        ["process"] = "applepay.validateMerchant",
+        ["validationURL"] = req.ValidationURL,
+        ["domainName"] = "shop.example.com",
+        ["displayName"] = "Your Store",
+    };
+    fields["signature"] = Sign(fields, merchantSecret);
+    var gw = await http.PostAsync("https://commerce-api.handpoint.com/hosted/", new FormUrlEncodedContent(fields));
+    return Results.Content(await gw.Content.ReadAsStringAsync(), "application/json");   // pass through unchanged
+});
+
+// POST /wallet/pay: your existing Direct API request, plus
+//   ["paymentMethod"] = "applepay" | "googlepay"
+//   ["paymentToken"]  = token from the browser
+```
+
+</TabItem>
+<TabItem value="php" label="PHP">
+
+```php
+// applepay-validate.php
+$fields = [
+    'merchantID'    => MERCHANT_ID,
+    'process'       => 'applepay.validateMerchant',
+    'validationURL' => json_decode(file_get_contents('php://input'), true)['validationURL'],
+    'domainName'    => 'shop.example.com',
+    'displayName'   => 'Your Store',
+];
+$fields['signature'] = sign($fields, MERCHANT_SECRET);
+$ch = curl_init('https://commerce-api.handpoint.com/hosted/');
+curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($fields), CURLOPT_RETURNTRANSFER => true]);
+header('Content-Type: application/json');
+echo curl_exec($ch);   // pass through unchanged
+```
+
+</TabItem>
+</Tabs>
+
+### Testing wallets
+
+| Merchant account | Google Pay | Apple Pay |
+|---|---|---|
+| **Test** (test mode) | `environment: 'TEST'`. Any card returns a test token; nothing is charged. Use this for Google's approval screenshots. | Apple's sandbox: use a device signed in with an [Apple Pay sandbox tester account](https://developer.apple.com/apple-pay/sandbox-testing/) and Apple's test cards. Safari supplies the sandbox `validationURL` automatically. |
+| **Live** | `environment: 'PRODUCTION'` only, after Google approves your integration. TEST tokens are rejected. | Real devices and real cards. Sandbox tester accounts don't work. |
+
+On a live account every approved SALE is a real charge; use VERIFY (zero amount) where you can, and refund or cancel test sales.
+
+### Troubleshooting wallets
+
+| What you see | Cause | Fix |
+|---|---|---|
+| Validation returns `{"success": false, "message": "Failed to validate merchant"}` | Bad request signature or a missing field | Check the encoder against [Authentication](#authentication) — `*` and `~` in `displayName` are the usual culprits |
+| Validation returns `statusCode: 417`, `mass_enablement_authorization_denied` | The domain isn't registered on this merchant account, or the Apple environment doesn't match (test accounts are registered in Apple's sandbox, live accounts in production) | Register the domain; test test-accounts with a sandbox tester device |
+| Validation returns HTTP 500 with an empty body | The merchant account isn't registered with Apple Pay | Contact support |
+| Your code reports "incorrectly signed response" on validation | You ran the gateway signature check on Apple's session object | Pass the validation response through unchanged |
+| Apple Pay sheet opens and closes immediately | Domain verification file missing, renamed (e.g. `.txt` added) or changed | Re-host the file exactly as provided |
+| Apple Pay sheet opens and closes in the **HPP modal** | Your page's domain isn't registered on the merchant account, or `applePayCheckoutOptions` is missing | Follow [Apple Pay in the modal](#apple-pay-in-the-modal) |
+| `66479` Missing or invalid `token.version`, must be `EC_v1` | Whole Apple Pay token sent | Send `event.payment.token.paymentData` |
+| `66479` Missing or invalid `token.protocolVersion`, must be `ECv2` | Whole Google Pay `paymentData` sent | Send `paymentMethodData.tokenizationData.token` |
+| `66479` Token must be an array, JSON formatted array or Base64 encoded JSON formatted array | `paymentToken` isn't JSON | Send the token as JSON (or Base64 JSON) |
+| `66479` Token signature could not be verified | Google `TEST` token sent to a live merchant account | Use `PRODUCTION` on live accounts; test on a test account |
+| `66479` Unable to decode token | Token altered or truncated in transit | Make sure the token isn't trimmed or re-encoded; ask the customer to retry |
+| `65796` 3-D Secure is not supported for this request | Google Pay `PAN_ONLY` card on a 3DS-enabled account without 3DS fields | Send your 3DS fields as for a card payment |
+| Google Pay error `OR_BIBED_11` | Google hasn't approved your integration for `PRODUCTION` | Complete Google's integration review using a test account |
+| Google Pay error `OR_BIBED_06` on the Hosted Payment Page | No Google Merchant ID configured on that merchant account (applies to test accounts too) | Ask support to add your Google Merchant ID to the account |
+| Apple Pay sheet opens and closes on a **test** account | The device isn't signed in with an Apple sandbox tester account — test accounts only validate against Apple's sandbox | Sign the device in with a sandbox tester and add an Apple test card |
+| A wallet button doesn't appear at all | Wallet not offered on that merchant account, or the browser can't use it (Apple Pay needs Safari; in the modal, Safari 17+) | Ask support to check the account; test Apple Pay in Safari |
 
 ---
 
-## Further reading
+## Advanced features
 
-- Full API reference: [developer-ecomm.handpoint.com](https://developer-ecomm.handpoint.com)
-- PHP SDK: available from Handpoint on request
-- Merchant Management System (MMS): configure AVS thresholds, 3DS policy, DCC, and email notifications per merchant account
+| Feature | Direct | HPF | HPP |
+|---|---|---|---|
+| AVS / CV2 checking | ✓ | ✓ | ✓ |
+| 3D Secure (EMV 3DS) | ✓ | ✓ | ✓ (gateway-managed) |
+| Apple Pay / Google Pay | ✓ (your own buttons) | ✓ (your own buttons) | ✓ (built in) |
+| Credentials on File (CIT/MIT) | ✓ | ✓ | CIT only |
+| Continuous Authority (type=9) | ✓ | ✓ | — |
+| Gateway Wallet (tokenisation) | ✓ | ✓ | ✓ |
+| Risk checking | ✓ | ✓ | ✓ |
+| Dynamic billing descriptor | ✓ | ✓ | — |
+| Payment Facilitators | ✓ | ✓ | — |
+
+---
+
+## Getting started
+
+Contact your Handpoint onboarding team for:
+
+- Your `merchantID` and secret key
+- The gateway endpoint URL for your environment
+- Test card numbers and sandbox access
+
+Full code examples (PHP) for each integration method are available in the [legacy eCommerce documentation](https://developer-ecomm.handpoint.io).

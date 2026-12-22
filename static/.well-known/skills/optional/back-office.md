@@ -1,16 +1,16 @@
 ---
 # Back-office operations — optional skill
 
-Load this skill when the user's task involves remote sale, card token charging, tokenization, back-office refund, tip adjustment, or batch close via the REST API without a terminal present.
+Load this skill when the user's task involves remote sale, card token charging, tokenization, remote refund, tip adjustment, or batch close via the REST API without a terminal present.
 
 Also load your acquirer skill: `acquirers/{acquirer}.md` — it specifies which operations are supported.
 
-## Remote sale (MOTO) — back-office via card token (`POST /moto/sale`)
+## Remote sale (MOTO) — back office via card token (`POST /moto/sale`)
 
 Charge a stored card token. No terminal required. Synchronous — no polling.
 
-Supported acquirers: EPI (ProCharge/EPI token), EmerchantPay, Paystrax  
-Not supported: PAYSAFE
+Supported acquirers: EPI (Cygma/EPI token), emerchantpay, Paystrax  
+Not supported: Paysafe
 
 Requires: merchant remote sale onboarding with acquirer + enablement in Handpoint Portal (TMS)
 
@@ -23,12 +23,14 @@ Content-Type: application/json
   "amount": "10.00",
   "currency": "USD",
   "cardToken": "STORED_TOKEN_FROM_PRIOR_TRANSACTION",
-  "transactionReference": "550e8400-e29b-41d4-a716-446655440000"
+  "transactionReference": "550e8400-e29b-41d4-a716-446655440000",
+  "customerReference": "ORDER-10042"
 }
 ```
 
 `amount` is a **major-unit decimal string** — `"10.00"` = $10.00. Not an integer, not minor units.  
-`transactionReference` is a UUID v4 you generate before the call — persist to DB first for recovery.
+`transactionReference` is a UUID v4 you generate before the call — persist to DB first for recovery.  
+`customerReference` (optional) is free text, max 50 chars (longer → `422`) — your order/invoice number. Echoed in the response and stored on the transaction; filter on it in the Transaction Feed. Also accepted on `POST /moto/refund`.
 
 With AVS (EPI — requires `avsForMoto` enabled per merchant by Handpoint):
 ```json
@@ -60,6 +62,7 @@ With AVS (EPI — requires `avsForMoto` enabled per merchant by Handpoint):
   "maskedCardNumber": "************0936",
   "retrievalReferenceNumber": "0000821725814",
   "transactionReference": "your-uuid",
+  "customerReference": "ORDER-10042",
   "expiryDateMMYY": "1027",
   "acquirerTid": "ACQUIRER_TID",
   "serverDateTime": "20260821164400549",
@@ -94,7 +97,7 @@ Error responses:
 }
 ```
 
-**Note on deferred tokenization (`GET /transactions/{id}/token`):** A 5252 on this endpoint can mean either the token provider is down OR tokenization is not configured for the merchant. Check with Handpoint Support to distinguish the two cases.
+**Note on deferred tokenization (`GET /transactions/{id}/token`):** A 5252 on this endpoint can mean either the token provider is down OR tokenization is not configured for the merchant. Check with Handpoint Integration Support to distinguish the two cases.
 
 ## MOTO sale on-terminal (PAX shows keyed card-entry screen)
 
@@ -145,13 +148,13 @@ Content-Type: application/json
 }
 ```
 
-**Receipt format:** On MOTO on-terminal, `merchantReceipt` and `customerReceipt` are delivered as **raw HTML strings**, not URLs. This is because the terminal has no receipt upload path for MOTO. Handle both formats — see cloud-api.md for the dual-format handling pattern.
+**Receipt format:** On MOTO on-terminal, `merchantReceipt` and `customerReceipt` are delivered as **raw HTML strings**, not URLs. This is because the terminal has no receipt upload path for MOTO. Handle both formats — see `cloud-api.md` for the dual-format handling pattern.
 
 Only available on Cloud API and Android PAX paths (not HiLite).
 
-## Remote refund — back-office
+## Remote refund — back office
 
-Linked (by original transaction ID):
+Linked (by original GUID):
 ```json
 POST https://cloud.handpoint.com/moto/refund
 {
@@ -185,9 +188,9 @@ Remote refund error codes:
 A card token is returned in `TransactionResult.cardToken` after any card-present transaction when tokenization is enabled for the merchant. No special endpoint — the token arrives as part of the regular sale result.
 
 The token maps to:
-- EPI: ProCharge or EPI token (for `POST /moto/sale` charges)
-- EmerchantPay / Paystrax: Handpoint gateway token
-- PAYSAFE: single-use Paysafe token (cannot be reused across transactions)
+- EPI: Cygma or EPI token (for `POST /moto/sale` charges)
+- emerchantpay / Paystrax: Handpoint gateway token
+- Paysafe: single-use token (cannot be reused across transactions)
 
 ## Tip adjustment (EPI only)
 
@@ -199,9 +202,9 @@ Content-Type: application/json
 { "amount": "8.00" }
 ```
 
-`transactionID` in the URL is the `transactionID` from the original sale result (not the transactionReference).  
+`transactionID` in the URL is the `transactionID` from the original sale result (not the `transactionReference`).  
 `amount` is a **major-unit decimal string** — `"8.00"` = $8.00. A JSON number is still accepted for compatibility but is deprecated. Must be called before batch close.  
-Not supported on EmerchantPay or Paystrax — include tip in the sale body for those acquirers.
+Not supported on emerchantpay or Paystrax — include tip in the sale body for those acquirers.
 
 ## Batch close (EPI and Paysafe+Interac only)
 
@@ -215,13 +218,13 @@ Content-Type: application/json
 
 Field names are `deviceType` and `serialNumber` (camelCase) — NOT `terminal_type`/`serial_number`. Using the wrong names returns 422 VALIDATION_FAILED.
 
-**ViscusDummy/staging testing only:** include `"batchNumber": "123"` — the simulator does not track batch numbers automatically:
+**ViscusDummy/staging testing only:** include `"batchNumber": "123"` — ViscusDummy does not track batch numbers automatically:
 ```json
 { "deviceType": "PAXA920", "serialNumber": "082104578", "batchNumber": "123" }
 ```
 
 Call once per business day at close of business. Missing batch close → ERR 005 next day.  
-Not required for EmerchantPay or Paystrax (auto-settlement).
+Not required for emerchantpay or Paystrax (auto-settlement).
 
 **Success response includes `"customerReference": {}`** — always present as an empty object, reserved for future use. Ignore it.
 
@@ -236,7 +239,7 @@ GET https://cloud.handpoint.com/transactions/{transactionID}/token
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
 
-`transactionID` must be a **SALE** transaction ID. Not a reversal ID. Not a pre-auth ID.
+`transactionID` must be the GUID of a **`SALE`** transaction. Not a reversal ID. Not a pre-authorization ID.
 
 Response (HTTP 200):
 ```json
@@ -244,8 +247,8 @@ Response (HTTP 200):
 ```
 
 Error shape: **Pattern C** — nested. Read `error.details.body.error.errorCode`:
-- `3112` = wrong transaction type (not a SALE) — check you're using the SALE transactionID
-- `TOKENIZATION_NOT_ENABLED` = not configured for this merchant — contact Handpoint Support
+- `3112` = wrong transaction type (not a `SALE`) — check you're using the `SALE` transactionID
+- `TOKENIZATION_NOT_ENABLED` = not configured for this merchant — contact Handpoint Integration Support
 
 ## Remote reversal (no reader, all acquirers)
 
@@ -256,7 +259,7 @@ POST https://cloud.handpoint.com/reversal
 
 Synchronous — no polling. Works for both card-present and MOTO (card token) transactions. Preferred over the on-terminal reversal: fewer failure points, direct gateway call.
 
-`finStatus` is NOT returned. Check `"httpStatus": 200` for success. Also verify `"issuerResponseCode": "00"` and `"issuerResponseText": "Successful"` — if `httpStatus` is 200 but `issuerResponseCode` is unexpected, log the full response and raise to Handpoint Support.
+`finStatus` is NOT returned. Check `"httpStatus": 200` for success. Also verify `"issuerResponseCode": "00"` and `"issuerResponseText": "Successful"` — if `httpStatus` is 200 but `issuerResponseCode` is unexpected, log the full response and raise to Handpoint Integration Support.
 
 ## AVS — EPI remote sale only
 
@@ -278,5 +281,5 @@ POST /transactions
 
 - Remote sale docs: https://developer.handpoint.com/acquirers/epi#remote-sale
 - EPI remote sale: https://developer.handpoint.com/acquirers/epi#remote-sale
-- EmerchantPay remote sale: https://developer.handpoint.com/acquirers/omnipay-emp#remote-sale
+- emerchantpay remote sale: https://developer.handpoint.com/acquirers/omnipay-emp#remote-sale
 - Error codes: https://developer.handpoint.com/reference/error-codes

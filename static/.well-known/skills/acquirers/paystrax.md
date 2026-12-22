@@ -2,14 +2,14 @@
 # Paystrax — acquirer skill
 
 **Region:** Europe (including Iceland)  
-**Card brands:** Visa, Mastercard, AMEX, UnionPay  
+**Card networks:** Visa, Mastercard, AMEX, UnionPay  
 **Settlement:** Automatic — no batch close required or supported
 
-Paystrax and EmerchantPay share the same OMNIPAY integration protocol. Capabilities and constraints are identical unless noted.
+Paystrax and emerchantpay share the same Omnipay integration protocol. Capabilities and constraints are identical unless noted.
 
 ## Supported capabilities
 
-| Capability | Cloud API | Android PAX | Android HiLite | iOS HiLite | Cordova | Back Office |
+| Capability | Cloud API | Android PAX | Android HiLite | iOS HiLite | Cordova | Back office |
 |---|---|---|---|---|---|---|
 | Sale | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Refund | ✅ | ✅ | ✅ | ✅ | ✅ | — |
@@ -40,7 +40,7 @@ POST /transactions
   "tipAmount": 150
 }
 ```
-`tipAmount` is in minor currency units (150 = €1.50). `amount` is the pre-tip sale amount as a minor-unit string.
+`tipAmount` is in minor units (150 = €1.50). `amount` is the pre-tip sale amount as a minor-unit string.
 
 Android SDK: set `options.tipAmount = BigInteger("150")` in `SaleOptions`.  
 Post-sale tip adjustment is **not** supported.
@@ -59,10 +59,10 @@ POST /transactions
 { "operation": "moToSale", "amount": "1000", "currency": "EUR", "terminal_type": "PAXA920", "serial_number": "082104578", "transactionReference": "<uuid-v4>" }
 ```
 
-**Back-office (card token — no terminal):**
+**Back office (card token — no terminal):**
 ```json
 POST https://cloud.handpoint.com/moto/sale
-{ "amount": "10.00", "currency": "EUR", "cardToken": "STORED_TOKEN", "transactionReference": "<uuid-v4>" }
+{ "amount": "10.00", "currency": "EUR", "cardToken": "STORED_TOKEN", "transactionReference": "<uuid-v4>", "customerReference": "ORDER-10042" }
 ```
 `amount` is a major-unit decimal string — `"10.00"` = €10.00.
 
@@ -90,5 +90,5 @@ Supported on Cloud API, Android PAX, and Cordova. **Not supported on HiLite path
 ## See also
 
 - Load path skill for your integration: `paths/cloud-api.md` or `paths/android-pax.md` etc.
-- Remote sale and back-office: `optional/back-office.md`
+- Remote sale and back office: `optional/back-office.md`
 - Paystrax full docs: https://developer.handpoint.com/acquirers/omnipay-paystrax

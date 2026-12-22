@@ -7,7 +7,8 @@ const sidebars = {
       label: 'Guides',
       items: [
         'guides/restaurant-guide',
-        'guides/clinic-guide',
+        'guides/practice-management-guide',
+        'guides/salons-guide',
         'guides/field-service-guide',
         'guides/events-guide',
       ],
@@ -39,14 +40,13 @@ const sidebars = {
           items: [
             { type: 'doc', id: 'acquirers/emerchantpay', label: 'EmerchantPay' },
             { type: 'doc', id: 'acquirers/paystrax',     label: 'Paystrax' },
-            'acquirers/smartboard',
+            { type: 'doc', id: 'acquirers/smartboard',   label: 'Smartboard' },
           ],
         },
         {
           type: 'category',
           label: 'Back Office',
           items: [
-            'back-office/device-commands',
             'back-office/transaction-feed-api',
             'back-office/tms-apis',
           ],
@@ -61,20 +61,63 @@ const sidebars = {
       label: 'Reference',
       collapsible: false,
       items: [
+        'reference/quick-start',
         {
           type: 'category',
-          label: 'Setup & Authentication',
+          label: 'Setup & Integration',
           items: [
             'reference/authentication',
-            'reference/android-sdk-setup',
-            'reference/android-integration-walkthrough',
-            'reference/android-pax-integration-guide',
-            'reference/android-hilite-integration-walkthrough',
-            'reference/android-cloud-api-integration-guide',
-            'reference/android-demo-app',
-            'reference/javascript-sdk-setup',
-            'reference/cloud-api-integration-guide',
-            'reference/windows-sdk-setup',
+            {
+              type: 'category',
+              label: 'Android SDK',
+              items: [
+                'reference/android-sdk-setup',
+                'reference/android-pax-integration-guide',
+                'reference/android-integration-walkthrough',
+                'reference/android-hilite-integration-guide',
+                'reference/android-hilite-integration-walkthrough',
+                'reference/android-cloud-api-integration-guide',
+                'reference/android-demo-app',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'iOS SDK',
+              items: [
+                'reference/ios-hilite-integration-guide',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'JavaScript SDK',
+              items: [
+                'reference/javascript-sdk-setup',
+                'reference/javascript-sdk-integration-guide',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Windows SDK (.NET)',
+              items: [
+                'reference/windows-sdk-setup',
+                'reference/windows-sdk-integration-guide',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Cloud API',
+              items: [
+                'reference/cloud-api-integration-guide',
+                'reference/cloud-api-device-commands',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Cordova Plugin',
+              items: [
+                'reference/cordova-integration-guide',
+              ],
+            },
           ],
         },
         {
@@ -94,6 +137,7 @@ const sidebars = {
             'reference/pre-authorization-guide',
             'reference/partial-approval',
             'reference/moto-guide',
+            'reference/android-store-and-forward-guide',
             'reference/avs',
             'reference/surcharging',
             'reference/multi-mid',
@@ -116,6 +160,7 @@ const sidebars = {
             'reference/transaction-recovery-android-sdk',
             'reference/transaction-recovery-cloud-api',
             'reference/transaction-recovery-windows-sdk',
+            'reference/standalone-fallback-reconciliation',
           ],
         },
         {
@@ -124,6 +169,8 @@ const sidebars = {
           items: [
             'reference/validate-integration',
             'reference/validate-integration-android-sdk',
+            'reference/self-validation-android-pax',
+            'reference/self-validation-cloud-api',
             'reference/testing-edge-cases',
           ],
         },
@@ -132,17 +179,22 @@ const sidebars = {
           label: 'Technical Reference',
           items: [
             'reference/transaction-result-object',
+            'reference/android-objects-reference',
+            'reference/android-events-reference',
+            'reference/ios-objects-reference',
+            'reference/windows-objects-reference',
+            'reference/javascript-objects-reference',
+            'reference/cordova-objects-reference',
             'reference/error-codes',
             'reference/error-handling-guide',
             'reference/cloud-api-operations',
             'reference/cordova-events',
-            'reference/acquirer-capabilities-matrix',
             'reference/receipt-compliance',
             'reference/glossary',
             {
               type: 'link',
               label: 'OpenAPI Specification',
-              href: '/openapi.yaml',
+              href: 'pathname:///openapi.yaml',
             },
           ],
         },

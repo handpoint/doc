@@ -1,18 +1,18 @@
 ---
 title: Cordova SDK — Integration Guide
 sidebar_position: 7
-description: Step-by-step guide to integrating the Handpoint Cordova plugin for cross-platform Cordova and Ionic apps — setup, device connection, transaction flow, recovery, and certification.
+description: Step-by-step guide to integrating the Handpoint Cordova plugin for cross-platform Cordova and Ionic apps — setup, terminal connection, transaction flow, recovery, and certification.
 ---
 
 # Cordova SDK — Integration Guide
 
 :::info AI coding agents
-Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/cordova.md`](/.well-known/skills/paths/cordova.md)
+Fetch the integration-path skill for machine-readable setup guidance and code examples: [`/.well-known/skills/paths/cordova.md`](pathname:///.well-known/skills/paths/cordova.md)
 :::
 
 ## What is this integration path?
 
-The Handpoint Cordova plugin (`cordova-plugin-handpoint`) brings payment capabilities to **cross-platform Cordova and Ionic applications**. It supports both PAX SmartPOS terminals (via Cloud) and HiLite Bluetooth readers.
+The Handpoint Cordova plugin (`cordova-plugin-handpoint`) brings payment capabilities to **cross-platform Cordova and Ionic applications**. It supports both PAX terminals (via Cloud) and HiLite Bluetooth readers.
 
 Choose this path when your team is already building in Cordova or Ionic and wants payment without a separate native SDK.
 
@@ -22,10 +22,10 @@ Choose this path when your team is already building in Cordova or Ionic and want
 |---|---|
 | Your app is built with Cordova or Ionic | You're building a native Android app — use the [Android PAX](/reference/android-pax-integration-guide) or [Android HiLite](/reference/android-hilite-integration-guide) path |
 | You need a single codebase for Android and iOS | You need iOS + HiLite — the [iOS HiLite path](/reference/ios-hilite-integration-guide) is the native option |
-| You're targeting PAX Cloud or HiLite Bluetooth | You need advanced pre-auth — not supported on HiLite via Cordova |
+| You're targeting PAX Cloud or HiLite Bluetooth | You need advanced pre-authorization — not supported on HiLite via Cordova |
 
 :::info Back-office operations are always available
-[Backoffice REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
+[Back-office REST API](/reference/backoffice-integration-guide) operations — tip adjustment, reversals, refunds, MOTO charges, batch management, deferred tokenization — are available **alongside any integration path** you choose. They go server-side directly to the payment gateway with no terminal or SDK required. Subject only to acquirer support.
 :::
 
 ## Capabilities not available on HiLite via Cordova
@@ -45,7 +45,7 @@ cordova-plugin-handpoint
 PAX Terminal or HiLite Reader
     │  chip / tap / swipe + P2PE
     ▼
-handpoint.transactionResultReady DOM event
+handpoint.endOfTransaction DOM event
 ```
 
 ## Authentication
@@ -60,8 +60,8 @@ handpoint.transactionResultReady DOM event
 ### 1. Request credentials
 
 Contact your Handpoint Integration Support engineer for:
-- A merchant API key (PAX Cloud) or shared secret (HiLite)
-- A PAX DEMO terminal or HiLite reader
+- A merchant API key (PAX Cloud) or SSK (HiLite)
+- A production terminal on a DEMO merchant, or a HiLite reader
 
 ### 2. Install the plugin
 
@@ -79,27 +79,27 @@ ionic cap sync
 ### 3. Initialise
 
 ```javascript
-// PAX Cloud path
-HAPI.init({
-    apiKey:           'YOUR_MERCHANT_API_KEY',
-    connectionMethod: 'CLOUD'
+// PAX SmartPOS (Cloud path)
+handpoint.setup({
+    sharedSecret:          'YOUR_SHARED_SECRET',
+    automaticReconnection: true
 }, successCallback, errorCallback);
 
 // HiLite Bluetooth path
-HAPI.init({
-    apiKey:           'YOUR_MERCHANT_API_KEY',
-    connectionMethod: 'BLUETOOTH'
+handpoint.setup({
+    sharedSecret:          'YOUR_SHARED_SECRET',
+    automaticReconnection: true
 }, successCallback, errorCallback);
 ```
 
-Call `HAPI.init()` once on app start. Do not re-initialise per transaction.
+Call `handpoint.setup()` once on app start. Do not re-initialise per transaction.
 
 ### 4. Register event listeners
 
 ```javascript
 // Transaction result
-document.addEventListener('handpoint.transactionResultReady', function(event) {
-    const result = event.detail;
+document.addEventListener('handpoint.endOfTransaction', function(event) {
+    const result = event.detail.transactionResult;
     handleResult(result);
 });
 
@@ -136,14 +136,14 @@ HAPI.sale({
     customerReference: 'ORDER-123'
 }, successCallback, errorCallback);
 
-// Result arrives in handpoint.transactionResultReady event
+// Result arrives in handpoint.endOfTransaction event
 ```
 
 ### Reading the result
 
 ```javascript
-document.addEventListener('handpoint.transactionResultReady', function(event) {
-    const result   = event.detail;
+document.addEventListener('handpoint.endOfTransaction', function(event) {
+    const result   = event.detail.transactionResult;
     const status   = result.finStatus;     // 'AUTHORISED', 'DECLINED', etc.
     const txId     = result.transactionID; // store for reversals and refunds
 
@@ -164,7 +164,7 @@ document.addEventListener('handpoint.transactionResultReady', function(event) {
 });
 ```
 
-:::warning UNDEFINED means unknown — do not retry
+:::warning `UNDEFINED` means unknown — do not retry
 `UNDEFINED` indicates no result was received (e.g. connection dropped after card tap). The transaction may have processed. Always recover via `HAPI.getTransactionStatus()` before retrying.
 :::
 
@@ -183,7 +183,7 @@ HAPI.sale({
 }, success, error);
 ```
 
-On `UNDEFINED` or app restart with a pending reference:
+On `UNDEFINED` or app restart with a pending transaction reference:
 
 ```javascript
 function startBackgroundRecovery(ref) {
@@ -214,38 +214,43 @@ const pending = db.getPendingTransaction();
 if (pending) startBackgroundRecovery(pending.ref);
 ```
 
-→ Full implementation: [Transaction Recovery — Cordova SDK](/reference/transaction-recovery-cordova-sdk)
+→ Full implementation: [Transaction recovery — Cordova SDK](/reference/transaction-recovery-cordova-sdk)
 
 ## Operations available
 
 | Operation | Method |
 |---|---|
 | **Sale** | `HAPI.sale({ amount, currency, customerReference? })` |
-| **Refund** | `HAPI.refund({ amount, currency, originalTransactionId? })` |
-| **Reversal** | `HAPI.reversal({ originalTransactionId, amount? })` |
-| **Pre-Authorization** | `HAPI.preAuthorization({ amount, currency })` — PAX only |
-| **Pre-Auth Capture** | `HAPI.preAuthorizationCapture({ amount, originalTransactionId })` — PAX only |
-| **Pre-Auth Reversal** | `HAPI.preAuthorizationReversal({ originalTransactionId })` — PAX only |
-| **Tip Adjustment** | `HAPI.tipAdjustment({ tipAmount, originalTransactionId })` — EPI only |
+| **Refund** | `HAPI.refund({ amount, currency, originalTransactionID? })` |
+| **Reversal** | `HAPI.reversal({ originalTransactionID, amount? })` |
+| **Pre-authorization** | `HAPI.preAuthorization({ amount, currency })` — PAX only |
+| **Pre-authorization capture** | `HAPI.preAuthorizationCapture({ amount, originalTransactionID })` — PAX only |
+| **Pre-authorization reversal** | `HAPI.preAuthorizationReversal({ originalTransactionID })` — PAX only |
+| **Tip adjustment** | `HAPI.tipAdjustment({ tipAmount, originalTransactionID })` |
 | **Get Transaction Status** | `HAPI.getTransactionStatus({ transactionReference })` |
-| **Stop Transaction** | `HAPI.stopCurrentTransaction()` |
+| **Stop transaction** | `HAPI.stopCurrentTransaction()` |
 
-Acquirer-specific availability: [Acquirer capabilities matrix](/reference/acquirer-capabilities-matrix) — `cordova` column.
+Acquirer-specific availability: see your acquirer's page for supported features: [EPI](/acquirers/epi) · [PAYSAFE](/acquirers/paysafe) · [EmerchantPay](/acquirers/emerchantpay) · [Paystrax](/acquirers/paystrax).
 
-## Test amounts
+## Trigger amounts {#test-amounts}
 
-Pass amounts in **minor units** (cents / pence). Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Development Hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
+Pass amounts in **minor units** (cents / pence). Use the full trigger table — including partial approval (3757) and timeout (3768) — from [Development hardware: Testing with trigger amounts](/reference/development-hardware#trigger-amounts). Any amount not in the table approves.
 
 ## Validation & certification
 
 **Required for every integration:**
 
 - [ ] `transactionReference` generated and persisted before each `HAPI.sale()` call — [scoping rules](/reference/transaction-reference)
-- [ ] `handpoint.transactionResultReady` listener registered before any transaction starts
+- [ ] `handpoint.endOfTransaction` listener registered before any transaction starts
 - [ ] `UNDEFINED` recovery flow implemented and tested
-- [ ] App-restart recovery — pending reference polled on startup
+- [ ] App-restart recovery — pending transaction reference polled on startup
 - [ ] Partial approval handled — `PARTIAL_APPROVAL` detected; collect split tender or send automatic reversal ([partial approval guide](/reference/partial-approval))
 
 → Full scenario checklist: [Validate your integration](/reference/validate-integration)
 
 → Error codes: [Error codes](/reference/error-codes)
+
+## See Also
+
+- [Cordova Objects Reference](/reference/cordova-objects-reference) — full type definitions for transaction results, options, and enums
+- [Cordova Events Reference](/reference/cordova-events) — all SDK callback events and their payloads

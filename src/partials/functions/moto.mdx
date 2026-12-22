@@ -1,4 +1,4 @@
-## MOTO (Mail Order / Telephone Order)
+## MOTO (Mail Order / Telephone Order) {#moto-sale}
 
 #### What this does
 Processes a card-not-present transaction where the cardholder provides card details by phone or mail. The card is never physically read — a stored card token is used instead.
@@ -7,11 +7,11 @@ Processes a card-not-present transaction where the cardholder provides card deta
 
 | Mode | How it works | Terminal required | Who holds card data |
 |---|---|---|---|
-| **MOTO on terminal** | Cloud API commands the PAX terminal to display a manual card entry screen. The operator types card details on the terminal. Terminal tokenizes and sends. | ✅ PAX in integrated mode | Handpoint terminal |
-| **MOTO back-office** | A `cardToken` from a supported token provider is sent via REST API or Android SDK. No terminal or card entry required. | ❌ None | Token provider (never the ISV) |
+| **MOTO on terminal** | Cloud API commands the PAX terminal to display a manual card entry screen. The operator types card details on the terminal. Terminal tokenizes and sends. | ✅ PAX in integrated mode | PAX terminal |
+| **MOTO back office** | A `cardToken` from a supported token provider is sent via REST API or Android SDK. No terminal or card entry required. | ❌ None | Token provider (never the ISV) |
 
 :::info No raw card data
-Handpoint MOTO does not accept raw PAN, expiry, or CVV from the ISV system. All MOTO operations use a `cardToken` issued by a supported token provider (e.g. TSYS, Paysafe, Tokenex). The token provider de-tokenizes to PAN + expiry when processing the transaction — the ISV system never handles raw card data.
+Handpoint MOTO does not accept raw PAN, expiry, or CVV from the ISV system. All MOTO operations use a `cardToken` issued by a supported token provider (e.g. Paysafe, TokenEx). The token provider de-tokenizes to PAN + expiry when processing the transaction — the ISV system never handles raw card data.
 :::
 
 #### When to use it
@@ -21,8 +21,8 @@ Use for call centres, phone order systems, or recurring billing where the cardho
 
 1. The card token must come from a token provider supported by the merchant's acquirer.
 2. Some acquirers restrict MOTO to specific merchant category codes (MCCs) — confirm with your acquirer.
-3. **MOTO on terminal**: the PAX device must be running the Android SDK in integrated mode. The terminal entry screen collects card details and tokenizes internally.
-4. **MOTO back-office**: the `cardToken` is passed directly in the API request. No terminal required. Uses the `/moto/sale` endpoint — not `/transactions`.
+3. **MOTO on terminal**: the PAX terminal must be running the Android SDK in integrated mode. The terminal entry screen collects card details and tokenizes internally.
+4. **MOTO back office**: the `cardToken` is passed directly in the API request. No terminal required. Uses the `/moto/sale` endpoint — not `/transactions`.
 5. **MOTO refund**: no card or terminal is required. The refund is submitted directly to the gateway using the card token. Valid up to **12 months** after the original MOTO sale date.
 
 {/* ACQUIRER_NOTE_INJECTION_POINT */}
@@ -34,7 +34,7 @@ Use for call centres, phone order systems, or recurring billing where the cardho
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-**With reader** — commands a PAX terminal to show a manual card entry screen. Results are async: poll `GET /transaction-result/{transactionResultId}`. Amount in **smallest currency unit**.
+**With reader** — commands a PAX terminal to show a manual card entry screen. Results are async: poll `GET /transaction-result/{transactionResultId}`. Amount in **minor units**.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -51,11 +51,11 @@ Content-Type: application/json
 }
 ```
 
-Use `"moToPreAuthorization"` or `"moToRefund"` in `operation` for pre-auth and refund. Add `"originalTransactionId"` on refunds.
+Use `"moToPreAuthorization"` or `"moToRefund"` in `operation` for pre-authorization and refund. Add `"originalTransactionId"` on refunds.
 
 ---
 
-**Without reader (back-office)** — submits a card token directly to the gateway. No device required, API key only. Amount in **major currency units** (decimal string).
+**Without reader (back office)** — submits a card token directly to the gateway. No terminal required, API key only. Amount in **major currency units** (decimal string).
 
 Sale:
 ```http
@@ -67,21 +67,8 @@ Content-Type: application/json
   "amount": "10.00",
   "currency": "USD",
   "cardToken": "YOUR_STORED_CARD_TOKEN",
-  "transactionReference": "538f1ee7-9f6f-49b7-8a49-89f7cc3aaad9"
-}
-```
-
-Pre-Authorization:
-```http
-POST https://cloud.handpoint.com/moto/preauthorization
-ApiKeyCloud: YOUR_MERCHANT_API_KEY
-Content-Type: application/json
-
-{
-  "amount": "10.00",
-  "currency": "USD",
-  "cardToken": "YOUR_STORED_CARD_TOKEN",
-  "transactionReference": "638f1ee7-9f6f-49b7-8a49-89f7cc3aaad9"
+  "transactionReference": "538f1ee7-9f6f-49b7-8a49-89f7cc3aaad9",
+  "customerReference": "ORDER-10042"
 }
 ```
 
@@ -101,7 +88,7 @@ Content-Type: application/json
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
-**MOTO on terminal** — PAX device shows a manual card entry screen:
+**MOTO on terminal** — PAX terminal shows a manual card entry screen:
 
 ```kotlin
 // Sale — terminal prompts operator to type card details
@@ -115,13 +102,9 @@ hapi.motoRefund(BigInteger("1000"), Currency.USD, originalTransactionId)
 
 // Reversal — no amount or currency (voids full original amount)
 hapi.motoReversal(originalTransactionId)
-
-// Reversal with partial amount (SDK 7.1012.1+ only)
-// amount is a minor-unit integer string — "500" = 500 cents = $5.00
-hapi.motoReversal("500", "USD", originalTransactionId)
 ```
 
-**Back-office** — card token via `MoToOptions`, no terminal entry:
+**Back office** — card token via `MoToOptions`, no terminal entry:
 
 ```kotlin
 val options = MoToOptions()
@@ -188,23 +171,27 @@ handpoint.motoReversal(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes | `"moToSale"`, `"moToPreAuthorization"`, or `"moToRefund"` |
-| `amount` | string | Yes | Amount in **smallest currency unit**, e.g. `"1000"` for $10.00 |
+| `amount` | string | Yes | Amount in **minor units**, e.g. `"1000"` for $10.00 |
 | `currency` | string | Yes | ISO 4217 currency code |
-| `terminal_type` | string | Yes | Terminal model, e.g. `"PAXA920"` |
-| `serial_number` | string | Yes | PAX terminal serial number — triggers card entry screen on device |
+| `terminal_type` | string | Yes | Terminal type, e.g. `"PAXA920"` |
+| `serial_number` | string | Yes | PAX terminal serial number — triggers card entry screen on the terminal |
 | `originalTransactionId` | string | Refund only | GUID of the original MOTO sale to refund |
 | `transactionReference` | string | No | UUID v4 for idempotency. Do not include on refunds |
+| `taxInformation` | object | No | `moToSale` only. [Level 2](/reference/level-2-purchasing-data) tax data: `taxAmount` (string, minor units) and `taxExempt` (boolean). `taxAmount` is required: `"0"` when `taxExempt` is `true`, greater than `"0"` otherwise, and never above `amount`. Must be sent with `purchaseOrderNumber`. Level II data needs Android SDK 7.1015 or later on the terminal. Terminals on 7.1014.x reject requests that carry it. |
+| `purchaseOrderNumber` | string | No | `moToSale` only. [Level 2](/reference/level-2-purchasing-data) purchase order number. Must be sent with `taxInformation`. Alphanumeric, max 25 characters. Level II data needs Android SDK 7.1015 or later on the terminal. Terminals on 7.1014.x reject requests that carry it. |
 
-**Without reader — back-office** (`POST /moto/sale`, `/moto/preauthorization`, `/moto/refund`):
+**Without reader — back office** (`POST /moto/sale`, `/moto/refund`):
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `amount` | string | Yes | Amount in **major currency units**, e.g. `"10.00"` for $10.00 |
+| `amount` | string | Yes | Amount in **major currency units**, e.g. `"10.00"` for $10.00. On sale: at most 12 digits, or 13 characters with a decimal point, no leading zeros except a single `0` before the decimal point, as in `0.50` |
 | `currency` | string | Yes | ISO 4217 currency code |
 | `cardToken` | string | Yes | Token from a supported token provider. Never a raw PAN |
 | `originalGuid` | string | Refund only | GUID of the original MOTO sale to refund. Replaces `cardToken` on refunds — the gateway retrieves the card from the original transaction |
-| `transactionReference` | string | Sale / Pre-Auth | UUID v4 for idempotency. Do not include on refunds (linked operation) |
-| `customerReference` | string | No | Merchant reference forwarded to the acquirer |
+| `transactionReference` | string | Sale | UUID v4 for idempotency. Do not include on refunds (linked operation) |
+| `customerReference` | string | No | Free-text merchant reference (order or invoice number), sale and refund. Max 50 characters, otherwise `422`. Echoed in the response and stored on the transaction — filterable in the [Transaction Feed](/back-office/transaction-feed-api) |
+| `taxInformation` | object | No | Sale only. [Level 2](/reference/level-2-purchasing-data) tax data: `taxAmount` (string, **major currency units**, e.g. `"1.00"`; at most 12 digits, or 13 characters with a decimal point, no leading zeros except a single `0` before the decimal point, as in `0.50`) and `taxExempt` (boolean). `taxAmount` is required: `"0"` when `taxExempt` is `true`, greater than `"0"` otherwise, and never above `amount`. Must be sent with `purchaseOrderNumber` |
+| `purchaseOrderNumber` | string | No | Sale only. [Level 2](/reference/level-2-purchasing-data) purchase order number. Must be sent with `taxInformation`. Alphanumeric, max 25 characters |
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -234,14 +221,14 @@ Not applicable — see Cloud API tab for back-office mode.
 
 | Field | Type | Description |
 |---|---|---|
-| `amount` | number | Amount in minor currency units |
+| `amount` | number | Amount in minor units |
 | `currency` | number | `handpoint.Currency.USD` (or other currency enum) |
 
 **`handpoint.motoRefund(config, success, error)`** — Android only:
 
 | Field | Type | Description |
 |---|---|---|
-| `amount` | number | Refund amount in minor currency units |
+| `amount` | number | Refund amount in minor units |
 | `currency` | number | `handpoint.Currency.USD` |
 | `originalTransactionID` | string | `transactionID` from the original MOTO sale |
 
@@ -260,7 +247,7 @@ Not applicable — see Cloud API tab for back-office mode.
 |---|---|---|
 | `DECLINED` | Issuer declined | Ask customer for another card or token |
 | `INVALID_TOKEN` | Card token not recognised | Verify token and token provider match the acquirer |
-| `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint team |
+| `MOTO_NOT_ENABLED` | MOTO not enabled for this merchant | Contact Handpoint Integration Support |
 
 #### Testing
-Test MOTO on terminal using a PAX debug device on staging. Test MOTO back-office using a valid card token from a staging tokenization — see [Tokenization](/acquirers/epi#tokenization).
+Test MOTO on terminal using a debug terminal on staging. Test MOTO back office using a valid card token from a staging tokenization — see [Tokenization](/acquirers/epi#tokenization).

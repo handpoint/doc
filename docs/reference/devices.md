@@ -14,10 +14,10 @@ All Handpoint card-present integrations require a physical payment terminal.
 | Family | Connection | Integration paths |
 |---|---|---|
 | **PAX** | Wi-Fi / 4G / Ethernet | Android SDK (native on-terminal), REST API (integrated mode) |
-| **HiLite (DATECS)** | Bluetooth | Android SDK (HiLite BT), iOS SDK (HiLite BT), Cordova |
+| **HiLite (DATECS)** | Bluetooth | Android HiLite, iOS SDK (HiLite BT), Cordova |
 
 :::note PCI compliance
-Please reference the [PCI SSC website](https://www.pcisecuritystandards.org) to adhere to all PCI and card brand guidelines for your terminal deployment.
+Please reference the [PCI SSC website](https://www.pcisecuritystandards.org) to adhere to all PCI and card network guidelines for your terminal deployment.
 :::
 
 :::tip Filtering by market
@@ -34,7 +34,7 @@ Use the Market filter above the gallery to show only devices deployed in a speci
 
 ## HiLite (DATECS)
 
-Bluetooth card reader manufactured by DATECS. Connects wirelessly to an Android or iOS host device running the Handpoint SDK. Comes pre-injected for the Handpoint production environment with a TEST/DEMO merchant for development. Request a device from your referring partner — see [Development hardware](/get-started/development-hardware).
+Bluetooth card reader manufactured by DATECS. Connects wirelessly to an Android or iOS host device running the Handpoint SDK. Comes pre-injected for the Handpoint production environment with a TEST/DEMO merchant for development. Request a device from your referring partner — see [Development hardware](/reference/development-hardware).
 
 ### HiLite
 
@@ -42,18 +42,18 @@ Bluetooth card reader manufactured by DATECS. Connects wirelessly to an Android 
 
 | | |
 |---|---|
-| **TMS device type** | `MPED400` |
+| **TMS terminal type** | `MPED400` |
 | **Region** | US / Canada + Europe |
 | **Connection** | Bluetooth |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
-| **Integration paths** | Android SDK (HiLite BT), iOS SDK (HiLite BT), Cordova |
+| **Integration paths** | Android HiLite, iOS SDK (HiLite BT), Cordova |
 | **Deployed with** | Paysafe (US), Lloyds (EU) |
 
 ---
 
 ## PAX terminals
 
-Android-based smart terminals. Support two integration paths: Android SDK (code runs natively on the device) or REST API (your POS calls the Handpoint Cloud, which commands the terminal in integrated mode). PAX production devices reject unsigned APKs — a PAX debug device is required for SDK development. See [Development hardware](/get-started/development-hardware).
+Android-based smart terminals. Support two integration paths: Android SDK (code runs natively on the terminal) or REST API (your POS calls the Handpoint Cloud, which commands the terminal in integrated mode). Production terminals reject unsigned APKs — a debug terminal is required for SDK development. See [Debug terminal](/reference/development-hardware).
 
 ### PAX A920
 
@@ -61,13 +61,13 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA920` |
+| **TMS terminal type** | `PAXA920` |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Handheld smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4GHz, 4G, Bluetooth |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
 | **Handpoint Android SDK** | v6.6.7+ |
-| **Deployed with** | Paysafe (US), EmerchantPay (EU) |
+| **Deployed with** | Paysafe (US), emerchantpay (EU) |
 
 ---
 
@@ -77,13 +77,13 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA920PRO` |
+| **TMS terminal type** | `PAXA920PRO` |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Handheld smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Bluetooth |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
 | **Handpoint Android SDK** | v6.6.7+ |
-| **Deployed with** | Paysafe (US), EmerchantPay (EU) |
+| **Deployed with** | Paysafe (US), emerchantpay (EU) |
 
 ---
 
@@ -93,7 +93,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA920MAX` |
+| **TMS terminal type** | `PAXA920MAX` |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Handheld smart terminal with printer (large screen) |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Bluetooth |
@@ -107,7 +107,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA930` |
+| **TMS terminal type** | `PAXA930` |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Handheld smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, 5G, Bluetooth |
@@ -121,7 +121,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device types** | `PAXA910`, `PAXA910S` |
+| **TMS terminal types** | `PAXA910`, `PAXA910S` |
 | **Region** | Europe |
 | **Form factor** | Handheld smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4GHz, 4G, Bluetooth |
@@ -135,7 +135,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA80` |
+| **TMS terminal type** | `PAXA80` |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Countertop smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4GHz, Ethernet, Bluetooth |
@@ -150,7 +150,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA800` |
+| **TMS terminal type** | `PAXA800` |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Countertop smart terminal with printer (large screen) |
 | **Connectivity** | Wi-Fi 2.4GHz, Ethernet, Bluetooth |
@@ -165,7 +165,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA8700` |
+| **TMS terminal type** | `PAXA8700` |
 | **Region** | Europe |
 | **Form factor** | Countertop smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Ethernet, Bluetooth |
@@ -179,7 +179,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA8900` |
+| **TMS terminal type** | `PAXA8900` |
 | **Region** | Europe |
 | **Form factor** | Countertop smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Ethernet, Bluetooth |
@@ -194,7 +194,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device types** | `PAXA6630`, `PAXA6650` |
+| **TMS terminal types** | `PAXA6630`, `PAXA6650` |
 | **Region** | US / Canada (A6650 observed in production) |
 | **Form factor** | Handheld smart terminal (no printer) |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Bluetooth |
@@ -209,7 +209,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA60` |
+| **TMS terminal type** | `PAXA60` |
 | **Region** | US / Canada |
 | **Form factor** | Compact handheld terminal (no printer) |
 | **Connectivity** | Wi-Fi 2.4GHz, 4G, Bluetooth |
@@ -223,13 +223,13 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA35` |
+| **TMS terminal type** | `PAXA35` |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Compact handheld terminal (no printer) |
 | **Connectivity** | Wi-Fi 2.4GHz, Bluetooth |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
 | **Handpoint Android SDK** | v6.7.0+ |
-| **Deployed with** | EPI (US), EmerchantPay (EU) |
+| **Deployed with** | EPI (US), emerchantpay (EU) |
 
 ---
 
@@ -239,7 +239,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device types** | `PAXA50`, `PAXA50S` |
+| **TMS terminal types** | `PAXA50`, `PAXA50S` |
 | **Region** | Europe |
 | **Form factor** | Compact handheld terminal (no printer) |
 | **Connectivity** | Wi-Fi 2.4GHz, 4G, Bluetooth |
@@ -253,7 +253,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA30` *(TMS inconsistency: currently stored as `PAX30` — being corrected)* |
+| **TMS terminal type** | `PAXA30` *(TMS inconsistency: currently stored as `PAX30` — being corrected)* |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Entry-level smart terminal (no printer) |
 | **Connectivity** | Wi-Fi 2.4GHz, Bluetooth |
@@ -267,7 +267,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA77` |
+| **TMS terminal type** | `PAXA77` |
 | **Region** | US / Canada |
 | **Form factor** | Handheld smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4GHz, 4G, Bluetooth |
@@ -281,7 +281,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA960` |
+| **TMS terminal type** | `PAXA960` |
 | **Region** | Europe |
 | **Form factor** | Handheld smart terminal with printer |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Bluetooth |
@@ -296,7 +296,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device types** | `PAXARIES6`, `PAXARIES8` |
+| **TMS terminal types** | `PAXARIES6`, `PAXARIES8` |
 | **Region** | Europe |
 | **Form factor** | Biometric smart terminal (fingerprint reader) |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Ethernet, Bluetooth |
@@ -311,7 +311,7 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 | | |
 |---|---|
-| **TMS device types** | `PAXE500`, `PAXE700` |
+| **TMS terminal types** | `PAXE500`, `PAXE700` |
 | **Form factor** | ECR / integrated POS terminal |
 | **Connectivity** | Wi-Fi 2.4GHz, Ethernet |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
@@ -319,17 +319,17 @@ Android-based smart terminals. Support two integration paths: Android SDK (code 
 
 ---
 
-### PAX E800 *(End of Life)*
+### PAX E800 *(end of life)*
 
 ![PAX E800](pathname:///img/devices/PAXE800.png)
 
-:::danger End of Life
-The PAX E800 has reached end of life. Now is the perfect time to upgrade to PAX's innovative **Elys Workstation** — the PAX A3700 combined with the L1400 tablet. Please reference the [PCI SSC website](https://www.pcisecuritystandards.org) to adhere to all PCI and card brand guidelines.
+:::danger End of life
+The PAX E800 has reached end of life. Now is the perfect time to upgrade to PAX's innovative **Elys Workstation** — the PAX A3700 combined with the L1400 tablet. Please reference the [PCI SSC website](https://www.pcisecuritystandards.org) to adhere to all PCI and card network guidelines.
 :::
 
 | | |
 |---|---|
-| **TMS device type** | `PAXE800` |
+| **TMS terminal type** | `PAXE800` |
 | **Form factor** | ECR / integrated POS terminal with printer |
 | **Connectivity** | Wi-Fi 2.4GHz, Ethernet |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
@@ -344,13 +344,13 @@ The PAX E800 has reached end of life. Now is the perfect time to upgrade to PAX'
 
 | | |
 |---|---|
-| **TMS device types** | `PAXIM25`, `PAXIM30` |
+| **TMS terminal types** | `PAXIM25`, `PAXIM30` |
 | **Region** | US / Canada + Europe |
 | **Form factor** | Integrated module / OEM (no printer) |
 | **Connectivity** | IM25: Wi-Fi 2.4GHz, 4G · IM30: Wi-Fi 2.4GHz, Ethernet |
 | **Card entry** | EMV chip, contactless (NFC), magnetic stripe |
 | **Handpoint Android SDK** | IM25: v7.1009.5+ |
-| **Deployed with** | IM30: EmerchantPay (EU) |
+| **Deployed with** | IM30: emerchantpay (EU) |
 
 ---
 
@@ -360,7 +360,7 @@ The PAX E800 has reached end of life. Now is the perfect time to upgrade to PAX'
 
 | | |
 |---|---|
-| **TMS device type** | `PAXA3700` |
+| **TMS terminal type** | `PAXA3700` |
 | **Region** | US / Canada |
 | **Form factor** | Portable countertop terminal with printer |
 | **Connectivity** | Wi-Fi 2.4/5GHz, 4G, Ethernet, Bluetooth |

@@ -1,4 +1,4 @@
-### Pre-Authorization Increase / Decrease
+### Pre-authorization increase / decrease
 
 Adjusts the held amount on an open pre-authorization before capture.
 
@@ -8,7 +8,7 @@ Adjusts the held amount on an open pre-authorization before capture.
 1. The `amount` is the **delta** — the amount to add to (or subtract from) the current hold, not the new total. To raise a $100 hold to $120, send a delta of $20. To lower it to $80, send a delta of $20 with a decrease signal.
 2. The decrease mechanism differs by integration path — see the code tab for your path.
 3. Increase above the original amount is subject to acquirer and issuer limits. Check the acquirer capabilities matrix.
-4. The `originalTransactionID` must be the `transactionID` from the pre-auth create result.
+4. The `originalTransactionID` must be the `transactionID` from the pre-authorization create result.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -106,49 +106,76 @@ handpoint.preAuthorizationIncrease(
 </TabItem>
 </Tabs>
 
-**Cloud API with reader** — `POST /transactions`:
+#### Parameters
+
+<Tabs groupId="integration-path">
+<TabItem value="cloud-api" label="Cloud API">
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes | Must be `"preAuthorizationIncrease"` |
 | `amount` | string | Yes | Delta in **minor units** as a string. Use a negative value to decrease, e.g. `"-2000"` |
 | `currency` | string | Yes | ISO 4217 currency code |
-| `terminal_type` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `serial_number` | string | Yes | Terminal serial number |
-| `originalTransactionId` | string | Yes | `transactionID` from the pre-auth create result |
+| `originalTransactionId` | string | Yes | `transactionID` from the pre-authorization create result |
 
-**Backoffice** — `POST /preauthorization/increase`:
+</TabItem>
+<TabItem value="backoffice" label="Back office">
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `originalGuid` | string | Yes | `transactionID` from the pre-auth create result |
+| `originalGuid` | string | Yes | `transactionID` from the pre-authorization create result |
 | `increaseAmount` | string | Yes | Delta in **major units** as a decimal string, e.g. `"20.00"` — always positive |
 | `subtract` | string | No | Pass `"1"` to subtract the delta (decrease) instead of adding it |
 | `tipAmount` | string | No | Tip amount in major units as a decimal string, e.g. `"2.00"` |
-| `customerReference` | string | No | Integrator-defined reference forwarded as-is to the gateway |
+| `customerReference` | string | No | Merchant reference forwarded as-is to the gateway |
 
-**Android SDK** — `preAuthorizationIncrease(amount, currency, originalTransactionID, options?)`:
+</TabItem>
+<TabItem value="android-pax" label="Android (PAX)">
 
-| Parameter | Type | Description |
-|---|---|---|
-| `amount` | `BigInteger` | Delta in minor currency units. Pass a **negative** value to decrease |
-| `currency` | `Currency` | Currency of the original pre-authorization |
-| `originalTransactionID` | `String` | `transactionID` from the pre-auth create result |
-| `options` | `Options?` | Optional — supports `customerReference` |
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `BigInteger` | Yes | Delta in minor currency units. Pass a **negative** value to decrease |
+| `currency` | `Currency` | Yes | Currency of the original pre-authorization |
+| `originalTransactionID` | `String` | Yes | `transactionID` from the pre-authorization create result |
+| `options` | `Options?` | No | Optional — supports `customerReference` |
+
+</TabItem>
+<TabItem value="android-hilite" label="Android (HiLite)">
+
+<ComingSoon />
+
+</TabItem>
+<TabItem value="ios-hilite" label="iOS (HiLite)">
+
+<ComingSoon />
+
+</TabItem>
+<TabItem value="cordova" label="Cordova">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | number | Yes | Delta in minor currency units. Pass a negative value to decrease, e.g. `-2000` |
+| `currency` | string | Yes | Currency constant, e.g. `handpoint.Currency.USD` |
+| `originalTransactionID` | string | Yes | `transactionID` from the pre-auth create result |
+
+</TabItem>
+</Tabs>
 
 ### Errors
 
-**Backoffice (`POST /preauthorization/increase`)** — synchronous:
+**Back office (`POST /preauthorization/increase`)** — synchronous:
 
 | HTTP | `code` | `message` | Meaning | What to do |
 |---|---|---|---|---|
-| `400` | `5001` | `NullPointerException` | `originalGuid` not found | Verify the GUID is the `transactionID` from the pre-auth create result |
-| `400` | `3211` | *(pre-auth already settled)* | Pre-auth has already been captured or voided | Check transaction state before adjusting |
-| `403` | — | `No valid key found in header` | Invalid API key | Check `ApiKeyCLoud` header |
+| `400` | `5001` | `NullPointerException` | `originalGuid` not found | Verify the GUID is the `transactionID` from the pre-authorization create result |
+| `400` | `3211` | *(pre-authorization already settled)* | Pre-authorization has already been captured or voided | Check transaction state before adjusting |
+| `403` | — | `No valid key found in header` | Invalid API key | Check `ApiKeyCloud` header |
 | `422` | `VALIDATION_FAILED` | Missing or wrong field name | The required field is `increaseAmount`, not `amount` | See `details` array in response for the specific missing property |
 
 :::note
-The **Backoffice** endpoint (`POST /preauthorization/increase`) requires `increaseAmount` (always positive) with an optional `subtract: "1"` for decrease. The **Cloud API** endpoint (`POST /transactions`) uses a negative `amount` for decrease — there is no `subtract` field on that path.
+The **back-office** endpoint (`POST /preauthorization/increase`) requires `increaseAmount` (always positive) with an optional `subtract: "1"` for decrease. The **Cloud API** endpoint (`POST /transactions`) uses a negative `amount` for decrease — there is no `subtract` field on that path.
 :::
 
 ### Testing
@@ -167,7 +194,7 @@ The **Backoffice** endpoint (`POST /preauthorization/increase`) requires `increa
 
 | Scenario | How to trigger |
 |---|---|
-| Increase | Create pre-auth → `POST /preauthorization/increase` with `increaseAmount` delta — verify new hold amount |
+| Increase | Create pre-authorization → `POST /preauthorization/increase` with `increaseAmount` delta — verify new hold amount |
 | Decrease | Same endpoint, add `"subtract": "1"` — verify reduced hold |
 | Capture after adjustment | Increase/decrease → `POST /preauthorization/capture` — verify settled amount matches adjusted total |
 
