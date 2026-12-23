@@ -43,7 +43,7 @@ This applies to `taxInformation` and `purchaseOrderNumber` on `POST /transaction
 
 | Field | Rules |
 |---|---|
-| `taxInformation.taxAmount` | Portion of the amount that is tax. On `POST /transactions` with `sale`, `moToSale` or `saleAndTokenizeCard`, and on the Android SDK, the terminal **adds** `taxAmount` to `amount`: send the base amount. On `preAuthorizationCapture`, `POST /moto/sale` and `POST /preauthorization/capture`, `amount` already includes the tax. See [the amount for each operation](/reference/fee-mitigation#amount-table). Required: `0` when `taxExempt` is `true`, greater than `0` otherwise, and never above the operation amount. |
+| `taxInformation.taxAmount` | Portion of the amount that is tax. On `POST /transactions` with `sale`, `moToSale` or `saleAndTokenizeCard`, and on the Android SDK, the terminal **adds** `taxAmount` to `amount`: send the base amount. On `preAuthorizationCapture`, the terminal adds it from Android SDK 7.1016.0; earlier versions capture `amount` as sent. On `POST /moto/sale` and `POST /preauthorization/capture`, `amount` already includes the tax. See [the amount for each operation](/reference/fee-mitigation#amount-table). Required: `0` when `taxExempt` is `true`, greater than `0` otherwise, and never above the operation amount. |
 | `taxInformation.taxExempt` | Boolean, default `false`. `true` means the transaction is tax exempt, and requires `taxAmount` to be `0`. |
 | `purchaseOrderNumber` | Must be sent together with `taxInformation`: one without the other is rejected. Alphanumeric only (`A-Z a-z 0-9`), 25 characters or fewer. `null` is treated as not sent. |
 

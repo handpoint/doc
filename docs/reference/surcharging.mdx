@@ -123,7 +123,7 @@ The Android SDK and Cloud API `POST /transactions` expect the base amount: the t
 | **Cloud API** | It depends on the endpoint and the operation. See [the amount for each operation](/reference/fee-mitigation#amount-table) | — |
 | **Android SDK** — sale, MOTO sale | The **base only** — the SDK adds surcharge and tax on top | `sale(5000)` with `surchargeAmount = 162`, `taxAmount = 400` → 5562 charged |
 | **Android SDK** — pre-authorization | The **base only** — from Android SDK 7.1016.0, the SDK adds `fee` and the tax on top | See [how the SDK builds the amount](/reference/fee-mitigation#amount) |
-| **Android SDK** — pre-authorization capture | Today the **full amount**, with the fee and the tax in it. When the capture rule comes, the base only | See [the amount for each operation](/reference/fee-mitigation#amount-table) |
+| **Android SDK** — pre-authorization capture | The **base only** — from Android SDK 7.1016.0, the SDK adds `fee` and the tax on top. Earlier versions capture the amount that you send | See [the amount for each operation](/reference/fee-mitigation#amount-table) |
 | **Android SDK and Cloud API** — refund, MOTO refund | The **refund total** — set no surcharge, fee or tax field | See [Refunds](#refunds) |
 
 ## Code {#code}

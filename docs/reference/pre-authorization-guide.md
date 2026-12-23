@@ -334,7 +334,7 @@ override fun endOfTransaction(result: TransactionResult, ref: TransactionReferen
 }
 ```
 
-Today the SDK captures the amount that you send, and sends `fee` and `taxInformation` as fields only. With a fee, send the full amount: base + fee + tax. See [how the SDK builds the amount](/reference/fee-mitigation#amount).
+From Android SDK 7.1016.0, pass the base amount: the SDK adds the fee and the tax of the options to the captured amount. Earlier versions capture the amount that you send. See [how the SDK builds the amount](/reference/fee-mitigation#amount).
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
