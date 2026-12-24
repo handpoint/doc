@@ -337,6 +337,10 @@ Also called: Integrated mode.
 
 Identifiers: `cloud_mode`
 
+### Hybrid mode {#hybrid-mode}
+
+An Android SDK integration that accepts Cloud API requests and also takes standalone sales on the same device. The Handpoint Payments App is an example.
+
 ### Keypad {#keypad}
 
 The physical keypad of a terminal, used to enter card details by hand. A HiLite reader has none, so it cannot take keyed entry.

@@ -5508,6 +5508,14 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
+    "heading": "Hybrid mode",
+    "anchor": "hybrid-mode",
+    "level": 3,
+    "content": "An Android SDK integration that accepts Cloud API requests and also takes standalone sales on the same device. The Handpoint Payments App is an example."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
     "heading": "Keypad",
     "anchor": "keypad",
     "level": 3,
