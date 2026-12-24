@@ -55,7 +55,7 @@ A type of merchant business, such as restaurant, retail or events. Each vertical
 
 The merchant ID. The acquirer assigns it to identify the merchant account.
 
-Identifiers: `merchantID`, `merchantId`, `MERCHANT_ID`, `merchant_id`
+Identifiers: `mid`, `merchantId`
 
 ### Multi-MID {#multi-mid}
 
@@ -63,15 +63,27 @@ A per-transaction override of the default MID and TID for a merchant. It routes 
 
 ### Partner account {#partner-account}
 
-The TMS account of a partner, such as an ISV. New merchants are created under it.
+A TMS account type. TMS has two account types, Admin and Partner. In Console, a user also has a role, for example ISV or reseller.
 
 ### Referring partner {#referring-partner}
 
-The entity that onboarded the developer to Handpoint. It arranges debug terminals and HiLite readers.
+The entity that onboarded the developer to Handpoint. It arranges debug devices and HiLite readers.
 
 ### Sub-MID {#sub-mid}
 
 The MID of a sub-merchant. The software sends the external ID of the sub-merchant with a transaction to choose its Sub-MID.
+
+### External ID {#external-id}
+
+A merchant identifier that stands for a set of credentials. If it is present, no other credential field is allowed.
+
+Identifiers: `externalId`
+
+### Credential {#credential}
+
+The object that holds the acquirer, MID, TID, MCC or external ID of a merchant. The merchantAuth list carries it.
+
+Identifiers: `Credential`, `merchantAuth`
 
 ### Sub-merchant {#sub-merchant}
 
@@ -81,15 +93,29 @@ A business under the merchant agreement of a Multi-MID merchant, with its own Su
 
 The terminal ID. The acquirer assigns it to the terminal.
 
+Identifiers: `tid`
+
 ### TMS {#tms}
 
-The Terminal Management System. Its web interface is the Handpoint Portal, where users create merchants, assign terminals, enable capabilities and keep credentials.
+The Terminal Management System. Its web interface is the Handpoint Portal, where users create merchants and terminals, assign devices, enable capabilities and keep credentials.
+
+### Handpoint Portal {#handpoint-portal}
+
+The web interface of TMS.
+
+### Console {#console}
+
+The Handpoint web tool that replaces the web interface of TMS. Users set up merchants, terminals, terminal templates and devices in it.
 
 ## Handpoint products and integration {#category-products-and-integration}
 
 ### Android HiLite {#android-hilite}
 
-An integration path in which an Android or iOS POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data.
+An integration path in which an Android POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data.
+
+### iOS HiLite {#ios-hilite}
+
+An integration path in which an iOS POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data.
 
 ### Android PAX {#android-pax}
 
@@ -99,20 +125,27 @@ An integration path in which the POS app runs on the PAX terminal. The Android S
 
 The Handpoint software development kit for Android apps. Apps use it on a PAX terminal or with a HiLite reader.
 
-### Back office {#back-office}
+<a id="back-office"></a>
+### Back-office API {#back-office-api}
 
-The Handpoint REST API for operations that go directly to the payment gateway, with no terminal or SDK. Examples are remote sale, remote refund and batch operations.
+The REST endpoints that go directly to the payment gateway, with no device or SDK. Examples are remote sale, remote refund, batch close and pre-authorization capture. They use major units.
+
+Also called: Back office, Backoffice.
+
+Identifiers: `/moto/sale`, `/moto/refund`, `/moto/reversal`, `/batch/close`, `/preauthorization/capture`, `/preauthorization/increase`, `/transactions/{guid}/tip-adjustment`
 
 <a id="callbackurl"></a>
 ### Callback URL {#callback-url}
 
-An HTTPS endpoint that the ISV supplies in a request. The terminal sends the transaction result to it when the transaction completes.
+An HTTPS endpoint that the ISV supplies in a request, also called a webhook. The device posts the transaction result to it. Its certificate must come from a widely recognized CA.
 
-Identifiers: `callbackUrl`, `callbackURL`
+Also called: Webhook.
+
+Identifiers: `callbackUrl`
 
 ### Cloud API {#cloud-api}
 
-The Handpoint REST API. A server or separate POS app sends transaction requests to a terminal through the Handpoint Cloud.
+The Handpoint REST API that sends transaction requests to a device through the Handpoint Cloud. A server or a separate POS app calls it. The Back-office API uses the same host and API key.
 
 ### Cordova SDK {#cordova-sdk}
 
@@ -128,7 +161,7 @@ The SmartBoard hosted payment page. It is one of several integration methods, su
 
 ### Integration path {#integration-path}
 
-The way that an ISV connects its software to a terminal, for example Cloud API, Android PAX or Android HiLite.
+The way that an ISV connects its software to Handpoint. The paths are Cloud API, Android PAX, Android HiLite, iOS HiLite, Cordova, JavaScript SDK, Windows SDK and Back-office API.
 
 ### JavaScript SDK {#javascript-sdk}
 
@@ -138,11 +171,12 @@ An npm package that wraps the Cloud API and the Pusher WebSocket layer. Node.js 
 
 The interfaces and handlers that the app implements to receive SDK callbacks and state changes.
 
-Identifiers: `eventHandler`
+Identifiers: `Events`, `registerEventsDelegate`, `unregisterEventsDelegate`
 
-### Payments App {#payments-app}
+<a id="payments-app"></a>
+### Handpoint Payments App {#handpoint-payments-app}
 
-The Handpoint app on the PAX terminal that reads the card, encrypts the data and processes the transaction. The SDK reaches it through IPC.
+The Handpoint app on a PAX device that reads the card, encrypts the data and processes the transaction. The SDK reaches it through IPC.
 
 ### Polling {#polling}
 
@@ -152,23 +186,37 @@ A result delivery method in which the client repeatedly asks the result endpoint
 
 The WebSocket channel that the Handpoint Cloud uses to push commands to the terminal and results to the SDK.
 
-### SmartBoard {#smartboard}
+### Smartboard {#smartboard}
 
-The Handpoint card-not-present gateway for online payments. It runs on the CardStream platform and is separate from the card-present SDK stack.
+The Handpoint card-not-present gateway for online payments. It is separate from the card-present SDK stack.
 
 ### TMS API {#tms-api}
 
-The server-side APIs of TMS that manage merchants, terminals and feature configuration. They need a partner-level API key, which ISV partners receive.
+The server-side APIs of TMS. A user of a TMS partner account calls them to manage merchants, terminals and feature configuration.
 
 ### Transaction Feed API {#transaction-feed-api}
 
-A reporting API that returns processed transaction data. Clients use it for reconciliation and recovery.
+A reporting API that returns processed transaction data. Clients use it for reconciliation and recovery. Send the merchant API key in the AnalyticsApiKey header.
 
-Identifiers: `txn_feed`
+Identifiers: `AnalyticsApiKey`
 
 ### Windows SDK {#windows-sdk}
 
 A .NET NuGet package for Windows desktop POS apps. It connects to PAX terminals through the Handpoint Cloud or to HiLite readers over Bluetooth.
+
+### Gateway {#gateway}
+
+The Handpoint payment gateway. It receives transactions. A client can query it for their status.
+
+### Developer Center {#developer-center}
+
+The Handpoint website for developers. It has guides, references and release notes.
+
+Also called: Developer Portal.
+
+### Nexus {#nexus}
+
+The private Handpoint artifact repository. It hosts RC and SNAPSHOT SDK builds and needs credentials.
 
 ## Credentials and security {#category-credentials-and-security}
 
@@ -178,13 +226,15 @@ A .NET NuGet package for Windows desktop POS apps. It connects to PAX terminals 
 
 ### API key {#api-key}
 
-A key that is unique to each merchant. It authenticates Cloud API and back-office calls in the ApiKeyCloud header.
+A key that is unique to each merchant. Send it in the ApiKeyCloud header to the Cloud API and the Back-office API. Send the same value in the AnalyticsApiKey header to the Transaction Feed API.
 
-Identifiers: `apiKey`, `API_KEY`, `api_key`
+Identifiers: `ApiKeyCloud`, `AnalyticsApiKey`, `cloudApiKey`
 
 ### Callback token {#callback-token}
 
-A unique value that the ISV generates for each request. The callback returns it so that the ISV can match the delivery to its request.
+A unique value that the ISV generates for each request. The device returns it in the AUTH-TOKEN header of the callback, so that the ISV can match the delivery to its request.
+
+Identifiers: `token`, `AUTH-TOKEN`
 
 ### hiKeyLoader {#hikeyloader}
 
@@ -197,7 +247,7 @@ The process that puts staging keys, with hiKeyLoader, and an unsigned debug APK,
 <a id="p2pe-point-to-point-encryption"></a>
 ### P2PE {#p2pe}
 
-Point-to-point encryption. The terminal or reader encrypts card data when it reads the card, so the integrator never handles raw card data.
+Point-to-point encryption. The device encrypts card data when it reads the card, so the ISV never handles raw card data.
 
 ### Password protection {#password-protection}
 
@@ -205,22 +255,25 @@ A terminal setting that requires a PIN to open the configuration screen.
 
 ### PCI scope {#pci-scope}
 
-The set of systems that store, process or send raw card data and must follow PCI rules. Tokens and P2PE keep an integrator out of scope.
+The set of systems that store, process or send raw card data and must follow PCI rules. Tokens and P2PE keep an ISV out of scope.
 
 ### RKI {#rki}
 
-Remote key injection. The production method that sends keys to a terminal through PAXStore, with no manual hiKeyLoader step.
+Remote key injection. The production method that sends keys to a device through PAXSTORE or MAXSTORE, with no manual hiKeyLoader step.
 
 ### Secure local storage {#secure-local-storage}
 
 The protected storage in which an app keeps merchant secrets, such as the Android Keystore. Plain preferences and hardcoded strings are not allowed.
 
+<a id="ssk"></a>
 <a id="shared-secret-handpoint_shared_secret"></a>
-### SSK {#ssk}
+### Shared secret key (SSK) {#shared-secret-key-ssk}
 
-A 64-character hex string that is unique to each merchant. It authenticates the app to the Payments App or HiLite reader.
+A 64-character hex string in uppercase that is unique to each merchant. It authenticates the app to the Handpoint Payments App or the HiLite reader.
 
-Identifiers: `sharedSecret`, `SHARED_SECRET`, `SharedSecret`
+Also called: SSK, Shared secret.
+
+Identifiers: `sharedSecret`, `SharedSecretInvalid`
 
 ## Devices and connection {#category-devices-and-connection}
 
@@ -234,19 +287,22 @@ Identifiers: `automaticReconnection`
 
 The Android runtime permissions that an app needs before it discovers or connects to a Bluetooth device.
 
-### Connection state {#connection-state}
+<a id="connection-state"></a>
+### Connection status {#connection-status}
 
-The state of the link between the app and the terminal. Values include Connecting, Connected, Disconnecting, Disconnected, NotConfigured and CloudConnected.
+The state of the link between the app and the device. The SDK reports one ConnectionStatus value, for example Connected, Disconnected or CloudConnected.
 
-Identifiers: `ConnectionStatus`, `connectionStatus`
+Identifiers: `ConnectionStatus`, `connectionStatusChanged`
 
 ### Device commands {#device-commands}
 
-The Cloud API commands that configure or control a PAX terminal remotely, such as reboot, display language, brightness and unattended mode.
+The Cloud API commands that configure or control a PAX device remotely, such as reboot, display language, brightness and unattended mode.
 
 ### Device discovery {#device-discovery}
 
 The process that finds a HiLite reader by scan or by the list of paired devices. The app then connects to the chosen device.
+
+Identifiers: `searchDevices`, `getPairedDevices`
 
 ### Display language {#display-language}
 
@@ -268,11 +324,18 @@ The status of a device that has reached the end of its supported life.
 
 An external Bluetooth card reader made by Datecs. It reads the card, encrypts the data and pairs with a phone, tablet or PC.
 
+Also called: Card reader.
+
 Identifiers: `HILITE`
 
-### Integrated mode {#integrated-mode}
+<a id="integrated-mode"></a>
+### Cloud mode {#cloud-mode}
 
-A terminal mode in which the terminal accepts commands from the Cloud API. Handpoint provisions it for the merchant, and a setting in the Payments App turns it on.
+A mode of the Handpoint Payments App in which the device accepts commands from the Cloud API. Handpoint provisions it for the merchant, and a setting in the app turns it on.
+
+Also called: Integrated mode.
+
+Identifiers: `cloud_mode`
 
 ### Keypad {#keypad}
 
@@ -280,15 +343,22 @@ The physical keypad of a terminal, used to enter card details by hand. A HiLite 
 
 ### PAX {#pax}
 
-An all-in-one Android payment terminal from PAX that runs the Handpoint Payments App. It can also run the integrator's POS app.
+An all-in-one Android payment device from PAX that runs the Handpoint Payments App. It can also run the POS app of the ISV.
 
-### PAXStore {#paxstore}
+### PAXSTORE {#paxstore}
 
-The PAX marketplace for app distribution. Release APKs, remote key injection and EMV kernel updates reach production terminals through it.
+The PAX app store and device management portal for the US. Release APKs, remote key injection and EMV kernel updates reach production devices through it. MAXSTORE is the EMEA store.
 
-### Production terminal {#production-terminal}
+### MAXSTORE {#maxstore}
 
-A PAX terminal with hardened firmware. It installs only signed APKs and processes real transactions.
+The PAX app store and device management portal for EMEA. It works like PAXSTORE, the US store.
+
+<a id="production-terminal"></a>
+### Production device {#production-device}
+
+A PAX device with hardened firmware. It installs only signed APKs and processes real transactions.
+
+Also called: Production terminal.
 
 ### Reboot {#reboot}
 
@@ -304,29 +374,41 @@ The minimum and maximum brightness level of the terminal display.
 
 ### Serial number {#serial-number}
 
-The identifier of a physical terminal. It is assigned to a merchant in TMS, and a Cloud API request uses it to name the terminal.
+The identifier of a device. TMS or Console assigns the device to a terminal, and a Cloud API request uses the serial number to name the device.
 
 Identifiers: `serial_number`, `serialNumber`
 
 ### Standalone mode {#standalone-mode}
 
-A terminal state in which the terminal takes payments with no connection to a POS app.
+A mode of the Handpoint Payments App in which the device takes payments with no connection to a POS app.
 
 Identifiers: `STANDALONE`
 
 ### Terminal {#terminal}
 
-The physical device that accepts card payments.
+The record in TMS or Console for one point of sale. It holds the TID and the settings, before and after a device is assigned to it.
+
+### Device {#device}
+
+The physical payment hardware, for example a PAX A920. It has a serial number. TMS or Console assigns it to a terminal. The Console Reader Onboarding API calls it a reader.
+
+### Terminal template {#terminal-template}
+
+A preset of terminal settings in Console. A new terminal can start from it.
 
 ### Terminal status {#terminal-status}
 
 The lifecycle state of a terminal in TMS: unactivated, initialized, active, closed or disabled.
 
-Identifiers: `deviceStatus`
+### Device status {#device-status}
+
+The object in a result that holds the battery level, the power state, the application name and version, and the Bluetooth name of the device.
+
+Identifiers: `deviceStatus`, `DeviceStatus`
 
 ### Terminal type {#terminal-type}
 
-The identifier of a kind of terminal, for example PAXA920. Requests send it, for example in the URL path of a device command.
+The identifier of a device model, for example PAXA920. Requests send it, for example in the URL path of a device command.
 
 Identifiers: `terminal_type`, `deviceType`, `terminalType`
 
@@ -340,12 +422,6 @@ A gateway-side construct for MOTO processing that appears in the device list. Tr
 
 ## Transaction types {#category-transaction-types}
 
-### Authorization {#authorization}
-
-The approval of an amount by the card issuer for a transaction.
-
-Identifiers: `AUTHORIZATION`
-
 ### Automatic refund {#automatic-refund}
 
 A refund of a card-present sale to the original card with no cardholder or terminal. The gateway finds the card from the GUID of the original transaction.
@@ -355,12 +431,6 @@ Identifiers: `automaticRefund`
 ### Capture reversal {#capture-reversal}
 
 An operation that cancels a pre-authorization capture before batch close. The hold returns to the authorized state.
-
-### Currency code {#currency-code}
-
-The three-letter code of a currency, as ISO 4217 defines it.
-
-Identifiers: `currencyCode`
 
 ### Deferred tokenization {#deferred-tokenization}
 
@@ -380,11 +450,13 @@ Identifiers: `saleReversal`, `REVERSAL`, `SaleReversal`
 
 ### Hold duration {#hold-duration}
 
-The time that a pre-authorization hold lasts, which depends on the card network and issuer. An expired hold cannot be captured.
+The time that a pre-authorization hold lasts. It depends on the card network and issuer. The merchant cannot capture an expired hold.
 
 ### Installment {#installment}
 
 The budget number of a sale that the cardholder pays in installments.
+
+Identifiers: `budgetNumber`
 
 ### Interac void {#interac-void}
 
@@ -394,15 +466,21 @@ Identifiers: `interacVoid`
 
 ### Keyed entry {#keyed-entry}
 
-A sale in which the cashier types the PAN, expiry and CVV on the terminal. The terminal tokenizes the entry and processes it as MOTO.
+A sale in which the cashier types the PAN, expiry and CVV on the device. The device tokenizes the entry and processes it as MOTO.
+
+Also called: Manual entry, Key entry.
+
+### Store and forward {#store-and-forward}
+
+A mode in which the device stores a sale when it cannot reach the gateway, and sends it later. The issuer decides only when the sale is sent. A stored sale is not approved, and the merchant carries the risk of a decline.
+
+Also called: S&F, SAF, Store-and-forward.
+
+Identifiers: `sendSafTransactions`, `AUTHORISED_DEFERRED`
 
 ### Linked refund {#linked-refund}
 
 A refund that includes the GUID of the original transaction. The gateway checks the original transaction.
-
-### Minor unit {#minor-unit}
-
-The smallest unit of a currency, for example cents. Terminal endpoints send amounts in minor units, and back-office endpoints use major units.
 
 ### MIT {#mit}
 
@@ -417,9 +495,9 @@ Identifiers: `moneyRemittance`
 <a id="moto-mail-order--telephone-order"></a>
 ### MOTO {#moto}
 
-Mail order or telephone order. A card-not-present sale in which the card details are keyed on the terminal or sent remotely with a card token.
+Mail order or telephone order. A card-not-present sale. The cashier keys the card details on the device, or the app sends a card token.
 
-Identifiers: `MOTO`, `MAIL_ORDER`, `TELEPHONE_ORDER`
+Identifiers: `MOTO`, `moToSale`, `MO`, `TO`, `channel`
 
 ### Operation chain {#operation-chain}
 
@@ -435,37 +513,39 @@ A reversal that lowers the authorized amount of a sale to a new final amount. It
 
 ### Pre-authorization {#pre-authorization}
 
-A temporary hold of funds on a card, with no charge yet. The hold can later be captured, increased, decreased or reversed.
+A temporary hold of funds on a card, with no charge yet. The merchant can later capture, increase, decrease or reverse the hold.
 
-Identifiers: `preAuthorization`, `PRE_AUTHORIZATION`, `PreAuthorization`, `PREAUTH`, `preAuth`
+Also called: Pre-auth, Preauth, Preauthorization.
+
+Identifiers: `preAuthorization`, `PRE_AUTHORIZATION`, `PREAUTHORIZATION`
 
 ### Pre-authorization capture {#pre-authorization-capture}
 
-An operation that finalizes a pre-authorization hold and charges the actual amount.
+An operation that finalizes a pre-authorization hold and charges the actual amount. On the Back-office API the amount uses major units.
 
-Identifiers: `preAuthorizationCapture`, `PRE_AUTHORIZATION_CAPTURE`, `PreAuthorizationCapture`, `CAPTURE`
+Identifiers: `preAuthorizationCapture`, `PRE_AUTHORIZATION_CAPTURE`, `PREAUTH_CAPTURE`, `/preauthorization/capture`
 
 ### Pre-authorization increase {#pre-authorization-increase}
 
-An operation that changes the amount held on an open pre-authorization. The amount is a delta, not the new total.
+An operation that changes the amount held on an open pre-authorization. The amount is a change, not the new total. On the device it uses minor units, and on the Back-office API major units.
 
-Identifiers: `preAuthorizationIncrease`, `PRE_AUTHORIZATION_INCREASE`, `PreAuthorizationIncrease`
+Identifiers: `preAuthorizationIncrease`, `PRE_AUTHORIZATION_INCREASE`, `PREAUTH_INCREASE`, `/preauthorization/increase`, `increaseAmount`
 
 ### Pre-authorization reversal {#pre-authorization-reversal}
 
 An operation that releases a pre-authorization hold without a charge.
 
-Identifiers: `preAuthorizationReversal`, `PreAuthorizationReversal`, `PRE_AUTHORIZATION_REVERSAL`
+Identifiers: `preAuthorizationReversal`, `PREAUTH_VOID`
 
 ### Refund {#refund}
 
-A return of funds to a cardholder, either linked to the original transaction or sent without a link.
+A return of funds to a cardholder. A linked refund names the original transaction. An unlinked refund runs on the device only.
 
-Identifiers: `REFUND`
+Identifiers: `REFUND`, `refund`
 
 ### Refund reversal {#refund-reversal}
 
-An operation that cancels a refund that was issued in error. It must happen before batch close.
+An operation that cancels a refund that the merchant issued in error. It must happen before batch close.
 
 Identifiers: `refundReversal`, `RefundReversal`
 
@@ -473,23 +553,34 @@ Identifiers: `refundReversal`, `RefundReversal`
 
 The part of the requested amount that a partial approval did not cover. Split tender collects it.
 
-### Remote refund {#remote-refund}
+Identifiers: `dueAmount`
 
-A card-not-present refund that goes to the gateway with no terminal. It uses the GUID of the original transaction or a card token.
+<a id="remote-refund"></a>
+### Remote refund (MOTO) {#remote-refund-moto}
 
-### Remote reversal {#remote-reversal}
+A card-not-present (CNP) refund on the Back-office API, with no device. The request must contain the GUID of the original transaction.
 
-A reversal that goes directly to the payment gateway with no terminal. It returns a synchronous result and works only before batch close.
+Also called: MOTO refund.
 
-### Remote sale {#remote-sale}
+Identifiers: `/moto/refund`, `originalGuid`
 
-A synchronous back-office charge of a stored card token. The cardholder and the terminal are not present.
+<a id="remote-reversal"></a>
+### Remote reversal (MOTO) {#remote-reversal-moto}
 
-### Requested amount {#requested-amount}
+A reversal on the Back-office API, with no device. It returns a synchronous result. After batch close, the acquirer decides whether it works.
 
-The amount that the ISV asks for in a request. After a partial approval or a tip, the total amount differs from it.
+Also called: MOTO reversal.
 
-Identifiers: `requestedAmount`, `totalAmount`, `TotalAmount`
+Identifiers: `/moto/reversal`
+
+<a id="remote-sale"></a>
+### Remote sale (MOTO) {#remote-sale-moto}
+
+A synchronous card-not-present (CNP) charge on the Back-office API. It charges a stored card token, with no cardholder and no device.
+
+Also called: MOTO sale.
+
+Identifiers: `/moto/sale`
 
 ### Sale {#sale}
 
@@ -501,7 +592,7 @@ Identifiers: `SALE`
 
 An operation that charges the card and issues a card token in one step.
 
-Identifiers: `saleAndTokenize`
+Identifiers: `saleAndTokenizeCard`, `SALE_AND_TOKENIZE_CARD`
 
 ### Sale with tip {#sale-with-tip}
 
@@ -521,13 +612,19 @@ An amount that the cardholder adds to a sale for the service.
 
 ### Tip adjustment {#tip-adjustment}
 
-An operation that sets the tip on a completed sale before batch close. The last adjustment replaces the earlier tip.
+An operation that sets the tip on a completed sale. In the SDK it returns true when the request starts, and the result arrives in endOfTransaction. On the Back-office API it is a synchronous call in major units.
 
-Identifiers: `tipAdjustment`, `TipAdjustment`, `TIP_ADJUSTMENT`
+Identifiers: `tipAdjustment`, `TIP_ADJUSTMENT`, `/transactions/{guid}/tip-adjustment`
+
+### Tip configuration {#tip-configuration}
+
+The settings for the tip screen: base amount, header name, tip percentages and footer.
+
+Identifiers: `tipConfiguration`, `baseAmount`, `tipPercentages`
 
 ### Tip at table {#tip-at-table}
 
-A hospitality flow in which the tip is entered after the sale is authorized. A tip adjustment then applies it.
+A hospitality flow in which the cashier enters the tip after the sale is authorized. A tip adjustment then applies it.
 
 ### Tokenized operation {#tokenized-operation}
 
@@ -543,29 +640,75 @@ The classes that carry settings for each operation, such as customer reference, 
 
 An enum that identifies the operation of a transaction, for example SALE or REFUND.
 
-Identifiers: `TransactionType`, `transactionType`
+Identifiers: `TransactionType`, `transactionType`, `operation`
 
 ### Unlinked refund {#unlinked-refund}
 
-A refund sent without the GUID of the original transaction. It has its own transaction reference.
+A refund without the GUID of the original transaction. It runs on the device only. The Back-office API has no unlinked refund.
+
+Identifiers: `refund`, `REFUND`
+
+### Metadata {#metadata}
+
+Custom fields that the ISV sends in a request. The result returns them.
+
+Identifiers: `metadata1`, `metadata2`
+
+## Amounts {#category-amounts}
+
+### Currency code {#currency-code}
+
+The three-letter code of a currency, as ISO 4217 defines it.
+
+Identifiers: `currencyCode`, `currency`
+
+### Minor unit {#minor-unit}
+
+The smallest unit of a currency, for example cents. Every request that goes to a device through POST /transactions uses minor units.
+
+### Major unit {#major-unit}
+
+The main unit of a currency, for example dollars, written with a decimal point. The Back-office API uses major units.
+
+### Requested amount {#requested-amount}
+
+The amount that the ISV asks for in a request. After a partial approval or a tip, the total amount differs from it.
+
+Identifiers: `requestedAmount`
+
+### Total amount {#total-amount}
+
+The amount that the cardholder pays, with tip. After a partial approval it is lower than the requested amount.
+
+Identifiers: `totalAmount`
 
 ## Transaction results and statuses {#category-results-and-statuses}
 
+### Authorization {#authorization}
+
+The approval of an amount by the card issuer for a transaction.
+
+Identifiers: `AUTHORIZATION`
+
 ### Authorized {#authorized}
 
-A financial status that means the issuer allowed the transaction. The funds are captured or, for a pre-authorization, held.
+A financial status that means the issuer approved the transaction. The funds are captured or, for a pre-authorization, held.
 
-Identifiers: `AUTHORISED`, `APPROVED`
+Also called: Authorised, Approved.
+
+Identifiers: `AUTHORISED`
 
 ### Canceled {#canceled}
 
-A final status that means the cardholder or terminal canceled the transaction. The terminal can cancel after the issuer approves.
+A final status that means the cardholder or the device canceled the transaction. The device can cancel after the issuer approves.
+
+Also called: Cancelled.
 
 Identifiers: `CANCELLED`
 
 ### Captured {#captured}
 
-A status that means a pre-authorization was captured.
+A status that means the merchant captured a pre-authorization.
 
 Identifiers: `CAPTURED`
 
@@ -604,7 +747,7 @@ Identifiers: `IN_PROGRESS`
 
 The human-readable text that the issuer returns for the outcome. The app shows it to the merchant with the financial status.
 
-Identifiers: `responseText`
+Identifiers: `statusMessage`, `errorMessage`
 
 ### Issuer response code {#issuer-response-code}
 
@@ -612,15 +755,11 @@ The ISO 8583 code that the issuer or card network returns. It gives the reason f
 
 Identifiers: `issuerResponseCode`, `responseCode`
 
-### Metadata {#metadata}
-
-Custom fields that the ISV sends in a request. The result returns them.
-
 ### Partial approval {#partial-approval}
 
 An approval for less than the requested amount. The cardholder accepts or declines the lower amount on the terminal.
 
-Identifiers: `PARTIAL_APPROVAL`, `PartialApproval`
+Identifiers: `PARTIAL_APPROVAL`, `PartialApproval`, `PARTIALLY_APPROVED`
 
 ### Processed {#processed}
 
@@ -649,17 +788,59 @@ Identifiers: `transactionResultId`
 
 ### Undefined {#undefined}
 
-A status that means no result was received. The transaction can be processed or not, so recovery must resolve it.
+A status that means no result arrived. The transaction can be processed or not, so recovery must resolve it.
 
 Identifiers: `UNDEFINED`
+
+## Identifiers and references {#category-identifiers-and-references}
+
+<a id="guid"></a>
+<a id="transactionid"></a>
+### Transaction ID (GUID) {#transaction-id-guid}
+
+The UUID that Handpoint assigns to a completed transaction. Reversals, refunds, tip adjustments and token retrieval use it to point to the original.
+
+Also called: GUID.
+
+Identifiers: `transactionID`, `eFTTransactionID`, `efttransactionID`, `originalEFTTransactionID`, `originalGuid`
+
+<a id="merchant-reference"></a>
+### Customer reference {#customer-reference}
+
+A value that the ISV sends in customerReference. The gateway forwards it to the acquirer and returns it in the result. It does not need to be unique.
+
+Also called: Merchant reference.
+
+Identifiers: `customerReference`
+
+<a id="transactionreference"></a>
+### Transaction reference {#transaction-reference}
+
+A UUID that the ISV creates and stores before it sends a request. It links the request to its result and enables recovery.
+
+Identifiers: `transactionReference`, `TransactionReference`, `pendingRef`, `transaction_reference`
 
 ## Cards and card data {#category-cards-and-card-data}
 
 ### Account type {#account-type}
 
-The account that the cardholder selects at the terminal, for example checking or savings. It is separate from the credit, debit or prepaid funding type.
+The account that the cardholder selects on the device, for example checking or savings. It is not the tender type.
 
-Identifiers: `tenderType`, `accountType`, `TenderType`
+Identifiers: `accountType`, `AccountType`
+
+### Tender type {#tender-type}
+
+The funding type of the card: credit, debit or not set. The result returns it.
+
+Identifiers: `tenderType`, `TenderType`
+
+### Level 2 {#level-2}
+
+Data that a merchant sends to lower interchange fees on business or purchasing cards, for example the tax amount and the purchase order number.
+
+Also called: Level II.
+
+Identifiers: `taxInformation`, `purchaseOrderNumber`, `Level2Options`
 
 ### ARC {#arc}
 
@@ -690,9 +871,9 @@ An optional balance that the issuer returns.
 
 ### Card entry {#card-entry}
 
-The method that the terminal used to read the card: chip, contactless, swipe or keyed.
+The method that the device used to read the card. The Cloud API reports MSR, ICC or CNP. Use the payment scenario for the detailed path.
 
-Identifiers: `entryMode`
+Identifiers: `cardEntryType`, `CardEntryType`
 
 ### Card fallback {#card-fallback}
 
@@ -700,21 +881,33 @@ The terminal sequence in which a failed contactless read falls back to chip and 
 
 ### Card network {#card-network}
 
-The network that runs a card payment, for example Visa, Mastercard or Amex. The result returns its name.
+The network that runs a card payment, for example Visa, Mastercard or American Express. The result returns its name.
 
-Identifiers: `cardBrand`, `cardScheme`
+Also called: Card scheme, Card brand.
+
+Identifiers: `cardSchemeName`, `CardBrands`, `cardBrand`
+
+### American Express {#american-express}
+
+A card network. The Cloud API returns American Express in cardSchemeName.
+
+Also called: Amex.
+
+Identifiers: `AMEX`
 
 ### Card token {#card-token}
 
 An opaque string that a token provider manages and that stands for a card. Apps use it for later MOTO or remote charges.
 
-Identifiers: `cardToken`, `paymentToken`, `TOKEN`, `STORED_TOKEN`, `CardToken`
+Identifiers: `cardToken`, `CardToken`
 
 ### Card-not-present {#card-not-present}
 
 A transaction in which the card is not physically present, for example MOTO or ecommerce.
 
-Identifiers: `CARD_NOT_PRESENT`
+Also called: CNP.
+
+Identifiers: `CNP`
 
 ### Card-present {#card-present}
 
@@ -788,7 +981,7 @@ Identifiers: `SIGNATURE`
 
 The process that stores a card with a token provider and returns a card token. It can happen alone or with a sale.
 
-Identifiers: `TOKENIZATION`, `TOKENIZE`
+Identifiers: `tokenizeCard`, `TOKENIZE_CARD`, `tokenize`
 
 ## Batches and settlement {#category-batches-and-settlement}
 
@@ -798,9 +991,21 @@ The group of transactions that the acquirer settles together after a batch close
 
 ### Batch close {#batch-close}
 
-An operation that closes the open batch of transactions so that they settle. Reversals and tip adjustments are not possible after it.
+An operation that closes the open batch so that its transactions settle. After it, the acquirer decides whether a reversal or a tip adjustment works.
 
-Identifiers: `endOfDay`, `closeBatch`
+Identifiers: `batchClose`, `closeBatch`, `/batch/close`
+
+### Batch summary {#batch-summary}
+
+An operation that returns the totals of a batch.
+
+Identifiers: `batchSummary`, `/batch/summary`
+
+### Batch details {#batch-details}
+
+An operation that returns the list of transactions in a batch.
+
+Identifiers: `batchDetails`, `/batch/detail`
 
 ### Batch number {#batch-number}
 
@@ -820,11 +1025,15 @@ The comparison of stored results with the authoritative records, for example aft
 
 The transfer of funds for authorized transactions. Batch close or automatic close triggers it.
 
-## Acquirers and card token providers {#category-acquirers-and-token-providers}
+## Acquirers, processors and card token providers {#category-acquirers-and-token-providers}
 
 ### Acquirer {#acquirer}
 
-The processor that authorizes and settles card transactions for a merchant. Supported operations differ by acquirer.
+The financial institution that holds the merchant account and settles card funds to the merchant. It uses one or more processors. Supported operations differ by acquirer.
+
+### Processor {#processor}
+
+The company that carries the transaction messages between the gateway and the card networks for an acquirer. One acquirer can use several processors.
 
 ### Acquirer capabilities matrix {#acquirer-capabilities-matrix}
 
@@ -832,11 +1041,14 @@ A reference table that shows which operations each acquirer supports on each int
 
 ### Acquirer tag {#acquirer-tag}
 
-A string that names an acquirer or gateway in the merchant credential object.
+A string that names the processor or acquirer in the merchant credential object, for example TSYS, OMNIPAY or TNS.
 
-### AMEX MID {#amex-mid}
+Identifiers: `acquirer`, `Acquirer`
 
-A separate merchant ID for AMEX that the merchant needs with some acquirers. Without it, AMEX cards are declined.
+<a id="amex-mid"></a>
+### American Express MID {#american-express-mid}
+
+A separate merchant ID for American Express. Some acquirers need it. Without it, they decline American Express cards.
 
 <a id="procharge"></a>
 ### Cygma {#cygma}
@@ -845,7 +1057,7 @@ A PCI-compliant token vault. It stores the PAN and expiry and supports MOTO char
 
 ### emerchantpay {#emerchantpay}
 
-A European acquirer that uses the Omnipay integration. Settlement is automatic.
+A European acquirer. It uses the Omnipay processor. Settlement is automatic.
 
 Identifiers: `EMERCHANTPAY`
 
@@ -853,43 +1065,41 @@ Identifiers: `EMERCHANTPAY`
 
 Handpoint's primary North American acquirer, for the US and Canada.
 
-### Gateway {#gateway}
-
-The Handpoint payment gateway. It receives transactions and can be queried for their status.
-
 ### Interac {#interac}
 
-The Canadian debit network. Interac card transactions run through the TNS protocol.
+The Canadian debit network. Paysafe sends Interac transactions to the TNS processor.
 
 Identifiers: `INTERAC`
 
 ### Omnipay {#omnipay}
 
-The integration protocol that Paystrax and emerchantpay share.
+A processor that emerchantpay and Paystrax use.
 
 Identifiers: `OMNIPAY`
 
 ### Paysafe {#paysafe}
 
-An acquirer that Handpoint supports in North America. It supports Interac.
+An acquirer that Handpoint supports in North America. It uses the TSYS processor for cards and the TNS processor for Interac. A merchant can have TSYS, TNS or both.
 
 Identifiers: `PAYSAFE`
 
 ### Paystrax {#paystrax}
 
-A European acquirer, including Iceland, that uses the Omnipay integration.
+A European acquirer, including Iceland. It uses the Omnipay processor.
 
 Identifiers: `PAYSTRAX`
 
 ### Single-use token {#single-use-token}
 
-A short-lived one-time token that is passed to the Paysafe Customer Vault. The vault returns a permanent token.
+A short-lived one-time token. The app passes it to the Paysafe Customer Vault, and the vault returns a permanent token.
 
 Identifiers: `singleUseToken`
 
 ### TNS {#tns}
 
-The processor that handles Interac card-present transactions.
+A processor. Paysafe uses it for Interac transactions.
+
+Identifiers: `TNS`
 
 ### Token provider {#token-provider}
 
@@ -903,7 +1113,7 @@ Identifiers: `TOKENEX`
 
 ### TSYS {#tsys}
 
-A card processor name that the documentation uses for some US acquirer configurations.
+A processor. Paysafe uses it for card transactions. Interac transactions go to TNS.
 
 Identifiers: `TSYS`
 
@@ -971,7 +1181,7 @@ Identifiers: `taxOnFee`
 
 The language preference that the card chip holds. The customer receipt uses it.
 
-Identifiers: `cardLanguage`
+Identifiers: `cardLanguage`, `cardLanguagePreference`
 
 ### Hosted URL {#hosted-url}
 
@@ -993,7 +1203,7 @@ Identifiers: `printReceipt`, `PrintReceipt`
 
 The reference number that the acquirer assigns to a card-present transaction. Receipts need it for disputes.
 
-Identifiers: `retrievalReferenceNumber`
+Identifiers: `retrievalReferenceNumber`, `rrn`
 
 ### Synthetic receipt {#synthetic-receipt}
 
@@ -1001,7 +1211,7 @@ A receipt that the ISV builds from its stored transaction record. The SDK gives 
 
 ### Transaction history {#transaction-history}
 
-A searchable list of transactions in the ISV app. Users reprint or email receipts from it.
+A searchable list of transactions in the ISV app. Users reprint or email receipts from it. It is not the Payments App history and not the Transaction Feed API.
 
 ## Testing and environments {#category-testing-and-environments}
 
@@ -1009,9 +1219,12 @@ A searchable list of transactions in the ISV app. Users reprint or email receipt
 
 The mandatory scenario tests that Handpoint reviews before it issues production credentials.
 
-### Debug terminal {#debug-terminal}
+<a id="debug-terminal"></a>
+### Debug device {#debug-device}
 
-A PAX terminal in debug mode. It accepts unsigned debug builds and connects to staging.
+A PAX device in debug mode. It accepts unsigned debug builds and connects to staging.
+
+Also called: Debug terminal.
 
 ### Demo app {#demo-app}
 
@@ -1019,7 +1232,9 @@ A ready-to-run reference app for PAX terminals. It shows each SDK operation.
 
 ### DEMO merchant {#demo-merchant}
 
-A merchant account that uses ViscusDummy instead of a real acquirer. Transactions complete but no funds move.
+A merchant account that uses the demo acquirer instead of a real acquirer. Transactions complete but no funds move.
+
+Also called: Test merchant.
 
 ### Expired card {#expired-card}
 
@@ -1032,10 +1247,6 @@ A set of PANs for Interac debit tests. They work only on a TNSDummy merchant and
 ### Logging {#logging}
 
 The required record of each SDK callback and payment event with a timestamp. The app keeps the logs for at least two weeks.
-
-### Nexus {#nexus}
-
-The private Handpoint artifact repository. It hosts RC and SNAPSHOT SDK builds and needs credentials.
 
 ### Production {#production}
 
@@ -1051,9 +1262,9 @@ The screens that the ISV app must provide, such as merchant login, connection st
 
 ### Staging {#staging}
 
-The non-production environment. Debug terminals use it with the RC SDK and staging credentials.
+The non-production environment, also called the test environment. Debug devices use it with the RC SDK and staging credentials.
 
-Identifiers: `SANDBOX`
+Also called: Test environment.
 
 ### TNSDummy {#tnsdummy}
 
@@ -1061,13 +1272,14 @@ A separate Handpoint test server for Interac debit tests. It always approves and
 
 ### Trigger amount {#trigger-amount}
 
-A special amount that forces a test outcome on ViscusDummy. Any other amount is authorized.
+A special amount that forces a test outcome on a DEMO merchant. The demo acquirer authorizes any other amount.
 
-### ViscusDummy {#viscusdummy}
+<a id="viscusdummy"></a>
+### Demo acquirer {#demo-acquirer}
 
-A Handpoint test server that stands in for an acquirer. It returns a result from the amount and moves no funds.
+A Handpoint test acquirer. It returns a result from the amount and moves no funds.
 
-Identifiers: `ViscusDummy`
+Identifiers: `SANDBOX`, `ViscusDummy`
 
 ## Errors and recovery {#category-errors-and-recovery}
 
@@ -1075,15 +1287,17 @@ Identifiers: `ViscusDummy`
 
 A reversal that the terminal sends by itself after the issuer authorizes a transaction, when a later condition stops it. The result status is CANCELLED.
 
-### Callback retry schedule {#callback-retry-schedule}
+<a id="callback-retry-schedule"></a>
+<a id="terminal-recovery-loop"></a>
+### Callback retry {#callback-retry}
 
-The terminal retry schedule for a callback that gets a non-2xx response. Handlers must be idempotent.
+The device retries a callback that gets no 2xx response. The retry schedule comes from the server. Handlers must be idempotent.
 
 ### Duplicate check {#duplicate-check}
 
 A check that finds a request that duplicates a recent completed transaction. The gateway rejects such a request, and the terminal can ask the user to confirm.
 
-Identifiers: `duplicate_check`
+Identifiers: `duplicate_check`, `duplicationCheck`
 
 ### Error code {#error-code}
 
@@ -1105,16 +1319,11 @@ The three response shapes for errors: asynchronous terminal error, flat synchron
 
 An error that the gateway sets before it contacts the acquirer, for example a configuration or connection error.
 
-<a id="transactionid"></a>
-### GUID {#guid}
-
-The UUID that Handpoint assigns to a completed transaction. Reversals, refunds, tip adjustments and token retrieval use it to point to the original.
-
-Identifiers: `transactionID`, `TransactionID`, `transactionId`
-
 ### HTTP error {#http-error}
 
-An error status that the Cloud API returns before the 202 response, without polling. The request is rejected and no card interaction occurs.
+An error status that the Cloud API returns before the 202 response. The request is rejected and no card interaction occurs. An unknown request field gives HTTP 422 VALIDATION_FAILED.
+
+Identifiers: `VALIDATION_FAILED`
 
 ### Internal device number {#internal-device-number}
 
@@ -1123,10 +1332,6 @@ The internal transaction number of the device for the original sale. It is not t
 ### Merchant capability {#merchant-capability}
 
 A merchant setting that enables an operation, such as pre-authorization, refund or MOTO. The gateway or the terminal rejects an operation that the setting does not enable.
-
-### Merchant reference {#merchant-reference}
-
-A value that the merchant supplies. The gateway forwards it to the acquirer and returns it in the result.
 
 ### Rate limit {#rate-limit}
 
@@ -1152,32 +1357,25 @@ The SDK communication code of a result. It shows whether the SDK communication s
 
 An operation that returns the outcome of a transaction by its reference. The Cloud API and the SDK provide it.
 
-Identifiers: `getTransactionStatus`, `GetTransactionStatus`
+Also called: Transaction status.
+
+Identifiers: `getTransactionStatus`, `GetTransactionStatus`, `/transactions/{transactionReference}/status`
 
 ### Stop transaction {#stop-transaction}
 
 An operation that stops the transaction in progress on the terminal. It is the same as the Cancel button.
 
+Identifiers: `stopCurrentTransaction`
+
 ### Terminal busy {#terminal-busy}
 
 A terminal state in which it cannot accept a new command because an operation is still active. The error is 1001.
-
-### Terminal recovery loop {#terminal-recovery-loop}
-
-The automatic retry cycle of the terminal when it cannot deliver a result to the callback URL. It retries every 5 seconds at first, then with exponential backoff.
 
 ### Transaction recovery {#transaction-recovery}
 
 The process that finds the outcome of a transaction when no result arrived. The app saves the reference first and then polls the status.
 
 Identifiers: `RECOVERY`
-
-<a id="transactionreference"></a>
-### Transaction reference {#transaction-reference}
-
-A UUID that the ISV creates and stores before it sends a request. It links the request to its result and enables recovery.
-
-Identifiers: `transactionReference`, `TransactionReference`, `pendingRef`, `transaction_reference`
 
 ### Worst-case timeout {#worst-case-timeout}
 

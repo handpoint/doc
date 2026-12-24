@@ -5031,7 +5031,7 @@ export const referenceIndex = [
     "heading": "MID",
     "anchor": "mid",
     "level": 3,
-    "content": "The merchant ID. The acquirer assigns it to identify the merchant account. Identifiers: merchantID, merchantId, MERCHANT_ID, merchant_id"
+    "content": "The merchant ID. The acquirer assigns it to identify the merchant account. Identifiers: mid, merchantId"
   },
   {
     "pageTitle": "Glossary",
@@ -5047,7 +5047,7 @@ export const referenceIndex = [
     "heading": "Partner account",
     "anchor": "partner-account",
     "level": 3,
-    "content": "The TMS account of a partner, such as an ISV. New merchants are created under it."
+    "content": "A TMS account type. TMS has two account types, Admin and Partner. In Console, a user also has a role, for example ISV or reseller."
   },
   {
     "pageTitle": "Glossary",
@@ -5055,7 +5055,7 @@ export const referenceIndex = [
     "heading": "Referring partner",
     "anchor": "referring-partner",
     "level": 3,
-    "content": "The entity that onboarded the developer to Handpoint. It arranges debug terminals and HiLite readers."
+    "content": "The entity that onboarded the developer to Handpoint. It arranges debug devices and HiLite readers."
   },
   {
     "pageTitle": "Glossary",
@@ -5064,6 +5064,22 @@ export const referenceIndex = [
     "anchor": "sub-mid",
     "level": 3,
     "content": "The MID of a sub-merchant. The software sends the external ID of the sub-merchant with a transaction to choose its Sub-MID."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "External ID",
+    "anchor": "external-id",
+    "level": 3,
+    "content": "A merchant identifier that stands for a set of credentials. If it is present, no other credential field is allowed. Identifiers: externalId"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Credential",
+    "anchor": "credential",
+    "level": 3,
+    "content": "The object that holds the acquirer, MID, TID, MCC or external ID of a merchant. The merchantAuth list carries it. Identifiers: Credential, merchantAuth"
   },
   {
     "pageTitle": "Glossary",
@@ -5079,7 +5095,7 @@ export const referenceIndex = [
     "heading": "TID",
     "anchor": "tid",
     "level": 3,
-    "content": "The terminal ID. The acquirer assigns it to the terminal."
+    "content": "The terminal ID. The acquirer assigns it to the terminal. Identifiers: tid"
   },
   {
     "pageTitle": "Glossary",
@@ -5087,7 +5103,23 @@ export const referenceIndex = [
     "heading": "TMS",
     "anchor": "tms",
     "level": 3,
-    "content": "The Terminal Management System. Its web interface is the Handpoint Portal, where users create merchants, assign terminals, enable capabilities and keep credentials."
+    "content": "The Terminal Management System. Its web interface is the Handpoint Portal, where users create merchants and terminals, assign devices, enable capabilities and keep credentials."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Handpoint Portal",
+    "anchor": "handpoint-portal",
+    "level": 3,
+    "content": "The web interface of TMS."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Console",
+    "anchor": "console",
+    "level": 3,
+    "content": "The Handpoint web tool that replaces the web interface of TMS. Users set up merchants, terminals, terminal templates and devices in it."
   },
   {
     "pageTitle": "Glossary",
@@ -5103,7 +5135,15 @@ export const referenceIndex = [
     "heading": "Android HiLite",
     "anchor": "android-hilite",
     "level": 3,
-    "content": "An integration path in which an Android or iOS POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data."
+    "content": "An integration path in which an Android POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "iOS HiLite",
+    "anchor": "ios-hilite",
+    "level": 3,
+    "content": "An integration path in which an iOS POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data."
   },
   {
     "pageTitle": "Glossary",
@@ -5124,10 +5164,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Back office",
-    "anchor": "back-office",
+    "heading": "Back-office API",
+    "anchor": "back-office-api",
     "level": 3,
-    "content": "The Handpoint REST API for operations that go directly to the payment gateway, with no terminal or SDK. Examples are remote sale, remote refund and batch operations."
+    "content": "The REST endpoints that go directly to the payment gateway, with no device or SDK. Examples are remote sale, remote refund, batch close and pre-authorization capture. They use major units. Also called: Back office, Backoffice. Identifiers: /moto/sale, /moto/refund, /moto/reversal, /batch/close, /preauthorization/capture, /preauthorization/increase, /transactions/{guid}/tip-adjustment"
   },
   {
     "pageTitle": "Glossary",
@@ -5135,7 +5175,7 @@ export const referenceIndex = [
     "heading": "Callback URL",
     "anchor": "callback-url",
     "level": 3,
-    "content": "An HTTPS endpoint that the ISV supplies in a request. The terminal sends the transaction result to it when the transaction completes. Identifiers: callbackUrl, callbackURL"
+    "content": "An HTTPS endpoint that the ISV supplies in a request, also called a webhook. The device posts the transaction result to it. Its certificate must come from a widely recognized CA. Also called: Webhook. Identifiers: callbackUrl"
   },
   {
     "pageTitle": "Glossary",
@@ -5143,7 +5183,7 @@ export const referenceIndex = [
     "heading": "Cloud API",
     "anchor": "cloud-api",
     "level": 3,
-    "content": "The Handpoint REST API. A server or separate POS app sends transaction requests to a terminal through the Handpoint Cloud."
+    "content": "The Handpoint REST API that sends transaction requests to a device through the Handpoint Cloud. A server or a separate POS app calls it. The Back-office API uses the same host and API key."
   },
   {
     "pageTitle": "Glossary",
@@ -5175,7 +5215,7 @@ export const referenceIndex = [
     "heading": "Integration path",
     "anchor": "integration-path",
     "level": 3,
-    "content": "The way that an ISV connects its software to a terminal, for example Cloud API, Android PAX or Android HiLite."
+    "content": "The way that an ISV connects its software to Handpoint. The paths are Cloud API, Android PAX, Android HiLite, iOS HiLite, Cordova, JavaScript SDK, Windows SDK and Back-office API."
   },
   {
     "pageTitle": "Glossary",
@@ -5191,15 +5231,15 @@ export const referenceIndex = [
     "heading": "Listener",
     "anchor": "listener",
     "level": 3,
-    "content": "The interfaces and handlers that the app implements to receive SDK callbacks and state changes. Identifiers: eventHandler"
+    "content": "The interfaces and handlers that the app implements to receive SDK callbacks and state changes. Identifiers: Events, registerEventsDelegate, unregisterEventsDelegate"
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Payments App",
-    "anchor": "payments-app",
+    "heading": "Handpoint Payments App",
+    "anchor": "handpoint-payments-app",
     "level": 3,
-    "content": "The Handpoint app on the PAX terminal that reads the card, encrypts the data and processes the transaction. The SDK reaches it through IPC."
+    "content": "The Handpoint app on a PAX device that reads the card, encrypts the data and processes the transaction. The SDK reaches it through IPC."
   },
   {
     "pageTitle": "Glossary",
@@ -5220,10 +5260,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "SmartBoard",
+    "heading": "Smartboard",
     "anchor": "smartboard",
     "level": 3,
-    "content": "The Handpoint card-not-present gateway for online payments. It runs on the CardStream platform and is separate from the card-present SDK stack."
+    "content": "The Handpoint card-not-present gateway for online payments. It is separate from the card-present SDK stack."
   },
   {
     "pageTitle": "Glossary",
@@ -5231,7 +5271,7 @@ export const referenceIndex = [
     "heading": "TMS API",
     "anchor": "tms-api",
     "level": 3,
-    "content": "The server-side APIs of TMS that manage merchants, terminals and feature configuration. They need a partner-level API key, which ISV partners receive."
+    "content": "The server-side APIs of TMS. A user of a TMS partner account calls them to manage merchants, terminals and feature configuration."
   },
   {
     "pageTitle": "Glossary",
@@ -5239,7 +5279,7 @@ export const referenceIndex = [
     "heading": "Transaction Feed API",
     "anchor": "transaction-feed-api",
     "level": 3,
-    "content": "A reporting API that returns processed transaction data. Clients use it for reconciliation and recovery. Identifiers: txn_feed"
+    "content": "A reporting API that returns processed transaction data. Clients use it for reconciliation and recovery. Send the merchant API key in the AnalyticsApiKey header. Identifiers: AnalyticsApiKey"
   },
   {
     "pageTitle": "Glossary",
@@ -5248,6 +5288,30 @@ export const referenceIndex = [
     "anchor": "windows-sdk",
     "level": 3,
     "content": "A .NET NuGet package for Windows desktop POS apps. It connects to PAX terminals through the Handpoint Cloud or to HiLite readers over Bluetooth."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Gateway",
+    "anchor": "gateway",
+    "level": 3,
+    "content": "The Handpoint payment gateway. It receives transactions. A client can query it for their status."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Developer Center",
+    "anchor": "developer-center",
+    "level": 3,
+    "content": "The Handpoint website for developers. It has guides, references and release notes. Also called: Developer Portal."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Nexus",
+    "anchor": "nexus",
+    "level": 3,
+    "content": "The private Handpoint artifact repository. It hosts RC and SNAPSHOT SDK builds and needs credentials."
   },
   {
     "pageTitle": "Glossary",
@@ -5271,7 +5335,7 @@ export const referenceIndex = [
     "heading": "API key",
     "anchor": "api-key",
     "level": 3,
-    "content": "A key that is unique to each merchant. It authenticates Cloud API and back-office calls in the ApiKeyCloud header. Identifiers: apiKey, API_KEY, api_key"
+    "content": "A key that is unique to each merchant. Send it in the ApiKeyCloud header to the Cloud API and the Back-office API. Send the same value in the AnalyticsApiKey header to the Transaction Feed API. Identifiers: ApiKeyCloud, AnalyticsApiKey, cloudApiKey"
   },
   {
     "pageTitle": "Glossary",
@@ -5279,7 +5343,7 @@ export const referenceIndex = [
     "heading": "Callback token",
     "anchor": "callback-token",
     "level": 3,
-    "content": "A unique value that the ISV generates for each request. The callback returns it so that the ISV can match the delivery to its request."
+    "content": "A unique value that the ISV generates for each request. The device returns it in the AUTH-TOKEN header of the callback, so that the ISV can match the delivery to its request. Identifiers: token, AUTH-TOKEN"
   },
   {
     "pageTitle": "Glossary",
@@ -5303,7 +5367,7 @@ export const referenceIndex = [
     "heading": "P2PE",
     "anchor": "p2pe",
     "level": 3,
-    "content": "Point-to-point encryption. The terminal or reader encrypts card data when it reads the card, so the integrator never handles raw card data."
+    "content": "Point-to-point encryption. The device encrypts card data when it reads the card, so the ISV never handles raw card data."
   },
   {
     "pageTitle": "Glossary",
@@ -5319,7 +5383,7 @@ export const referenceIndex = [
     "heading": "PCI scope",
     "anchor": "pci-scope",
     "level": 3,
-    "content": "The set of systems that store, process or send raw card data and must follow PCI rules. Tokens and P2PE keep an integrator out of scope."
+    "content": "The set of systems that store, process or send raw card data and must follow PCI rules. Tokens and P2PE keep an ISV out of scope."
   },
   {
     "pageTitle": "Glossary",
@@ -5327,7 +5391,7 @@ export const referenceIndex = [
     "heading": "RKI",
     "anchor": "rki",
     "level": 3,
-    "content": "Remote key injection. The production method that sends keys to a terminal through PAXStore, with no manual hiKeyLoader step."
+    "content": "Remote key injection. The production method that sends keys to a device through PAXSTORE or MAXSTORE, with no manual hiKeyLoader step."
   },
   {
     "pageTitle": "Glossary",
@@ -5340,10 +5404,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "SSK",
-    "anchor": "ssk",
+    "heading": "Shared secret key (SSK)",
+    "anchor": "shared-secret-key-ssk",
     "level": 3,
-    "content": "A 64-character hex string that is unique to each merchant. It authenticates the app to the Payments App or HiLite reader. Identifiers: sharedSecret, SHARED_SECRET, SharedSecret"
+    "content": "A 64-character hex string in uppercase that is unique to each merchant. It authenticates the app to the Handpoint Payments App or the HiLite reader. Also called: SSK, Shared secret. Identifiers: sharedSecret, SharedSecretInvalid"
   },
   {
     "pageTitle": "Glossary",
@@ -5372,10 +5436,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Connection state",
-    "anchor": "connection-state",
+    "heading": "Connection status",
+    "anchor": "connection-status",
     "level": 3,
-    "content": "The state of the link between the app and the terminal. Values include Connecting, Connected, Disconnecting, Disconnected, NotConfigured and CloudConnected. Identifiers: ConnectionStatus, connectionStatus"
+    "content": "The state of the link between the app and the device. The SDK reports one ConnectionStatus value, for example Connected, Disconnected or CloudConnected. Identifiers: ConnectionStatus, connectionStatusChanged"
   },
   {
     "pageTitle": "Glossary",
@@ -5383,7 +5447,7 @@ export const referenceIndex = [
     "heading": "Device commands",
     "anchor": "device-commands",
     "level": 3,
-    "content": "The Cloud API commands that configure or control a PAX terminal remotely, such as reboot, display language, brightness and unattended mode."
+    "content": "The Cloud API commands that configure or control a PAX device remotely, such as reboot, display language, brightness and unattended mode."
   },
   {
     "pageTitle": "Glossary",
@@ -5391,7 +5455,7 @@ export const referenceIndex = [
     "heading": "Device discovery",
     "anchor": "device-discovery",
     "level": 3,
-    "content": "The process that finds a HiLite reader by scan or by the list of paired devices. The app then connects to the chosen device."
+    "content": "The process that finds a HiLite reader by scan or by the list of paired devices. The app then connects to the chosen device. Identifiers: searchDevices, getPairedDevices"
   },
   {
     "pageTitle": "Glossary",
@@ -5431,15 +5495,15 @@ export const referenceIndex = [
     "heading": "HiLite",
     "anchor": "hilite",
     "level": 3,
-    "content": "An external Bluetooth card reader made by Datecs. It reads the card, encrypts the data and pairs with a phone, tablet or PC. Identifiers: HILITE"
+    "content": "An external Bluetooth card reader made by Datecs. It reads the card, encrypts the data and pairs with a phone, tablet or PC. Also called: Card reader. Identifiers: HILITE"
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Integrated mode",
-    "anchor": "integrated-mode",
+    "heading": "Cloud mode",
+    "anchor": "cloud-mode",
     "level": 3,
-    "content": "A terminal mode in which the terminal accepts commands from the Cloud API. Handpoint provisions it for the merchant, and a setting in the Payments App turns it on."
+    "content": "A mode of the Handpoint Payments App in which the device accepts commands from the Cloud API. Handpoint provisions it for the merchant, and a setting in the app turns it on. Also called: Integrated mode. Identifiers: cloud_mode"
   },
   {
     "pageTitle": "Glossary",
@@ -5455,23 +5519,31 @@ export const referenceIndex = [
     "heading": "PAX",
     "anchor": "pax",
     "level": 3,
-    "content": "An all-in-one Android payment terminal from PAX that runs the Handpoint Payments App. It can also run the integrator's POS app."
+    "content": "An all-in-one Android payment device from PAX that runs the Handpoint Payments App. It can also run the POS app of the ISV."
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "PAXStore",
+    "heading": "PAXSTORE",
     "anchor": "paxstore",
     "level": 3,
-    "content": "The PAX marketplace for app distribution. Release APKs, remote key injection and EMV kernel updates reach production terminals through it."
+    "content": "The PAX app store and device management portal for the US. Release APKs, remote key injection and EMV kernel updates reach production devices through it. MAXSTORE is the EMEA store."
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Production terminal",
-    "anchor": "production-terminal",
+    "heading": "MAXSTORE",
+    "anchor": "maxstore",
     "level": 3,
-    "content": "A PAX terminal with hardened firmware. It installs only signed APKs and processes real transactions."
+    "content": "The PAX app store and device management portal for EMEA. It works like PAXSTORE, the US store."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Production device",
+    "anchor": "production-device",
+    "level": 3,
+    "content": "A PAX device with hardened firmware. It installs only signed APKs and processes real transactions. Also called: Production terminal."
   },
   {
     "pageTitle": "Glossary",
@@ -5503,7 +5575,7 @@ export const referenceIndex = [
     "heading": "Serial number",
     "anchor": "serial-number",
     "level": 3,
-    "content": "The identifier of a physical terminal. It is assigned to a merchant in TMS, and a Cloud API request uses it to name the terminal. Identifiers: serial_number, serialNumber"
+    "content": "The identifier of a device. TMS or Console assigns the device to a terminal, and a Cloud API request uses the serial number to name the device. Identifiers: serial_number, serialNumber"
   },
   {
     "pageTitle": "Glossary",
@@ -5511,7 +5583,7 @@ export const referenceIndex = [
     "heading": "Standalone mode",
     "anchor": "standalone-mode",
     "level": 3,
-    "content": "A terminal state in which the terminal takes payments with no connection to a POS app. Identifiers: STANDALONE"
+    "content": "A mode of the Handpoint Payments App in which the device takes payments with no connection to a POS app. Identifiers: STANDALONE"
   },
   {
     "pageTitle": "Glossary",
@@ -5519,7 +5591,23 @@ export const referenceIndex = [
     "heading": "Terminal",
     "anchor": "terminal",
     "level": 3,
-    "content": "The physical device that accepts card payments."
+    "content": "The record in TMS or Console for one point of sale. It holds the TID and the settings, before and after a device is assigned to it."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Device",
+    "anchor": "device",
+    "level": 3,
+    "content": "The physical payment hardware, for example a PAX A920. It has a serial number. TMS or Console assigns it to a terminal. The Console Reader Onboarding API calls it a reader."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Terminal template",
+    "anchor": "terminal-template",
+    "level": 3,
+    "content": "A preset of terminal settings in Console. A new terminal can start from it."
   },
   {
     "pageTitle": "Glossary",
@@ -5527,7 +5615,15 @@ export const referenceIndex = [
     "heading": "Terminal status",
     "anchor": "terminal-status",
     "level": 3,
-    "content": "The lifecycle state of a terminal in TMS: unactivated, initialized, active, closed or disabled. Identifiers: deviceStatus"
+    "content": "The lifecycle state of a terminal in TMS: unactivated, initialized, active, closed or disabled."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Device status",
+    "anchor": "device-status",
+    "level": 3,
+    "content": "The object in a result that holds the battery level, the power state, the application name and version, and the Bluetooth name of the device. Identifiers: deviceStatus, DeviceStatus"
   },
   {
     "pageTitle": "Glossary",
@@ -5535,7 +5631,7 @@ export const referenceIndex = [
     "heading": "Terminal type",
     "anchor": "terminal-type",
     "level": 3,
-    "content": "The identifier of a kind of terminal, for example PAXA920. Requests send it, for example in the URL path of a device command. Identifiers: terminal_type, deviceType, terminalType"
+    "content": "The identifier of a device model, for example PAXA920. Requests send it, for example in the URL path of a device command. Identifiers: terminal_type, deviceType, terminalType"
   },
   {
     "pageTitle": "Glossary",
@@ -5564,14 +5660,6 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Authorization",
-    "anchor": "authorization",
-    "level": 3,
-    "content": "The approval of an amount by the card issuer for a transaction. Identifiers: AUTHORIZATION"
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
     "heading": "Automatic refund",
     "anchor": "automatic-refund",
     "level": 3,
@@ -5584,14 +5672,6 @@ export const referenceIndex = [
     "anchor": "capture-reversal",
     "level": 3,
     "content": "An operation that cancels a pre-authorization capture before batch close. The hold returns to the authorized state."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Currency code",
-    "anchor": "currency-code",
-    "level": 3,
-    "content": "The three-letter code of a currency, as ISO 4217 defines it. Identifiers: currencyCode"
   },
   {
     "pageTitle": "Glossary",
@@ -5623,7 +5703,7 @@ export const referenceIndex = [
     "heading": "Hold duration",
     "anchor": "hold-duration",
     "level": 3,
-    "content": "The time that a pre-authorization hold lasts, which depends on the card network and issuer. An expired hold cannot be captured."
+    "content": "The time that a pre-authorization hold lasts. It depends on the card network and issuer. The merchant cannot capture an expired hold."
   },
   {
     "pageTitle": "Glossary",
@@ -5631,7 +5711,7 @@ export const referenceIndex = [
     "heading": "Installment",
     "anchor": "installment",
     "level": 3,
-    "content": "The budget number of a sale that the cardholder pays in installments."
+    "content": "The budget number of a sale that the cardholder pays in installments. Identifiers: budgetNumber"
   },
   {
     "pageTitle": "Glossary",
@@ -5647,7 +5727,15 @@ export const referenceIndex = [
     "heading": "Keyed entry",
     "anchor": "keyed-entry",
     "level": 3,
-    "content": "A sale in which the cashier types the PAN, expiry and CVV on the terminal. The terminal tokenizes the entry and processes it as MOTO."
+    "content": "A sale in which the cashier types the PAN, expiry and CVV on the device. The device tokenizes the entry and processes it as MOTO. Also called: Manual entry, Key entry."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Store and forward",
+    "anchor": "store-and-forward",
+    "level": 3,
+    "content": "A mode in which the device stores a sale when it cannot reach the gateway, and sends it later. The issuer decides only when the sale is sent. A stored sale is not approved, and the merchant carries the risk of a decline. Also called: S&F, SAF, Store-and-forward. Identifiers: sendSafTransactions, AUTHORISED_DEFERRED"
   },
   {
     "pageTitle": "Glossary",
@@ -5656,14 +5744,6 @@ export const referenceIndex = [
     "anchor": "linked-refund",
     "level": 3,
     "content": "A refund that includes the GUID of the original transaction. The gateway checks the original transaction."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Minor unit",
-    "anchor": "minor-unit",
-    "level": 3,
-    "content": "The smallest unit of a currency, for example cents. Terminal endpoints send amounts in minor units, and back-office endpoints use major units."
   },
   {
     "pageTitle": "Glossary",
@@ -5687,7 +5767,7 @@ export const referenceIndex = [
     "heading": "MOTO",
     "anchor": "moto",
     "level": 3,
-    "content": "Mail order or telephone order. A card-not-present sale in which the card details are keyed on the terminal or sent remotely with a card token. Identifiers: MOTO, MAIL_ORDER, TELEPHONE_ORDER"
+    "content": "Mail order or telephone order. A card-not-present sale. The cashier keys the card details on the device, or the app sends a card token. Identifiers: MOTO, moToSale, MO, TO, channel"
   },
   {
     "pageTitle": "Glossary",
@@ -5719,7 +5799,7 @@ export const referenceIndex = [
     "heading": "Pre-authorization",
     "anchor": "pre-authorization",
     "level": 3,
-    "content": "A temporary hold of funds on a card, with no charge yet. The hold can later be captured, increased, decreased or reversed. Identifiers: preAuthorization, PRE_AUTHORIZATION, PreAuthorization, PREAUTH, preAuth"
+    "content": "A temporary hold of funds on a card, with no charge yet. The merchant can later capture, increase, decrease or reverse the hold. Also called: Pre-auth, Preauth, Preauthorization. Identifiers: preAuthorization, PRE_AUTHORIZATION, PREAUTHORIZATION"
   },
   {
     "pageTitle": "Glossary",
@@ -5727,7 +5807,7 @@ export const referenceIndex = [
     "heading": "Pre-authorization capture",
     "anchor": "pre-authorization-capture",
     "level": 3,
-    "content": "An operation that finalizes a pre-authorization hold and charges the actual amount. Identifiers: preAuthorizationCapture, PRE_AUTHORIZATION_CAPTURE, PreAuthorizationCapture, CAPTURE"
+    "content": "An operation that finalizes a pre-authorization hold and charges the actual amount. On the Back-office API the amount uses major units. Identifiers: preAuthorizationCapture, PRE_AUTHORIZATION_CAPTURE, PREAUTH_CAPTURE, /preauthorization/capture"
   },
   {
     "pageTitle": "Glossary",
@@ -5735,7 +5815,7 @@ export const referenceIndex = [
     "heading": "Pre-authorization increase",
     "anchor": "pre-authorization-increase",
     "level": 3,
-    "content": "An operation that changes the amount held on an open pre-authorization. The amount is a delta, not the new total. Identifiers: preAuthorizationIncrease, PRE_AUTHORIZATION_INCREASE, PreAuthorizationIncrease"
+    "content": "An operation that changes the amount held on an open pre-authorization. The amount is a change, not the new total. On the device it uses minor units, and on the Back-office API major units. Identifiers: preAuthorizationIncrease, PRE_AUTHORIZATION_INCREASE, PREAUTH_INCREASE, /preauthorization/increase, increaseAmount"
   },
   {
     "pageTitle": "Glossary",
@@ -5743,7 +5823,7 @@ export const referenceIndex = [
     "heading": "Pre-authorization reversal",
     "anchor": "pre-authorization-reversal",
     "level": 3,
-    "content": "An operation that releases a pre-authorization hold without a charge. Identifiers: preAuthorizationReversal, PreAuthorizationReversal, PRE_AUTHORIZATION_REVERSAL"
+    "content": "An operation that releases a pre-authorization hold without a charge. Identifiers: preAuthorizationReversal, PREAUTH_VOID"
   },
   {
     "pageTitle": "Glossary",
@@ -5751,7 +5831,7 @@ export const referenceIndex = [
     "heading": "Refund",
     "anchor": "refund",
     "level": 3,
-    "content": "A return of funds to a cardholder, either linked to the original transaction or sent without a link. Identifiers: REFUND"
+    "content": "A return of funds to a cardholder. A linked refund names the original transaction. An unlinked refund runs on the device only. Identifiers: REFUND, refund"
   },
   {
     "pageTitle": "Glossary",
@@ -5759,7 +5839,7 @@ export const referenceIndex = [
     "heading": "Refund reversal",
     "anchor": "refund-reversal",
     "level": 3,
-    "content": "An operation that cancels a refund that was issued in error. It must happen before batch close. Identifiers: refundReversal, RefundReversal"
+    "content": "An operation that cancels a refund that the merchant issued in error. It must happen before batch close. Identifiers: refundReversal, RefundReversal"
   },
   {
     "pageTitle": "Glossary",
@@ -5767,39 +5847,31 @@ export const referenceIndex = [
     "heading": "Remaining balance",
     "anchor": "remaining-balance",
     "level": 3,
-    "content": "The part of the requested amount that a partial approval did not cover. Split tender collects it."
+    "content": "The part of the requested amount that a partial approval did not cover. Split tender collects it. Identifiers: dueAmount"
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Remote refund",
-    "anchor": "remote-refund",
+    "heading": "Remote refund (MOTO)",
+    "anchor": "remote-refund-moto",
     "level": 3,
-    "content": "A card-not-present refund that goes to the gateway with no terminal. It uses the GUID of the original transaction or a card token."
+    "content": "A card-not-present (CNP) refund on the Back-office API, with no device. The request must contain the GUID of the original transaction. Also called: MOTO refund. Identifiers: /moto/refund, originalGuid"
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Remote reversal",
-    "anchor": "remote-reversal",
+    "heading": "Remote reversal (MOTO)",
+    "anchor": "remote-reversal-moto",
     "level": 3,
-    "content": "A reversal that goes directly to the payment gateway with no terminal. It returns a synchronous result and works only before batch close."
+    "content": "A reversal on the Back-office API, with no device. It returns a synchronous result. After batch close, the acquirer decides whether it works. Also called: MOTO reversal. Identifiers: /moto/reversal"
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Remote sale",
-    "anchor": "remote-sale",
+    "heading": "Remote sale (MOTO)",
+    "anchor": "remote-sale-moto",
     "level": 3,
-    "content": "A synchronous back-office charge of a stored card token. The cardholder and the terminal are not present."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Requested amount",
-    "anchor": "requested-amount",
-    "level": 3,
-    "content": "The amount that the ISV asks for in a request. After a partial approval or a tip, the total amount differs from it. Identifiers: requestedAmount, totalAmount, TotalAmount"
+    "content": "A synchronous card-not-present (CNP) charge on the Back-office API. It charges a stored card token, with no cardholder and no device. Also called: MOTO sale. Identifiers: /moto/sale"
   },
   {
     "pageTitle": "Glossary",
@@ -5815,7 +5887,7 @@ export const referenceIndex = [
     "heading": "Sale and tokenize",
     "anchor": "sale-and-tokenize",
     "level": 3,
-    "content": "An operation that charges the card and issues a card token in one step. Identifiers: saleAndTokenize"
+    "content": "An operation that charges the card and issues a card token in one step. Identifiers: saleAndTokenizeCard, SALE_AND_TOKENIZE_CARD"
   },
   {
     "pageTitle": "Glossary",
@@ -5855,7 +5927,15 @@ export const referenceIndex = [
     "heading": "Tip adjustment",
     "anchor": "tip-adjustment",
     "level": 3,
-    "content": "An operation that sets the tip on a completed sale before batch close. The last adjustment replaces the earlier tip. Identifiers: tipAdjustment, TipAdjustment, TIP_ADJUSTMENT"
+    "content": "An operation that sets the tip on a completed sale. In the SDK it returns true when the request starts, and the result arrives in endOfTransaction. On the Back-office API it is a synchronous call in major units. Identifiers: tipAdjustment, TIP_ADJUSTMENT, /transactions/{guid}/tip-adjustment"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Tip configuration",
+    "anchor": "tip-configuration",
+    "level": 3,
+    "content": "The settings for the tip screen: base amount, header name, tip percentages and footer. Identifiers: tipConfiguration, baseAmount, tipPercentages"
   },
   {
     "pageTitle": "Glossary",
@@ -5863,7 +5943,7 @@ export const referenceIndex = [
     "heading": "Tip at table",
     "anchor": "tip-at-table",
     "level": 3,
-    "content": "A hospitality flow in which the tip is entered after the sale is authorized. A tip adjustment then applies it."
+    "content": "A hospitality flow in which the cashier enters the tip after the sale is authorized. A tip adjustment then applies it."
   },
   {
     "pageTitle": "Glossary",
@@ -5887,7 +5967,7 @@ export const referenceIndex = [
     "heading": "Transaction type",
     "anchor": "transaction-type",
     "level": 3,
-    "content": "An enum that identifies the operation of a transaction, for example SALE or REFUND. Identifiers: TransactionType, transactionType"
+    "content": "An enum that identifies the operation of a transaction, for example SALE or REFUND. Identifiers: TransactionType, transactionType, operation"
   },
   {
     "pageTitle": "Glossary",
@@ -5895,7 +5975,63 @@ export const referenceIndex = [
     "heading": "Unlinked refund",
     "anchor": "unlinked-refund",
     "level": 3,
-    "content": "A refund sent without the GUID of the original transaction. It has its own transaction reference."
+    "content": "A refund without the GUID of the original transaction. It runs on the device only. The Back-office API has no unlinked refund. Identifiers: refund, REFUND"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Metadata",
+    "anchor": "metadata",
+    "level": 3,
+    "content": "Custom fields that the ISV sends in a request. The result returns them. Identifiers: metadata1, metadata2"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Amounts",
+    "anchor": "category-amounts",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Currency code",
+    "anchor": "currency-code",
+    "level": 3,
+    "content": "The three-letter code of a currency, as ISO 4217 defines it. Identifiers: currencyCode, currency"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Minor unit",
+    "anchor": "minor-unit",
+    "level": 3,
+    "content": "The smallest unit of a currency, for example cents. Every request that goes to a device through POST /transactions uses minor units."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Major unit",
+    "anchor": "major-unit",
+    "level": 3,
+    "content": "The main unit of a currency, for example dollars, written with a decimal point. The Back-office API uses major units."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Requested amount",
+    "anchor": "requested-amount",
+    "level": 3,
+    "content": "The amount that the ISV asks for in a request. After a partial approval or a tip, the total amount differs from it. Identifiers: requestedAmount"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Total amount",
+    "anchor": "total-amount",
+    "level": 3,
+    "content": "The amount that the cardholder pays, with tip. After a partial approval it is lower than the requested amount. Identifiers: totalAmount"
   },
   {
     "pageTitle": "Glossary",
@@ -5908,10 +6044,18 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
+    "heading": "Authorization",
+    "anchor": "authorization",
+    "level": 3,
+    "content": "The approval of an amount by the card issuer for a transaction. Identifiers: AUTHORIZATION"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
     "heading": "Authorized",
     "anchor": "authorized",
     "level": 3,
-    "content": "A financial status that means the issuer allowed the transaction. The funds are captured or, for a pre-authorization, held. Identifiers: AUTHORISED, APPROVED"
+    "content": "A financial status that means the issuer approved the transaction. The funds are captured or, for a pre-authorization, held. Also called: Authorised, Approved. Identifiers: AUTHORISED"
   },
   {
     "pageTitle": "Glossary",
@@ -5919,7 +6063,7 @@ export const referenceIndex = [
     "heading": "Canceled",
     "anchor": "canceled",
     "level": 3,
-    "content": "A final status that means the cardholder or terminal canceled the transaction. The terminal can cancel after the issuer approves. Identifiers: CANCELLED"
+    "content": "A final status that means the cardholder or the device canceled the transaction. The device can cancel after the issuer approves. Also called: Cancelled. Identifiers: CANCELLED"
   },
   {
     "pageTitle": "Glossary",
@@ -5927,7 +6071,7 @@ export const referenceIndex = [
     "heading": "Captured",
     "anchor": "captured",
     "level": 3,
-    "content": "A status that means a pre-authorization was captured. Identifiers: CAPTURED"
+    "content": "A status that means the merchant captured a pre-authorization. Identifiers: CAPTURED"
   },
   {
     "pageTitle": "Glossary",
@@ -5975,7 +6119,7 @@ export const referenceIndex = [
     "heading": "Issuer message",
     "anchor": "issuer-message",
     "level": 3,
-    "content": "The human-readable text that the issuer returns for the outcome. The app shows it to the merchant with the financial status. Identifiers: responseText"
+    "content": "The human-readable text that the issuer returns for the outcome. The app shows it to the merchant with the financial status. Identifiers: statusMessage, errorMessage"
   },
   {
     "pageTitle": "Glossary",
@@ -5988,18 +6132,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Metadata",
-    "anchor": "metadata",
-    "level": 3,
-    "content": "Custom fields that the ISV sends in a request. The result returns them."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
     "heading": "Partial approval",
     "anchor": "partial-approval",
     "level": 3,
-    "content": "An approval for less than the requested amount. The cardholder accepts or declines the lower amount on the terminal. Identifiers: PARTIAL_APPROVAL, PartialApproval"
+    "content": "An approval for less than the requested amount. The cardholder accepts or declines the lower amount on the terminal. Identifiers: PARTIAL_APPROVAL, PartialApproval, PARTIALLY_APPROVED"
   },
   {
     "pageTitle": "Glossary",
@@ -6039,7 +6175,39 @@ export const referenceIndex = [
     "heading": "Undefined",
     "anchor": "undefined",
     "level": 3,
-    "content": "A status that means no result was received. The transaction can be processed or not, so recovery must resolve it. Identifiers: UNDEFINED"
+    "content": "A status that means no result arrived. The transaction can be processed or not, so recovery must resolve it. Identifiers: UNDEFINED"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Identifiers and references",
+    "anchor": "category-identifiers-and-references",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Transaction ID (GUID)",
+    "anchor": "transaction-id-guid",
+    "level": 3,
+    "content": "The UUID that Handpoint assigns to a completed transaction. Reversals, refunds, tip adjustments and token retrieval use it to point to the original. Also called: GUID. Identifiers: transactionID, eFTTransactionID, efttransactionID, originalEFTTransactionID, originalGuid"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Customer reference",
+    "anchor": "customer-reference",
+    "level": 3,
+    "content": "A value that the ISV sends in customerReference. The gateway forwards it to the acquirer and returns it in the result. It does not need to be unique. Also called: Merchant reference. Identifiers: customerReference"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Transaction reference",
+    "anchor": "transaction-reference",
+    "level": 3,
+    "content": "A UUID that the ISV creates and stores before it sends a request. It links the request to its result and enables recovery. Identifiers: transactionReference, TransactionReference, pendingRef, transaction_reference"
   },
   {
     "pageTitle": "Glossary",
@@ -6055,7 +6223,23 @@ export const referenceIndex = [
     "heading": "Account type",
     "anchor": "account-type",
     "level": 3,
-    "content": "The account that the cardholder selects at the terminal, for example checking or savings. It is separate from the credit, debit or prepaid funding type. Identifiers: tenderType, accountType, TenderType"
+    "content": "The account that the cardholder selects on the device, for example checking or savings. It is not the tender type. Identifiers: accountType, AccountType"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Tender type",
+    "anchor": "tender-type",
+    "level": 3,
+    "content": "The funding type of the card: credit, debit or not set. The result returns it. Identifiers: tenderType, TenderType"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Level 2",
+    "anchor": "level-2",
+    "level": 3,
+    "content": "Data that a merchant sends to lower interchange fees on business or purchasing cards, for example the tax amount and the purchase order number. Also called: Level II. Identifiers: taxInformation, purchaseOrderNumber, Level2Options"
   },
   {
     "pageTitle": "Glossary",
@@ -6103,7 +6287,7 @@ export const referenceIndex = [
     "heading": "Card entry",
     "anchor": "card-entry",
     "level": 3,
-    "content": "The method that the terminal used to read the card: chip, contactless, swipe or keyed. Identifiers: entryMode"
+    "content": "The method that the device used to read the card. The Cloud API reports MSR, ICC or CNP. Use the payment scenario for the detailed path. Identifiers: cardEntryType, CardEntryType"
   },
   {
     "pageTitle": "Glossary",
@@ -6119,7 +6303,15 @@ export const referenceIndex = [
     "heading": "Card network",
     "anchor": "card-network",
     "level": 3,
-    "content": "The network that runs a card payment, for example Visa, Mastercard or Amex. The result returns its name. Identifiers: cardBrand, cardScheme"
+    "content": "The network that runs a card payment, for example Visa, Mastercard or American Express. The result returns its name. Also called: Card scheme, Card brand. Identifiers: cardSchemeName, CardBrands, cardBrand"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "American Express",
+    "anchor": "american-express",
+    "level": 3,
+    "content": "A card network. The Cloud API returns American Express in cardSchemeName. Also called: Amex. Identifiers: AMEX"
   },
   {
     "pageTitle": "Glossary",
@@ -6127,7 +6319,7 @@ export const referenceIndex = [
     "heading": "Card token",
     "anchor": "card-token",
     "level": 3,
-    "content": "An opaque string that a token provider manages and that stands for a card. Apps use it for later MOTO or remote charges. Identifiers: cardToken, paymentToken, TOKEN, STORED_TOKEN, CardToken"
+    "content": "An opaque string that a token provider manages and that stands for a card. Apps use it for later MOTO or remote charges. Identifiers: cardToken, CardToken"
   },
   {
     "pageTitle": "Glossary",
@@ -6135,7 +6327,7 @@ export const referenceIndex = [
     "heading": "Card-not-present",
     "anchor": "card-not-present",
     "level": 3,
-    "content": "A transaction in which the card is not physically present, for example MOTO or ecommerce. Identifiers: CARD_NOT_PRESENT"
+    "content": "A transaction in which the card is not physically present, for example MOTO or ecommerce. Also called: CNP. Identifiers: CNP"
   },
   {
     "pageTitle": "Glossary",
@@ -6255,7 +6447,7 @@ export const referenceIndex = [
     "heading": "Tokenization",
     "anchor": "tokenization",
     "level": 3,
-    "content": "The process that stores a card with a token provider and returns a card token. It can happen alone or with a sale. Identifiers: TOKENIZATION, TOKENIZE"
+    "content": "The process that stores a card with a token provider and returns a card token. It can happen alone or with a sale. Identifiers: tokenizeCard, TOKENIZE_CARD, tokenize"
   },
   {
     "pageTitle": "Glossary",
@@ -6279,7 +6471,23 @@ export const referenceIndex = [
     "heading": "Batch close",
     "anchor": "batch-close",
     "level": 3,
-    "content": "An operation that closes the open batch of transactions so that they settle. Reversals and tip adjustments are not possible after it. Identifiers: endOfDay, closeBatch"
+    "content": "An operation that closes the open batch so that its transactions settle. After it, the acquirer decides whether a reversal or a tip adjustment works. Identifiers: batchClose, closeBatch, /batch/close"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Batch summary",
+    "anchor": "batch-summary",
+    "level": 3,
+    "content": "An operation that returns the totals of a batch. Identifiers: batchSummary, /batch/summary"
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Batch details",
+    "anchor": "batch-details",
+    "level": 3,
+    "content": "An operation that returns the list of transactions in a batch. Identifiers: batchDetails, /batch/detail"
   },
   {
     "pageTitle": "Glossary",
@@ -6316,7 +6524,7 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Acquirers and card token providers",
+    "heading": "Acquirers, processors and card token providers",
     "anchor": "category-acquirers-and-token-providers",
     "level": 2,
     "content": ""
@@ -6327,7 +6535,15 @@ export const referenceIndex = [
     "heading": "Acquirer",
     "anchor": "acquirer",
     "level": 3,
-    "content": "The processor that authorizes and settles card transactions for a merchant. Supported operations differ by acquirer."
+    "content": "The financial institution that holds the merchant account and settles card funds to the merchant. It uses one or more processors. Supported operations differ by acquirer."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Processor",
+    "anchor": "processor",
+    "level": 3,
+    "content": "The company that carries the transaction messages between the gateway and the card networks for an acquirer. One acquirer can use several processors."
   },
   {
     "pageTitle": "Glossary",
@@ -6343,15 +6559,15 @@ export const referenceIndex = [
     "heading": "Acquirer tag",
     "anchor": "acquirer-tag",
     "level": 3,
-    "content": "A string that names an acquirer or gateway in the merchant credential object."
+    "content": "A string that names the processor or acquirer in the merchant credential object, for example TSYS, OMNIPAY or TNS. Identifiers: acquirer, Acquirer"
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "AMEX MID",
-    "anchor": "amex-mid",
+    "heading": "American Express MID",
+    "anchor": "american-express-mid",
     "level": 3,
-    "content": "A separate merchant ID for AMEX that the merchant needs with some acquirers. Without it, AMEX cards are declined."
+    "content": "A separate merchant ID for American Express. Some acquirers need it. Without it, they decline American Express cards."
   },
   {
     "pageTitle": "Glossary",
@@ -6367,7 +6583,7 @@ export const referenceIndex = [
     "heading": "emerchantpay",
     "anchor": "emerchantpay",
     "level": 3,
-    "content": "A European acquirer that uses the Omnipay integration. Settlement is automatic. Identifiers: EMERCHANTPAY"
+    "content": "A European acquirer. It uses the Omnipay processor. Settlement is automatic. Identifiers: EMERCHANTPAY"
   },
   {
     "pageTitle": "Glossary",
@@ -6380,18 +6596,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Gateway",
-    "anchor": "gateway",
-    "level": 3,
-    "content": "The Handpoint payment gateway. It receives transactions and can be queried for their status."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
     "heading": "Interac",
     "anchor": "interac",
     "level": 3,
-    "content": "The Canadian debit network. Interac card transactions run through the TNS protocol. Identifiers: INTERAC"
+    "content": "The Canadian debit network. Paysafe sends Interac transactions to the TNS processor. Identifiers: INTERAC"
   },
   {
     "pageTitle": "Glossary",
@@ -6399,7 +6607,7 @@ export const referenceIndex = [
     "heading": "Omnipay",
     "anchor": "omnipay",
     "level": 3,
-    "content": "The integration protocol that Paystrax and emerchantpay share. Identifiers: OMNIPAY"
+    "content": "A processor that emerchantpay and Paystrax use. Identifiers: OMNIPAY"
   },
   {
     "pageTitle": "Glossary",
@@ -6407,7 +6615,7 @@ export const referenceIndex = [
     "heading": "Paysafe",
     "anchor": "paysafe",
     "level": 3,
-    "content": "An acquirer that Handpoint supports in North America. It supports Interac. Identifiers: PAYSAFE"
+    "content": "An acquirer that Handpoint supports in North America. It uses the TSYS processor for cards and the TNS processor for Interac. A merchant can have TSYS, TNS or both. Identifiers: PAYSAFE"
   },
   {
     "pageTitle": "Glossary",
@@ -6415,7 +6623,7 @@ export const referenceIndex = [
     "heading": "Paystrax",
     "anchor": "paystrax",
     "level": 3,
-    "content": "A European acquirer, including Iceland, that uses the Omnipay integration. Identifiers: PAYSTRAX"
+    "content": "A European acquirer, including Iceland. It uses the Omnipay processor. Identifiers: PAYSTRAX"
   },
   {
     "pageTitle": "Glossary",
@@ -6423,7 +6631,7 @@ export const referenceIndex = [
     "heading": "Single-use token",
     "anchor": "single-use-token",
     "level": 3,
-    "content": "A short-lived one-time token that is passed to the Paysafe Customer Vault. The vault returns a permanent token. Identifiers: singleUseToken"
+    "content": "A short-lived one-time token. The app passes it to the Paysafe Customer Vault, and the vault returns a permanent token. Identifiers: singleUseToken"
   },
   {
     "pageTitle": "Glossary",
@@ -6431,7 +6639,7 @@ export const referenceIndex = [
     "heading": "TNS",
     "anchor": "tns",
     "level": 3,
-    "content": "The processor that handles Interac card-present transactions."
+    "content": "A processor. Paysafe uses it for Interac transactions. Identifiers: TNS"
   },
   {
     "pageTitle": "Glossary",
@@ -6455,7 +6663,7 @@ export const referenceIndex = [
     "heading": "TSYS",
     "anchor": "tsys",
     "level": 3,
-    "content": "A card processor name that the documentation uses for some US acquirer configurations. Identifiers: TSYS"
+    "content": "A processor. Paysafe uses it for card transactions. Interac transactions go to TNS. Identifiers: TSYS"
   },
   {
     "pageTitle": "Glossary",
@@ -6559,7 +6767,7 @@ export const referenceIndex = [
     "heading": "Card language",
     "anchor": "card-language",
     "level": 3,
-    "content": "The language preference that the card chip holds. The customer receipt uses it. Identifiers: cardLanguage"
+    "content": "The language preference that the card chip holds. The customer receipt uses it. Identifiers: cardLanguage, cardLanguagePreference"
   },
   {
     "pageTitle": "Glossary",
@@ -6591,7 +6799,7 @@ export const referenceIndex = [
     "heading": "Retrieval reference number",
     "anchor": "retrieval-reference-number",
     "level": 3,
-    "content": "The reference number that the acquirer assigns to a card-present transaction. Receipts need it for disputes. Identifiers: retrievalReferenceNumber"
+    "content": "The reference number that the acquirer assigns to a card-present transaction. Receipts need it for disputes. Identifiers: retrievalReferenceNumber, rrn"
   },
   {
     "pageTitle": "Glossary",
@@ -6607,7 +6815,7 @@ export const referenceIndex = [
     "heading": "Transaction history",
     "anchor": "transaction-history",
     "level": 3,
-    "content": "A searchable list of transactions in the ISV app. Users reprint or email receipts from it."
+    "content": "A searchable list of transactions in the ISV app. Users reprint or email receipts from it. It is not the Payments App history and not the Transaction Feed API."
   },
   {
     "pageTitle": "Glossary",
@@ -6628,10 +6836,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Debug terminal",
-    "anchor": "debug-terminal",
+    "heading": "Debug device",
+    "anchor": "debug-device",
     "level": 3,
-    "content": "A PAX terminal in debug mode. It accepts unsigned debug builds and connects to staging."
+    "content": "A PAX device in debug mode. It accepts unsigned debug builds and connects to staging. Also called: Debug terminal."
   },
   {
     "pageTitle": "Glossary",
@@ -6647,7 +6855,7 @@ export const referenceIndex = [
     "heading": "DEMO merchant",
     "anchor": "demo-merchant",
     "level": 3,
-    "content": "A merchant account that uses ViscusDummy instead of a real acquirer. Transactions complete but no funds move."
+    "content": "A merchant account that uses the demo acquirer instead of a real acquirer. Transactions complete but no funds move. Also called: Test merchant."
   },
   {
     "pageTitle": "Glossary",
@@ -6672,14 +6880,6 @@ export const referenceIndex = [
     "anchor": "logging",
     "level": 3,
     "content": "The required record of each SDK callback and payment event with a timestamp. The app keeps the logs for at least two weeks."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Nexus",
-    "anchor": "nexus",
-    "level": 3,
-    "content": "The private Handpoint artifact repository. It hosts RC and SNAPSHOT SDK builds and needs credentials."
   },
   {
     "pageTitle": "Glossary",
@@ -6711,7 +6911,7 @@ export const referenceIndex = [
     "heading": "Staging",
     "anchor": "staging",
     "level": 3,
-    "content": "The non-production environment. Debug terminals use it with the RC SDK and staging credentials. Identifiers: SANDBOX"
+    "content": "The non-production environment, also called the test environment. Debug devices use it with the RC SDK and staging credentials. Also called: Test environment."
   },
   {
     "pageTitle": "Glossary",
@@ -6727,15 +6927,15 @@ export const referenceIndex = [
     "heading": "Trigger amount",
     "anchor": "trigger-amount",
     "level": 3,
-    "content": "A special amount that forces a test outcome on ViscusDummy. Any other amount is authorized."
+    "content": "A special amount that forces a test outcome on a DEMO merchant. The demo acquirer authorizes any other amount."
   },
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "ViscusDummy",
-    "anchor": "viscusdummy",
+    "heading": "Demo acquirer",
+    "anchor": "demo-acquirer",
     "level": 3,
-    "content": "A Handpoint test server that stands in for an acquirer. It returns a result from the amount and moves no funds. Identifiers: ViscusDummy"
+    "content": "A Handpoint test acquirer. It returns a result from the amount and moves no funds. Identifiers: SANDBOX, ViscusDummy"
   },
   {
     "pageTitle": "Glossary",
@@ -6756,10 +6956,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Callback retry schedule",
-    "anchor": "callback-retry-schedule",
+    "heading": "Callback retry",
+    "anchor": "callback-retry",
     "level": 3,
-    "content": "The terminal retry schedule for a callback that gets a non-2xx response. Handlers must be idempotent."
+    "content": "The device retries a callback that gets no 2xx response. The retry schedule comes from the server. Handlers must be idempotent."
   },
   {
     "pageTitle": "Glossary",
@@ -6767,7 +6967,7 @@ export const referenceIndex = [
     "heading": "Duplicate check",
     "anchor": "duplicate-check",
     "level": 3,
-    "content": "A check that finds a request that duplicates a recent completed transaction. The gateway rejects such a request, and the terminal can ask the user to confirm. Identifiers: duplicate_check"
+    "content": "A check that finds a request that duplicates a recent completed transaction. The gateway rejects such a request, and the terminal can ask the user to confirm. Identifiers: duplicate_check, duplicationCheck"
   },
   {
     "pageTitle": "Glossary",
@@ -6804,18 +7004,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "GUID",
-    "anchor": "guid",
-    "level": 3,
-    "content": "The UUID that Handpoint assigns to a completed transaction. Reversals, refunds, tip adjustments and token retrieval use it to point to the original. Identifiers: transactionID, TransactionID, transactionId"
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
     "heading": "HTTP error",
     "anchor": "http-error",
     "level": 3,
-    "content": "An error status that the Cloud API returns before the 202 response, without polling. The request is rejected and no card interaction occurs."
+    "content": "An error status that the Cloud API returns before the 202 response. The request is rejected and no card interaction occurs. An unknown request field gives HTTP 422 VALIDATION_FAILED. Identifiers: VALIDATION_FAILED"
   },
   {
     "pageTitle": "Glossary",
@@ -6832,14 +7024,6 @@ export const referenceIndex = [
     "anchor": "merchant-capability",
     "level": 3,
     "content": "A merchant setting that enables an operation, such as pre-authorization, refund or MOTO. The gateway or the terminal rejects an operation that the setting does not enable."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Merchant reference",
-    "anchor": "merchant-reference",
-    "level": 3,
-    "content": "A value that the merchant supplies. The gateway forwards it to the acquirer and returns it in the result."
   },
   {
     "pageTitle": "Glossary",
@@ -6887,7 +7071,7 @@ export const referenceIndex = [
     "heading": "Status query",
     "anchor": "status-query",
     "level": 3,
-    "content": "An operation that returns the outcome of a transaction by its reference. The Cloud API and the SDK provide it. Identifiers: getTransactionStatus, GetTransactionStatus"
+    "content": "An operation that returns the outcome of a transaction by its reference. The Cloud API and the SDK provide it. Also called: Transaction status. Identifiers: getTransactionStatus, GetTransactionStatus, /transactions/{transactionReference}/status"
   },
   {
     "pageTitle": "Glossary",
@@ -6895,7 +7079,7 @@ export const referenceIndex = [
     "heading": "Stop transaction",
     "anchor": "stop-transaction",
     "level": 3,
-    "content": "An operation that stops the transaction in progress on the terminal. It is the same as the Cancel button."
+    "content": "An operation that stops the transaction in progress on the terminal. It is the same as the Cancel button. Identifiers: stopCurrentTransaction"
   },
   {
     "pageTitle": "Glossary",
@@ -6908,26 +7092,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Terminal recovery loop",
-    "anchor": "terminal-recovery-loop",
-    "level": 3,
-    "content": "The automatic retry cycle of the terminal when it cannot deliver a result to the callback URL. It retries every 5 seconds at first, then with exponential backoff."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
     "level": 3,
     "content": "The process that finds the outcome of a transaction when no result arrived. The app saves the reference first and then polls the status. Identifiers: RECOVERY"
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Transaction reference",
-    "anchor": "transaction-reference",
-    "level": 3,
-    "content": "A UUID that the ISV creates and stores before it sends a request. It links the request to its result and enables recovery. Identifiers: transactionReference, TransactionReference, pendingRef, transaction_reference"
   },
   {
     "pageTitle": "Glossary",
@@ -12452,4 +12620,114 @@ export const referenceIndex = [
 ];
 
 // Groups of equal names, from the aliases in data/glossary.yaml.
-export const searchAliases = [];
+export const searchAliases = [
+  [
+    "back-office api",
+    "back office",
+    "backoffice"
+  ],
+  [
+    "callback url",
+    "webhook"
+  ],
+  [
+    "shared secret key",
+    "ssk",
+    "shared secret"
+  ],
+  [
+    "hilite",
+    "card reader"
+  ],
+  [
+    "cloud mode",
+    "integrated mode"
+  ],
+  [
+    "production device",
+    "production terminal"
+  ],
+  [
+    "keyed entry",
+    "manual entry",
+    "key entry"
+  ],
+  [
+    "store and forward",
+    "s&f",
+    "saf",
+    "store-and-forward"
+  ],
+  [
+    "pre-authorization",
+    "pre-auth",
+    "preauth",
+    "preauthorization"
+  ],
+  [
+    "remote refund",
+    "moto refund"
+  ],
+  [
+    "remote reversal",
+    "moto reversal"
+  ],
+  [
+    "remote sale",
+    "moto sale"
+  ],
+  [
+    "authorized",
+    "authorised",
+    "approved"
+  ],
+  [
+    "canceled",
+    "cancelled"
+  ],
+  [
+    "level 2",
+    "level ii"
+  ],
+  [
+    "card network",
+    "card scheme",
+    "card brand"
+  ],
+  [
+    "american express",
+    "amex"
+  ],
+  [
+    "card-not-present",
+    "cnp"
+  ],
+  [
+    "developer center",
+    "developer portal"
+  ],
+  [
+    "debug device",
+    "debug terminal"
+  ],
+  [
+    "demo merchant",
+    "test merchant"
+  ],
+  [
+    "staging",
+    "test environment"
+  ],
+  [
+    "transaction id",
+    "guid"
+  ],
+  [
+    "customer reference",
+    "merchant reference"
+  ],
+  [
+    "status query",
+    "transaction status"
+  ]
+];
