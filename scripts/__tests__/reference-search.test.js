@@ -1,4 +1,4 @@
-const { stripMarkdown, tableRowToText, buildAliasGroups } = require('../generate-reference-index');
+const { parseFrontmatter, stripMarkdown, tableRowToText, buildAliasGroups } = require('../generate-reference-index');
 const { expandQuery, searchReferenceIndex, snippetAround } = require('../../src/utils/referenceSearch');
 
 describe('stripMarkdown', () => {
@@ -27,6 +27,13 @@ describe('stripMarkdown', () => {
 
   test('leaves out fenced code blocks', () => {
     expect(stripMarkdown('Before\n```kotlin\nval secret = 1\n```\nAfter')).toBe('Before After');
+  });
+});
+
+describe('parseFrontmatter', () => {
+  test('reads unlisted: true, so that the index leaves the page out', () => {
+    expect(parseFrontmatter('---\ntitle: SAF\nunlisted: true\n---\n# SAF').unlisted).toBe(true);
+    expect(parseFrontmatter('---\ntitle: SAF\n---\n# SAF').unlisted).toBe(false);
   });
 });
 

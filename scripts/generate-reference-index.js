@@ -20,7 +20,7 @@ const MAX_SECTION_CHARS = 6000;
 
 function parseFrontmatter(raw) {
   const match = raw.match(/^---\n([\s\S]*?)\n---\n/);
-  if (!match) return { id: null, title: null, rest: raw };
+  if (!match) return { id: null, title: null, unlisted: false, rest: raw };
   const block = match[1];
   const rest = raw.slice(match[0].length);
   const idMatch = block.match(/^id:\s*["']?(.+?)["']?\s*$/m);
@@ -28,6 +28,8 @@ function parseFrontmatter(raw) {
   return {
     id: idMatch ? idMatch[1].trim() : null,
     title: titleMatch ? titleMatch[1].trim() : null,
+    // An unlisted page is out of the sidebar and the sitemap, so the search leaves it out too.
+    unlisted: /^unlisted:\s*true\s*$/m.test(block),
     rest,
   };
 }
@@ -155,7 +157,8 @@ function buildIndex(referenceDir) {
   const index = [];
   for (const file of files) {
     const raw = fs.readFileSync(path.join(referenceDir, file), 'utf8');
-    const { id, title, rest } = parseFrontmatter(raw);
+    const { id, title, unlisted, rest } = parseFrontmatter(raw);
+    if (unlisted) continue;
 
     const pageId = id || file.replace(/\.mdx?$/, '');
     const pageTitle = title || pageId;
@@ -194,4 +197,4 @@ export const searchAliases = ${JSON.stringify(aliases, null, 2)};
 
 if (require.main === module) main();
 
-module.exports = { stripMarkdown, tableRowToText, extractSections, buildAliasGroups, slugify };
+module.exports = { parseFrontmatter, stripMarkdown, tableRowToText, extractSections, buildAliasGroups, slugify };
