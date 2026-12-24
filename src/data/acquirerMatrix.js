@@ -921,22 +921,6 @@ export const MATRIX_SECTIONS = [
             "android-pax": "public"
           }
         }
-      },
-      {
-        "id": "fee-mitigation",
-        "label": "Fee Mitigation",
-        "refs": [
-          {
-            "label": "Fee mitigation",
-            "url": "/reference/fee-mitigation"
-          }
-        ],
-        "byAcquirer": {
-          "epi": {
-            "cloud-api": "coming-soon",
-            "android-pax": "coming-soon"
-          }
-        }
       }
     ]
   }

@@ -994,7 +994,7 @@ This field is useful for differentiating card-present SDK transactions from clou
 
 ## `Surcharge` object
 
-Fee mitigation surcharge detail. `TransactionResult.surcharge` returns a `Surcharge?` object (not a `BigInteger`) since SDK 7.1014.5. Deprecated — use `TransactionResult.fee` (`FeeResult?`) instead. See [Transaction Result Object](/reference/transaction-result-object).
+Surcharge detail. `TransactionResult.surcharge` returns a `Surcharge?` object (not a `BigInteger`) since SDK 7.1014.5. Deprecated. See [Transaction Result Object](/reference/transaction-result-object).
 
 | Property | Type | Description |
 |---|---|---|
@@ -1002,7 +1002,7 @@ Fee mitigation surcharge detail. `TransactionResult.surcharge` returns a `Surcha
 | `applied` | `Boolean` | `true` if the surcharge was charged to the cardholder. |
 | `reason` | `String` | Why the surcharge was or was not applied — e.g. `"CREDIT_CARD"`, `"NOT_ELIGIBLE_DEBIT"`, `"MERCHANT_NOT_CONFIGURED"`. |
 
-Only present when fee mitigation is enabled for the merchant. See [Fee Mitigation](/reference/fee-mitigation) for merchant configuration details.
+`null` when no surcharge applies.
 
 ---
 

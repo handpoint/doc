@@ -159,14 +159,6 @@ hapi.preAuthorization(BigInteger("1000"), Currency.USD)
 // Capture — completes the pre-auth (can capture different amount than held)
 hapi.preAuthorizationCapture(BigInteger("1000"), Currency.USD, "transactionID-from-preauth")
 
-// Capture with Level II data (@HapiExperimental, SDK 7.1015.0+ — pending release) — PreAuthorizationCaptureOptions,
-// not the deprecated Options overload. Needs @OptIn(HapiExperimental::class) on the enclosing declaration,
-// or the compiler emits a warning.
-hapi.preAuthorizationCapture(BigInteger("1000"), Currency.USD, "transactionID-from-preauth", PreAuthorizationCaptureOptions().apply {
-    taxInformation = TaxInformation(BigInteger("100"), false)
-    purchaseOrderNumber = "PO4711" // required alongside taxInformation; alphanumeric only
-})
-
 // Increase — raises the held amount before capture
 hapi.preAuthorizationIncrease(BigInteger("200"), Currency.USD, "transactionID-from-preauth")
 
@@ -180,18 +172,11 @@ hapi.preAuthorizationReversal(BigInteger("500"), Currency.USD, "transactionID-fr
 
 ```kotlin
 // Returns Boolean directly (not OperationStartResult) — but it DOES still fire endOfTransaction:
-// TipAdjustmentResponseCallback builds a TransactionResult (taxInformation included, when sent) and
+// TipAdjustmentResponseCallback builds a TransactionResult and
 // delivers it via EventHandler.endOfTransaction, same as other financial operations.
 val accepted: Boolean = hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID-from-sale")
 // true = the request started (not the approval); false = it did not start.
 // The outcome (AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
-
-// With Level II tax data (@HapiExperimental, SDK 7.1015.0+ — pending release) — TipAdjustmentOptions has
-// taxInformation only, no purchaseOrderNumber field. Needs @OptIn(HapiExperimental::class) on the
-// enclosing declaration, or the compiler emits a warning.
-hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID-from-sale", TipAdjustmentOptions().apply {
-    taxInformation = TaxInformation(BigInteger("50"), false)
-})
 ```
 
 Do not call for EmerchantPay / Paystrax — include tip in SaleOptions.tipConfiguration at sale time.
@@ -231,14 +216,6 @@ val options = MoToOptions().apply {
     tokenize = true             // also tokenize the card
 }
 
-// With Level II data (@HapiExperimental, SDK 7.1015.0+ — pending release) — MoToSaleOptions (extends MoToOptions),
-// not the deprecated MoToOptions overload. Needs @OptIn(HapiExperimental::class) on the enclosing declaration,
-// or the compiler emits a warning.
-hapi.motoSale(BigInteger("1000"), Currency.USD, MoToSaleOptions().apply {
-    taxInformation = TaxInformation(BigInteger("100"), false)
-    purchaseOrderNumber = "PO4711" // required alongside taxInformation; alphanumeric only
-})
-
 // MOTO refund (linked)
 hapi.motoRefund(BigInteger("1000"), Currency.USD, "transactionID-from-moto-sale", MoToOptions())
 
@@ -257,39 +234,6 @@ Load `optional/back-office.md` for back-office (card token) remote sale.
 ```kotlin
 hapi.moneyRemittance(BigInteger("1000"), Currency.EUR, MoneyRemittanceOptions())
 ```
-
-## Fee mitigation (EPI only — under development)
-
-Surcharge, admin fee and dual pricing travel in one `Fee` object. Set it on `SaleOptions` or
-`MoToOptions`, never on a pre-authorization — the fee belongs to the capture.
-
-```kotlin
-val options = SaleOptions().apply {
-    fee = Fee(
-        amount            = BigInteger("360"),  // the whole fee, minor units
-        mitigationProgram = FeeMitigationProgram.SURCHARGE,
-        taxOnFee          = BigInteger("60")    // the tax part inside amount
-    )
-}
-hapi.sale(BigInteger("10000"), Currency.USD, options)   // pass the BASE amount
-
-override fun endOfTransaction(result: TransactionResult, device: Device) {
-    val fee = result.fee ?: return          // null when no fee was sent
-    if (fee.applied) { /* print a fee line */ } else { /* fee.reason says why */ }
-}
-```
-
-- **Pass the base amount to the operation.** The SDK adds `fee.amount` to it. Never pre-add it.
-- **`taxOnFee` sits inside `amount`.** It is never added on top.
-- Level II (`@HapiExperimental`, SDK 7.1015.0+ — pending release; needs `@OptIn(HapiExperimental::class)` or expect a compiler warning): `taxInformation`/`purchaseOrderNumber` are NOT on the base `Options` class — only `SaleOptions`/`SaleAndTokenizeOptions`, `MoToSaleOptions`, and `PreAuthorizationCaptureOptions` have both fields; `TipAdjustmentOptions` has `taxInformation` only (no `purchaseOrderNumber`). Set `taxInformation = TaxInformation(taxAmount: BigInteger /*minor units, 0 if taxExempt*/, taxExempt: Boolean)` on one of those classes. **`purchaseOrderNumber` is required whenever `taxInformation` is set, must be alphanumeric only** (no hyphens, spaces, or punctuation), **and must be 25 characters or fewer** — always set both together and follow these rules. Read back `result.taxInformation` / `result.purchaseOrderNumber` (both nullable; null = not sent/returned). `Options.taxAmount` and `result.taxAmount` are deprecated — use `taxInformation.taxAmount` (note: `result.taxAmount` is `BigDecimal` major units, `taxInformation.taxAmount` is `BigInteger` minor units — type and unit both change).
-- Request amounts are minor units (`BigInteger`). `result.fee` amounts are major units
-  (`BigDecimal`), like `result.taxAmount`.
-- Wire values of `mitigationProgram`: `surcharge`, `adminFee`, `cashDiscount`, `dualPricing`.
-- `FeeResult.reason`: `APPLIED`, `NOT_ELIGIBLE_DEBIT`, `NOT_ELIGIBLE_PREPAID`,
-  `PROGRAM_NOT_ENABLED`, `PROGRAM_NOT_SUPPORTED`, `UNKNOWN`. Only the first two occur today.
-- `Options.surchargeAmount` and `result.surcharge` are deprecated and still work. Never set both
-  `fee` and `surchargeAmount` with different amounts — the gateway returns error `4268`.
-- The receipt rule differs per program. Dual pricing prints **no** fee line.
 
 ## finStatus values
 
@@ -439,11 +383,8 @@ hapi.setLocale(SupportedLocales.en_US)             // set SDK UI locale
 | `TransactionResult` | `com.handpoint.api.shared` | Full result in `endOfTransaction`. See transaction-result-object reference. |
 | `StatusInfo` | `com.handpoint.api.shared` | Mid-transaction updates + InitialisationComplete. |
 | `DeviceStatus` | `com.handpoint.api.shared` | Terminal state snapshot (battery, app version, serial). |
-| `SaleOptions` | `com.handpoint.api.shared.options` | Options for sale/saleAndTokenize. Has Level II fields (`@HapiExperimental`). |
+| `SaleOptions` | `com.handpoint.api.shared.options` | Options for `sale()`. Use `SaleAndTokenizeOptions` to tokenize the card as well. |
 | `MoToOptions` | `com.handpoint.api.shared.options` | Options for MOTO operations. |
-| `MoToSaleOptions` | `com.handpoint.api.shared.options` | Extends `MoToOptions`; adds Level II fields (`@HapiExperimental`) for `motoSale()`. |
-| `PreAuthorizationCaptureOptions` | `com.handpoint.api.shared.options` | Options for `preAuthorizationCapture()` with Level II fields (`@HapiExperimental`). |
-| `TipAdjustmentOptions` | `com.handpoint.api.shared.options` | Options for `tipAdjustment()` with `taxInformation` only (`@HapiExperimental`, no `purchaseOrderNumber`). |
 | `TipConfiguration` | `com.handpoint.api.shared` | On-device tip prompt config. |
 | `MerchantAuth` | `com.handpoint.api.shared.agreements` | Multi-MID credential override. |
 | `Metadata` | `com.handpoint.api.shared` | Custom key-value data echoed in result. |
@@ -458,6 +399,5 @@ Full reference: https://developer.handpoint.com/reference/android-objects-refere
 - Android events reference: https://developer.handpoint.com/reference/android-events-reference
 - Integration walkthrough (recovery, logging): https://developer.handpoint.com/reference/android-integration-walkthrough
 - Transaction result object: https://developer.handpoint.com/reference/transaction-result-object
-- Fee mitigation: https://developer.handpoint.com/reference/fee-mitigation
 - Authentication: https://developer.handpoint.com/reference/authentication
 - Release notes: https://developer.handpoint.com/release-notes/release-notes

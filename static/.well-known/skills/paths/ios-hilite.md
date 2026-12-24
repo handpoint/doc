@@ -510,11 +510,6 @@ NSString  *cardToken    = info.CardToken;           // tokenization only
 | 3000 | Signature Requested |
 | Any other | Approved |
 
-## Fee mitigation
-
-Not supported on this path. Use PAX terminal with Android SDK.
-Reference: https://developer.handpoint.com/reference/fee-mitigation
-
 ## Objects Reference
 
 Full type reference: `/reference/ios-objects-reference`

@@ -49,7 +49,6 @@ const CAP_LABELS = {
   'money-remittance':      'Money Remittance',
   'interac':               'Interac Card Support',
   'avs-for-moto':          'AVS for MOTO',
-  'fee-mitigation':        'Fee Mitigation',
 };
 
 const REF_LINKS = {
@@ -60,7 +59,6 @@ const REF_LINKS = {
   'tip-adjustment':        [{ label: 'Tipping guide',      url: '/reference/tipping-guide' }],
   'pre-auth-create':       [{ label: 'Pre-auth guide',     url: '/reference/pre-authorization-guide' }],
   'avs-for-moto':          [{ label: 'AVS guide',          url: '/reference/avs' }],
-  'fee-mitigation':        [{ label: 'Fee mitigation',     url: '/reference/fee-mitigation' }],
 };
 
 // Ordered sections and capability IDs within each section
@@ -70,7 +68,7 @@ const SECTIONS_DEF = [
   { label: 'Reversal',         capIds: ['reversal','remote-reversal'] },
   { label: 'Pre-Authorization',capIds: ['pre-auth-create','key-entry-pre-auth','pre-auth-capture','pre-auth-void','pre-auth-capture-reversal'] },
   { label: 'Tokenization',     capIds: ['procharge','paysafe-token','tokenex'] },
-  { label: 'Operations',       capIds: ['tip-adjustment','moto','batching','void','money-remittance','interac','avs-for-moto','fee-mitigation'] },
+  { label: 'Operations',       capIds: ['tip-adjustment','moto','batching','void','money-remittance','interac','avs-for-moto'] },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -119,7 +117,6 @@ const EXTRACTORS = {
   'money-remittance':          c => flatPaths(c['money-remittance']),
   'interac':                   c => flatPaths(c.interac),
   'avs-for-moto':              c => flatPaths(c['avs-for-moto']),
-  'fee-mitigation':            c => flatPaths(c['fee-mitigation']),
 };
 
 // ─── Main ─────────────────────────────────────────────────────────────────────

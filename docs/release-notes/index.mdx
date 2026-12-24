@@ -175,13 +175,11 @@ SDK objects are now serialized with kotlinx.serialization, and some JSON keys di
 
 **New Features**
 
-- **Level II data.** Send `taxInformation` (`taxAmount`, `taxExempt`) and `purchaseOrderNumber` on sale, MOTO sale, pre-auth capture and tip adjustment. Both come back on `TransactionResult`. The SDK adds `taxInformation.taxAmount` to the amount, so send the amount before tax. See [Level 2 purchasing data](/reference/level-2-purchasing-data).
-- **Fee mitigation.** Set `options.fee` (`Fee`) to apply a surcharge, and read the outcome from `TransactionResult.fee` (`FeeResult`), with amounts in major units. Receipts print a fee line for each program, except for dual pricing. See [Fee mitigation](/reference/fee-mitigation).
 - **Card read event.** `Events.CardRead.cardRead(CardReadData)` fires as soon as a card is read (chip, contactless or swipe), before the transaction goes to Handpoint. It gives the BIN, last four digits, masked PAN, card brand, entry mode and application label. See [Events](/reference/android-events-reference).
 - **Gateway error code.** `TransactionResult.errorCode` carries the gateway's own error code when the gateway refuses a request, for example `"4066"` for a reversal above the original amount. Use it instead of `statusMessage` to handle a refusal in code.
 - **Start without credentials (PAX).** `HapiFactory.getAsyncInterface(delegate, context, settings)` starts the SDK without `HandpointCredentials`. The SDK then loads the shared secret and the Cloud API key from the terminal's remote configuration. See [Start without credentials](/reference/android-sdk-setup#start-without-credentials).
 - **Batch operations (experimental).** `batchClose`, `batchSummary` and `batchDetails` take a `BatchNumber`. Results arrive on `Events.CloseBatchEvent`, `Events.BatchSummaryEvent` and `Events.BatchDetailsEvent`. These methods are marked `@HapiExperimental` and may change. Availability depends on the acquirer. See [Batch events](/reference/android-events-reference#batch-events).
-- **Tip adjustment options.** A new `tipAdjustment(tipAmount, currency, originalTransactionID, TipAdjustmentOptions)` overload accepts Level II data. The result now includes the batch number.
+- **Tip adjustment options.** A new `tipAdjustment(tipAmount, currency, originalTransactionID, TipAdjustmentOptions)` overload replaces the `Options` overload. The result now includes the batch number.
 - **TSYS receipts** show the currency symbol and the card brand, and can print the transaction counter (required for American Express).
 
 **Improvements**
@@ -203,13 +201,7 @@ SDK objects are now serialized with kotlinx.serialization, and some JSON keys di
   - Stored production sales were sent to the test service (7.1014.0 to 7.1014.2).
   - Stored transactions now carry the store-and-forward flag and are sent with duplicate check off.
   - Sales are accepted in the currency set in TMS. Before, only GBP was accepted.
-- **Surcharge and tax:**
-  - Surcharge is now applied on pre-auth completion and MOTO pre-auth completion.
-  - `getTransactionStatus` now returns the surcharge.
-  - Swipe sales and EMV tag 9F02 include the surcharge and tax.
-  - Refunds handle surcharge and tax consistently.
-  - `TransactionResult.surcharge` is `null` when no surcharge applies.
-  - `TransactionResult.surcharge.amount` and `TransactionResult.taxAmount` are in major units (for example `3.00`). Before, they were in minor units.
+- **Result amounts:** `TransactionResult.surcharge` is `null` when no surcharge applies. `TransactionResult.surcharge.amount` and `TransactionResult.taxAmount` are in major units (for example `3.00`). Before, they were in minor units.
 - **Tips:** adjusting a tip to zero works, and `tipPercentage` no longer resets to `0` in the final result.
 - **MOTO:**
   - A MOTO sale on a merchant with MOTO disabled now returns an error. Before, it stayed on "Processing".
@@ -222,8 +214,7 @@ SDK objects are now serialized with kotlinx.serialization, and some JSON keys di
 
 **Deprecated**
 
-- `TransactionResult.surcharge`: use `TransactionResult.fee`.
-- `TransactionResult.taxAmount`: use `TransactionResult.taxInformation.taxAmount`.
+- `TransactionResult.surcharge` and `TransactionResult.taxAmount`.
 - `tipAdjustment(…, options: Options)`: use the `TipAdjustmentOptions` overload.
 - `UpdateEventsListener.softwareUpdateRequired`, `UpdateEventsListener.firmwareUpdateRequired` and `Events.Misc.webViewUpdate`. Firmware and software updates are handled through PAX Store.
 
@@ -880,7 +871,7 @@ The Handpoint Payments App is distributed by Handpoint. Contact your Handpoint i
 
 ### 4.15.0
 
-Uses Android SDK **7.1015.0**. The SDK's Cloud API, Store and Forward, surcharge and MOTO fixes apply to the app. See 7.1015.0 in the **Android (PAX)** tab.
+Uses Android SDK **7.1015.0**. The SDK's Cloud API, Store and Forward and MOTO fixes apply to the app. See 7.1015.0 in the **Android (PAX)** tab.
 
 **Improvements**
 

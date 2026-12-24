@@ -509,12 +509,6 @@ its sale), so use `name` and `referenceObject.guid` to tell them apart. A transa
 acquirer has no RRN.
 :::
 
-:::note Fee mitigation
-On merchants enrolled in fee mitigation, transactions carry a `fee` object: `amount`, `mitigationProgram`, `taxOnFee`,
-`applied` and `reason`. Other merchants' transactions have no `fee` object. See
-[Fee Mitigation](/reference/fee-mitigation).
-:::
-
 ### Transaction names
 
 The most common `name` values for card-present payments:

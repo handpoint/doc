@@ -1743,7 +1743,7 @@ export const referenceIndex = [
     "heading": "`Surcharge` object",
     "anchor": "surcharge-object",
     "level": 2,
-    "content": "Fee mitigation surcharge detail. returns a object (not a ) since SDK 7.1014.5. Deprecated — use () instead. See Transaction Result Object. Only present when fee mitigation is enabled for the merchant. See Fee Mitigation for merchant configuration details."
+    "content": "Surcharge detail. returns a object (not a ) since SDK 7.1014.5. Deprecated. See Transaction Result Object. when no surcharge applies."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -4436,14 +4436,6 @@ export const referenceIndex = [
   {
     "pageTitle": "Error codes",
     "pagePath": "/reference/error-codes",
-    "heading": "Error codes — Fee Mitigation",
-    "anchor": "error-codes-fee-mitigation",
-    "level": 2,
-    "content": "The gateway refuses these requests before the authorization, so the transaction never reaches\nthe acquirer. They apply to a sale, a Remote Sale and a pre-authorization capture that carries a object. See Fee Mitigation for the contract. A fee that the gateway drops is not an error. The transaction continues, and is with a that explains it. See\nwhy the fee was applied or dropped. The Android SDK checks the first three rules before it sends, and raises a verification error\ninstead of starting a transaction."
-  },
-  {
-    "pageTitle": "Error codes",
-    "pagePath": "/reference/error-codes",
     "heading": "UNDEFINED status",
     "anchor": "undefined-status",
     "level": 2,
@@ -4538,196 +4530,12 @@ export const referenceIndex = [
     "content": "Never retry FAILED or UNDEFINED without recovery\nBoth and mean the acquirer may have processed the transaction without your client receiving a result. Retrying without checking creates duplicate charges."
   },
   {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "The four programs",
-    "anchor": "the-four-programs",
-    "level": 2,
-    "content": ""
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Why the difference matters",
-    "anchor": "why-the-difference-matters",
-    "level": 3,
-    "content": "The difference between these programs is legal, not arithmetic. Two programs can charge the same\nmoney and follow different rules. A surcharge is a fee. The card networks regulate it, and several US states prohibit it.\nDual pricing is a price, not a fee. The merchant posts two prices, so the card price is simply the price. This is why dual pricing avoids the restrictions that apply to a surcharge.\nA cash discount reduces the price when the customer pays cash. The card price is the standard price.\nAn admin fee applies to every payment method. It is deliberately universal. A carve-out for cash would turn it into a cash discount, and the rules would change."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Who calculates the fee",
-    "anchor": "who-calculates-the-fee",
-    "level": 2,
-    "content": "You calculate the fee. The gateway decides whether it applies. Only your application knows the merchant configuration, the tax rate, and the rounding you printed\non the customer's screen. So you send the amount you calculated, and the gateway never recalculates\nit. The gateway then makes one decision: does this program apply to this card? If it does not, the\ngateway removes the fee and tells you why."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "What the platform guarantees",
-    "anchor": "what-the-platform-guarantees",
-    "level": 2,
-    "content": "The fee is calculated before the authorization.\nThe final transaction amount includes the fee.\nA debit card never carries a surcharge.\nThe merchant configures the rules, and the platform enforces them.\nThe customer sees the final price before they confirm the payment."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Supported integration paths",
-    "anchor": "supported-integration-paths",
-    "level": 2,
-    "content": "✅ available · 🕓 planned · ❌ not supported The Android SDK on a PAX terminal carries the feature first. The Cloud API needs one more change\nbefore it can forward the object; see the Code section."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Eligibility",
-    "anchor": "eligibility",
-    "level": 2,
-    "content": "Two facts decide the outcome: the type of the card, and the type of the transaction."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Cards",
-    "anchor": "cards",
-    "level": 3,
-    "content": "The gateway refuses a cash discount on a card transaction. A card transaction under a cash\ndiscount program carries no fee, because the card price is the posted price. Such a request cannot\nbe correct, so the gateway rejects it rather than accepting it quietly. Every program follows the surcharge rule today\nThe gateway applies the debit rule to every program in the current build, and it does not yet\nrefuse a cash discount. Treat the table above as the target behaviour, and read on every result."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Dropped and refused are different",
-    "anchor": "dropped-and-refused-are-different",
-    "level": 3,
-    "content": "Always read the result. A dropped fee means the customer paid less than you asked for, and your\nreceipt and your records must show the amount the gateway actually charged."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Transaction types",
-    "anchor": "transaction-types",
-    "level": 3,
-    "content": "¹ A reversal cancels the authorization in full — no fee block appears in the result. Four rules explain every ❌ in that table. A pre-authorization carries no fee. The fee belongs to the capture, because the capture sets the\namount the customer pays. If you set a fee on a pre-authorization, the SDK removes it. Set it on the\ncapture instead. Dual pricing needs a cash price. A pre-authorization has no cash alternative to price against, so\ndual pricing applies to a sale and to a Remote Sale only. A refund carries no fee. The card networks require a merchant to return the fee in proportion to\nthe refund. The platform does not calculate that proportion, so you calculate it. Read the note\nbelow. An operation with no amount carries no fee. Tokenization, a tip adjustment and every batch\noperation s"
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Code",
-    "anchor": "code",
-    "level": 2,
-    "content": "The terminal already accepts a nested object on a cloud request. The Cloud API does not send\none yet: carries the deprecated flat only. When the Cloud API\nadds , the shape matches the object below. Amounts inside follow the rest of : minor units, as a string. Build a , set it on the options, and start the operation. Pass the base amount to\n. The SDK adds to it, so never add the fee yourself. A Remote Sale uses the same object on : The old still works and are deprecated, and they keep working.\nThe SDK reads as when you set no , and it fills as well as for a surcharge. Set one field or\nthe other. If you set both, the two amounts must match, and the program must be ."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Fee fields",
-    "anchor": "fee-fields",
-    "level": 2,
-    "content": "The object you send. Three rules apply before the transaction starts. and must not be negative.\nIf you set and the deprecated together, the two amounts must match, and must be .\nmust not exceed , when you set ."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "What comes back",
-    "anchor": "what-comes-back",
-    "level": 2,
-    "content": "Every transaction that carried a fee returns a fee result. A transaction that carried none returns\nnothing, not a zero. The amount you send and the amount you read use different units. You send minor units. You read\nmajor units, the same as every other amount on the result."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Why the fee was applied or dropped",
-    "anchor": "reasons",
-    "level": 3,
-    "content": "Two reasons occur today\nThe current build returns or . Handle all six values, because the\nother four arrive with the per-program rules and need no change on your side."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Errors",
-    "anchor": "errors",
-    "level": 2,
-    "content": "The gateway refuses these requests before the authorization. The transaction never reaches the\nacquirer. A half-migrated integration fails loudly, on purpose\nThe gateway refuses a request that carries two different fee amounts. It never picks one for you.\nMigrate a call site completely, in one change, from to . The Android SDK checks the same three rules before it sends, and it raises a verification error\ninstead of a transaction. See Error handling."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Tax on the fee",
-    "anchor": "tax-on-the-fee",
-    "level": 2,
-    "content": "A merchant can calculate the fee before the tax, or after it. Both orders reach the same total.\nThey do not reach the same tax. names the part of that is tax. It sits inside the fee. The platform\nnever adds it on top of the transaction. Example. The base is 100.00. The tax is 20%, so the tax on the base is 20.00. The merchant\nsurcharges 3%, and the merchant configuration applies the surcharge to the tax as well. You send the part of the tax that belongs to the fee, because only you know how you calculated it.\nWhen the fee applies, that figure changes nothing. The tax on a dropped fee\nWhen the gateway drops a fee, it removes the fee. The matching reduction of the declared tax is\nstill in development. Until it ships, reconcile the tax yourself when is ."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "What reaches the card networks",
-    "anchor": "what-reaches-the-card-networks",
-    "level": 2,
-    "content": "Only a surcharge. The acquirer protocol has one field for a fee, and its specification calls\nthat field the surcharge. It has no representation for the other three programs. An admin fee and a dual price travel inside the transaction amount, and nothing else. Reporting\neither one as a surcharge would misstate a fee to the card networks."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "The receipt",
-    "anchor": "the-receipt",
-    "level": 2,
-    "content": "The receipt is the only record a customer keeps, and the only one a regulator inspects. Each\nprogram has its own rule. Dual pricing prints no fee line, on purpose\nThis looks like an omission. It is not. An itemised fee would present a price as a fee, and would\nundermine the model that makes dual pricing lawful. Do not add a fee line to a dual pricing receipt. See Receipt Compliance for the fields that every Handpoint receipt carries."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Compliance for a surcharge",
-    "anchor": "compliance-for-a-surcharge",
-    "level": 2,
-    "content": "These obligations belong to the merchant\nNeither the SDK nor the terminal can discharge them. Confirm them with the merchant before you\nenable a surcharge. The merchant tells the cardholder before the transaction. Signage at the entrance, and at the point of sale.\nThe merchant gives the card networks and the acquirer 30 days notice before the first surcharge.\nThe maximum is 3% of the transaction, or the actual cost of acceptance, whichever is lower.\nA debit card or a prepaid card never carries a surcharge, even when the customer selects \"credit\" at the terminal.\nSeveral US states and Puerto Rico prohibit a surcharge."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Reporting",
-    "anchor": "reporting",
-    "level": 2,
-    "content": "Every fee is recorded, so a merchant can answer these questions: How much did I collect in fees this month, and under which program?\nOn this transaction, did the platform charge a fee? If it did not, why not?\nWhich of my terminals run which program?\nCan I export all of it? Four values reach the transaction list and the exported report: the fee amount, the program, whether\nthe fee applied, and the tax attributed to the fee. A transaction with no fee shows empty values, never . A fee of zero and no fee at all are\ndifferent facts. Reporting is still in development\nThe four values are not yet in the merchant reports or in the\nTransaction Feed API. Persist the fee result in your own\nrecords until they arrive."
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Scope",
-    "anchor": "scope",
-    "level": 2,
-    "content": "Supported: Card transactions.\nSurcharge, admin fee and dual pricing.\nThe Android SDK on PAX terminals. Not supported:"
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Terms",
-    "anchor": "terms",
-    "level": 2,
-    "content": ""
-  },
-  {
-    "pageTitle": "Fee Mitigation",
-    "pagePath": "/reference/fee-mitigation",
-    "heading": "Related pages",
-    "anchor": "related-pages",
-    "level": 2,
-    "content": "Transaction result object — every field the result carries\nError codes — every code the platform returns\nReceipt Compliance — what a receipt must show\nGlossary — the vocabulary of the platform"
-  },
-  {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
     "heading": "Acquirer",
     "anchor": "acquirer",
     "level": 3,
     "content": "A financial institution or payment company that processes card transactions on behalf of a merchant and settles funds into the merchant's bank account. In Handpoint docs, acquirer names (EPI, PAYSAFE, EmerchantPay, Paystrax) are what ISVs configure per merchant. Acquirers determine which features are available — batch close, tip adjustment, pre-authorization, etc. See also: EPI · TSYS · EmerchantPay · Paystrax · PAYSAFE"
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Admin fee",
-    "anchor": "admin-fee",
-    "level": 3,
-    "content": "A fee mitigation program. The merchant adds a flat or percentage fee to every payment method — cash, card and e-gift alike. It is deliberately universal: a carve-out for cash would turn it into a cash discount, and different rules would apply. The receipt shows it as a separate labelled line. Only a surcharge reaches the card networks, so an admin fee travels inside the transaction amount. See also: Fee Mitigation"
   },
   {
     "pageTitle": "Glossary",
@@ -4772,22 +4580,6 @@ export const referenceIndex = [
   {
     "pageTitle": "Glossary",
     "pagePath": "/reference/glossary",
-    "heading": "Cash discount",
-    "anchor": "cash-discount",
-    "level": 3,
-    "content": "A fee mitigation program. The merchant posts the card price as the standard price and reduces it when the customer pays cash or redeems an e-gift card. A card transaction under this program carries no fee, so it never reaches the gateway. The gateway refuses a cash discount on a card transaction rather than accepting it quietly. See also: Fee Mitigation"
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Dual pricing",
-    "anchor": "dual-pricing",
-    "level": 3,
-    "content": "A fee mitigation program. The merchant posts two prices — a cash price and a higher card price. Legally this is a pricing model, not a fee, so the restrictions that apply to a surcharge do not apply. The receipt shows no fee line: the card price is the posted price, and an itemised fee would undermine the model. See also: Fee Mitigation"
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
     "heading": "EMV",
     "anchor": "emv",
     "level": 3,
@@ -4808,14 +4600,6 @@ export const referenceIndex = [
     "anchor": "emerchantpay",
     "level": 3,
     "content": "Handpoint's European acquirer (OMNIPAY integration). Supports Visa, Mastercard, AMEX, UnionPay. Region: Europe. Automatic settlement — no batch close. MOTO keyed entry and linked MOTO refund supported; back-office card-token remote sale is EPI only."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Fee mitigation",
-    "anchor": "fee-mitigation",
-    "level": 3,
-    "content": "The four programs that let a merchant recover the cost of card acceptance: surcharge, dual pricing, cash discount and admin fee. A transaction carries one program, never two. Your application calculates the amount and sends it in a object; the gateway decides whether the program applies to the card, and applies or drops the fee. EPI only. See also: Fee Mitigation"
   },
   {
     "pageTitle": "Glossary",
@@ -4896,14 +4680,6 @@ export const referenceIndex = [
     "anchor": "shared-secret-handpoint_shared_secret",
     "level": 3,
     "content": "A server-to-device authentication credential used by the Android and iOS SDKs to establish a secure connection between your app and the PAX terminal (or HiLite reader). Never expose in source code — store in (gitignored). Different from the Cloud API key."
-  },
-  {
-    "pageTitle": "Glossary",
-    "pagePath": "/reference/glossary",
-    "heading": "Surcharge",
-    "anchor": "surcharge",
-    "level": 3,
-    "content": "A fee mitigation program, and the only one the acquirer protocol can report. The merchant adds a fee for the use of a credit card. Never a debit card, never a prepaid card. The card networks cap it at 3% or the actual cost of acceptance, require 30 days notice, require signage, and require a separate line on the receipt. Several US states and Puerto Rico prohibit it. See also: Fee Mitigation"
   },
   {
     "pageTitle": "Glossary",
@@ -6522,54 +6298,6 @@ export const referenceIndex = [
     "content": "Transaction Recovery — JavaScript SDK — handling dropped connections and late results\nAuthentication — API key setup and scopes\nTesting edge cases — simulating declines, timeouts, and reversals"
   },
   {
-    "pageTitle": "Level 2 Purchasing Data",
-    "pagePath": "/reference/level-2-purchasing-data",
-    "heading": "Supported endpoints",
-    "anchor": "supported-endpoints",
-    "level": 2,
-    "content": "always uses the same format as the amount of the request it belongs to."
-  },
-  {
-    "pageTitle": "Level 2 Purchasing Data",
-    "pagePath": "/reference/level-2-purchasing-data",
-    "heading": "Request fields",
-    "anchor": "request-fields",
-    "level": 2,
-    "content": "The deprecated is added to the amount\nThe top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release. It does not work like Cloud API : the payment terminal adds it to . with charges 1.10. If you still send it, send the amount before tax, and never send it together with . An integration that sends a tax-inclusive amount plus charges the tax twice. Android SDK 7.1014.5+ — is added to the amount\nOn Android SDK 7.1014.5 and later, is added to the amount by the SDK (like the deprecated top-level ). Send the base amount before tax; the SDK adds the tax before sending the IREQ. This differs from the Cloud API, where must already include the tax. If you send both Cloud API and Android SDK requests, use different amount-assembly logic for each."
-  },
-  {
-    "pageTitle": "Level 2 Purchasing Data",
-    "pagePath": "/reference/level-2-purchasing-data",
-    "heading": "Tip adjustment",
-    "anchor": "tip-adjustment",
-    "level": 3,
-    "content": "Tip adjustments accept with relaxed rules, both on and on of : is optional, so on its own is valid. When sent with , it must be .\ncan be when not exempt: that is how the tax of a tip adjustment is corrected to zero.\nis not compared with the tip amount.\nis not supported."
-  },
-  {
-    "pageTitle": "Level 2 Purchasing Data",
-    "pagePath": "/reference/level-2-purchasing-data",
-    "heading": "Response fields",
-    "anchor": "response-fields",
-    "level": 2,
-    "content": "Level 2 data comes back in one of two shapes, depending on where the response comes from. Transaction result (callback or ): the payment terminal echoes and as they were sent, with : Gateway responses (, and ): when the gateway returns Level 2 data, it carries the tax as the gateway recorded it, in decimal major units, with instead of : Tip adjustment response (): only , with as a Number in major units and , when the gateway returns them. It never includes : In every case, the fields are left out when they are not available."
-  },
-  {
-    "pageTitle": "Level 2 Purchasing Data",
-    "pagePath": "/reference/level-2-purchasing-data",
-    "heading": "Validation errors",
-    "anchor": "validation-errors",
-    "level": 2,
-    "content": "Every rule below returns . A field with the wrong type, for example a non-boolean , is rejected earlier with by schema validation. has two more messages of its own:"
-  },
-  {
-    "pageTitle": "Level 2 Purchasing Data",
-    "pagePath": "/reference/level-2-purchasing-data",
-    "heading": "Examples",
-    "anchor": "examples",
-    "level": 2,
-    "content": "Sale () Tax-exempt MOTO sale () Pre-authorization capture () Tip adjustment ()"
-  },
-  {
     "pageTitle": "Manual Injection — PAX Debug Terminals",
     "pagePath": "/reference/manual-injection",
     "heading": "Prerequisites",
@@ -7212,14 +6940,6 @@ export const referenceIndex = [
   {
     "pageTitle": "Receipt Compliance",
     "pagePath": "/reference/receipt-compliance",
-    "heading": "Fee mitigation — one rule per program",
-    "anchor": "fee-mitigation-one-rule-per-program",
-    "level": 2,
-    "content": "A transaction that carried a fee needs one more line, and the rule differs by program. Read and on the result, then apply the matching row. See\nFee Mitigation for the full contract. The amount on the line is from the result, in major units. A fee the gateway dropped\n( is ) gets no line at all, because the customer never paid it. Dual pricing prints no fee line, on purpose\nThis looks like an omission. It is not. An itemised fee would present a price as a fee, and would undermine the model that makes dual pricing lawful. Do not add a fee line to a dual pricing receipt."
-  },
-  {
-    "pageTitle": "Receipt Compliance",
-    "pagePath": "/reference/receipt-compliance",
     "heading": "Receipt language",
     "anchor": "receipt-language",
     "level": 2,
@@ -7295,7 +7015,7 @@ export const referenceIndex = [
     "heading": "Related pages",
     "anchor": "related-pages",
     "level": 2,
-    "content": "Validate your Integration — pre-certification receipt compliance checklist\nMOTO — Card Not Present — receipt format differences for MOTO paths\nTransaction Recovery — Cloud API — recovery flow when no receipt URL is available\nTransaction Result Object — full field schema\nFee Mitigation — the fee line each program requires"
+    "content": "Validate your Integration — pre-certification receipt compliance checklist\nMOTO — Card Not Present — receipt format differences for MOTO paths\nTransaction Recovery — Cloud API — recovery flow when no receipt URL is available\nTransaction Result Object — full field schema"
   },
   {
     "pageTitle": "Security & Compliance",
@@ -9000,14 +8720,6 @@ export const referenceIndex = [
     "anchor": "amounts",
     "level": 3,
     "content": "All amounts are in the smallest currency unit (cents, pence, etc.)."
-  },
-  {
-    "pageTitle": "Transaction result object",
-    "pagePath": "/reference/transaction-result-object",
-    "heading": "`FeeResult`",
-    "anchor": "feeresult",
-    "level": 3,
-    "content": "Populated on when the request carried a . Read\nFee Mitigation for the programs and the rules. These amounts are in major units, like — not minor units.\nThe you send uses minor units, so the units change between the request and the result. For a surcharge the SDK fills as well, so an integration written against the\ndeprecated object keeps working."
   },
   {
     "pageTitle": "Transaction result object",
