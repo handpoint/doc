@@ -51,7 +51,7 @@ They are guidelines, not strict rules. If a guideline makes a sentence less clea
 - Prefer sentence case for headings, page titles, sidebar labels and admonition titles. In sentence case, only the first word and names start with a capital letter.
 - Inside a sentence, write a common noun in lowercase, also when it is a glossary term: "Send a pre-authorization reversal."
 - Write a Handpoint product name in the form that Handpoint uses: "Cloud API", "Android PAX", "Transaction Feed API".
-- Write the name of another company or product as its owner writes it, also at the start of a sentence: "emerchantpay", "Interac", "PAXStore".
+- Write the name of another company or product as its owner writes it, also at the start of a sentence: "emerchantpay", "Interac", "PAXSTORE".
 - Write an acronym in capital letters with no periods. Its plural adds "s" with no apostrophe: "MIDs".
 
 ### Hyphens
