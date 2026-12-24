@@ -385,9 +385,10 @@ paths:
     post:
       operationId: motoRefund
       tags: [MOTO Remote]
-      summary: Remote refund — linked or unlinked
+      summary: Remote refund (linked)
       description: |
-        Refund against a prior remote sale. Linked (by originalGuid) or unlinked (by cardToken).
+        Refund against a prior remote sale, by originalGuid. There is no unlinked back-office refund:
+        an unlinked refund runs on the terminal through POST /transactions.
         `amount` is in major-unit decimal string format.
       requestBody:
         required: true
@@ -402,12 +403,6 @@ paths:
                   amount: "10.00"
                   currency: USD
                   originalGuid: 82c40d50-9d7f-11f1-9d23-43aed1037e3c
-              unlinked:
-                summary: Unlinked refund by card token
-                value:
-                  amount: "10.00"
-                  currency: USD
-                  cardToken: STORED_TOKEN
       responses:
         '200':
           description: Refund approved
@@ -1004,7 +999,7 @@ components:
 
     MotoRefundRequest:
       type: object
-      required: [amount, currency]
+      required: [originalGuid, amount, currency]
       properties:
         amount:
           type: string
@@ -1014,9 +1009,10 @@ components:
         originalGuid:
           type: string
           description: transactionID from original sale (linked refund)
-        cardToken:
+        transactionReference:
           type: string
-          description: Card token (unlinked refund)
+          maxLength: 50
+          description: Optional UUID v4 for status queries.
         customerReference:
           type: string
           maxLength: 50

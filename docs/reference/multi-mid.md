@@ -190,10 +190,10 @@ The table below covers the Cloud API. For Android PAX and iOS HiLite, `MerchantA
 | Pre-authorization create | `POST /transactions` `"operation": "preAuthorization"` | ✅ | Routes the hold to the sub-MID |
 | Pre-auth increase/decrease (terminal) | `POST /transactions` `"operation": "preAuthorizationIncrease"` | ✅ | |
 | Pre-auth reversal (terminal) | `POST /transactions` `"operation": "preAuthorizationReversal"` | ✅ | |
-| Back-office capture | `POST /preauthorization/capture` | ✅ | Sub-MID routing preserved from original pre-auth — `merchantAuth` not required but allowed |
-| Back-office increase | `POST /preauthorization/increase` | ✅ | |
-| Back-office MOTO sale | `POST /moto/sale` | ✅ | Pass `merchantAuth` to route the MOTO charge to the correct sub-MID |
-| Back-office MOTO refund | `POST /moto/refund` | ✅ (linked: optional) | Linked refunds inherit the MID from the original sale; include `merchantAuth` on unlinked refunds |
+| Back-office capture | `POST /preauthorization/capture` | ❌ | Sub-MID routing comes from the original pre-auth. Sending `merchantAuth` returns 422 |
+| Back-office increase | `POST /preauthorization/increase` | ❌ | Sub-MID routing comes from the original pre-auth. Sending `merchantAuth` returns 422 |
+| Back-office MOTO sale | `POST /moto/sale` | ❌ | Not accepted: sending `merchantAuth` returns 422. A back-office MOTO sale cannot be routed to a sub-MID |
+| Back-office MOTO refund | `POST /moto/refund` | ❌ | Linked only: the refund inherits the MID from the original sale. Sending `merchantAuth` returns 422 |
 | Reversal | `POST /reversal` | ❌ | Reversal is linked to the original transaction's MID via `originalGuid` — no routing override needed |
 | Tip adjustment | `POST /transactions/{id}/tip-adjustment` | ❌ | Inherits MID from the original sale `transactionID` |
 | Get Card Token | `GET /transactions/{id}/token` | ❌ | Token retrieval is by transaction ID, not by MID |
