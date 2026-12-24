@@ -1,501 +1,380 @@
 ---
-title: Store-and-Forward — Android SDK
+title: Store and forward — Android SDK
 sidebar_position: 8
-description: Implementing Store-and-Forward (SAF) with the Handpoint Android SDK — queue transactions offline, forward automatically when connectivity is restored, and manage the batch.
+description: Take chip and contactless sales on a PAX device when it cannot reach the Handpoint gateway, and send them later. A stored sale is not approved, and the merchant carries the risk of a decline.
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+# Store and forward — Android SDK
 
-# Store-and-Forward — Android SDK
+Store and forward (S&F) lets an app on a PAX device take a chip or contactless sale when the device cannot reach the Handpoint gateway. The SDK stores the sale on the device. When the network returns, your app sends the stored sales to Handpoint. The card issuer then approves or declines each sale.
 
-Store-and-Forward (SAF) lets a PAX SmartPOS terminal accept card-present transactions when the **gateway is unreachable**. Transactions are stored encrypted on the device and forwarded to the acquirer automatically once connectivity is restored.
-
-:::note Standalone (direct SDK) mode only
-SAF is a feature of the **Android SDK standalone integration** — your app runs directly on the PAX SmartPOS device and uses `HapiFactory.getStoreAndForwardPaymentsApi()`. It is not available through the Cloud REST API or Cloud API integrated mode (where the POS is a separate device communicating via REST). "Cloud connectivity" mentioned throughout this guide refers to the **terminal's connection to the Handpoint gateway**, not the Cloud REST API.
+:::danger A stored sale is not approved
+S&F is deferred authorization. No one approves the sale at the time of the sale: not the device, not the card and not Handpoint. The card issuer decides only when your app sends the sale. If the issuer declines it, the customer has already left with the goods, and **the merchant carries the loss**.
 :::
 
-:::info Minimum SDK version
-SAF requires Android SDK **7.1012.1** or later. Use the latest stable release for production; the latest RC build for staging/development.
-:::
+## Store and forward and offline approval {#store-and-forward-and-offline-approval}
 
----
+Do not call S&F "offline approval". The two are different:
 
-## How it works
-
-```
-Card tap/insert
-    │
-    ▼
-ISV's Android app on PAX SmartPOS (using StoreAndForwardPaymentsApi)
-    │  gateway offline? store encrypted on device
-    │  gateway online?  process immediately
-    ▼
-endOfTransaction (finStatus = AUTHORISED_DEFERRED)
-    │  ← fired immediately when stored
-    │
-    ▼  [later, when connectivity is restored]
-forwardStoredTransactions()
-    │
-    ▼
-Acquirer / Card Network
-    │
-    ▼
-endOfTransaction (finStatus = AUTHORISED / DECLINED / FAILED)
-```
-
-**Each SAF sale fires `endOfTransaction` twice:**
-
-| Call | `finStatus` | When |
+| | Store and forward (this guide) | EMV offline approval |
 |---|---|---|
-| First | `AUTHORISED_DEFERRED` | Immediately after card is accepted and stored on device |
-| Second | `AUTHORISED`, `DECLINED`, or `FAILED` | After the transaction is forwarded and the acquirer responds |
+| Who decides | The card issuer, when your app sends the sale | The chip on the card, within limits that the issuer sets |
+| When the result is known | When your app sends the sale, minutes or hours later | At the time of the sale |
+| Can the issuer decline the sale later | Yes | No |
 
-Your app must handle both callbacks on the same reference to avoid creating duplicate history entries.
+## When to use it {#when-to-use-it}
 
----
-
-## When to use it
-
-| ✅ Good fit | ❌ Not a good fit |
+| Good fit | Not a good fit |
 |---|---|
-| Environments with intermittent connectivity (events, outdoor, delivery) | High-value transactions where you need immediate authorisation |
-| Low-to-medium ticket sizes with known offline risk tolerance | Jurisdictions that prohibit offline card acceptance |
-| Merchants who can tolerate a small percentage of post-forward declines | Transactions that require signature capture or PIN-only |
+| Places where the network fails for a short time: events, outdoor sales, delivery | High-value sales |
+| Low and medium amounts | Merchants who cannot accept a loss on a declined sale |
+| Merchants who accept that some stored sales can be declined | Sales that need a refund, a pre-authorization or a tip adjustment at the same time. S&F takes sales only |
 
-:::caution Post-forward declines are possible
-A card accepted offline may be declined when forwarded — for example if the card was reported stolen after the transaction was stored. Build your UX to handle this case gracefully.
+## Availability {#availability}
+
+- S&F is available in the Android SDK on PAX devices only. The Cloud API, HiLite, the Handpoint Payments App and the other SDKs do not have it.
+- Use Android SDK 7.1015.0 or later. The minimum is 7.1014.4.
+
+:::warning Versions before 7.1014.4
+Before 7.1014.3, the SDK sent stored sales to the staging service, also in production (SDKS-448). Before 7.1014.4, the SDK did not mark stored sales as S&F, and it ignored `checkDuplicates = false` (SDKS-450, SDKS-454). Do not use these versions with S&F.
 :::
 
-## Card entry types — chip and contactless only
+The processor of the acquirer must support S&F. The gateway checks the processor and the card brand only when your app sends the sale.
 
-SAF accepts **chip (EMV contact)** and **contactless (NFC)** transactions only.
+| Processor | Acquirers, for example | Card brands | Status |
+|---|---|---|---|
+| Omnipay | emerchantpay, Paystrax | Visa, Mastercard, Maestro, Diners | Supported |
+| TSYS | Paysafe, EPI | Visa, Mastercard | Not supported yet |
+| Other processors | — | — | Not supported |
 
-**From SDK 7.1014.4 (SDKS-449), the SDK actively declines every mag-stripe (swipe) attempt in SAF mode.** The terminal refuses the card and `endOfTransaction` returns `DECLINED` — the transaction is never stored. No application-side detection is needed or possible.
+If the processor does not support S&F, the gateway refuses the sale with error 4064. If it does not support the card brand, the gateway refuses the sale with error 4065. In both cases the customer has already left, so the merchant carries the loss. Before you go live, ask Handpoint Integration Support to confirm that the acquirer of the merchant supports S&F.
 
-| Factor | EMV chip / contactless | Mag stripe (swipe) |
-|---|---|---|
-| **SDK behaviour** | Stored and forwarded normally | **Declined at SDK level** (7.1014.4+) |
-| **Fraud risk** | EMV cryptogram verifies card was physically present | No cryptogram — a cloned card is indistinguishable |
-| **Liability shift** | Issuer bears fraud liability on chip-capable cards | Merchant bears 100% liability post-2015 EMV shift |
-| **Acquirer support** | Supported (TSYS, EPI confirmed) | Not supported — most US acquirers decline forwarded swipe |
-| **Industry practice** | Universal | Stripe and Adyen block it; Square allows it |
+## Before you start {#before-you-start}
 
----
+### Get the agreement of the merchant {#merchant-agreement}
 
-## Setup
+The merchant carries the risk, so the merchant must turn S&F on knowingly. Before your app turns on S&F for a merchant:
 
-### 1. Gradle dependency
+1. Show the risk: a stored sale can be declined after the customer has left, and the merchant then does not get the money.
+2. Get the acknowledgement of the merchant.
+3. Log the acknowledgement, with the date and the user.
 
-SAF uses the same SDK artifact as standard PAX integration. No separate dependency is required.
+### Configuration in TMS {#tms-configuration}
 
-```kotlin
-// build.gradle.kts — use the latest stable 7.1014.x or later
-implementation("com.handpoint.api:sdk:7.1014.5") {
-    exclude(group = "com.handpoint.api", module = "paymentsdk")
-}
-implementation("com.handpoint.api:paymentsdk:7.1014.5")
+Ask Handpoint Integration Support to set up S&F for the merchant.
+
+| Setting | Description |
+|---|---|
+| S&F on | Handpoint turns S&F on at three levels: the acquirer, the partner account and the merchant. All three must be on |
+| Per-sale limit | The highest amount of one stored sale |
+| Per-card limit | The highest total of the stored sales of one card |
+| Batch limit | The highest total of all the sales stored on the device |
+| Currency | S&F accepts one currency on each device |
+
+The limits are in minor units: 5000 is 50.00. After a change, Handpoint publishes the terminals of the merchant. The device gets the new configuration the next time that your app starts the S&F API with a network connection.
+
+## How it works {#how-it-works}
+
+```
+Card read (chip or contactless)
+    │
+    ▼
+safApi.sale(...)                    every sale is stored, also when the device has a network
+    │
+    ▼
+endOfTransaction                    finStatus = AUTHORISED_DEFERRED: stored, not approved
+    │
+    │   later, when the network returns
+    ▼
+safApi.forwardStoredTransactions()  your app calls it: the SDK never sends on its own
+    │
+    ▼
+Handpoint gateway → processor → card issuer, which approves or declines
+    │
+    ▼
+safApi.getTransactionProcessingStatus(reference)   SUCCEEDED, FAILED, ...
 ```
 
-:::warning Minimum recommended version: 7.1014.4
-Several critical SAF bugs were fixed after the initial 7.1014.0 release:
-- **7.1014.3** (SDKS-448): Production SAF sales were routed to the **staging** SAF service — a critical data-loss bug affecting any integration on 7.1014.0–7.1014.2.
-- **7.1014.4** (SDKS-450, SDKS-454): The `storeAndForward` flag and the `checkDuplicates=false` override were not being sent in stored transactions, causing gateway duplicate-check failures at forwarding time.
+- In S&F mode, the SDK stores every sale, also when the device has a network.
+- Each sale ends with one `endOfTransaction`. No second `endOfTransaction` comes after your app sends the sale. Your app asks for the result with `getTransactionProcessingStatus`.
+- The SDK deletes a sale from the device after it sends the sale. Keep your own record of each sale.
+- The stored sales are in the data of your app. If someone uninstalls the app or clears its data, the stored sales are lost, and the merchant does not get the money.
 
-Upgrade to 7.1014.4 or later before testing or going live with SAF.
-:::
+## Integration {#setup}
 
-See [Android SDK — Setup & Initialization](/reference/android-sdk-setup) for the full Gradle configuration including `abiFilters`, packaging, and desugaring options.
+### 1. Add the SDK {#gradle-dependency}
 
-### 2. Implement the required event interfaces
+S&F uses the same SDK as a PAX integration. See [Android SDK setup](/reference/android-sdk-setup) for the Gradle configuration.
 
-Your class (or a dedicated wrapper object) must implement all five SAF event interfaces:
+### 2. Implement the event interfaces {#implement-the-required-event-interfaces}
 
 ```kotlin
 class SafSdk :
-    Events.SmartposRequired,       // endOfTransaction, currentTransactionStatus, connectionStatusChanged
-    Events.SignatureRequired,       // signatureRequired
+    Events.SmartposRequired,                    // endOfTransaction, connectionStatusChanged, currentTransactionStatus
+    Events.SignatureRequired,                   // signatureRequired
     Events.StoredTransactionsForwardingStatus,  // noTransactionsToForward, transactionsToForward, transactionForwarded, transactionForwardingFinished
     Events.StoredTransactionsEvent,             // transactionsStoredList
     Events.DeleteStoredTransactionEvent,        // storedTransactionDeletedSuccessfully, errorDeletingStoredTransaction
     Events.GetSafTransactionStatusEvent,        // safTransactionStatus, unexpectedSafTrasnsactionStatusError
     Events.Log                                  // onMessageLogged
+{
+    // ...
+}
 ```
 
-### 3. Initialise the SAF API
-
-Use `HapiFactory.getStoreAndForwardPaymentsApi()` instead of the standard `HapiFactory.getAndroPay()`. Then **register the delegate explicitly** and call `start()`.
+### 3. Start the S&F API {#initialise-the-saf-api}
 
 ```kotlin
-fun init(context: Context) {
-    val credentials = HandpointCredentials(sharedSecret, "")
-    val settings = Settings().apply { automaticReconnection = true }
+lateinit var safApi: StoreAndForwardPaymentsApi
 
-    val safApi = HapiFactory.getStoreAndForwardPaymentsApi(this, credentials, settings)
-
-    // SDK 7.1014.0+: the factory does NOT register the delegate automatically.
-    safApi.registerEventsDelegate(this)
-
-    // start() connects the PAX IPC immediately.
-    // Cloud init (Pusher) runs concurrently — do not wait for CloudConnected.
+fun startSaf(sharedSecret: String) {
+    safApi = HapiFactory.getStoreAndForwardPaymentsApi(this, HandpointCredentials(sharedSecret), Settings())
+    safApi.registerEventsDelegate(this) // the S&F events go to the delegate that you register here
     safApi.start()
 }
 ```
 
-:::caution Always call `registerEventsDelegate` after the factory
-As of SDK 7.1014.0, `HapiFactory.getStoreAndForwardPaymentsApi()` does not auto-register the delegate. Omitting `registerEventsDelegate` means none of your callbacks fire.
+Wait for `ConnectionStatus.Connected` in `connectionStatusChanged` before your app takes a sale or lists the stored sales. At the start, the SDK loads the configuration and the list of prepaid card ranges. If the saved configuration has S&F off, the SDK reports `SAF_IS_NOT_ALLOWED`, and the device is not ready.
+
+### 4. Use one API at a time {#which-api}
+
+The factory sets the mode for the whole app process. The last factory call wins.
+
+- Use the S&F API only while the device has no network, or while sales are still stored.
+- Use the online API at other times. If the S&F API stays on, it stores sales that could go online, and it refuses sales over the S&F limits.
+
+To change the API:
+
+1. Call `stop()` on the API that runs now.
+2. Wait for `ConnectionStatus.Disconnected`.
+3. Call the other factory, and do not use the old instance again.
+
+## Take a sale {#saf-sale}
+
+:::danger Always set `checkDuplicates = false`
+The gateway runs the duplicate check when your app sends the sale, possibly hours after the card was read. If it flags the sale as a duplicate, it declines the sale, and no customer is there to confirm it. Send `SaleOptions(checkDuplicates = false)` with every S&F sale.
 :::
 
----
-
-## SAF sale
-
-:::danger Always set `checkDuplicates = false` for SAF
-Pass `SaleOptions(checkDuplicates = false)` on every SAF sale. The SDK enables the duplicate check by default, but in SAF mode it runs at the **gateway when the transaction is forwarded** — potentially hours after the card was accepted. A transaction flagged as a duplicate is **permanently declined** with no cardholder present to confirm the retry. There is no recovery path.
-:::
-
 ```kotlin
-fun safSale(amountMinorUnits: Long): OperationStartResult =
-    safApi.sale(BigInteger.valueOf(amountMinorUnits), Currency.EUR, SaleOptions(checkDuplicates = false))
-```
-
-Check `operationStarted` before assuming the sale was queued:
-
-```kotlin
-val result = safSdk.safSale(amount)
-if (!result.operationStarted) {
-    // Sale was rejected before being stored — check result.errorMessage
-    // Common reasons:
-    //   - Amount exceeds per-transaction SAF limit configured in TMS
-    //   - Amount would push total stored batch over the batch ceiling
-    //   - SAF not yet initialised (call after InitialisationComplete)
-}
-```
-
-### Handling the two `endOfTransaction` callbacks
-
-```kotlin
-override fun endOfTransaction(result: TransactionResult, device: Device) {
-    val ref = result.transactionReference
-
-    if (ref.isBlank()) {
-        // Pre-validation failure: amount rejected before the transaction was queued.
-        // errorMessage / statusMessage describes the reason.
+fun safSale(amountMinorUnits: Long) {
+    val start = safApi.sale(BigInteger.valueOf(amountMinorUnits), Currency.EUR, SaleOptions(checkDuplicates = false))
+    if (!start.operationStarted) {
+        // Nothing was stored. For example: SAF_TRANSACTION_LIMIT_EXCEEDED.
+        showError(start.errorMessage)
         return
     }
+    journal.add(start.transactionReference, amountMinorUnits)
+}
 
+override fun endOfTransaction(result: TransactionResult, device: Device) {
     when (result.finStatus) {
         FinancialStatus.AUTHORISED_DEFERRED -> {
-            // First callback: stored on device, not yet forwarded.
-            // Add to your history UI with status = PENDING.
-            // Do NOT show a "payment approved" message — it's stored, not settled.
-            addToHistory(ref, result)
-
-            // Forward immediately if cloud is reachable.
-            if (isCloudOnline) safApi.forwardStoredTransactions()
+            // Stored on the device. The issuer has not seen it: do not show "Approved".
+            journal.markStored(result.transactionReference)
+            showMessage("Payment stored. Not approved yet.")
         }
-        FinancialStatus.AUTHORISED -> {
-            // Second callback (post-forward): transaction settled.
-            // Update the existing history entry for `ref`.
-            updateHistoryEntry(ref, status = APPROVED, result = result)
+        else -> {
+            // Not stored, and the card was not charged. statusMessage gives the reason.
+            journal.markNotStored(result.transactionReference, result.statusMessage)
+            showError(result.statusMessage)
         }
-        FinancialStatus.DECLINED,
-        FinancialStatus.FAILED -> {
-            // Post-forward decline or technical failure.
-            // Update history; consider flagging for merchant review.
-            updateHistoryEntry(ref, status = FAILED, result = result)
-        }
-        else -> {}
     }
 }
 ```
 
-:::warning Show "stored" messaging on the first callback — not "approved"
-`AUTHORISED_DEFERRED` means the transaction is stored on the device, **not settled**. Receipts printed at this point should clearly state "deferred" or "pending authorisation". Final approval arrives via the second `endOfTransaction`.
+:::warning Do not use `isSuccessfulOperation` for a stored sale
+`FinancialStatus.isSuccessfulOperation` is `true` for `AUTHORISED_DEFERRED`. If your app uses it to show "Approved", it shows a stored sale as approved. Test for `AUTHORISED_DEFERRED` first.
 :::
 
----
+### Refused sales {#limits-and-validation}
 
-## Batch management
+In these cases the SDK does not store the sale, and the card is not charged. The code is in `statusMessage`, or in `errorMessage` of the `OperationStartResult`.
 
-### List stored transactions
+| Code | When the SDK checks | Meaning |
+|---|---|---|
+| `SAF_TRANSACTION_LIMIT_EXCEEDED` | Before the card read. `sale()` returns `operationStarted = false` | The amount is over the per-sale limit. The SDK checks the base amount, before tip, surcharge and tax. An amount equal to the limit is accepted |
+| `SAF_CURRENCY_NOT_ACCEPTED` | Before the card read | The currency is not the S&F currency of the device |
+| `SAF_SWIPE_NOT_ALLOWED` | At the card read | The card was swiped. S&F accepts chip and contactless only, also after a chip fallback |
+| `SAF_CARD_LIMIT_EXCEEDED` | After the card read | The stored sales of this card would go over the per-card limit. A mobile wallet and the physical card count as two cards |
+| `SAF_BATCH_LIMIT_EXCEEDED` | After the card read | All the stored sales would go over the batch limit. This total includes tip, surcharge and tax |
+| `EXPIRED_CARD` | After the card read | The card is expired |
+| `PREPAID_CARD` | After the card read | S&F does not accept prepaid cards |
 
-```kotlin
-fun listStoredTransactions(): Boolean = safApi.getStoredTransactions()
+Give each code its own message for the merchant.
 
-// Callback:
-override fun transactionsStoredList(
-    transactions: List<TransactionReference>,
-    currency: Currency,
-    totalAmount: BigInteger,        // SAF batch limit (despite the parameter name)
-    amountProcessed: BigInteger,    // Total amount currently stored (despite the parameter name)
-) {
-    // NOTE: despite the name "totalAmount", this is the batch ceiling.
-    // "amountProcessed" is the sum of amounts currently queued.
-    val batchLimit   = totalAmount
-    val amountStored = amountProcessed
+## Send the stored sales {#forward-stored-transactions}
 
-    val queueSize = transactions.size
-    val storedTotal = amountStored.toLong()
-}
-```
+Your app sends the stored sales. The SDK never sends them on its own. `ConnectionStatus.CloudConnected` is the link to the Handpoint cloud service, not to the gateway, so do not use it as the signal.
 
-:::note `transactionsStoredList` parameter naming
-The SDK's `totalAmount` parameter is the **batch limit** (ceiling configured in TMS) and `amountProcessed` is the **amount currently stored**. The names are reversed from what you would expect — this is a known SDK quirk.
-:::
-
-### Forward stored transactions
-
-Call this when cloud connectivity is confirmed to flush the stored queue to the acquirer:
+Send the stored sales as soon as the network returns. Visa requires the authorization within 24 hours of the sale, or 96 hours for transit (MCC 4111, 4112 and 4131). The SDK does not check this time limit.
 
 ```kotlin
-fun forwardStoredTransactions(): Boolean = safApi.forwardStoredTransactions()
-
-// Forwarding progress callbacks:
-override fun transactionsToForward(count: Int) {
-    // count transactions will be forwarded
+fun watchNetwork(context: Context) {
+    val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            if (journal.hasStoredSales()) safApi.forwardStoredTransactions()
+        }
+    })
 }
 
-override fun transactionForwarded(transactionReference: String, current: Int, total: Int) {
-    // One transaction sent to the acquirer ($current of $total)
+override fun transactionsToForward(totalStoredTransactions: Int) {
+    showProgress(0, totalStoredTransactions)
 }
 
-override fun transactionForwardingFinished(status: ForwardingTransactionStatus) {
-    when (status) {
-        is ForwardingTransactionStatus.Success -> {
-            // status.successfullyForwardedTransaction = count forwarded
-            // Await the final endOfTransaction callback for each forwarded reference
-        }
-        is ForwardingTransactionStatus.PartialSuccess -> {
-            // status.successfullyForwardedTransaction, failedForwardedTransactions,
-            // corruptedTransactions — handle partial failures
-        }
-        is ForwardingTransactionStatus.Failed -> {
-            // status.forwardingTransactionErrorReason — connectivity issue or batch error
-        }
+override fun transactionForwarded(transactionReference: String, successfullyForwardedTransaction: Int, totalStoredTransactions: Int) {
+    // Handpoint received this sale. It is not approved yet.
+    journal.markSent(transactionReference)
+    showProgress(successfullyForwardedTransaction, totalStoredTransactions)
+}
+
+override fun transactionForwardingFinished(forwardingTransactionStatus: ForwardingTransactionStatus) {
+    when (forwardingTransactionStatus) {
+        is ForwardingTransactionStatus.Success -> Unit
+        is ForwardingTransactionStatus.PartialSuccess,
+        is ForwardingTransactionStatus.Failed -> scheduleRetry() // NETWORK_ERROR: the sales that remain stay stored
     }
+    journal.sentReferences().forEach { safApi.getTransactionProcessingStatus(TransactionReference(it)) }
 }
 
-override fun noTransactionsToForward() {
-    // Queue was empty — no action required
-}
+override fun noTransactionsToForward() = Unit
 ```
 
-### Delete a stored transaction
+Also give the merchant a "Send stored sales" button. Show it only when sales are stored.
 
-Deletion removes a transaction from the device queue **before** it is forwarded. Only valid while the transaction has `PENDING` status:
+How the SDK handles each response when it sends a sale:
 
-```kotlin
-fun deleteStoredTransaction(reference: TransactionReference): Boolean =
-    safApi.deleteStoredTransaction(reference)
+| Response | What the SDK does |
+|---|---|
+| 2xx or 409 | Deletes the sale from the device |
+| 400 | Tries again, up to 5 times |
+| Other 4xx | Deletes the sale from the device, with no event. This is a known issue. Check the status of each sale |
+| 5xx or network error | Stops. The sales that remain stay stored |
 
-// Callbacks:
-override fun storedTransactionDeletedSuccessfully(transactionReference: TransactionReference) {
-    // Remove from history UI
-}
-
-override fun errorDeletingStoredTransaction(
-    transactionReference: TransactionReference,
-    reason: TransactionDeletionFailed
-) {
-    if (reason == TransactionDeletionFailed.NO_EXISTING_TRANSACTION) {
-        // Transaction is no longer on the terminal — it was already forwarded.
-        // Treat as sent (update status to APPROVED or PROCESSING), not as an error.
-    } else {
-        // Log other failures
-    }
-}
-```
-
-### Query transaction status
-
-Poll the status of a specific stored transaction — useful to check forwarding outcome when Pusher (cloud push) is not connected:
+## Get the result of each sale {#query-transaction-status}
 
 ```kotlin
-fun getTransactionStatus(reference: TransactionReference): Boolean =
-    safApi.getTransactionProcessingStatus(reference)
+safApi.getTransactionProcessingStatus(TransactionReference(reference))
 
-// Callback:
-override fun safTransactionStatus(
-    transactionReference: TransactionReference,
-    status: SafTransactionStatus
-) {
-    // SafTransactionStatus values:
-    //   STORED       — still in queue, not forwarded
-    //   IN_PROGRESS  — currently being forwarded
-    //   SUCCEEDED / CAPTURED — settled by acquirer
-    //   REFUNDED     — refund processed post-settlement
-    //   FAILED / CANCELLED   — forwarding or authorisation failure
-    //   NOT_FOUND    — no longer on the terminal; treat as already forwarded
+override fun safTransactionStatus(transactionReference: TransactionReference, status: SafTransactionStatus) {
+    journal.update(transactionReference.value(), status)
+    if (status == SafTransactionStatus.FAILED) alertMerchant(transactionReference.value())
 }
 
-// Also implement:
 override fun unexpectedSafTrasnsactionStatusError() {
-    // SDK typo: "Trasnsaction" — must match exactly
-    // Fires when the status endpoint returns an unexpected error
+    // The status request failed. Try again later.
 }
 ```
 
----
-
-## Connection status and auto-forwarding
-
-Monitor `connectionStatusChanged` to track cloud availability and trigger forwarding when connectivity is restored:
-
-```kotlin
-override fun connectionStatusChanged(status: ConnectionStatus, device: Device) {
-    when (status) {
-        ConnectionStatus.CloudConnected -> {
-            isCloudOnline = true
-            val pending = queue.count { it.status == PENDING }
-            if (pending > 0) forwardStoredTransactions()
-        }
-        ConnectionStatus.CloudDisconnected -> {
-            isCloudOnline = false
-            // Transactions will continue to be stored locally;
-            // start a retry loop to forward once connectivity returns.
-        }
-        ConnectionStatus.Connected -> {
-            // PAX IPC connected — SAF operations are now available.
-            // Call getStoredTransactions() to reconcile the queue on startup.
-        }
-        ConnectionStatus.InitialisationComplete -> {
-            // Raised via currentTransactionStatus(info, device).
-            // SAF API is fully ready.
-        }
-        else -> {}
-    }
-}
-```
-
-### Retry loop pattern
-
-When offline, poll every 20–30 seconds and forward as soon as the cloud becomes reachable:
-
-```kotlin
-private val retryHandler = Handler(Looper.getMainLooper())
-private val retryRunnable = object : Runnable {
-    override fun run() {
-        val pending = queue.count { it.status == PENDING }
-        if (pending > 0) {
-            safSdk.forwardStoredTransactions()
-            retryHandler.postDelayed(this, 20_000)
-        }
-    }
-}
-
-// Start on first AUTHORISED_DEFERRED when offline:
-retryHandler.postDelayed(retryRunnable, 20_000)
-
-// Stop when all pending are forwarded:
-retryHandler.removeCallbacksAndMessages(null)
-```
-
----
-
-## Limits and validation
-
-SAF limits are configured per-merchant in TMS. The SDK enforces them before a transaction is queued:
-
-| Limit | TMS setting | SDK behaviour when exceeded |
-|---|---|---|
-| Per-transaction maximum | SAF per-transaction limit | `sale()` returns `operationStarted = false` with a descriptive error |
-| Batch ceiling | SAF batch limit | `sale()` returns `operationStarted = false` |
-
-When the sale is rejected before queuing, `endOfTransaction` fires with:
-- `transactionReference` = empty string
-- `finStatus` = `FAILED`
-- `errorMessage` / `statusMessage` describing the limit that was exceeded
-
-Check for blank `transactionReference` first to distinguish pre-validation failures from post-forward results:
-
-```kotlin
-override fun endOfTransaction(result: TransactionResult, device: Device) {
-    if (result.transactionReference.isBlank()) {
-        // Pre-validation failure — no entry was created in the queue
-        showError(result.errorMessage.ifBlank { result.statusMessage })
-        return
-    }
-    // Normal SAF flow...
-}
-```
-
----
-
-## TMS configuration
-
-Ask your Handpoint integration team to configure the following in TMS for the merchant:
-
-| Setting | Description |
+| `SafTransactionStatus` | Meaning |
 |---|---|
-| **SAF enabled** | Opt the merchant into Store-and-Forward |
-| **Per-transaction limit** | Maximum amount accepted offline per transaction |
-| **Batch limit** | Maximum total amount stored before new transactions are refused |
-| **Currency** | SAF is currency-specific — confirm EUR, GBP, USD, etc. with your integration team |
+| `STORED` | The sale is on the device and was not sent. The device answers this status, also with no network |
+| `IN_PROGRESS` | Handpoint received the sale. The issuer has not answered yet |
+| `SUCCEEDED` | The issuer approved the sale |
+| `CAPTURED` | The sale is approved and captured |
+| `FAILED` | The issuer declined the sale, or it failed. The merchant does not get the money. See [When a stored sale is declined](#when-a-stored-sale-is-declined) |
+| `CANCELLED` | The sale was canceled |
+| `REFUNDED` | The sale was refunded after the approval |
+| `NOT_FOUND` | Handpoint never received the sale. If the sale is also not on the device, the card was not charged |
 
----
+All the statuses except `STORED` come from Handpoint, so they need a network connection.
 
-## Receipt guidance
+## When a stored sale is declined {#when-a-stored-sale-is-declined}
 
-Print two receipts for every SAF transaction:
+When the issuer declines a stored sale, the merchant does not get the money. Handpoint, the processor and the issuer do not pay for it. The customer has the goods and is gone.
 
-| Receipt | When | Status line |
-|---|---|---|
-| **Deferred receipt** | On `AUTHORISED_DEFERRED` — immediately after the card is accepted | "DEFERRED — pending authorisation" or "STORED OFFLINE" |
-| **Final receipt** | On the second `endOfTransaction` (`AUTHORISED` / `DECLINED`) | Standard "APPROVED" or "DECLINED" |
+Common reasons for a decline:
 
-Many jurisdictions require a paper receipt at the time of sale even for deferred transactions. The deferred receipt should include the amount, time, and a reference number so the cardholder can be contacted if the final status is declined.
+- The account has insufficient funds.
+- The card is blocked, lost or stolen.
+- The processor does not support the card brand (error 4065).
+- The app sent the sale too late.
 
----
+Your app must:
 
-## Demo app
+1. Tell the merchant about every declined stored sale. Show the amount, the date and time, the masked card number and the reference.
+2. Keep the declined sale in the history, with a clear status such as "Declined after storing". Do not delete it.
+3. Not send the sale again. A new sale needs the card again.
 
-The **SAFDemo** app is a reference implementation for PAX A920 terminals demonstrating the complete Store-and-Forward flow:
+The merchant then decides whether to contact the customer and ask for the payment again. To make that possible, your app can let the cashier record a phone number or an email address with a stored sale, for example over a set amount.
 
-- SAF sale with immediate `AUTHORISED_DEFERRED` feedback
-- Transaction history with status badges (PENDING → FORWARDING → APPROVED / FAILED)
-- Automatic forwarding when cloud connectivity is restored
-- Manual forward, status poll, and delete per transaction
-- Receipt dialog showing the gateway result
+To reduce the risk:
 
-The source is the internal `SAFDemo` project. Contact your Handpoint integration team for access.
+- Keep the S&F limits low.
+- Send the stored sales as soon as the network returns.
+- Do not use S&F for high-value sales.
 
----
+## Delete a stored sale {#delete-a-stored-transaction}
 
-## MAGStripe (swipe) in Store-and-Forward
+Deletion is the only way to cancel a stored sale before your app sends it. Handpoint keeps no record of a deleted sale. After your app sends a sale, the S&F API has no void and no refund: use the online API.
 
-**SDK 7.1014.4+ (SDKS-449) declines every swipe in SAF mode at the SDK level** — no swipe transaction is ever stored or forwarded. The terminal refuses the card, and `endOfTransaction` returns `DECLINED`. No application code is required to block swipe.
+```kotlin
+safApi.deleteStoredTransaction(TransactionReference(reference))
 
-On SDK versions before 7.1014.4, swipe transactions were stored and forwarded, with significant risks:
+override fun storedTransactionDeletedSuccessfully(transactionReference: TransactionReference) {
+    journal.markDeleted(transactionReference.value())
+}
 
-| Concern | Detail |
+override fun errorDeletingStoredTransaction(transactionReference: TransactionReference, error: TransactionDeletionFailed) {
+    // NO_EXISTING_TRANSACTION: the sale is not on the device. Ask for its status to find out if it was sent.
+    safApi.getTransactionProcessingStatus(transactionReference)
+}
+```
+
+## List the stored sales {#list-stored-transactions}
+
+```kotlin
+safApi.getStoredTransactions()
+
+override fun transactionsStoredList(
+    transactionReferences: List<TransactionReference>,
+    currency: Currency,
+    totalAmount: BigInteger,      // the batch limit, despite the name
+    amountProcessed: BigInteger,  // the total amount stored now, despite the name
+) {
+    showQueue(transactionReferences.size, amountProcessed, totalAmount, currency)
+}
+```
+
+Call it after `ConnectionStatus.Connected`. Before that, the list reports GBP. When nothing is stored, both amounts are zero: keep the batch limit from an earlier call.
+
+## What your app must do {#required-app-behaviour}
+
+Handpoint checks these points when it validates an S&F integration:
+
+- [ ] Show the risk and get the acknowledgement of the merchant before S&F is turned on.
+- [ ] Never show or print "Approved" for a stored sale. Show "Stored, not approved yet".
+- [ ] Do not use `isSuccessfulOperation` to decide the message for a stored sale.
+- [ ] Give each refusal code its own message. `SAF_IS_NOT_ALLOWED` must not look like a card reader error.
+- [ ] Show the stored sales: their number and their total amount.
+- [ ] Send the stored sales when the network returns, and show the progress.
+- [ ] Ask for the status of each sent sale, show a summary, and alert the merchant about each `FAILED` sale.
+- [ ] Keep a record of each sale in the app. Compare it with `getStoredTransactions()` and `getTransactionProcessingStatus()`.
+- [ ] Tell the merchant not to uninstall the app or clear its data while sales are stored.
+
+### Receipts {#receipt-guidance}
+
+Your app prints the receipt. A receipt printed at the time of a stored sale must say that the payment is stored and not approved yet. It must not say "Approved". Show the amount, the date and time, and the reference, so that the merchant can find the sale if it is declined.
+
+## Test {#testing}
+
+Ask Handpoint Integration Support for a DEMO merchant with S&F turned on. Test these cases:
+
+- A stored sale with no network, then sending it when the network returns.
+- Each refusal code in [Refused sales](#limits-and-validation).
+- A declined stored sale, and the alert to the merchant.
+- An app restart while sales are stored.
+
+## Common issues {#common-issues}
+
+| Symptom | Cause |
 |---|---|
-| **Liability shift** | US Visa and Mastercard rules: if a chip-capable terminal processes a swipe, the merchant bears liability for chargebacks — including transactions stored offline |
-| **Post-forward decline** | Some US acquirers (notably TSYS) reject mag-stripe SAF transactions at forwarding time. The merchant doesn't learn of the decline until hours after the sale |
-| **Fraud window** | A stolen or cloned mag-stripe card accepted offline isn't verified until forwarding — potentially many hours later |
+| `sale()` returns `operationStarted = false` with no message | The SDK is not ready. Wait for `ConnectionStatus.Connected` |
+| `SAF_IS_NOT_ALLOWED` at the start, and the device is not ready | The saved configuration has S&F off. A change in TMS was not published, the device moved to a merchant without S&F, or one of the three S&F settings is off |
+| `UPDATE_FAILED_BIN_LIST` at the start | The SDK could not download the list of prepaid card ranges. Start again with a network connection |
+| A sale left the queue but has no result | The gateway answered with a 4xx, and the SDK deleted the sale. Ask for its status. `NOT_FOUND` means that Handpoint never received it |
+| `unexpectedSafTrasnsactionStatusError` does not compile | The SDK spells it with "Trasnsaction". Your override must use the same spelling |
 
-Upgrade to SDK 7.1014.4 or later (minimum recommended for SAF anyway — see the version callout at the top of this guide).
+## Reference app {#demo-app}
 
----
-
-## Common issues
-
-### `sale()` returns `operationStarted = false` with no error message
-
-The SDK was not fully initialised when `sale()` was called. Wait for `InitialisationComplete` (delivered via `currentTransactionStatus`) before enabling SAF operations.
-
-### `transactionsStoredList` fires with zero amounts when the queue is empty
-
-The SDK returns `Either.Left(NotFound)` internally when the queue is empty, which sets both `totalAmount` and `amountProcessed` to zero even though a valid SAF config is loaded. Cache the `totalAmount` (batch limit) from the first non-zero callback and reuse it for display.
-
-### Both `endOfTransaction` callbacks update the same row with `AUTHORISED_DEFERRED`
-
-Keep a map from `transactionReference` → history row. On the first callback, create the row if it doesn't exist. On the second callback, update the existing row in place. Do not create a new row on the second callback.
-
-### Post-forward result arrives before `transactionForwardingFinished`
-
-In some network conditions the final `endOfTransaction` (second callback) fires before `transactionForwardingFinished`. Handle this by updating the row status immediately on the final `endOfTransaction` rather than waiting for the forwarding-finished event.
-
-### `unexpectedSafTrasnsactionStatusError` — note the typo
-
-The SDK interface contains a typo: `unexpectedSafTrasnsactionStatusError` (double 'a' in 'Trasnsaction'). Your override must match this spelling exactly or the compiler will not recognise it as implementing the interface.
+Handpoint has a reference app for S&F on PAX, saf-client. It sends the stored sales when the merchant asks or when the network returns. Ask Handpoint Integration Support for access.
