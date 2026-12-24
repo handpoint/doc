@@ -748,7 +748,7 @@ nested `fee` object for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthor
 (`preAuthorization` is coming soon; today it returns `400`). The pre-authorization amount includes the
 fee and the tax. A pre-authorization increase carries no fee and no tax. On `preAuthorizationCapture`,
 `amount` is the base amount and the terminal adds the fee and the tax (Android SDK 7.1016.0 on the
-terminal; earlier versions capture `amount` as given). Send no `tipConfiguration` on a capture. On `POST /preauthorization/capture`, `capturedAmount` is the full amount (base +
+terminal; earlier versions capture `amount` as given). `tipConfiguration` on a capture returns `400` (Cloud API 2.35.0). On `POST /preauthorization/capture`, `capturedAmount` is the full amount (base +
 fee + tax) and `tipAmount` is a separate field that the gateway adds.
 Any other operation with a `fee` returns `400`. `amount` is the base
 amount: the terminal adds the tip, the fee and the tax amount to it. Amounts are minor-unit strings.
@@ -769,7 +769,7 @@ amount: the terminal adds the tip, the fee and the tax amount to it. Amounts are
 - `fee.amount`: required, digits only, the fee without the tax on it.
 - `fee.mitigationProgram`: required, exactly `surcharge`, `adminFee` or `dualPricing`. `cashDiscount`, and `dualPricing` on `preAuthorizationCapture`, return `400`.
 - `fee.taxOnFee`: optional, digits only. It is part of `taxInformation.taxAmount`, not of `fee.amount`. Level 2 data needs `purchaseOrderNumber` with `taxInformation`.
-- `surchargeAmount` is deprecated. Use `fee`. Like `taxAmount`, the terminal adds it to the base `amount`; it is not already included.
+- `surchargeAmount` is deprecated. Use `fee`. Like `taxAmount`, the terminal adds it to the base `amount`; it is not already included. `surchargeAmount` only on `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture` (on a capture, added from Android SDK 7.1016.0); `taxAmount` only on `sale`, `moToSale` and `saleAndTokenizeCard` (a capture sends `taxInformation`). From Cloud API 2.35.0, any other operation returns `400`.
 - Full-amount endpoints: `POST /moto/sale`, `POST /preauthorization/capture` and other requests that go directly to the gateway take the **full amount** (base + tip + fee + tax), in major units. Nothing is added to it. `POST /transactions` takes the base amount, in minor units. Refunds, `POST /moto/refund` too, take the refund total and no fee. Table: https://developer.handpoint.com/reference/fee-mitigation#amount-table
 - A `cashDiscount` fee, or a `dualPricing` fee on `preAuthorizationCapture`, returns error `4272` (`FEE_PROGRAM_NOT_SUPPORTED`). Send another program, or no `fee`. A card transaction under cash discount carries no fee.
 - The gateway does not calculate the fee, the tax or a rounding. It keeps or drops `fee.amount` and `fee.taxOnFee` by card type.

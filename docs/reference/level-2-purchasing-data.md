@@ -48,7 +48,7 @@ This applies to `taxInformation` and `purchaseOrderNumber` on `POST /transaction
 | `purchaseOrderNumber` | Must be sent together with `taxInformation`: one without the other is rejected. Alphanumeric only (`A-Z a-z 0-9`), 25 characters or fewer. `null` is treated as not sent. |
 
 :::warning The deprecated `taxAmount` is added to the amount
-The top-level `taxAmount` of `POST /transactions` is deprecated: use `taxInformation.taxAmount` instead. It is kept for compatibility and will be removed in a future release.
+The top-level `taxAmount` of `POST /transactions` is deprecated: use `taxInformation.taxAmount` instead. It is kept for compatibility and will be removed in a future release. Send it only on `sale`, `moToSale` and `saleAndTokenizeCard`: from Cloud API 2.35.0, any other operation returns `400`. The terminal never reads it on `preAuthorizationCapture`: send `taxInformation` on a capture.
 
 It works like `taxInformation.taxAmount` on a sale: the payment terminal **adds** it to `amount`. `amount: "100"` with `taxAmount: "10"` charges 1.10. If you still send it, send the amount before tax, and never send it together with `taxInformation`. An integration that sends a tax-inclusive amount plus `taxAmount` charges the tax twice.
 :::
@@ -133,6 +133,7 @@ Every rule below returns `400 Bad Request`. A field with the wrong type, for exa
 | Message | Cause |
 |---|---|
 | `taxInformation is not supported for operation [<operation>]` | `taxInformation` sent on a `POST /transactions` operation that does not support it, for example `refund` |
+| `taxAmount is not supported for operation [<operation>]` | From Cloud API 2.35.0: the deprecated top-level `taxAmount` sent on an operation other than `sale`, `moToSale` and `saleAndTokenizeCard`, for example `preAuthorizationCapture` |
 | `purchaseOrderNumber is not supported for operation [<operation>]` | `purchaseOrderNumber` sent on a `POST /transactions` operation that does not support it, including `tipAdjustment` |
 | `Invalid purchaseOrderNumber, must be 25 characters or fewer` | `purchaseOrderNumber` longer than 25 characters |
 | `Invalid purchaseOrderNumber, must contain only alphanumeric characters` | `purchaseOrderNumber` empty or with characters other than `A-Z a-z 0-9` |
