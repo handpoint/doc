@@ -14,6 +14,8 @@ The HiLite is a Bluetooth card reader with no manual entry screen. The following
 
 - Pre-authorization (no on-device pre-auth flow)
 - Remote sale on-terminal (no manual card entry keypad)
+- Credential-less initialisation — always pass `HandpointCredentials` (the shared secret secures the link to the reader)
+- PAX-only SDK features: `Events.CardRead`, batch API (`batchClose`/`batchSummary`/`batchDetails`), `StatusInfo.Status.MerchantChanged`, Store and Forward
 
 ## Gradle setup
 
@@ -21,38 +23,55 @@ Same as PAX path. Add the Handpoint Nexus repository, with credentials, to `sett
 
 ```groovy
 dependencies {
-    implementation 'com.handpoint.api:sdk:7.x.x'
+    implementation 'com.handpoint.api:sdk:7.1015.0'
 }
 ```
 
 ## Initialization with Bluetooth
 
 ```kotlin
-class MainActivity : AppCompatActivity(), Events.Required {
+class MainActivity : AppCompatActivity(), Events.MposRequired {
 
     private lateinit var hapi: Hapi
     private var connectedDevice: Device? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        hapi = HapiFactory.getHapiInstance(this, ConnectionMethod.BLUETOOTH)
-        hapi.init("YOUR_SHARED_SECRET")
-        hapi.startMonitoring()  // begins BT device discovery
+        val credentials = HandpointCredentials("YOUR_SHARED_SECRET")  // converted to uppercase by the SDK
+        hapi = HapiFactory.getAsyncInterface(this, this, credentials, Settings())
+        hapi.registerEventsDelegate(this)
+        // Already-paired readers (no scan needed):
+        val paired = hapi.getPairedDevices(ConnectionMethod.BLUETOOTH)
+        if (paired.isNotEmpty()) connect(paired[0]) else hapi.searchDevices(ConnectionMethod.BLUETOOTH)
     }
 
-    // Called when nearby HiLite devices are found — connect to one
+    private fun connect(device: Device) {
+        connectedDevice = device
+        hapi.connect(device)
+    }
+
+    // Result of searchDevices() — connect to one
     override fun deviceDiscoveryFinished(devices: List<Device>) {
-        if (devices.isNotEmpty()) {
-            connectedDevice = devices[0]
-            hapi.connect(connectedDevice!!)
-        }
+        if (devices.isNotEmpty()) connect(devices[0])
     }
 
-    override fun transactionResultReady(result: TransactionResult, device: Device) {
+    // Wait for InitialisationComplete before starting transactions
+    override fun currentTransactionStatus(statusInfo: StatusInfo, device: Device) { }
+
+    override fun connectionStatusChanged(status: ConnectionStatus, device: Device) { }
+
+    // Main result callback for every operation
+    override fun endOfTransaction(result: TransactionResult, device: Device) {
         val status = result.finStatus
         val txId   = result.transactionID
     }
 
+    override fun transactionResultReady(result: TransactionResult, device: Device) { }
+
+    // Must always be answered, or the reader waits
+    override fun signatureRequired(request: SignatureRequest, device: Device) {
+        hapi.signatureResult(true)  // production: show request.merchantReceipt and let the merchant decide
+    }
 }
 ```
 
@@ -61,13 +80,13 @@ Always pair with exactly one `Device` before initiating transactions. Store the 
 ## Sale
 
 ```kotlin
+// Amount in minor units
 val options = SaleOptions().apply {
     customerReference = "ORDER-123"
-    // EmerchantPay / Paystrax only:
-    // tipAmount = BigInteger("150")
 }
-hapi.sale(BigInteger("1000"), Currency.USD, options)
-// Result in transactionResultReady
+val op = hapi.sale(BigInteger("1000"), Currency.USD, options)
+if (!op.operationStarted) { /* refused — see op.errorMessage */ }
+// Result in endOfTransaction
 ```
 
 ## Refund
@@ -80,23 +99,21 @@ hapi.refund(BigInteger("1000"), Currency.USD, "transactionID", RefundOptions())
 hapi.refund(BigInteger("1000"), Currency.USD, RefundOptions())
 ```
 
+SDK 7.1015.0+: a refund whose options set the deprecated `taxAmount` (even zero) does not start: `operationStarted = false` and a FAILED `endOfTransaction`. Send the refund total as the amount.
+
 ## Reversal
 
 ```kotlin
-hapi.reversal("transactionID")
-// Partial reversal (EPI only):
-hapi.reversal("transactionID", BigInteger("500"), Currency.USD, ReversalOptions())
+hapi.saleReversal(BigInteger("1000"), Currency.USD, "transactionID-from-sale")
+hapi.refundReversal(BigInteger("1000"), Currency.USD, "transactionID-from-refund")
 ```
 
 ## Tip adjustment (EPI only)
 
 ```kotlin
-hapi.tipAdjustment(BigInteger("200"), "transactionID", TipOptions())
+// Returns Boolean; the outcome arrives in endOfTransaction. A tip of 0 removes the tip.
+val accepted: Boolean = hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID")
 ```
-
-## Batch close
-
-There is no `endOfDay()` method in the Android SDK. Batches close automatically at the acquirer's cut-off time.
 
 ## Tokenization
 
@@ -132,10 +149,10 @@ Load `optional/transaction-feed.md` for the full feed query and field reference.
 
 ## Bluetooth connection lifecycle
 
-- Call `hapi.startMonitoring()` once on startup
-- `deviceDiscoveryFinished` may be called multiple times as devices come in range
-- If the device disconnects, call `hapi.startMonitoring()` again
-- HiLite auto-reconnects if it goes out of range temporarily
+- Use `hapi.getPairedDevices(ConnectionMethod.BLUETOOTH)` for bonded readers; `hapi.searchDevices(ConnectionMethod.BLUETOOTH)` scans and fires `deviceDiscoveryFinished`
+- `Settings.automaticReconnection = true` (default): the SDK reconnects after a drop; wait for `InitialisationComplete` again
+- `hapi.disconnect()` stops the connection and all reconnect attempts
+- `hapi.update()` asks the connected HiLite to run its own update from Handpoint; progress arrives as `UpdateStarted` / `UpdateProgress` / `UpdateFinished` / `UpdateFailed` statuses. (On PAX, `update()` only refreshes the configuration — that does not apply to HiLite.)
 
 ## Logging
 
@@ -144,9 +161,12 @@ Logging is required for integration validation. Use `android.util.Log` throughou
 ### Set SDK log level
 
 ```kotlin
-// Call before the first transaction — levels: None, Info, Warning, Full, Debug
+// Levels: None, Error, Info (default), Full, Debug. Sets the SDK log level and sends it to the reader.
+// SDK 7.1015.0+: the SDK log honours this level in every build; set Debug to see debug lines.
 hapi.setLogLevel(LogLevel.Debug)
 ```
+
+Card numbers, expiry dates, cardholder names and credentials are redacted from SDK logs.
 
 ### Log discovery, connection, and every operation
 
@@ -155,9 +175,8 @@ override fun deviceDiscoveryFinished(devices: List<Device>) {
     Log.d("HandpointSDK", "deviceDiscoveryFinished: ${devices.map { "${it.name}/${it.address}" }}")
     // Connect to the first available device
     if (devices.isNotEmpty()) {
-        connectedDevice = devices[0]
-        Log.d("HandpointSDK", "connecting to: ${connectedDevice!!.name}")
-        hapi.connect(connectedDevice!!)
+        Log.d("HandpointSDK", "connecting to: ${devices[0].name}")
+        connect(devices[0])
     }
 }
 ```
@@ -166,18 +185,18 @@ Log before each operation:
 
 ```kotlin
 Log.d("HandpointSDK", "sale: amount=$amount currency=$currency ref=$customerReference device=${connectedDevice?.name}")
-hapi.sale(amount, currency, options, connectedDevice)
+hapi.sale(amount, currency, options)
 ```
 
 ### Log all SDK callbacks
 
 ```kotlin
-override fun transactionResultReady(result: TransactionResult, device: Device) {
+override fun endOfTransaction(result: TransactionResult, device: Device) {
     Log.d("HandpointSDK",
-        "transactionResultReady | " +
+        "endOfTransaction | " +
         "finStatus=${result.finStatus} " +
         "txId=${result.transactionID} " +
-        "amount=${result.amount} " +
+        "amount=${result.totalAmount} " +
         "currency=${result.currency} " +
         "card=${result.maskedCardNumber} " +
         "scheme=${result.cardSchemeName} " +
@@ -194,7 +213,7 @@ override fun transactionResultReady(result: TransactionResult, device: Device) {
 |---|---|
 | `finStatus` | Outcome — must be `AUTHORISED` to fulfil order |
 | `transactionID` | Required for reversal and refund |
-| `amount` | Actual authorised amount in minor units |
+| `totalAmount` | Actual authorised amount in minor units (`BigInteger`) |
 | `currency` | Currency |
 | `maskedCardNumber` | Cardholder match for UNDEFINED recovery |
 | `cardSchemeName` | Visa / Mastercard / Amex / etc. |
