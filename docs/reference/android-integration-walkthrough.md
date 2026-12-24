@@ -987,7 +987,7 @@ The [demo app's `MainActivity.kt`](./android-demo-app.md) is the reference for t
 | `StatusInfo.Status.MerchantChanged`, or `FAILED` with *"The terminal was moved to another merchant…"* | Terminal reassigned to another merchant (SDK 7.1015.0+) | Re-initialise the SDK with the new merchant's credentials (not needed if you initialised without credentials) |
 | `FAILED` with *"Merchant credentials don't match the terminal configuration…"* | Wrong shared secret for this terminal | Re-initialise with the correct shared secret |
 | `operationStarted == false` on a refund, with *"Refunds do not accept surcharge or tax amounts…"* | Options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation` on a refund (SDK 7.1015.0+) | Send the refund total as the amount and remove those fields |
-| `operationStarted == false` with a Level II validation message | `taxInformation` without `purchaseOrderNumber`, or an invalid `purchaseOrderNumber` (SDK 7.1015.0+) | Fix the options and retry |
+| `operationStarted == false` with a Level 2 validation message | `taxInformation` without `purchaseOrderNumber`, or an invalid `purchaseOrderNumber` (SDK 7.1015.0+) | Fix the options and retry |
 | `finStatus == DECLINED` | Acquirer declined | Show `finStatus` + `errorMessage` + `statusMessage`; let merchant decide whether to retry |
 | `finStatus == UNDEFINED` | Outcome unknown | Run recovery; show `UNDEFINED` message to merchant |
 | `finStatus` after 90s recovery still `UNDEFINED` | Gateway did not resolve | Surface to merchant; contact acquirer to confirm settlement before any retry |

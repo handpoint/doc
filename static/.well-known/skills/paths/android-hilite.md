@@ -14,7 +14,7 @@ The HiLite is a Bluetooth card reader with no manual entry screen. The following
 
 - Pre-authorization (no on-device pre-authorization flow)
 - Remote sale on-terminal (no manual card entry keypad)
-- Fee mitigation (`Options.fee`, `surchargeAmount`) and Level II data (`taxInformation`, `purchaseOrderNumber`) on card operations — the amount is sent to the reader as given; the SDK adds nothing
+- Fee mitigation (`Options.fee`, `surchargeAmount`) and Level 2 data (`taxInformation`, `purchaseOrderNumber`) on card operations — the amount is sent to the reader as given; the SDK adds nothing
 - Credential-less initialisation — always pass `HandpointCredentials` (the shared secret secures the link to the reader)
 - PAX-only SDK features: `Events.CardRead`, batch API (`batchClose`/`batchSummary`/`batchDetails`), `StatusInfo.Status.MerchantChanged`, Store and Forward
 
@@ -223,10 +223,10 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 | `device.name` / `device.address` | Which HiLite processed the transaction |
 | ~~`transactionReference`~~ | **Not available on HiLite** — `hapi.getTransactionStatus()` and `/status/{transactionReference}` are not supported. Use Transaction Feed API for `UNDEFINED` recovery instead |
 
-## Fee mitigation and Level II
+## Fee mitigation and Level 2
 
 **Not supported on this path.** A HiLite card reader does not carry surcharge, admin fee, dual
-pricing or Level II data: the SDK sends the reader only the amount you pass, unchanged. Do not set
+pricing or Level 2 data: the SDK sends the reader only the amount you pass, unchanged. Do not set
 `fee`, `surchargeAmount`, `taxAmount` or `taxInformation` on sales or refunds. Use a PAX terminal with the Android SDK. Reference:
 https://developer.handpoint.com/reference/fee-mitigation
 

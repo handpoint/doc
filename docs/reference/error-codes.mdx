@@ -282,10 +282,10 @@ texts below are the English ones and are translated.
 | `Fee amount and taxOnFee must not be negative` | Operations that accept a `fee` | 7.1015.0 | Send positive amounts |
 | `Fee amount must match the deprecated surchargeAmount when both are set` | Operations that accept a `fee` | 7.1015.0 | Send `fee` only |
 | `Fee taxOnFee must not exceed the transaction's tax amount` | Operations that accept a `fee` | 7.1015.0 | Lower `taxOnFee`, or declare the full tax in `taxInformation.taxAmount` |
-| `purchaseOrderNumber is required when taxInformation is set` | `sale` (also with `SaleAndTokenizeOptions`), `motoSale`, `preAuthorizationCapture` | 7.1015.0 | Send a `purchaseOrderNumber` with the Level II tax |
+| `purchaseOrderNumber is required when taxInformation is set` | `sale` (also with `SaleAndTokenizeOptions`), `motoSale`, `preAuthorizationCapture` | 7.1015.0 | Send a `purchaseOrderNumber` with the Level 2 tax |
 | `purchaseOrderNumber must only contain alphanumeric characters` | Same | 7.1015.0 | Use `A-Z a-z 0-9` only |
 | `purchaseOrderNumber must be 25 characters or fewer` | Same | 7.1015.0 | Shorten the purchase order number |
-| `Level II data (taxInformation/purchaseOrderNumber) is not supported for this operation` | Cloud API requests that carry Level II data on another operation | 7.1015.0 | Remove the Level II fields |
+| `Level II data (taxInformation/purchaseOrderNumber) is not supported for this operation` | Cloud API requests that carry Level 2 data on another operation | 7.1015.0 | Remove the Level 2 fields |
 | `Tax amount must not be negative` | Cloud API requests with `taxInformation`, and `tipAdjustment` | 7.1015.0 | Send a tax amount of zero or more |
 | `Tax amount must be zero when taxExempt is true` | Same | 7.1015.0 | Send `taxAmount` 0 for a tax-exempt transaction |
 | `The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials.` | Any operation, after the terminal was moved to another merchant, when the SDK was initialised with a shared secret | 7.1015.0 | Re-initialise the SDK with the new merchant's shared secret |

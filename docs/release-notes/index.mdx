@@ -168,7 +168,7 @@ Your Android application and the Handpoint SDK run directly on the PAX SmartPOS 
 Includes every fix in [7.1014.1](#710141).
 
 :::danger Breaking changes — read before you upgrade
-This release changes how the SDK builds the amount of sales, pre-authorizations and refunds, and how the result reports surcharge and tax amounts. Integrations that set a surcharge, a fee, a tax or Level II data must be updated. Rebuild your whole app against 7.1015.0: some signatures changed at the binary level. Each change below has a before/after example.
+This release changes how the SDK builds the amount of sales, pre-authorizations and refunds, and how the result reports surcharge and tax amounts. Integrations that set a surcharge, a fee, a tax or Level 2 data must be updated. Rebuild your whole app against 7.1015.0: some signatures changed at the binary level. Each change below has a before/after example.
 :::
 
 **Breaking Changes**
@@ -182,14 +182,14 @@ This release changes how the SDK builds the amount of sales, pre-authorizations 
 See [Fee Mitigation](/reference/fee-mitigation) and [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
 
 ```kotlin
-// Before (7.1014.1): the Level II tax was included by the integrator
+// Before (7.1014.1): the Level 2 tax was included by the integrator
 api.sale(BigInteger("1080"), Currency.USD, options)   // 10.00 + 0.80 tax
 
 // After (7.1015.0): pass the base amount; options.taxInformation carries the 0.80
 api.sale(BigInteger("1000"), Currency.USD, options)   // charges 10.80
 ```
 
-**2. A pre-authorization no longer holds the surcharge or the tax.** `preAuthorization` and Remote Pre-Authorization (`motoPreauthorization`) send the base amount (plus tip) and no surcharge, fee, tax or Level II data. Set them on the capture instead. The `preAuthorizationCapture` amount is sent as given, so it must already include the fee and the tax.
+**2. A pre-authorization no longer holds the surcharge or the tax.** `preAuthorization` and Remote Pre-Authorization (`motoPreauthorization`) send the base amount (plus tip) and no surcharge, fee, tax or Level 2 data. Set them on the capture instead. The `preAuthorizationCapture` amount is sent as given, so it must already include the fee and the tax.
 
 ```kotlin
 // Before (7.1014.1): held 103.00
@@ -225,7 +225,7 @@ val surcharge = result.surcharge?.amount?.movePointLeft(2)   // 354 → 3.54
 val surcharge = result.fee?.amount ?: result.surcharge?.amount // 3.54
 ```
 
-**5. Level II fields moved to the options of the operations that support them.** `taxInformation` and `purchaseOrderNumber` (`@HapiExperimental`) are no longer on the `Options` base class. They come from the new `Level2Options` interface, implemented by:
+**5. Level 2 fields moved to the options of the operations that support them.** `taxInformation` and `purchaseOrderNumber` (`@HapiExperimental`) are no longer on the `Options` base class. They come from the new `Level2Options` interface, implemented by:
 
 - `SaleOptions` (`sale`, also with `SaleAndTokenizeOptions`);
 - `MoToSaleOptions` (`motoSale`);
@@ -243,13 +243,13 @@ api.motoSale(amount, Currency.USD, MoToSaleOptions().apply {
     taxInformation = TaxInformation(BigInteger("80"), false); purchaseOrderNumber = "PO12345" })
 ```
 
-**6. Level II data is validated before the operation starts.** On `sale` (with or without tokenization), `motoSale` and `preAuthorizationCapture`, the SDK refuses:
+**6. Level 2 data is validated before the operation starts.** On `sale` (with or without tokenization), `motoSale` and `preAuthorizationCapture`, the SDK refuses:
 
 - `taxInformation` without a `purchaseOrderNumber`;
 - a `purchaseOrderNumber` with characters other than `A-Z a-z 0-9`;
 - a `purchaseOrderNumber` longer than 25 characters.
 
-Cloud API requests are also refused when they carry Level II data on an operation that does not support it (before, it was silently dropped), or a `taxInformation` with a negative `taxAmount` or with `taxExempt = true` and a non-zero `taxAmount`.
+Cloud API requests are also refused when they carry Level 2 data on an operation that does not support it (before, it was silently dropped), or a `taxInformation` with a negative `taxAmount` or with `taxExempt = true` and a non-zero `taxAmount`.
 
 **7. New abstract methods on `Hapi`.** The three overloads above and `batchClose`, `batchSummary` and `batchDetails` were added to the `Hapi` interface. If you implement `Hapi` yourself (for example a test fake), add them.
 
@@ -282,7 +282,7 @@ SDK classes that are not part of this documentation were never supported API. So
   api.sale(BigInteger("10000"), Currency.USD, options)   // charges 100.00 + 3.00 + 1.04
   ```
 
-- **Level II data in the result and on tip adjustment**: `TransactionResult.taxInformation` and `TransactionResult.purchaseOrderNumber` return the Level II data the gateway recorded. `tipAdjustment` accepts `TipAdjustmentOptions.taxInformation`, and its result now includes the batch number.
+- **Level 2 data in the result and on tip adjustment**: `TransactionResult.taxInformation` and `TransactionResult.purchaseOrderNumber` return the Level 2 data the gateway recorded. `tipAdjustment` accepts `TipAdjustmentOptions.taxInformation`, and its result now includes the batch number.
 - **Batch operations** (`@HapiExperimental`): `batchClose(BatchNumber)`, `batchSummary(BatchNumber)` and `batchDetails(BatchNumber)`. The call returns `true` when the request was accepted, and the outcome arrives on:
   - `Events.CloseBatchEvent`: `batchClosedSuccessfully()` / `errorClosingBatch(batchNumber, BatchError)`.
   - `Events.BatchSummaryEvent`: `BatchSummary` with `transactionsCount` and `netAmount`, or a `BatchRetrievalError`.
@@ -355,7 +355,7 @@ SDK classes that are not part of this documentation were never supported API. So
   - `setLogLevel` now works on PAX.
   - Card numbers, expiry dates, cardholder names, address verification data and credentials are redacted from logs.
 - **Shared secret**: the shared secret in `HandpointCredentials` is converted to uppercase, so a lowercase secret no longer makes every operation fail.
-- **Tokenized sale resume**: fee, surcharge, tax and Level II fields left `null` in the resumed options now take the value of the original request.
+- **Tokenized sale resume**: fee, surcharge, tax and Level 2 fields left `null` in the resumed options now take the value of the original request.
 - **Card selection**:
   - For a chip card with no application supported by the terminal, the SDK asks to insert, swipe or try another card only for Visa. Other brands fall back to the magnetic stripe.
   - Diners Club and Discover cards now get the online PIN prompt when the issuer requests strong customer authentication.

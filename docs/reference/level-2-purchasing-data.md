@@ -6,14 +6,14 @@ description: "Send a tax amount, tax-exempt flag and purchase order number with 
 
 # Level 2 Purchasing Data
 
-Level 2 (Level II) purchasing data adds a tax amount, a tax-exempt flag and a purchase order number to a card transaction. On commercial and corporate cards this data can qualify the transaction for a lower interchange rate.
+Level 2 (Level 2) purchasing data adds a tax amount, a tax-exempt flag and a purchase order number to a card transaction. On commercial and corporate cards this data can qualify the transaction for a lower interchange rate.
 
 :::info Availability
 Available via the **Cloud API** and the **Android SDK 7.1015.0** or later (experimental, see [Android SDK](#android-sdk)). Level 2 data must be enabled on the merchant's agreement with the acquirer — contact your Handpoint relationship manager to confirm it is enabled.
 :::
 
 :::warning Android SDK 7.1015.0 or later on the terminal
-Level II data needs Android SDK 7.1015.0 or later on the terminal. Terminals on 7.1014.x reject requests that carry it.
+Level 2 data needs Android SDK 7.1015.0 or later on the terminal. Terminals on 7.1014.x reject requests that carry it.
 
 This applies to `taxInformation` and `purchaseOrderNumber` on `POST /transactions`, which the terminal processes. `POST /moto/sale`, `POST /preauthorization/capture` and `POST /transactions/{guid}/tip-adjustment` do not go through the terminal.
 :::
@@ -209,7 +209,7 @@ On the Android SDK, `taxInformation` and `purchaseOrderNumber` are `@HapiExperim
 
 ### Options per operation
 
-Level II fields are only on the options of the operations that support them. In 7.1014.1 they were on the `Options` base class; code compiled against that version fails with `NoSuchMethodError` and must be rebuilt.
+Level 2 fields are only on the options of the operations that support them. In 7.1014.1 they were on the `Options` base class; code compiled against that version fails with `NoSuchMethodError` and must be rebuilt.
 
 | Operation | Options class | Fields |
 |---|---|---|
@@ -218,19 +218,19 @@ Level II fields are only on the options of the operations that support them. In 
 | `preAuthorizationCapture` | `PreAuthorizationCaptureOptions` | `taxInformation`, `purchaseOrderNumber` |
 | `tipAdjustment` | `TipAdjustmentOptions` | `taxInformation` only |
 
-The `motoSale(…, MoToOptions)`, `preAuthorizationCapture(…, Options)` and `tipAdjustment(…, Options)` overloads are deprecated: they cannot carry Level II data. `TaxInformation(taxAmount, taxExempt)` takes `taxAmount` as a `BigInteger` in **minor units**, like the operation amount.
+The `motoSale(…, MoToOptions)`, `preAuthorizationCapture(…, Options)` and `tipAdjustment(…, Options)` overloads are deprecated: they cannot carry Level 2 data. `TaxInformation(taxAmount, taxExempt)` takes `taxAmount` as a `BigInteger` in **minor units**, like the operation amount.
 
 ### Amount rules
 
 - **Sale (including sale and tokenize) and Remote Sale**: pass the base amount. The SDK charges base + tip + fee + tax, where the tax is `taxInformation.taxAmount` (zero when `taxExempt` is `true`). When both `taxInformation` and the deprecated `Options.taxAmount` are set, only `taxInformation` counts. A fee's `taxOnFee` is part of the tax and is not added twice.
-- **Pre-authorization** (`preAuthorization`, Remote Pre-Authorization `motoPreauthorization`): carries no tax and no Level II data. Send them on the capture.
-- **Pre-authorization capture**: the amount is sent as given, so it must already include the tax (and any fee). `taxInformation` and `purchaseOrderNumber` are sent as Level II data.
+- **Pre-authorization** (`preAuthorization`, Remote Pre-Authorization `motoPreauthorization`): carries no tax and no Level 2 data. Send them on the capture.
+- **Pre-authorization capture**: the amount is sent as given, so it must already include the tax (and any fee). `taxInformation` and `purchaseOrderNumber` are sent as Level 2 data.
 - **Tip adjustment**: `taxInformation` is sent with the tip adjustment and is not added to the tip amount.
-- **Refunds** (`refund`, Remote Refund `motoRefund`, `automaticRefund`) have no Level II data. A refund whose options set the deprecated `taxAmount`, a `fee` or a `surchargeAmount`, even zero, does not start. Send the refund total as the amount.
+- **Refunds** (`refund`, Remote Refund `motoRefund`, `automaticRefund`) have no Level 2 data. A refund whose options set the deprecated `taxAmount`, a `fee` or a `surchargeAmount`, even zero, does not start. Send the refund total as the amount.
 
 ### Validation
 
-The SDK checks Level II data before the operation starts. A refused operation does not start: it returns `OperationStartResult.operationStarted = false` (`false` for `tipAdjustment`), and a FAILED `endOfTransaction` carries the message below.
+The SDK checks Level 2 data before the operation starts. A refused operation does not start: it returns `OperationStartResult.operationStarted = false` (`false` for `tipAdjustment`), and a FAILED `endOfTransaction` carries the message below.
 
 | Message | Cause |
 |---|---|
@@ -241,13 +241,13 @@ The SDK checks Level II data before the operation starts. A refused operation do
 | `Refunds do not accept surcharge or tax amounts: send the refund total as the amount` | A refund with a tax, a fee or a surcharge |
 | `Tax amount must not be negative` | `taxInformation.taxAmount` below zero on a Cloud API request or a `tipAdjustment` |
 | `Tax amount must be zero when taxExempt is true` | `taxExempt = true` with a non-zero `taxAmount` on a Cloud API request or a `tipAdjustment` |
-| `Level II data (taxInformation/purchaseOrderNumber) is not supported for this operation` | A Cloud API request with Level II data on an operation that does not support it |
+| `Level II data (taxInformation/purchaseOrderNumber) is not supported for this operation` | A Cloud API request with Level 2 data on an operation that does not support it |
 
 Messages are shown here in English; the SDK translates them to the current language.
 
 ### Result
 
-`TransactionResult.taxInformation` and `TransactionResult.purchaseOrderNumber` return the Level II data the gateway recorded, on card-present and Remote results and on pre-authorization capture (`taxInformation` also on tip adjustment). `taxInformation.taxAmount` is in minor units. Both are `null` when the gateway response has none. The deprecated `TransactionResult.taxAmount` is a `BigDecimal` in **major units**. See [Transaction result object](/reference/transaction-result-object).
+`TransactionResult.taxInformation` and `TransactionResult.purchaseOrderNumber` return the Level 2 data the gateway recorded, on card-present and Remote results and on pre-authorization capture (`taxInformation` also on tip adjustment). `taxInformation.taxAmount` is in minor units. Both are `null` when the gateway response has none. The deprecated `TransactionResult.taxAmount` is a `BigDecimal` in **major units**. See [Transaction result object](/reference/transaction-result-object).
 
 ### Example
 

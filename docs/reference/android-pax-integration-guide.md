@@ -235,7 +235,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 }
 ```
 
-### Fees, tax and Level II data (SDK 7.1015.0+)
+### Fees, tax and Level 2 data (SDK 7.1015.0+)
 
 Pass the **base amount** to `sale`, `saleAndTokenizeCard` (a `sale` with `SaleAndTokenizeOptions`) and `motoSale`. The SDK charges *base + tip + fee + tax*: the fee is `options.fee` (or the deprecated `surchargeAmount`), and the tax is `taxInformation.taxAmount` (zero when tax exempt, or the deprecated `taxAmount` when `taxInformation` is not set). `fee.taxOnFee` is part of the tax and is not added twice.
 
@@ -251,7 +251,7 @@ fun saleWithFeeAndTax() {
 }
 ```
 
-- Level II data (`taxInformation`, `purchaseOrderNumber`) goes on `SaleOptions`, `MoToSaleOptions` or `PreAuthorizationCaptureOptions`. `TipAdjustmentOptions` has `taxInformation` only.
+- Level 2 data (`taxInformation`, `purchaseOrderNumber`) goes on `SaleOptions`, `MoToSaleOptions` or `PreAuthorizationCaptureOptions`. `TipAdjustmentOptions` has `taxInformation` only.
 - The SDK refuses, before the operation starts, `taxInformation` without a `purchaseOrderNumber`, and a `purchaseOrderNumber` that is longer than 25 characters or has characters other than `A-Z a-z 0-9`.
 - The result reports the outcome in **major units**: `result.fee` (`FeeResult`, with `amount`, `applied` and `reason`), the deprecated `result.surcharge`, `result.taxAmount`, `result.taxInformation` and `result.purchaseOrderNumber`.
 
@@ -355,7 +355,7 @@ hapi.preAuthorizationReversal(preAuthID)
 
 Both Capture and Reversal results arrive in `endOfTransaction`. Always reverse unused pre-auths — unreleased holds affect cardholder available credit and expire after 7–30 days.
 
-Since SDK 7.1015.0, a pre-authorization holds the base amount (plus tip) only: no surcharge, fee, tax or Level II data is sent with it. Set them on the capture instead. The capture amount is sent as given, so it must already include the fee and the tax:
+Since SDK 7.1015.0, a pre-authorization holds the base amount (plus tip) only: no surcharge, fee, tax or Level 2 data is sent with it. Set them on the capture instead. The capture amount is sent as given, so it must already include the fee and the tax:
 
 ```kotlin
 // Hold 100.00, capture 103.00 including a 3.00 surcharge
@@ -386,7 +386,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 
 Requires a Cloud API key (in `HandpointCredentials`, or from the terminal's remote configuration when you initialise without credentials) and Remote Sale enabled for the merchant by Handpoint. Check `result.finStatus` — `CANCELLED` means the operator exited the entry screen.
 
-To pass a fee, Level II data or a card token, use `motoSale(amount, currency, MoToSaleOptions())`; the `MoToOptions` overload is deprecated (SDK 7.1015.0+). Since SDK 7.1015.0, Remote Sale, Remote Refund and Remote Pre-Authorization results include `rrn`, `tid` and `mid`, `Events.ReceiptEvent.receiptIsReady` fires for them, and a gateway decline ends `DECLINED` with the issuer response code and text instead of `FAILED`.
+To pass a fee, Level 2 data or a card token, use `motoSale(amount, currency, MoToSaleOptions())`; the `MoToOptions` overload is deprecated (SDK 7.1015.0+). Since SDK 7.1015.0, Remote Sale, Remote Refund and Remote Pre-Authorization results include `rrn`, `tid` and `mid`, `Events.ReceiptEvent.receiptIsReady` fires for them, and a gateway decline ends `DECLINED` with the issuer response code and text instead of `FAILED`.
 
 ### Tokenization
 
@@ -423,7 +423,7 @@ val accepted: Boolean = hapi.tipAdjustment(
 // To zero out an existing tip: pass BigInteger("0") (SDK 7.1015.0+; earlier versions failed with "Invalid amount")
 ```
 
-To send Level II tax data with the adjustment, use `tipAdjustment(tipAmount, currency, originalTransactionID, TipAdjustmentOptions().apply { taxInformation = ... })` (`@HapiExperimental`). The overload that takes plain `Options` is deprecated (SDK 7.1015.0+).
+To send Level 2 tax data with the adjustment, use `tipAdjustment(tipAmount, currency, originalTransactionID, TipAdjustmentOptions().apply { taxInformation = ... })` (`@HapiExperimental`). The overload that takes plain `Options` is deprecated (SDK 7.1015.0+).
 
 `true` means the SDK sent the adjustment to the gateway. Must be called before batch close — see the [Utility methods table](#utility-methods--verified-return-values-pax-a920) for confirmed PAX return values.
 

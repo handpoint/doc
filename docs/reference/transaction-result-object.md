@@ -449,7 +449,7 @@ result.fee?.reasonDetail        // null
 result.surcharge                // Surcharge(amount=3.60, applied=true, reason="APPLIED")  (deprecated, use fee)
 result.taxAmount                // null  (deprecated, BigDecimal major units — use taxInformation.taxAmount)
 
-// --- Level II (SDK 7.1015.0+) ---
+// --- Level 2 (SDK 7.1015.0+) ---
 result.taxInformation           // null  (or TaxInformation(taxAmount=BigInteger("80"), taxExempt=false))
 result.purchaseOrderNumber      // null  (or e.g. "PO12345")
 

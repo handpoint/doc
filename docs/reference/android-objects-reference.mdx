@@ -597,7 +597,7 @@ Available on every options object — the root of the options inheritance chain.
 - the tax is `taxInformation.taxAmount` (zero when `taxExempt` is `true`), or the deprecated `taxAmount` when `taxInformation` is not set;
 - `fee.taxOnFee` is part of the tax and is never added twice.
 
-A `preAuthorization` (and `motoPreauthorization`) sends the base amount plus tip only, with no fee, tax or Level II data — set them on the capture instead. The `preAuthorizationCapture` amount is sent as given, so it must already include the fee and the tax. Refunds (`refund`, `motoRefund`, `automaticRefund`) do not start when the options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation`, even with a zero value: send the refund total as the amount.
+A `preAuthorization` (and `motoPreauthorization`) sends the base amount plus tip only, with no fee, tax or Level 2 data — set them on the capture instead. The `preAuthorizationCapture` amount is sent as given, so it must already include the fee and the tax. Refunds (`refund`, `motoRefund`, `automaticRefund`) do not start when the options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation`, even with a zero value: send the refund total as the amount.
 
 ---
 
@@ -620,8 +620,8 @@ Options for `sale()` and for `OperationDto.Sale`. Inherits from `BypassOptions` 
 | `tipConfiguration` | `TipConfiguration?` | Configures the on-device tipping prompt. |
 | `budgetNumber` | `String?` | South Africa — split payments over a number of months. 2-digit string (e.g. `"06"` = 6 months). |
 | `moneyRemittanceOptions` | `MoneyRemittanceOptions?` | Required for Mastercard money remittance (MCC 4829/6540). Read-only — pass it to the constructor: `SaleOptions(moneyRemittanceOptions = …)`. |
-| `taxInformation` | `TaxInformation?` | Level II tax data. Experimental (`@OptIn(HapiExperimental::class)`). Added to the amount. See [`Level2Options`](#level2options). |
-| `purchaseOrderNumber` | `String?` | Level II purchase order number. Experimental (`@OptIn(HapiExperimental::class)`). See [`Level2Options`](#level2options). |
+| `taxInformation` | `TaxInformation?` | Level 2 tax data. Experimental (`@OptIn(HapiExperimental::class)`). Added to the amount. See [`Level2Options`](#level2options). |
+| `purchaseOrderNumber` | `String?` | Level 2 purchase order number. Experimental (`@OptIn(HapiExperimental::class)`). See [`Level2Options`](#level2options). |
 
 ```kotlin
 val options = SaleOptions().apply {
@@ -638,7 +638,7 @@ val options = SaleOptions().apply {
 api.sale(BigInteger.valueOf(1000), Currency.USD, options)
 ```
 
-Sale with a fee and Level II data (charges 100.00 + 3.00 + 1.04):
+Sale with a fee and Level 2 data (charges 100.00 + 3.00 + 1.04):
 
 ```kotlin
 @OptIn(HapiExperimental::class)
@@ -709,8 +709,8 @@ All `MoToOptions` fields are inherited. It adds:
 
 | Property | Type | Description |
 |---|---|---|
-| `taxInformation` | `TaxInformation?` | Level II tax data. Experimental. Added to the amount. |
-| `purchaseOrderNumber` | `String?` | Level II purchase order number. Experimental. |
+| `taxInformation` | `TaxInformation?` | Level 2 tax data. Experimental. Added to the amount. |
+| `purchaseOrderNumber` | `String?` | Level 2 purchase order number. Experimental. |
 
 ```kotlin
 @OptIn(HapiExperimental::class)
@@ -746,8 +746,8 @@ Options for the `preAuthorizationCapture(amount, currency, originalTransactionID
 | `customerReference` | `String` | (inherited) Reference string. |
 | `metadata` | `Metadata?` | (inherited) Custom data. |
 | `fee` | `Fee?` | (inherited) Fee-mitigation input. |
-| `taxInformation` | `TaxInformation?` | Level II tax data. Experimental. |
-| `purchaseOrderNumber` | `String?` | Level II purchase order number. Experimental. |
+| `taxInformation` | `TaxInformation?` | Level 2 tax data. Experimental. |
+| `purchaseOrderNumber` | `String?` | Level 2 purchase order number. Experimental. |
 
 The capture amount is sent **as given**: it must already include the fee and the tax.
 
@@ -773,7 +773,7 @@ Options for the `tipAdjustment(tipAmount, currency, originalTransactionID, optio
 |---|---|---|
 | `customerReference` | `String` | (inherited) Reference string. |
 | `metadata` | `Metadata?` | (inherited) Custom data. |
-| `taxInformation` | `TaxInformation?` | Level II tax data sent with the tip adjustment. Experimental. The tip adjustment is refused if `taxAmount` is negative, or non-zero with `taxExempt = true`. |
+| `taxInformation` | `TaxInformation?` | Level 2 tax data sent with the tip adjustment. Experimental. The tip adjustment is refused if `taxAmount` is negative, or non-zero with `taxExempt = true`. |
 
 ```kotlin
 val options = TipAdjustmentOptions().apply {
@@ -788,11 +788,11 @@ The older `tipAdjustment(tipAmount, currency, originalTransactionID, options: Op
 
 ### `Level2Options` <span class="badge badge--success">New in 7.1015.0</span> {#level2options}
 
-Interface implemented by the options of the operations that send Level II (B2B / corporate card) purchasing data: `SaleOptions`, `MoToSaleOptions` and `PreAuthorizationCaptureOptions`. Both properties are experimental and need `@OptIn(HapiExperimental::class)`. See [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
+Interface implemented by the options of the operations that send Level 2 (B2B / corporate card) purchasing data: `SaleOptions`, `MoToSaleOptions` and `PreAuthorizationCaptureOptions`. Both properties are experimental and need `@OptIn(HapiExperimental::class)`. See [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
 
 | Property | Type | Description |
 |---|---|---|
-| `taxInformation` | `TaxInformation?` | Tax amount and tax-exempt flag. `null` omits Level II tax data. |
+| `taxInformation` | `TaxInformation?` | Tax amount and tax-exempt flag. `null` omits Level 2 tax data. |
 | `purchaseOrderNumber` | `String?` | Merchant-assigned purchase order reference. |
 
 The SDK refuses the operation before it starts when:
@@ -807,7 +807,7 @@ In 7.1014.1 these two fields were on the `Options` base class. Code compiled aga
 
 ### `TaxInformation` {#taxinformation}
 
-Level II tax data. Set on `Level2Options.taxInformation` or `TipAdjustmentOptions.taxInformation`; returned on `TransactionResult.taxInformation`.
+Level 2 tax data. Set on `Level2Options.taxInformation` or `TipAdjustmentOptions.taxInformation`; returned on `TransactionResult.taxInformation`.
 
 | Property | Type | Description |
 |---|---|---|

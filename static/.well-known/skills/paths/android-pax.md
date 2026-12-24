@@ -171,7 +171,7 @@ hapi.refundReversal(BigInteger("1000"), Currency.USD, "transactionID-from-refund
 ## Pre-authorization (EPI, emerchantpay, Paystrax)
 
 SDK 7.1015.0+: `preAuthorization` (and `motoPreauthorization`) sends the base amount (plus tip) only —
-no surcharge, fee, tax or Level II data. Set those on the capture. The `preAuthorizationCapture`
+no surcharge, fee, tax or Level 2 data. Set those on the capture. The `preAuthorizationCapture`
 amount is sent **as given**, so it must already include the fee and the tax.
 
 ```kotlin
@@ -187,7 +187,7 @@ hapi.preAuthorizationCapture(BigInteger("10300"), Currency.USD, "transactionID-f
         fee = Fee(BigInteger("300"), FeeMitigationProgram.SURCHARGE)
     })
 
-// Capture with Level II data (@HapiExperimental) — use PreAuthorizationCaptureOptions,
+// Capture with Level 2 data (@HapiExperimental) — use PreAuthorizationCaptureOptions,
 // not the deprecated Options overload. Needs @OptIn(HapiExperimental::class) on the enclosing
 // declaration, or the compiler emits a warning. Amount already includes the 1.00 tax.
 hapi.preAuthorizationCapture(BigInteger("1100"), Currency.USD, "transactionID-from-preauth", PreAuthorizationCaptureOptions().apply {
@@ -214,7 +214,7 @@ val accepted: Boolean = hapi.tipAdjustment(BigInteger("200"), Currency.USD, "tra
 // true = the request started (not the approval); false = it did not start.
 // The outcome (AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 
-// With Level II tax data (@HapiExperimental, SDK 7.1015.0+) — TipAdjustmentOptions has
+// With Level 2 tax data (@HapiExperimental, SDK 7.1015.0+) — TipAdjustmentOptions has
 // taxInformation only, no purchaseOrderNumber field. The (…, Options) overload is deprecated.
 // Needs @OptIn(HapiExperimental::class) on the enclosing declaration, or the compiler emits a warning.
 hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID-from-sale", TipAdjustmentOptions().apply {
@@ -266,7 +266,7 @@ val options = MoToOptions().apply {
     tokenize = true             // also tokenize the card
 }
 
-// With Level II data (@HapiExperimental) — MoToSaleOptions (extends MoToOptions), not the
+// With Level 2 data (@HapiExperimental) — MoToSaleOptions (extends MoToOptions), not the
 // deprecated motoSale(…, MoToOptions) overload. Needs @OptIn(HapiExperimental::class) on the
 // enclosing declaration, or the compiler emits a warning. Pass the BASE amount: charges 11.00.
 hapi.motoSale(BigInteger("1000"), Currency.USD, MoToSaleOptions().apply {
@@ -281,7 +281,7 @@ hapi.motoRefund(BigInteger("1000"), Currency.USD, "transactionID-from-moto-sale"
 hapi.motoReversal("transactionID-from-moto-sale")
 
 // MOTO pre-authorization (note: lowercase 'a' — motoPreauthorization, not motoPreAuthorization)
-// Sends the base amount only — no fee, surcharge, tax or Level II data
+// Sends the base amount only — no fee, surcharge, tax or Level 2 data
 hapi.motoPreauthorization(BigInteger("1000"), Currency.USD, MoToOptions())
 ```
 
@@ -329,7 +329,7 @@ override fun endOfTransaction(result: TransactionResult, device: Device) {
 - Today (7.1016.0) the SDK drops the fee on a pre-authorization. After SDKS-519 (wave 3 of PRODUCT-26), a pre-authorization and its capture carry the fee for a surcharge and an admin fee. The capture total never exceeds the authorized amount; increase the hold first if it would. Increase, decrease, tip adjustment, refund and card verification carry no fee.
 - A `fee` with no `amount` is refused with error `4273` `FEE_AMOUNT_MISSING` (coming soon, GW-877: today the gateway drops the fee and the transaction continues). Send no `fee` object when no fee applies. A cash discount `fee` on a card, or a dual pricing `fee` on a pre-authorization capture, is refused with error `4272`.
 - A tip is allowed with every program, including dual pricing. When `feeCalculation` is built, a `_TIP` value will put it in the base of the fee. Until then, your application decides the base.
-- Level II (`@HapiExperimental`, SDK 7.1015.0+ — pending release; needs `@OptIn(HapiExperimental::class)` or expect a compiler warning): `taxInformation`/`purchaseOrderNumber` are NOT on the base `Options` class — only `SaleOptions`/`SaleAndTokenizeOptions`, `MoToSaleOptions`, and `PreAuthorizationCaptureOptions` have both fields; `TipAdjustmentOptions` has `taxInformation` only (no `purchaseOrderNumber`). Set `taxInformation = TaxInformation(taxAmount: BigInteger /*minor units, 0 if taxExempt*/, taxExempt: Boolean)` on one of those classes. **`purchaseOrderNumber` is required whenever `taxInformation` is set, must be alphanumeric only** (no hyphens, spaces, or punctuation), **and must be 25 characters or fewer** — always set both together and follow these rules. Read back `result.taxInformation` / `result.purchaseOrderNumber` (both nullable; null = not sent/returned). `Options.taxAmount` and `result.taxAmount` are deprecated — use `taxInformation.taxAmount` (note: `result.taxAmount` is `BigDecimal` major units, `taxInformation.taxAmount` is `BigInteger` minor units — type and unit both change).
+- Level 2 (`@HapiExperimental`, SDK 7.1015.0+ — pending release; needs `@OptIn(HapiExperimental::class)` or expect a compiler warning): `taxInformation`/`purchaseOrderNumber` are NOT on the base `Options` class — only `SaleOptions`/`SaleAndTokenizeOptions`, `MoToSaleOptions`, and `PreAuthorizationCaptureOptions` have both fields; `TipAdjustmentOptions` has `taxInformation` only (no `purchaseOrderNumber`). Set `taxInformation = TaxInformation(taxAmount: BigInteger /*minor units, 0 if taxExempt*/, taxExempt: Boolean)` on one of those classes. **`purchaseOrderNumber` is required whenever `taxInformation` is set, must be alphanumeric only** (no hyphens, spaces, or punctuation), **and must be 25 characters or fewer** — always set both together and follow these rules. Read back `result.taxInformation` / `result.purchaseOrderNumber` (both nullable; null = not sent/returned). `Options.taxAmount` and `result.taxAmount` are deprecated — use `taxInformation.taxAmount` (note: `result.taxAmount` is `BigDecimal` major units, `taxInformation.taxAmount` is `BigInteger` minor units — type and unit both change).
 - Request amounts are minor units (`BigInteger`). `result.fee` amounts are major units
   (`BigDecimal`). The other result amounts (`totalAmount`, `tipAmount`, `taxInformation.taxAmount`)
   are minor units. Only the deprecated `result.taxAmount` and `result.surcharge.amount` are major
@@ -370,7 +370,7 @@ limit reached, terminal limit reached (forward the stored sales, then retry), wr
 | Device | `Device(..., ConnectionMethod.ANDROID_PAYMENT)` | `ConnectionMethod.BLUETOOTH`; `searchDevices()` / `getPairedDevices()` |
 | Credential-less init | ✅ | ❌ — always pass `HandpointCredentials` |
 | Pre-auth, Remote sale (MOTO) | ✅ | ❌ |
-| Fee, Level II, amount composition | ✅ | ❌ — amount sent to the reader as given |
+| Fee, Level 2, amount composition | ✅ | ❌ — amount sent to the reader as given |
 | `Events.CardRead`, batch API, `MerchantChanged`, Store and Forward | ✅ | ❌ |
 | `hapi.update()` | Refreshes the configuration only | Asks the reader to run its own update |
 
@@ -507,15 +507,15 @@ hapi.setLocale(SupportedLocales.en_US)             // set SDK UI locale
 | `TransactionResult` | `com.handpoint.api.shared` | Full result in `endOfTransaction`. See transaction-result-object reference. |
 | `StatusInfo` | `com.handpoint.api.shared` | Mid-transaction updates + InitialisationComplete. |
 | `DeviceStatus` | `com.handpoint.api.shared` | Terminal state snapshot (battery, app version, serial). |
-| `SaleOptions` | `com.handpoint.api.shared.options` | Options for sale/saleAndTokenize. Has Level II fields (`@HapiExperimental`). |
+| `SaleOptions` | `com.handpoint.api.shared.options` | Options for sale/saleAndTokenize. Has Level 2 fields (`@HapiExperimental`). |
 | `MoToOptions` | `com.handpoint.api.shared.options` | Options for MOTO operations. |
-| `MoToSaleOptions` | `com.handpoint.api.shared.options` | Extends `MoToOptions`; adds Level II fields (`@HapiExperimental`) for `motoSale()`. |
-| `PreAuthorizationCaptureOptions` | `com.handpoint.api.shared.options` | Options for `preAuthorizationCapture()` with Level II fields (`@HapiExperimental`). |
+| `MoToSaleOptions` | `com.handpoint.api.shared.options` | Extends `MoToOptions`; adds Level 2 fields (`@HapiExperimental`) for `motoSale()`. |
+| `PreAuthorizationCaptureOptions` | `com.handpoint.api.shared.options` | Options for `preAuthorizationCapture()` with Level 2 fields (`@HapiExperimental`). |
 | `TipAdjustmentOptions` | `com.handpoint.api.shared.options` | Options for `tipAdjustment()` with `taxInformation` only (`@HapiExperimental`, no `purchaseOrderNumber`). |
 | `TipConfiguration` | `com.handpoint.api.shared` | On-device tip prompt config. |
 | `Fee` / `FeeMitigationProgram` | `com.handpoint.api.shared` | Fee request (minor units) on `Options.fee`. |
 | `FeeResult` / `FeeReason` | `com.handpoint.api.shared` | `result.fee` — `amount`, `taxOnFee` (major units), `applied`, `reason`, `reasonDetail`. |
-| `TaxInformation` | `com.handpoint.api.shared` | Level II tax (`taxAmount` minor units, `taxExempt`). |
+| `TaxInformation` | `com.handpoint.api.shared` | Level 2 tax (`taxAmount` minor units, `taxExempt`). |
 | `Level2Options` | `com.handpoint.api.shared.options` | Interface with `taxInformation` + `purchaseOrderNumber` (`@HapiExperimental`). |
 | `CardReadData` | `com.handpoint.api.shared` | Payload of `Events.CardRead.cardRead` (7.1015.0+). |
 | `BatchNumber` / `BatchSummary` / `BatchDetails` | `com.handpoint.api.shared.batching` | Batch API (`@HapiExperimental`, 7.1015.0+). |

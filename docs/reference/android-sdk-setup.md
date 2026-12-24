@@ -857,11 +857,11 @@ All financial operations return `OperationStartResult` (except where noted). Che
 | Operation | Amount you pass | Amount charged |
 |---|---|---|
 | `sale`, sale and tokenize, `motoSale` | Base amount | Base + tip + fee + tax. The fee is `options.fee` (or the deprecated `surchargeAmount` when `fee` is not set). The tax is `taxInformation.taxAmount` (zero when tax exempt), or the deprecated `taxAmount` when `taxInformation` is not set. `fee.taxOnFee` is part of the tax and is not added twice. |
-| `preAuthorization`, `motoPreauthorization` | Base amount | Base + tip only. No surcharge, fee, tax or Level II data is sent — set them on the capture. |
+| `preAuthorization`, `motoPreauthorization` | Base amount | Base + tip only. No surcharge, fee, tax or Level 2 data is sent — set them on the capture. |
 | `preAuthorizationCapture` | Final total | Sent as given, so it must already include the fee and the tax. |
 | `refund` (all overloads), `motoRefund`, `automaticRefund` | Refund total | Sent as given. If the options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation` (even zero), the operation does not start: `operationStarted = false` and a `FAILED` `endOfTransaction` with *"Refunds do not accept surcharge or tax amounts: send the refund total as the amount"*. |
 
-Level II data (`taxInformation`, `purchaseOrderNumber`) is accepted by `SaleOptions`, `MoToSaleOptions` and `PreAuthorizationCaptureOptions`; `TipAdjustmentOptions` accepts `taxInformation` only. These fields are `@HapiExperimental`. See [Fee Mitigation](/reference/fee-mitigation) and [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
+Level 2 data (`taxInformation`, `purchaseOrderNumber`) is accepted by `SaleOptions`, `MoToSaleOptions` and `PreAuthorizationCaptureOptions`; `TipAdjustmentOptions` accepts `taxInformation` only. These fields are `@HapiExperimental`. See [Fee Mitigation](/reference/fee-mitigation) and [Level 2 Purchasing Data](/reference/level-2-purchasing-data).
 
 ### Card-present operations
 
@@ -870,7 +870,7 @@ Require a physical card interaction on the terminal (chip, contactless, or swipe
 | Operation | Signature | Notes |
 |---|---|---|
 | Sale | `sale(amount, currency)` | Standard card-present sale |
-| Sale with options | `sale(amount, currency, options: SaleOptions)` | Tip, pinBypass, signatureBypass, fee, Level II data |
+| Sale with options | `sale(amount, currency, options: SaleOptions)` | Tip, pinBypass, signatureBypass, fee, Level 2 data |
 | Sale and tokenize | `sale(amount, currency, options: SaleAndTokenizeOptions)` | Returns a card token alongside the result. `SaleAndTokenizeOptions` is a marker subclass of `SaleOptions` with no additional fields — `SaleAndTokenizeOptions()` with no args is sufficient. |
 | Tokenize card | `tokenizeCard()` | Card tokenization without a sale; result contains `cardToken` (opaque alphanumeric string managed by your token provider; the token itself typically does not expire, but the underlying card data — PAN, expiry — may become stale when the physical card is replaced) |
 | Pre-authorization | `preAuthorization(amount, currency)` or `preAuthorization(amount, currency, options: MerchantAuthOptions)` | Holds funds; complete with `preAuthorizationCapture`. Holds the base amount (plus tip) only (SDK 7.1015.0+). |
@@ -970,20 +970,20 @@ import com.handpoint.api.shared.agreements.Credential
 // MerchantAuthOptions adds: merchantAuth: MerchantAuth
 // BypassOptions adds: pinBypass, signatureBypass, bypassAll
 // SaleOptions adds: tipConfiguration, budgetNumber, checkDuplicates,
-//   and the Level II fields taxInformation, purchaseOrderNumber (SDK 7.1015.0+)
+//   and the Level 2 fields taxInformation, purchaseOrderNumber (SDK 7.1015.0+)
 
 // Fields in SaleOptions (SDK-defined):
 //   var tipConfiguration: TipConfiguration? = null    // configures on-device tip prompt
 //   var budgetNumber: String? = null                  // South Africa installment budget number
-//   @HapiExperimental var taxInformation: TaxInformation? = null   // Level II tax (minor units)
-//   @HapiExperimental var purchaseOrderNumber: String? = null      // Level II PO number
+//   @HapiExperimental var taxInformation: TaxInformation? = null   // Level 2 tax (minor units)
+//   @HapiExperimental var purchaseOrderNumber: String? = null      // Level 2 PO number
 
 // Fields in BypassOptions (SDK-defined):
 //   var pinBypass: Boolean = false         // shows PIN screen but allows cardholder to skip
 //   var signatureBypass: Boolean = false   // skips signature step
 ```
 
-### Fee, tax and Level II data (SDK 7.1015.0+)
+### Fee, tax and Level 2 data (SDK 7.1015.0+)
 
 Pass the **base amount** to `sale`; the SDK adds the fee and the tax (see [How the SDK builds the amount](#how-the-sdk-builds-the-amount-sdk-710150)). `fee` replaces the deprecated `surchargeAmount`, and `taxInformation` replaces the deprecated `taxAmount`. All amounts in options are `BigInteger` minor units.
 
@@ -999,7 +999,7 @@ fun saleWithFeeAndTax(api: Hapi) {
 }
 ```
 
-The same Level II fields are on `MoToSaleOptions` (for `motoSale`) and `PreAuthorizationCaptureOptions` (for `preAuthorizationCapture`). `TipAdjustmentOptions` has `taxInformation` only. Before the operation starts, the SDK refuses:
+The same Level 2 fields are on `MoToSaleOptions` (for `motoSale`) and `PreAuthorizationCaptureOptions` (for `preAuthorizationCapture`). `TipAdjustmentOptions` has `taxInformation` only. Before the operation starts, the SDK refuses:
 
 - `taxInformation` without a `purchaseOrderNumber`;
 - a `purchaseOrderNumber` with characters other than `A-Z a-z 0-9`, or longer than 25 characters;
@@ -1060,7 +1060,7 @@ open class MoToOptions : MerchantAuthOptions() {
 }
 
 // SDK 7.1015.0+: for motoSale use MoToSaleOptions, which extends MoToOptions and adds
-// the Level II fields taxInformation and purchaseOrderNumber (@HapiExperimental).
+// the Level 2 fields taxInformation and purchaseOrderNumber (@HapiExperimental).
 class MoToSaleOptions : MoToOptions()
 ```
 
