@@ -183,7 +183,8 @@ hapi.preAuthorizationReversal(BigInteger("500"), Currency.USD, "transactionID-fr
 // TipAdjustmentResponseCallback builds a TransactionResult (taxInformation included, when sent) and
 // delivers it via EventHandler.endOfTransaction, same as other financial operations.
 val accepted: Boolean = hapi.tipAdjustment(BigInteger("200"), Currency.USD, "transactionID-from-sale")
-// true = tip recorded; false = rejected (unsupported by acquirer or wrong reference)
+// true = the request started (not the approval); false = it did not start.
+// The outcome (AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 
 // With Level II tax data (@HapiExperimental, SDK 7.1015.0+ — pending release) — TipAdjustmentOptions has
 // taxInformation only, no purchaseOrderNumber field. Needs @OptIn(HapiExperimental::class) on the
@@ -452,8 +453,8 @@ hapi.setLocale(SupportedLocales.en_US)             // set SDK UI locale
 | `MoToSaleOptions` | `com.handpoint.api.shared.options` | Extends `MoToOptions`; adds Level II fields (`@HapiExperimental`) for `motoSale()`. |
 | `PreAuthorizationCaptureOptions` | `com.handpoint.api.shared.options` | Options for `preAuthorizationCapture()` with Level II fields (`@HapiExperimental`). |
 | `TipAdjustmentOptions` | `com.handpoint.api.shared.options` | Options for `tipAdjustment()` with `taxInformation` only (`@HapiExperimental`, no `purchaseOrderNumber`). |
-| `TipConfiguration` | `com.handpoint.api.shared.options` | On-device tip prompt config. |
-| `MerchantAuth` | `com.handpoint.api.shared.options` | Multi-MID credential override. |
+| `TipConfiguration` | `com.handpoint.api.shared` | On-device tip prompt config. |
+| `MerchantAuth` | `com.handpoint.api.shared.agreements` | Multi-MID credential override. |
 | `Metadata` | `com.handpoint.api.shared` | Custom key-value data echoed in result. |
 
 Full reference: https://developer.handpoint.com/reference/android-objects-reference
