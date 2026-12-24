@@ -14,7 +14,7 @@
 | Reversal | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Partial reversal | ❌ | ❌ | ❌ | ❌ | ❌ | — |
 | Tip adjustment (post-sale) | ❌ | ❌ | ❌ | ❌ | ❌ | — |
-| tipAmount in sale request | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Tip in sale request (`tipConfiguration.tipAmount`) | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Pre-authorization | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ |
 | Remote sale (on-terminal) | ✅ | ✅ | ❌ | ❌ | ❌ | — |
 | Remote sale (back-office token) | — | — | — | — | — | ❌ |
@@ -28,7 +28,7 @@ EmerchantPay settles automatically. **Do not call `POST /batch/close` or `hapi.e
 
 ## Tip — include in sale request body
 
-EmerchantPay accepts the tip amount at sale time. Add `tipAmount` to the sale request:
+EmerchantPay accepts the tip amount at sale time. Add `tipConfiguration.tipAmount` to the sale request:
 
 ```json
 POST /transactions
@@ -38,12 +38,14 @@ POST /transactions
   "currency": "EUR",
   "terminal_type": "PAXA920",
   "serial_number": "082104578",
-  "tipAmount": 150
+  "tipConfiguration": {
+    "tipAmount": "150"
+  }
 }
 ```
-`tipAmount` is in minor currency units (150 = €1.50). `amount` is the pre-tip sale amount as a minor-unit string.
+`tipConfiguration.tipAmount` is in minor currency units (`"150"` = €1.50). A top-level `tipAmount` is rejected with 422. `amount` is the pre-tip sale amount as a minor-unit string.
 
-Android SDK: set `options.tipAmount = BigInteger("150")` in `SaleOptions` before calling `hapi.sale()`.
+Android SDK: set `tipConfiguration = TipConfiguration(BigInteger("150"))` in `SaleOptions` before calling `hapi.sale()`.
 
 Post-sale tip adjustment (`POST /transactions/{id}/tip-adjustment`) is **not** supported on EmerchantPay. Never call it for EmerchantPay merchants.
 
