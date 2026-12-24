@@ -458,7 +458,7 @@ Two files provide in-context guidance when using an AI coding agent to work on t
 yarn test
 ```
 
-Jest unit tests for the scripts in `scripts/`: the acquirer-page generator, the glossary generator, the staging deployment and the Docusaurus configuration.
+Jest unit tests for the scripts in `scripts/`: the acquirer-page generator, the glossary generator, the reference search index and its search logic, the staging deployment and the Docusaurus configuration.
 
 ## Project structure
 
