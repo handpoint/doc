@@ -1,6 +1,7 @@
 ---
 title: Store-and-Forward — Android SDK
 sidebar_position: 8
+unlisted: true
 description: Implementing Store-and-Forward (SAF) with the Handpoint Android SDK — queue transactions offline, forward automatically when connectivity is restored, and manage the batch.
 ---
 
@@ -8,6 +9,12 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
 # Store-and-Forward — Android SDK
+
+:::danger Not generally available
+Store and forward is not generally available, and this page is under review. Before you build on it, contact Handpoint Integration Support.
+
+A stored sale is not approved. The card issuer can decline it when your app sends it, after the customer has left, and the merchant then carries the loss.
+:::
 
 Store-and-Forward (SAF) lets a PAX SmartPOS terminal accept card-present transactions when the **gateway is unreachable**. Transactions are stored encrypted on the device and forwarded to the acquirer automatically once connectivity is restored.
 
