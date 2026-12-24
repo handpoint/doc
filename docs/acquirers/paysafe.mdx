@@ -25,7 +25,7 @@ integration-paths:
   - javascript-sdk
   - windows-sdk
   - backoffice
-last-reviewed: "2026-12-22"
+last-reviewed: "2026-12-24"
 pagination_next: null
 pagination_prev: null
 ---
@@ -2136,7 +2136,8 @@ The `transactionID` from the original sale goes in the URL path. To void a tip, 
 <TabItem value="android-pax" label="Android (PAX)">
 
 ```kotlin
-// tipAdjustment returns Boolean synchronously — no endOfTransaction callback fires
+// tipAdjustment returns true when the request starts — this is not the approval.
+// The result (TIP_ADJUSTMENT: AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 val accepted: Boolean = hapi.tipAdjustment(
     BigInteger("900"),  // 900 cents = $9.00
     Currency.USD,
@@ -2149,7 +2150,8 @@ val accepted: Boolean = hapi.tipAdjustment(
 <TabItem value="android-hilite" label="Android (HiLite)">
 
 ```kotlin
-// tipAdjustment returns Boolean synchronously — no endOfTransaction callback fires
+// tipAdjustment returns true when the request starts — this is not the approval.
+// The result (TIP_ADJUSTMENT: AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 val accepted: Boolean = hapi.tipAdjustment(
     BigInteger("900"),  // 900 cents = $9.00
     Currency.USD,
