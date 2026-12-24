@@ -2378,175 +2378,207 @@ export const referenceIndex = [
     "content": "Use this decision tree when the app doesn't reach :"
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "How it works",
-    "anchor": "how-it-works",
+    "heading": "Store and forward and offline approval",
+    "anchor": "store-and-forward-and-offline-approval",
     "level": 2,
-    "content": "Each SAF sale fires twice: Your app must handle both callbacks on the same reference to avoid creating duplicate history entries."
+    "content": "Do not call S&F \"offline approval\". The two are different:"
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
     "heading": "When to use it",
     "anchor": "when-to-use-it",
     "level": 2,
-    "content": "Post-forward declines are possible\nA card accepted offline may be declined when forwarded — for example if the card was reported stolen after the transaction was stored. Build your UX to handle this case gracefully."
+    "content": ""
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Card entry types — chip and contactless only",
-    "anchor": "card-entry-types-chip-and-contactless-only",
+    "heading": "Availability",
+    "anchor": "availability",
     "level": 2,
-    "content": "SAF accepts chip (EMV contact) and contactless (NFC) transactions only. From SDK 7.1014.4 (SDKS-449), the SDK actively declines every mag-stripe (swipe) attempt in SAF mode. The terminal refuses the card and returns — the transaction is never stored. No application-side detection is needed or possible."
+    "content": "S&F is available for two acquiring setups only: S&F is in the Android SDK on PAX devices only. The Cloud API, HiLite, the Handpoint Payments App and the other SDKs do not have it.\nUse Android SDK 7.1015.0 or later.\nThe gateway checks the card brand only when your app sends the sale. If the processor does not support the brand, the gateway refuses the sale (error 4065), and the merchant carries the loss. Before you go live, ask Handpoint Integration Support to confirm that S&F is live for the merchant, and which card brands it accepts. Versions before 7.1014.4\nBefore 7.1014.3, the SDK sent stored sales to the staging service, also in production (SDKS-448). Before 7.1014.4, the SDK did not mark stored sales as S&F, and it sent the duplicate check (SDKS-450, SDKS-454). Do not use these versio"
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Setup",
+    "heading": "Before you start",
+    "anchor": "before-you-start",
+    "level": 2,
+    "content": ""
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Get the agreement of the merchant",
+    "anchor": "merchant-agreement",
+    "level": 3,
+    "content": "The merchant carries the risk, so the merchant must turn S&F on knowingly. Before your app turns on S&F for a merchant: Show the risk: a stored sale can be declined after the customer has left, and the merchant then does not get the money.\nGet the acknowledgement of the merchant.\nLog the acknowledgement, with the date and the user."
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Configuration in TMS",
+    "anchor": "tms-configuration",
+    "level": 3,
+    "content": "Ask Handpoint Integration Support to set up S&F for the merchant. The limits are in minor units: 5000 is 50.00. If the merchant has no limits of its own, the device uses the default limits of the acquirer. After a change, Handpoint publishes the terminals of the merchant. The device gets the new configuration the next time that your app starts the S&F API with a network connection. Send the stored sales before a change in TMS\nEach stored sale carries the version of the configuration that the device had at the time of the sale. If Handpoint publishes a new configuration for the terminal before your app sends the sale, the gateway refuses the sale with \"Update required\" (known issue, see Known issues). Before any change to the merchant or its terminals in TMS, make sure that no device of the"
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "How it works",
+    "anchor": "how-it-works",
+    "level": 2,
+    "content": "In S&F mode, the SDK stores every sale, also when the device has a network.\nEach sale ends with one . No second comes after your app sends the sale. Your app asks for the result with .\nThe SDK deletes a sale from the device after Handpoint receives it. Keep your own record of each sale.\nThe stored sales stay on the device when the app restarts. They are in the data of your app: if someone uninstalls the app or clears its data, the stored sales are lost, and the merchant does not get the money.\nHandpoint sends the time of the card read to the issuer, and marks the sale as a deferred authorization for the card scheme."
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Integration",
     "anchor": "setup",
     "level": 2,
     "content": ""
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "1. Gradle dependency",
-    "anchor": "1-gradle-dependency",
+    "heading": "1. Add the SDK",
+    "anchor": "gradle-dependency",
     "level": 3,
-    "content": "SAF uses the same SDK artifact as standard PAX integration. No separate dependency is required. Minimum recommended version: 7.1014.4\nSeveral critical SAF bugs were fixed after the initial 7.1014.0 release:\n7.1014.3 (SDKS-448): Production SAF sales were routed to the staging SAF service — a critical data-loss bug affecting any integration on 7.1014.0–7.1014.2.\n7.1014.4 (SDKS-450, SDKS-454): The flag and the override were not being sent in stored transactions, causing gateway duplicate-check failures at forwarding time. Upgrade to 7.1014.4 or later before testing or going live with SAF. See Android SDK — Setup & Initialization for the full Gradle configuration including , packaging, and desugaring options."
+    "content": "S&F uses the same SDK as a PAX integration. See Android SDK setup for the Gradle configuration."
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "2. Implement the required event interfaces",
-    "anchor": "2-implement-the-required-event-interfaces",
+    "heading": "2. Implement the event interfaces",
+    "anchor": "implement-the-required-event-interfaces",
     "level": 3,
-    "content": "Your class (or a dedicated wrapper object) must implement all five SAF event interfaces:"
+    "content": ""
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "3. Initialise the SAF API",
-    "anchor": "3-initialise-the-saf-api",
+    "heading": "3. Start the S&F API",
+    "anchor": "initialise-the-saf-api",
     "level": 3,
-    "content": "Use instead of the standard . Then register the delegate explicitly and call . Always call after the factory\nAs of SDK 7.1014.0, does not auto-register the delegate. Omitting means none of your callbacks fire."
+    "content": "Wait for in before your app takes a sale or lists the stored sales. Do not show the communication error of an offline start to the merchant as a failure. Use as the signal that the device is ready."
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "SAF sale",
+    "heading": "4. Use one API at a time",
+    "anchor": "which-api",
+    "level": 3,
+    "content": "The factory sets the mode for the whole app process. The last factory call wins. Use the S&F API only while the device has no network, or while sales are still stored.\nUse the online API at other times. If the S&F API stays on, it stores sales that could go online, and it refuses sales over the S&F limits. To change the API: Call on the API that runs now.\nWait for .\nCall the other factory, and do not use the old instance again. The stored sales stay on the device while the online API runs. When your app starts the S&F API again, lists them."
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Take a sale",
     "anchor": "saf-sale",
     "level": 2,
-    "content": "Always set for SAF\nPass on every SAF sale. The SDK enables the duplicate check by default, but in SAF mode it runs at the gateway when the transaction is forwarded — potentially hours after the card was accepted. A transaction flagged as a duplicate is permanently declined with no cardholder present to confirm the retry. There is no recovery path. Check before assuming the sale was queued:"
+    "content": "The SDK turns off the duplicate check for every S&F sale, whatever says. A stored sale is already accepted on the device, so the gateway must not decline it as a duplicate later. The result of a stored sale: Do not use for a stored sale is for . If your app uses it to show \"Approved\", it shows a stored sale as approved. Test for first."
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Handling the two `endOfTransaction` callbacks",
-    "anchor": "handling-the-two-endoftransaction-callbacks",
+    "heading": "Refused sales",
+    "anchor": "limits-and-validation",
     "level": 3,
-    "content": "Show \"stored\" messaging on the first callback — not \"approved\" means the transaction is stored on the device, not settled. Receipts printed at this point should clearly state \"deferred\" or \"pending authorisation\". Final approval arrives via the second ."
+    "content": "In these cases the SDK does not store the sale, and the card is not charged. The SDK gives a readable message in of the , or in of the result. After the card read, the SDK gives the message in the language of the card. Do not parse the message text: show it as it is. The per-sale limit applies to the base amount, before tip, surcharge and tax. The batch limit applies to the total, with tip, surcharge and tax."
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Batch management",
-    "anchor": "batch-management",
+    "heading": "PIN",
+    "anchor": "pin",
+    "level": 3,
+    "content": "Above the contactless CVM limit, the device asks for the PIN, also in S&F mode. Handpoint has not validated online PIN for stored sales yet. Keep the per-sale limit below the contactless CVM limit of the merchant."
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Send the stored sales",
+    "anchor": "forward-stored-transactions",
+    "level": 2,
+    "content": "Your app sends the stored sales. The SDK never sends them on its own. is the link to the Handpoint cloud service, not to the gateway, so do not use it as the signal. Send the stored sales as soon as the network returns. Visa requires the authorization within 24 hours of the sale, or 96 hours for transit (MCC 4111, 4112 and 4131). The SDK does not check this time limit. Also give the merchant a \"Send stored sales\" button. Show it only when sales are stored. What your app gets when it sends the stored sales: means that Handpoint received the sale. Handpoint sends it to the processor after that, a few seconds later. The processor can get the sales in a different order from the order of the card reads. How the SDK handles each response when it sends a sale:"
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Get the result of each sale",
+    "anchor": "query-transaction-status",
+    "level": 2,
+    "content": "Ask for the status of each sent sale about 10 seconds after . Ask again for a sale that is still , or when the SDK reports an error. About : The callback does not give the reference. If your app has more than one request open, retry them all.\nThe first request after the network returns can fail. Try again after a few seconds.\nIf the error repeats for a sale that the device sent, Handpoint has no record of it. Contact Handpoint Integration Support with the reference.\nThe SDK answers only for sales that this device stored. For any other reference, it reports the error. A partial approval shows as If the issuer approves only part of a stored sale, the status is , and the SDK does not give the approved amount. If the merchant accepts partial approvals, check the approved amount of each sale in"
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Reconcile with the Transaction Feed API",
+    "anchor": "reconcile",
+    "level": 3,
+    "content": "A stored sale appears in the Transaction Feed API only after your app sends it. The record has . is the time of the card read, and is the time of the authorization."
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "When a stored sale is declined",
+    "anchor": "when-a-stored-sale-is-declined",
+    "level": 2,
+    "content": "When the issuer declines a stored sale, the merchant does not get the money. Handpoint, the processor and the issuer do not pay for it. The customer has the goods and is gone. Common reasons for a decline: The account has insufficient funds.\nThe card is blocked, lost or stolen.\nThe processor does not support the card brand (error 4065).\nThe app sent the sale too late. Your app must: Tell the merchant about every declined stored sale. Show the amount, the date and time, the masked card number and the reference.\nKeep the declined sale in the history, with a clear status such as \"Declined after storing\". Do not delete it.\nNot send the sale again. A new sale needs the card again. The merchant then decides whether to contact the customer and ask for the payment again. To make that possible, you"
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Delete a stored sale",
+    "anchor": "delete-a-stored-transaction",
+    "level": 2,
+    "content": "Deletion is the only way to cancel a stored sale before your app sends it. Handpoint keeps no record of a deleted sale. A deleted sale no longer counts toward the per-card and batch limits. After your app sends a sale, the S&F API has no void and no refund: use the online API."
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "List the stored sales",
+    "anchor": "list-stored-transactions",
+    "level": 2,
+    "content": "Call it after . Before that, the list reports GBP. When nothing is stored, both amounts are zero: keep the batch limit from an earlier call."
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Receipts",
+    "anchor": "receipt-guidance",
+    "level": 2,
+    "content": "Your app makes the receipt of a stored sale. Do not use the receipts of the SDK for a stored sale: The SDK receipt of a stored sale shows as its title and an amount of 0.00 (known issue).\nThe receipt URLs in and do not work for a sale stored with no network. Handpoint never gets these receipts. A receipt printed at the time of a stored sale must say that the payment is stored and not approved yet. It must not say \"Approved\". Show the amount, the date and time, the masked card number and the reference, so that the merchant can find the sale if it is declined."
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "What your app must do",
+    "anchor": "required-app-behaviour",
+    "level": 2,
+    "content": "Handpoint checks these points when it validates an S&F integration: [ ] Show the risk and get the acknowledgement of the merchant before S&F is turned on.\n[ ] Never show or print \"Approved\" for a stored sale. Show \"Stored, not approved yet\".\n[ ] Do not use to decide the message for a stored sale.\n[ ] Print your own receipt for a stored sale, with the amount and the reference.\n[ ] Show each refusal message as the SDK gives it. \"Store and forward mode is not available\" must not look like a card reader error.\n[ ] Show the stored sales: their number and their total amount.\n[ ] Send the stored sales when the network returns, and show the progress. Send again after or .\n[ ] Ask for the status of each sent sale, show a summary, and alert the merchant about each sale.\n[ ] Keep a record of each sal"
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Test",
+    "anchor": "testing",
+    "level": 2,
+    "content": "Ask Handpoint Integration Support for a test merchant with S&F turned on, and for the test amounts that make the test host decline a sale. Test these cases:"
+  },
+  {
+    "pageTitle": "Store and forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "Known issues",
+    "anchor": "known-issues",
     "level": 2,
     "content": ""
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "List stored transactions",
-    "anchor": "list-stored-transactions",
-    "level": 3,
-    "content": "parameter naming\nThe SDK's parameter is the batch limit (ceiling configured in TMS) and is the amount currently stored. The names are reversed from what you would expect — this is a known SDK quirk."
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Forward stored transactions",
-    "anchor": "forward-stored-transactions",
-    "level": 3,
-    "content": "Call this when cloud connectivity is confirmed to flush the stored queue to the acquirer:"
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Delete a stored transaction",
-    "anchor": "delete-a-stored-transaction",
-    "level": 3,
-    "content": "Deletion removes a transaction from the device queue before it is forwarded. Only valid while the transaction has status:"
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Query transaction status",
-    "anchor": "query-transaction-status",
-    "level": 3,
-    "content": "Poll the status of a specific stored transaction — useful to check forwarding outcome when Pusher (cloud push) is not connected:"
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Connection status and auto-forwarding",
-    "anchor": "connection-status-and-auto-forwarding",
-    "level": 2,
-    "content": "Monitor to track cloud availability and trigger forwarding when connectivity is restored:"
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Retry loop pattern",
-    "anchor": "retry-loop-pattern",
-    "level": 3,
-    "content": "When offline, poll every 20–30 seconds and forward as soon as the cloud becomes reachable:"
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Limits and validation",
-    "anchor": "limits-and-validation",
-    "level": 2,
-    "content": "SAF limits are configured per-merchant in TMS. The SDK enforces them before a transaction is queued: When the sale is rejected before queuing, fires with:\n= empty string\n= / describing the limit that was exceeded Check for blank first to distinguish pre-validation failures from post-forward results:"
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "TMS configuration",
-    "anchor": "tms-configuration",
-    "level": 2,
-    "content": "Ask your Handpoint integration team to configure the following in TMS for the merchant:"
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Receipt guidance",
-    "anchor": "receipt-guidance",
-    "level": 2,
-    "content": "Print two receipts for every SAF transaction: Many jurisdictions require a paper receipt at the time of sale even for deferred transactions. The deferred receipt should include the amount, time, and a reference number so the cardholder can be contacted if the final status is declined."
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Demo app",
-    "anchor": "demo-app",
-    "level": 2,
-    "content": "The SAFDemo app is a reference implementation for PAX A920 terminals demonstrating the complete Store-and-Forward flow: SAF sale with immediate feedback\nTransaction history with status badges (PENDING → FORWARDING → APPROVED / FAILED)\nAutomatic forwarding when cloud connectivity is restored\nManual forward, status poll, and delete per transaction\nReceipt dialog showing the gateway result The source is the internal project. Contact your Handpoint integration team for access."
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "MAGStripe (swipe) in Store-and-Forward",
-    "anchor": "magstripe-swipe-in-store-and-forward",
-    "level": 2,
-    "content": "SDK 7.1014.4+ (SDKS-449) declines every swipe in SAF mode at the SDK level — no swipe transaction is ever stored or forwarded. The terminal refuses the card, and returns . No application code is required to block swipe. On SDK versions before 7.1014.4, swipe transactions were stored and forwarded, with significant risks: Upgrade to SDK 7.1014.4 or later (minimum recommended for SAF anyway — see the version callout at the top of this guide)."
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
     "heading": "Common issues",
     "anchor": "common-issues",
@@ -2554,44 +2586,12 @@ export const referenceIndex = [
     "content": ""
   },
   {
-    "pageTitle": "Store-and-Forward — Android SDK",
+    "pageTitle": "Store and forward — Android SDK",
     "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "`sale()` returns `operationStarted = false` with no error message",
-    "anchor": "sale-returns-operationstarted-false-with-no-error-message",
-    "level": 3,
-    "content": "The SDK was not fully initialised when was called. Wait for (delivered via ) before enabling SAF operations."
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "`transactionsStoredList` fires with zero amounts when the queue is empty",
-    "anchor": "transactionsstoredlist-fires-with-zero-amounts-when-the-queue-is-empty",
-    "level": 3,
-    "content": "The SDK returns internally when the queue is empty, which sets both and to zero even though a valid SAF config is loaded. Cache the (batch limit) from the first non-zero callback and reuse it for display."
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Both `endOfTransaction` callbacks update the same row with `AUTHORISED_DEFERRED`",
-    "anchor": "both-endoftransaction-callbacks-update-the-same-row-with-authorised_deferred",
-    "level": 3,
-    "content": "Keep a map from → history row. On the first callback, create the row if it doesn't exist. On the second callback, update the existing row in place. Do not create a new row on the second callback."
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "Post-forward result arrives before `transactionForwardingFinished`",
-    "anchor": "post-forward-result-arrives-before-transactionforwardingfinished",
-    "level": 3,
-    "content": "In some network conditions the final (second callback) fires before . Handle this by updating the row status immediately on the final rather than waiting for the forwarding-finished event."
-  },
-  {
-    "pageTitle": "Store-and-Forward — Android SDK",
-    "pagePath": "/reference/android-store-and-forward-guide",
-    "heading": "`unexpectedSafTrasnsactionStatusError` — note the typo",
-    "anchor": "unexpectedsaftrasnsactionstatuserror-note-the-typo",
-    "level": 3,
-    "content": "The SDK interface contains a typo: (double 'a' in 'Trasnsaction'). Your override must match this spelling exactly or the compiler will not recognise it as implementing the interface."
+    "heading": "Reference app",
+    "anchor": "demo-app",
+    "level": 2,
+    "content": "Handpoint has a reference app for S&F on PAX, saf-client. It sends the stored sales when the merchant asks or when the network returns. Ask Handpoint Integration Support for access."
   },
   {
     "pageTitle": "Authentication",
