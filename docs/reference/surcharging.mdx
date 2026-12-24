@@ -133,7 +133,7 @@ The Android SDK and Cloud API `POST /transactions` expect the base amount: the t
 
 `surchargeAmount` is deprecated in favor of [`fee`](/reference/fee-mitigation#code). Send the **base** amount. The terminal adds `surchargeAmount` and `taxAmount` to it. They are not already included in `amount`.
 
-Send them only on `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`. From Cloud API 2.35.0, any other operation returns `400`, for example `surchargeAmount is not supported for operation [refund]`. See [deprecated fields](/reference/cloud-api-operations#deprecated-surchargeamount-and-taxamount).
+Send `surchargeAmount` only on `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture` (on a capture, the terminal adds it from Android SDK 7.1016.0), and `taxAmount` only on `sale`, `moToSale` and `saleAndTokenizeCard`. From Cloud API 2.35.0, any other operation returns `400`, for example `surchargeAmount is not supported for operation [refund]`. See [deprecated fields](/reference/cloud-api-operations#deprecated-surchargeamount-and-taxamount).
 
 ```http
 POST https://cloud.handpoint.com/transactions

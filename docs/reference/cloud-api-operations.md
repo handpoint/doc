@@ -1540,18 +1540,21 @@ The gateway declines a sale with `taxExempt: true` when the merchant has Level 2
 
 `surchargeAmount` is replaced by [`fee`](#fee), and the top-level `taxAmount` by [`taxInformation`](#taxinformation-and-purchaseordernumber). They are kept for compatibility and will be removed in a future release.
 
-Valid for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`. From Cloud API 2.35.0, any other operation returns `400`:
+- `surchargeAmount` is valid for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`.
+- `taxAmount` is valid for `sale`, `moToSale` and `saleAndTokenizeCard`. The terminal never reads it on `preAuthorizationCapture`: send [`taxInformation`](#taxinformation-and-purchaseordernumber) on a capture.
+
+From Cloud API 2.35.0, any other operation returns `400`:
 
 | Message | Cause |
 |---|---|
 | `surchargeAmount is not supported for operation [<operation>]` | `surchargeAmount` sent on an operation not in the list, for example `refund` or `preAuthorization` |
-| `taxAmount is not supported for operation [<operation>]` | `taxAmount` sent on an operation not in the list |
+| `taxAmount is not supported for operation [<operation>]` | `taxAmount` sent on an operation not in the list, for example `preAuthorizationCapture` or `refund` |
 
 An empty value (`""`) or `null` is the same as no field, and is accepted on every operation. Earlier versions accept the fields on every operation: the terminal ignores them, or, from Android SDK 7.1014.5, refuses a refund that sets them after Cloud API returns `202`.
 
 | Field | Type | Unit | Description |
 |---|---|---|---|
-| `surchargeAmount` | string | minor | Surcharge. Minor units, digits only, max 12 characters. The terminal adds it to the base `amount`. |
+| `surchargeAmount` | string | minor | Surcharge. Minor units, digits only, max 12 characters. The terminal adds it to the base `amount`. On `preAuthorizationCapture`, only from Android SDK 7.1016.0: earlier versions capture the `amount` that you send. |
 | `taxAmount` | string | minor | Tax. Minor units, digits only, max 12 characters. The terminal adds it to the base `amount`. Do not send it together with `taxInformation`. |
 
 See [Surcharging](/reference/surcharging#code) and [Level 2 purchasing data](/reference/level-2-purchasing-data).
