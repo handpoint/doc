@@ -73,7 +73,14 @@ private const val CLOUD_API_KEY = BuildConfig.HANDPOINT_CLOUD_API_KEY
 
 val credentials = HandpointCredentials(SHARED_SECRET, CLOUD_API_KEY)
 api = HapiFactory.getAsyncInterface(this, context, credentials)
+api.registerEventsDelegate(this)   // required before connect()
 ```
+
+The SDK converts the shared secret to uppercase (SDK 7.1015.0+), so its case does not matter.
+
+:::tip Initialise without credentials (SDK 7.1015.0+)
+If you prefer not to ship credentials in the app at all, use the overload without `HandpointCredentials`: `HapiFactory.getAsyncInterface(this, context, com.handpoint.api.Settings())`. The SDK loads the shared secret and the Cloud API key from the terminal's remote configuration once it connects.
+:::
 
 If you prefer to keep the demo app simpler and just swap the placeholders directly in the source, that is fine for local use — the important rule is that real credentials never land in a shared repository.
 
@@ -152,9 +159,9 @@ In the SDK, an Interac void is implemented as a standard `refund()` call with th
 fun interacVoid(originalId: String, originalAmountMinorUnits: Long,
                 currency: Currency): OperationStartResult? {
     return api.refund(
-        amount       = BigInteger.valueOf(originalAmountMinorUnits),
-        currency     = currency,
-        originalTxId = originalId   // links refund to the original authorization
+        amount                = BigInteger.valueOf(originalAmountMinorUnits),
+        currency              = currency,
+        originalTransactionID = originalId   // links refund to the original authorization
     )
 }
 ```
@@ -298,20 +305,25 @@ At runtime, the Android app calls your backend to fetch the active merchant's cr
 val creds = yourBackend.getCredentials(activeMerchantId)
 
 val api = HapiFactory.getAsyncInterface(
-    delegate  = this,
-    context   = this,
+    delegate    = this,
+    context     = this,
     credentials = HandpointCredentials(
         sharedSecret = creds.sharedSecret,
         cloudApiKey  = creds.cloudApiKey
     )
 )
+api.registerEventsDelegate(this)   // required before connect()
 api.connect(device)
 ```
 
 This means a single APK can serve any merchant — you do not need to recompile per merchant or hardcode any credentials.
 
+Alternatively (SDK 7.1015.0+), initialise without credentials — `HapiFactory.getAsyncInterface(this, this, com.handpoint.api.Settings())` — and the SDK loads the shared secret and Cloud API key from the terminal's remote configuration. Then your backend does not need to hand credentials to the app.
+
 :::caution Re-initialize the SDK when switching merchants
-If your app switches between merchants at runtime, you must call the SDK initialization sequence again with the new credentials. The SDK binds to the terminal's enrolled SSK at connection time — presenting the wrong SSK produces a `Configuration update failed` error.
+If your app switches between merchants at runtime, you must call the SDK initialization sequence again with the new credentials. A shared secret that does not match the terminal fails with *"Merchant credentials don't match the terminal configuration. Re-initialise the SDK."*
+
+Since SDK 7.1015.0, if the terminal itself is moved to another merchant in TMS, the transaction in flight ends `FAILED` with *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* and the SDK sends `StatusInfo.Status.MerchantChanged`. Initialised with a shared secret, later operations are refused until you re-initialise; initialised without credentials, the SDK follows the new merchant.
 :::
 
 ### Staging vs production
@@ -336,7 +348,7 @@ This error means the Payments App on the terminal could not sync its configurati
 
 | Cause | How to check | Fix |
 |---|---|---|
-| **SSK mismatch** | The SSK passed to `HandpointCredentials` differs from the one the Payments App was enrolled with | Verify the SSK in TMS matches `local.properties` |
+| **SSK mismatch** | The SSK passed to `HandpointCredentials` differs from the one the Payments App was enrolled with | Verify the SSK in TMS matches `local.properties`, or initialise without credentials (SDK 7.1015.0+) |
 | **Terminal not enrolled** | Terminal serial number is not assigned to any merchant in TMS | Assign the terminal to a merchant in TMS, then trigger a publish |
 | **SDK version / Handpoint Cloud mismatch** | Stable SDK hits `gw1.handpoint.com` (production); RC SDK hits `cloud.handpoint.io` (staging). A stable build against a staging-enrolled terminal gets a 500 and never reaches `InitialisationComplete` | Use the **RC SDK version** for debug terminals — rebuild and reinstall the APK |
 | **Payments App not updated** | TMS has a new config but the Payments App has not synced | Open Payments App → Settings → Sync, or power-cycle the terminal |
