@@ -57,14 +57,14 @@ All paths share the same gateway services: tipping and tip adjustment, preauthor
 - **Recover walkouts.** Attempt to capture the tab first. If capture is declined, do not retry that capture; a separate eligible token-based payment may help recover the unpaid balance.
 - **Upsell at the counter.** A branded customer display shows the order, add-ons and loyalty offers before the guest pays on the same device.
 - **Phone orders, delivery and catering** with MOTO and card-on-file payments, including token-based preauthorization for returning catering clients.
-- **Curbside, delivery, patios and food trucks** on handhelds or a phone/tablet with a HiLite reader. Devices switch to cellular when Wi-Fi is weak, and configured store-and-forward lets restaurants attempt transactions during an outage for later forwarding, subject to approval.
+- **Curbside, delivery, patios and food trucks** on handhelds or a phone/tablet with a HiLite reader. Devices switch to cellular when Wi-Fi is weak.
 
 ### Streamline operations
 
 - **No double charges.** When a response is lost, your POS checks the gateway for the real outcome before trying again.
 - **Corrections from anywhere.** Reversals, partial reversals, refunds and tip fixes run from your back office, without the terminal.
 - **Unified, real-time reporting.** Query the Transaction Feed API for sales, tips and corrections across terminals and locations; reconcile those records to orders in your platform.
-- **Never stop selling.** Devices fall back to the SIM seamlessly when Wi-Fi is weak. If connectivity drops entirely, configured store-and-forward can collect a transaction offline for forwarding when connectivity returns; approval is not guaranteed.
+- **Never stop selling.** Devices fall back to the SIM seamlessly when Wi-Fi is weak.
 
 ### Build a better business
 
@@ -83,7 +83,7 @@ All paths share the same gateway services: tipping and tip adjustment, preauthor
 | **Bars and tabs** | Cloud API, with gateway operations after the first swipe | PAX countertop at the bar, or a PAX handheld | Preauthorization, incremental authorization, capture, tip adjustment, token-based walkout recovery |
 | **Self-ordering kiosks** | Cloud API from your kiosk app | IM30 / IM25 (high IP rating), A35 (keypad, mounting) | Release the order only after a confirmed payment, status recovery, corrections from your portal |
 | **Curbside and delivery** | Android SDK on a handheld, or the SDK with a paired reader | PAX Android handheld, or phone/tablet with a HiLite reader | Card-present at the door, remote payment before dispatch |
-| **Food trucks and events** | Either path | Compact PAX device, Android handheld, or HiLite | Seamless SIM fallback, store-and-forward, digital receipts, real-time reporting |
+| **Food trucks and events** | Either path | Compact PAX device, Android handheld, or HiLite | Seamless SIM fallback, digital receipts, real-time reporting |
 | **Phone orders and catering** | Cloud API; no terminal needed for card-on-file | Optional terminal for keyed MOTO | MOTO sale and preauthorization, token-based card-on-file, capture of the final amount |
 
 A kiosk with staff nearby to help is _semi-attended_, so it doesn't automatically need unattended payment certification.
@@ -136,7 +136,7 @@ Availability depends on the acquirer and integration path. See the [Functionalit
 | Receipts | Terminal-printed, POS-generated or emailed receipts | [Receipt compliance](/reference/receipt-compliance) |
 | Transaction Feed API | Unified, real-time reporting across every terminal and location, plus reconciliation tied to your orders | [Transaction Feed API](/back-office/transaction-feed-api) |
 | Multi-MID | Route payments or tips to different merchant accounts | [Multi-MID](/reference/multi-mid) |
-| Connectivity and store-and-forward | Seamless switch from Wi-Fi to SIM, plus offline acceptance that forwards payments on reconnect. Your POS should track stored payments until they're confirmed. | [Store-and-forward](/reference/android-pax-integration-guide) · [Connectivity](/reference/devices) |
+| Connectivity | Seamless switch from Wi-Fi to SIM. | [Connectivity](/reference/devices) |
 | Device management | Configuration and remote management | [Device Control](/back-office/device-commands) |
 
 ---
@@ -147,7 +147,7 @@ Availability depends on the acquirer and integration path. See the [Functionalit
 
 | Handpoint provides | Your platform builds |
 |---|---|
-| Secure card interaction on certified terminals (P2PE), the gateway, the transaction lifecycle (tips, authorizations, captures, reversals, refunds), tokens, store-and-forward and SIM fallback, transaction status and recovery, the Transaction Feed, and device management | Menus, orders, tables, kitchen workflows, check splitting, staff and tip allocation, customer profiles and consent, receipt design and delivery, the merchant-facing back office, and mapping payments to orders |
+| Secure card interaction on certified terminals (P2PE), the gateway, the transaction lifecycle (tips, authorizations, captures, reversals, refunds), tokens and SIM fallback, transaction status and recovery, the Transaction Feed, and device management | Menus, orders, tables, kitchen workflows, check splitting, staff and tip allocation, customer profiles and consent, receipt design and delivery, the merchant-facing back office, and mapping payments to orders |
 
 ### Build in phases
 
