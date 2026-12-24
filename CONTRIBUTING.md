@@ -33,6 +33,7 @@ They are guidelines, not strict rules. If a guideline makes a sentence less clea
 - Use one term for each concept where you can. The [glossary page](docs/reference/glossary.md) gives each term and its definition. Its source is `data/glossary.yaml`. Read the definition before you use a term.
 - Choose the term by its meaning in the sentence, not by the word. Some words have more than one meaning in these docs, for example "device", "status", "void", "reference", "callback", "cloud" and "key". Prefer the term of the meaning, for example "terminal", "financial status", "Interac void" or "transaction reference".
 - A short form, for example "token" for "card token", is fine when the page uses that word for one concept only.
+- If readers search for a term by another name, add that name to the `aliases` of the term, for example `Amex` for "American Express". The site search then finds the term by either name, and the glossary shows the aliases.
 - If a concept has no term, describe it in a few words. If the concept will stay in the docs, think about adding a term to `data/glossary.yaml` in the same pull request. A term for one fix or one scenario does not need a glossary entry.
 - Keep a definition short: one or two sentences of at most 25 words each. Say what the term is. Facts that change often, for example the acquirers that support a feature, belong on the pages, not in the definition.
 - A concept of another company, for example its sandbox, its simulator or its SDK callbacks, keeps the name that the company uses.

@@ -45,6 +45,8 @@ function validate(glossary, oldAnchors) {
   const terms = new Set(glossary.terms.map((t) => t.term));
   const ids = new Map(glossary.categories.map((c) => [categoryId(c), `category ${c.id}`]));
   const errors = [];
+  // An alias that is on two terms would join their search results.
+  const aliasOwners = new Map();
   for (const c of glossary.categories) {
     if (MDX_EXPRESSION_OR_TAG.test(c.title)) errors.push(`The category title "${c.title}" ${MDX_PROBLEM}`);
   }
@@ -64,6 +66,16 @@ function validate(glossary, oldAnchors) {
     for (const i of t.identifiers || []) {
       if (i.includes('`')) errors.push(`The identifier "${i}" of "${t.term}" has a backtick.`);
     }
+    for (const a of t.aliases || []) {
+      if (typeof a !== 'string' || !a.trim()) errors.push(`An alias of "${t.term}" is not a text.`);
+      else if (MDX_EXPRESSION_OR_TAG.test(a) || a.includes('`')) {
+        errors.push(`The alias "${a}" of "${t.term}" has "{", "}", "<" or a backtick.`);
+      } else {
+        const key = a.trim().toLowerCase();
+        if (aliasOwners.has(key)) errors.push(`The alias "${a}" is on "${aliasOwners.get(key)}" and "${t.term}".`);
+        aliasOwners.set(key, t.term);
+      }
+    }
     const anchors = [termId(t.term), ...(oldAnchors[t.term] || [])];
     for (const id of anchors) {
       if (ids.has(id)) errors.push(`"${ids.get(id)}" and "${t.term}" have the same anchor "${id}".`);
@@ -80,6 +92,7 @@ function buildEntry(t, oldAnchors) {
   const lines = [];
   for (const id of oldAnchors[t.term] || []) lines.push(`<a id="${id}"></a>`);
   lines.push(`### ${t.term} {#${termId(t.term)}}`, '', t.definition);
+  if (t.aliases && t.aliases.length) lines.push('', `Also called: ${t.aliases.join(', ')}.`);
   if (t.identifiers && t.identifiers.length) {
     lines.push('', `Identifiers: ${t.identifiers.map((i) => `\`${i}\``).join(', ')}`);
   }
