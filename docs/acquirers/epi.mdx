@@ -27,7 +27,7 @@ integration-paths:
   - javascript-sdk
   - windows-sdk
   - backoffice
-last-reviewed: "2026-11-27"
+last-reviewed: "2026-12-24"
 pagination_next: null
 pagination_prev: null
 ---
@@ -1670,8 +1670,8 @@ Amount in **smallest currency unit**. The terminal shows a card entry screen —
 <TabItem value="android-pax" label="Android (PAX)">
 
 ```kotlin
-// Terminal shows manual card entry screen — no originalTransactionID needed
-hapi.motoRefund(BigInteger("1000"), Currency.USD)
+// Terminal shows manual card entry screen — null originalTransactionID = unlinked refund
+hapi.motoRefund(BigInteger("1000"), Currency.USD, null)
 
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     if (result.finStatus == FinancialStatus.AUTHORISED) {
@@ -2432,7 +2432,8 @@ The `transactionID` from the original sale goes in the URL path. To void a tip, 
 <TabItem value="android-pax" label="Android (PAX)">
 
 ```kotlin
-// tipAdjustment returns Boolean synchronously — no endOfTransaction callback fires
+// tipAdjustment returns true when the request starts — this is not the approval.
+// The result (TIP_ADJUSTMENT: AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 val accepted: Boolean = hapi.tipAdjustment(
     BigInteger("900"),  // 900 cents = $9.00
     Currency.USD,
@@ -2445,7 +2446,8 @@ val accepted: Boolean = hapi.tipAdjustment(
 <TabItem value="android-hilite" label="Android (HiLite)">
 
 ```kotlin
-// tipAdjustment returns Boolean synchronously — no endOfTransaction callback fires
+// tipAdjustment returns true when the request starts — this is not the approval.
+// The result (TIP_ADJUSTMENT: AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 val accepted: Boolean = hapi.tipAdjustment(
     BigInteger("900"),  // 900 cents = $9.00
     Currency.USD,
@@ -3878,7 +3880,7 @@ Test tokens are returned on the TEST/DEMO merchant or staging device. Test token
 
 ### Batch Close {#batch-close}
 
-<FlavorSection description="Settle the current open batch with the acquirer" paths={["backoffice","android-pax","android-hilite"]}>
+<FlavorSection description="Settle the current open batch with the acquirer" paths={["backoffice"]}>
 
 Closes the current open batch and triggers settlement with the acquirer. Omit `batchNumber` to close the currently open batch.
 
@@ -3985,28 +3987,6 @@ A required field (`serialNumber` or `deviceType`) is absent.
 </Tabs>
 
 </TabItem>
-<TabItem value="android-pax" label="Android (PAX)">
-
-```kotlin
-hapi.endOfDay()
-
-override fun endOfDayResult(result: String, device: Device) {
-    Log.d("HandpointSDK", "Batch close result: $result device=${device.name}")
-}
-```
-
-</TabItem>
-<TabItem value="android-hilite" label="Android (HiLite)">
-
-```kotlin
-hapi.endOfDay()
-
-override fun endOfDayResult(result: String, device: Device) {
-    Log.d("HandpointSDK", "Batch close result: $result device=${device.name}")
-}
-```
-
-</TabItem>
 </Tabs>
 
 #### Parameters
@@ -4019,16 +3999,6 @@ override fun endOfDayResult(result: String, device: Device) {
 | `serialNumber` | string | Yes | Terminal serial number |
 | `deviceType` | string | Yes | Terminal model, e.g. `"PAXA920"` |
 | `batchNumber` | string | No | Batch number to close. If omitted, the gateway resolves the terminal's current open batch |
-
-</TabItem>
-<TabItem value="android-pax" label="Android (PAX)">
-
-`hapi.endOfDay()` takes no parameters. The SDK resolves the terminal's current open batch automatically.
-
-</TabItem>
-<TabItem value="android-hilite" label="Android (HiLite)">
-
-`hapi.endOfDay()` takes no parameters. The SDK resolves the terminal's current open batch automatically.
 
 </TabItem>
 </Tabs>

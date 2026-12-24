@@ -25,7 +25,7 @@ integration-paths:
   - javascript-sdk
   - windows-sdk
   - backoffice
-last-reviewed: "2026-11-27"
+last-reviewed: "2026-12-24"
 pagination_next: null
 pagination_prev: null
 ---
@@ -2126,7 +2126,8 @@ The `transactionID` from the original sale goes in the URL path. To void a tip, 
 <TabItem value="android-pax" label="Android (PAX)">
 
 ```kotlin
-// tipAdjustment returns Boolean synchronously — no endOfTransaction callback fires
+// tipAdjustment returns true when the request starts — this is not the approval.
+// The result (TIP_ADJUSTMENT: AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 val accepted: Boolean = hapi.tipAdjustment(
     BigInteger("900"),  // 900 cents = $9.00
     Currency.USD,
@@ -2139,7 +2140,8 @@ val accepted: Boolean = hapi.tipAdjustment(
 <TabItem value="android-hilite" label="Android (HiLite)">
 
 ```kotlin
-// tipAdjustment returns Boolean synchronously — no endOfTransaction callback fires
+// tipAdjustment returns true when the request starts — this is not the approval.
+// The result (TIP_ADJUSTMENT: AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 val accepted: Boolean = hapi.tipAdjustment(
     BigInteger("900"),  // 900 cents = $9.00
     Currency.USD,
@@ -3145,7 +3147,7 @@ Test tokens are returned on the TEST/DEMO merchant or staging device. Use the To
 
 
 
-## Void — Interac cards only {#void}
+## Void {#void}
 
 <FlavorSection description="Cancel a transaction before settlement — card must be present" paths={["cloud-api","android-pax","android-hilite","ios-hilite","cordova"]}>
 
