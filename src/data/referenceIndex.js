@@ -23,15 +23,15 @@ export const referenceIndex = [
     "heading": "Architecture",
     "anchor": "architecture",
     "level": 2,
-    "content": "There is one SDK session. The cloud channel (Pusher) is established automatically once the SDK is initialized with a valid . Transactions from either path converge at ."
+    "content": "There is one SDK session. The cloud channel (Pusher) is opened automatically after , using the terminal's serial number and the shared secret. Transactions from either path converge at ."
   },
   {
     "pageTitle": "Android PAX — Cloud API integrated mode",
     "pagePath": "/reference/android-cloud-api-integration-guide",
-    "heading": "Additional credentials required",
+    "heading": "Credentials",
     "anchor": "additional-credentials-required",
     "level": 2,
-    "content": "The is what opens the cloud channel. Without it, the terminal will reach (card-present is ready) but will never receive — Cloud API transactions cannot reach it. Obtain your from Handpoint Integration Support or, if you manage your own TMS enrollment, via on the Cloud API after terminal enrollment."
+    "content": "Obtain your from Handpoint Integration Support or, if you manage your own TMS enrollment, via on the Cloud API after terminal enrollment. Initialisation without credentials (SDK 7.1015.0+)\nYou can call without . The SDK then loads the shared secret and the Cloud API key from the terminal's remote configuration once it connects, and opens the cloud channel with them. If the terminal is later moved to another merchant, the SDK follows the new merchant without re-initialisation."
   },
   {
     "pageTitle": "Android PAX — Cloud API integrated mode",
@@ -47,7 +47,7 @@ export const referenceIndex = [
     "heading": "1. Pass `cloudApiKey` to `HandpointCredentials`",
     "anchor": "1-pass-cloudapikey-to-handpointcredentials",
     "level": 3,
-    "content": ""
+    "content": "Or initialise without credentials (SDK 7.1015.0+) and let the SDK load both from the terminal's remote configuration."
   },
   {
     "pageTitle": "Android PAX — Cloud API integrated mode",
@@ -63,7 +63,7 @@ export const referenceIndex = [
     "heading": "3. Implement `Events.TransactionStarted`",
     "anchor": "3-implement-events-transactionstarted",
     "level": 3,
-    "content": "Cloud API–initiated transactions fire before the first . Implement this interface to know the moment a server-triggered transaction arrives: Then register the delegate with the SDK: When a Cloud API request does not start (SDK 7.1016.0 and later) Sometimes the SDK does not start a request that the Cloud API sent, for example when MOTO is disabled for the merchant. The request then gets no , and the POS gets a result with the reason in . To show the reason on the terminal too, implement the optional : A refusal that already sends a , for example an invalid amount, still sends it. Keep your handling.\nIf already went out, the request ends with and gets no . If a sale already runs on the terminal, the event can belong to another request. Do not close the screen of the running sale because of i"
+    "content": "Cloud API–initiated transactions fire when the operation starts, before its status events and . Implement this interface to know the moment a server-triggered transaction starts. Since SDK 7.1015.0, is sent only when the operation really starts: A request refused before it starts (card reader not connected, device busy, Remote Sale disabled) sends no event to your app, so your UI no longer stays on \"Processing\". The Cloud caller still gets one FAILED result with its transaction reference.\nA request refused with a result (for example, invalid options) gives a FAILED without a .\nA request that starts sends first, then the status events and , also when it fails at once.\nTokenized refunds, refund reversals and sale reversals send when the request arrives, before your app resumes the operation "
   },
   {
     "pageTitle": "Android PAX — Cloud API integrated mode",
@@ -71,7 +71,7 @@ export const referenceIndex = [
     "heading": "4. Handle two separate readiness events",
     "anchor": "4-handle-two-separate-readiness-events",
     "level": 3,
-    "content": "Standalone and cloud initialization complete at different times and fire through different callbacks: Both must fire before the terminal is fully operational in integrated mode. How to tell them apart in (standalone IPC established) arrives with . arrives with (empty string). Filter on — do not rely on the address alone. Timeout pattern\nIf does not fire within ~15 seconds of , the cloud channel has likely failed (credential mismatch, connectivity issue, or enrollment problem). Surface an error to the operator rather than waiting indefinitely."
+    "content": "Standalone and cloud initialization complete at different times and fire through different callbacks: Both must fire before the terminal is fully operational in integrated mode. The cloud channel can close and reopen while the SDK runs. When it closes (the card reader disconnects, the SDK is reconfigured, or the cloud channel restarts after a configuration update, signalled by ), the SDK sends . Treat the terminal as not reachable from the Cloud API until the next . Before 7.1015.0, was not sent when the SDK stopped the cloud channel itself. How to tell them apart in (standalone IPC established) arrives with . arrives with (empty string). Filter on — do not rely on the address alone. Timeout pattern\nIf does not fire within ~15 seconds of , the cloud channel has likely failed (credential mi"
   },
   {
     "pageTitle": "Android PAX — Cloud API integrated mode",
@@ -80,6 +80,14 @@ export const referenceIndex = [
     "anchor": "full-initialization-sequence",
     "level": 2,
     "content": ""
+  },
+  {
+    "pageTitle": "Android PAX — Cloud API integrated mode",
+    "pagePath": "/reference/android-cloud-api-integration-guide",
+    "heading": "How the terminal handles Cloud requests",
+    "anchor": "how-the-terminal-handles-cloud-requests",
+    "level": 2,
+    "content": "The SDK runs one operation at a time. From SDK 7.1015.0:"
   },
   {
     "pageTitle": "Android PAX — Cloud API integrated mode",
@@ -119,7 +127,7 @@ export const referenceIndex = [
     "heading": "Certification checklist",
     "anchor": "certification-checklist",
     "level": 2,
-    "content": "In addition to the standard PAX validation checklist: [ ] provided in [ ] Device address is (empty string) for [ ] implemented — fires for Cloud API–initiated transactions\n[ ] tracked separately from — app does not signal \"fully ready\" until both fire\n[ ] 15 s timeout implemented after — surface an error if does not arrive\n[ ] Both card-present and Cloud API–initiated transactions tested end-to-end\n[ ] from persisted for recovery\n[ ] checked in where source-specific behaviour is needed ( vs )"
+    "content": "In addition to the standard PAX validation checklist: [ ] provided in (or SDK initialised without credentials), if you use Remote operations\n[ ] Device address is (empty string) for [ ] implemented — fires for Cloud API–initiated transactions\n[ ] tracked separately from — app does not signal \"fully ready\" until both fire\n[ ] 15 s timeout implemented after — surface an error if does not arrive\n[ ] handled — app stops signalling Cloud readiness until the next [ ] UI does not wait for after a refused Cloud request\n[ ] Both card-present and Cloud API–initiated transactions tested end-to-end\n[ ] from persisted for recovery\n[ ] checked in where source-specific behaviour is needed ( vs )"
   },
   {
     "pageTitle": "Android demo app",
@@ -151,7 +159,7 @@ export const referenceIndex = [
     "heading": "3. Read in the SDK wrapper",
     "anchor": "3-read-in-the-sdk-wrapper",
     "level": 3,
-    "content": "If you prefer to keep the demo app simpler and just swap the placeholders directly in the source, that is fine for local use — the important rule is that real credentials never land in a shared repository."
+    "content": "The SDK converts the shared secret to uppercase (SDK 7.1015.0+), so its case does not matter. Initialise without credentials (SDK 7.1015.0+)\nIf you prefer not to ship credentials in the app at all, use the overload without : . The SDK loads the shared secret and the Cloud API key from the terminal's remote configuration once it connects. If you prefer to keep the demo app simpler and just swap the placeholders directly in the source, that is fine for local use — the important rule is that real credentials never land in a shared repository."
   },
   {
     "pageTitle": "Android demo app",
@@ -255,7 +263,7 @@ export const referenceIndex = [
     "heading": "Backend mapping pattern",
     "anchor": "backend-mapping-pattern",
     "level": 3,
-    "content": "ISVs need a backend service that maps each of your merchants to their Handpoint credentials. A typical pattern: At runtime, the Android app calls your backend to fetch the active merchant's credentials and passes them to the SDK: This means a single APK can serve any merchant — you do not need to recompile per merchant or hardcode any credentials. Re-initialize the SDK when switching merchants\nIf your app switches between merchants at runtime, you must call the SDK initialization sequence again with the new credentials. The SDK binds to the terminal's enrolled SSK at connection time — presenting the wrong SSK produces a error."
+    "content": "ISVs need a backend service that maps each of your merchants to their Handpoint credentials. A typical pattern: At runtime, the Android app calls your backend to fetch the active merchant's credentials and passes them to the SDK: This means a single APK can serve any merchant — you do not need to recompile per merchant or hardcode any credentials. Alternatively (SDK 7.1015.0+), initialise without credentials — — and the SDK loads the shared secret and Cloud API key from the terminal's remote configuration. Then your backend does not need to hand credentials to the app. Re-initialize the SDK when switching merchants\nIf your app switches between merchants at runtime, you must call the SDK initialization sequence again with the new credentials. A shared secret that does not match the terminal"
   },
   {
     "pageTitle": "Android demo app",
@@ -295,7 +303,7 @@ export const referenceIndex = [
     "heading": "`Events.SmartposRequired`",
     "anchor": "events-smartposrequired",
     "level": 3,
-    "content": "For PAX / Telpo SmartPOS terminals (). Implement this when your app runs directly on the terminal."
+    "content": "For PAX / Telpo SmartPOS terminals (). Implement this when your app runs directly on the terminal. Statuses sent outside a transaction also reports events that are not tied to an operation you started: Do not rely on the order of these events\n, and the failed can reach your delegate in any order. See Threading."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -351,7 +359,7 @@ export const referenceIndex = [
     "heading": "`Events.ReceiptEvent`",
     "anchor": "events-receiptevent",
     "level": 3,
-    "content": "Receive receipt content as inline HTML approximately 1.5 seconds after . This is the lowest-latency receipt delivery path. Fires even when . In URL mode the inline HTML may differ slightly from the hosted version — if you need the exact hosted receipt (e.g. for email delivery), use instead."
+    "content": "Receive receipt content as inline HTML as soon as the receipts are generated, without waiting for an upload. This is the lowest-latency receipt delivery path. Since 7.1015.0, also fires for Remote Sale, Remote Refund and Remote Pre-Authorization (, , ). For these operations it is sent together with , so it can arrive before or after it. Fires even when . In URL mode the inline HTML may differ slightly from the hosted version — if you need the exact hosted receipt (e.g. for email delivery), use instead."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -359,15 +367,15 @@ export const referenceIndex = [
     "heading": "`Events.ReceiptUploadingEvent`",
     "anchor": "events-receiptuploadingevent",
     "level": 3,
-    "content": "Fires when both receipts finish uploading to cloud storage (4–8 seconds after ). The URLs returned are immediately accessible (HTTP 200 guaranteed). Use this when you need the hosted URL. Do not use from when The URL exists in the result immediately but the content returns HTTP 404 for 4–8 seconds while S3 upload completes. Always wait for before using the URL."
+    "content": "Fires when both receipts finish uploading to cloud storage (4–8 seconds after ). The URLs returned are immediately accessible (HTTP 200 guaranteed). Use this when you need the hosted URL. It fires for card-present transactions only: Remote operations do not send . Do not use from when The URL exists in the result immediately but the content returns HTTP 404 for 4–8 seconds while S3 upload completes. Always wait for before using the URL."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
-    "heading": "`Events.CardRead` New in 7.1014.5",
-    "anchor": "events-cardread-new-in-7-1014-5",
+    "heading": "`Events.CardRead` New in 7.1015.0",
+    "anchor": "eventscardread",
     "level": 3,
-    "content": "Fires as soon as the SDK reads a card — chip, contactless, or magstripe — before the transaction is sent to Handpoint. The SDK does not wait for this callback: the transaction continues while your handler runs. Use it to show card info (masked PAN, card brand) in your POS UI immediately after tap/insert. fields and the enum are described in the Android Objects Reference. is deprecated — it only delivers the card brand, with no BIN or masked PAN. Migrate to ."
+    "content": "Fires as soon as the SDK reads a card — chip, contactless, or magstripe — before the transaction is sent to Handpoint. The SDK does not wait for this callback: the transaction continues while your handler runs. Use it to show card info (masked PAN, card brand) in your POS UI immediately after tap/insert. fields and the enum are described in the Android Objects Reference. never contains the full card number. is deprecated since 7.1015.0 — it only delivers the card brand, with no BIN or masked PAN, and is not sent for swiped cards. It is still sent for chip and contactless cards. Migrate to ."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -375,7 +383,7 @@ export const referenceIndex = [
     "heading": "`Events.CardBrandDisplay`",
     "anchor": "events-cardbranddisplay",
     "level": 3,
-    "content": "Receive notifications about supported card brands and the brand of the card being used during a transaction. Used to update card brand logos in your UI. is deprecated — use instead, which also provides the BIN, masked PAN, entry mode, and EMV data. enum values: , , , , , , , , ."
+    "content": "Receive notifications about supported card brands and the brand of the card being used during a transaction. Used to update card brand logos in your UI. is deprecated (7.1015.0) — use instead, which also provides the BIN, masked PAN, entry mode, and EMV data. enum values: , , , , , , , , ."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -383,7 +391,7 @@ export const referenceIndex = [
     "heading": "`Events.CardTokenization`",
     "anchor": "events-cardtokenization",
     "level": 3,
-    "content": "Receive an intermediate callback during a tokenization operation, before the transaction proceeds. Allows your app to inspect or store the token before the payment completes."
+    "content": "Receive an intermediate callback during a tokenization operation, before the transaction proceeds. Allows your app to inspect or store the token before the payment completes. and are described in the Android Objects Reference."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -407,7 +415,7 @@ export const referenceIndex = [
     "heading": "`Events.TransactionStarted`",
     "anchor": "events-transactionstarted",
     "level": 3,
-    "content": "Fires when a transaction is initiated through the Cloud API channel. Use this to update your UI immediately when a cloud-initiated transaction begins on the terminal. This interface is only available for cloud-enabled devices. Check from ."
+    "content": "Fires when a transaction requested through the Cloud API starts on the terminal. Use this to update your UI when a Cloud-initiated transaction begins. Operations you start yourself with do not fire it. See Cloud API Integrated Mode. Since 7.1015.0, is sent only when the operation really starts. A Cloud request that is refused before it starts (for example, card reader not connected, device busy, or Remote Sale disabled) sends no . If the refusal has a result (for example, invalid options), you get a FAILED without a . A started request sends first, then the status events and ."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -420,26 +428,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
-    "heading": "`Events.DependantRefundReceived`",
-    "anchor": "events-dependantrefundreceived",
+    "heading": "`Events.DependantOperationEvent`",
+    "anchor": "events-dependantoperationevent",
     "level": 3,
-    "content": "Fires during a cloud tokenized refund flow. The terminal has tokenized the card and is waiting for the host app to authorize and execute the dependant refund operation. The parameter implements ."
-  },
-  {
-    "pageTitle": "Android SDK — Events Reference",
-    "pagePath": "/reference/android-events-reference",
-    "heading": "`Events.DependantReversalReceived`",
-    "anchor": "events-dependantreversalreceived",
-    "level": 3,
-    "content": "Fires during a cloud tokenized reversal flow. The terminal has tokenized the card and is waiting for the host app to execute the dependant reversal."
-  },
-  {
-    "pageTitle": "Android SDK — Events Reference",
-    "pagePath": "/reference/android-events-reference",
-    "heading": "`Events.DeviceCapabilitiesReady`",
-    "anchor": "events-devicecapabilitiesready",
-    "level": 3,
-    "content": "Fires when the terminal reports its capabilities to the SDK."
+    "content": "Fires during a Cloud tokenized refund, refund reversal or sale reversal. The SDK has received the Cloud request and waits for your app to decide how to continue the dependant operation. Since 7.1015.0, when the SDK refuses a resumed request or it fails, your app gets one FAILED , the Cloud caller gets one FAILED result, and the device no longer stays busy for later Cloud requests."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -468,10 +460,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Android SDK — Events Reference",
     "pagePath": "/reference/android-events-reference",
-    "heading": "`Events.PaymentProvider` (composite)",
-    "anchor": "events-paymentprovider-composite",
+    "heading": "Other interfaces",
+    "anchor": "other-interfaces",
     "level": 3,
-    "content": "Composite interface covering all payment-related events. Extends , , , and . Extends: · · ·"
+    "content": ""
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -479,7 +471,7 @@ export const referenceIndex = [
     "heading": "Batch events Experimental · 7.1015.0",
     "anchor": "batch-events",
     "level": 2,
-    "content": ", and take a and run asynchronously. Each returns when the request was queued, or when it could not be sent at all. The outcome arrives later on one of the interfaces below: exactly one of its two methods fires per request, never from inside the call. Take the batch number from , which is filled when the acquirer returns one. Experimental\nThese methods are marked and may change in a later release. In Kotlin, opt in with to remove the compiler warning. Batch operations work only for acquirers that offer them. Check the Batch Operations section of your acquirer's page under Functionalities. For the other acquirers, settlement is automatic."
+    "content": ", and take a and run asynchronously. Each returns when the request was queued, or when it could not be sent at all. The outcome arrives later on one of the interfaces below: exactly one of its two methods fires per request, never from inside the call. Take the batch number from , which is filled when the acquirer returns one. Experimental\nThese methods are marked and may change in a later release. In Kotlin, opt in with to remove the compiler warning. Batch operations work only for acquirers that offer them. Check the Batch Operations section of your acquirer's page under Functionalities. For the other acquirers, settlement is automatic. is a Kotlin value class, so call the batch methods from Kotlin. Object details: Batch objects."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -527,7 +519,7 @@ export const referenceIndex = [
     "heading": "Threading",
     "anchor": "threading",
     "level": 2,
-    "content": "If you build a shared wrapper for both PAX and HiLite, always use on listener calls to be safe on both paths."
+    "content": "The SDK delivers every event on a background thread pool, for every connection method ( and ). Each event is posted separately to that pool, so: Never update the UI directly from a callback. Switch to the main thread first, for example with or .\nThe order in which your delegate receives events is not guaranteed. Two events the SDK sends one after the other can reach your app in the opposite order (for example , and , or and on a Remote operation). Do not build logic that depends on their order, and make your handlers safe to run concurrently."
   },
   {
     "pageTitle": "Android SDK — Events Reference",
@@ -559,7 +551,7 @@ export const referenceIndex = [
     "heading": "Capabilities not available on HiLite",
     "anchor": "capabilities-not-available-on-hilite",
     "level": 2,
-    "content": "Pre-authorization — no on-device pre-authorization flow on HiLite\nRemote sale on-terminal — HiLite has no manual card entry keypad\npolling — currently PAX only"
+    "content": "Pre-authorization — no on-device pre-authorization flow on HiLite\nRemote sale on-terminal — HiLite has no manual card entry keypad\npolling — currently PAX only\nFee mitigation and Level 2 data — the SDK sends the reader the amount you pass, unchanged. It does not add a fee or a tax and does not send , , or to the reader. See Fee Mitigation\nInitialisation without credentials — the overloads without load the credentials from a PAX terminal's remote configuration. With a HiLite, always pass PAX-only SDK 7.1015.0 features — , the experimental batch operations (, , ), the status and Store and Forward are not available on the HiLite path"
   },
   {
     "pageTitle": "Android HiLite — Integration Guide",
@@ -575,7 +567,7 @@ export const referenceIndex = [
     "heading": "Authentication",
     "anchor": "authentication",
     "level": 2,
-    "content": "The HiLite Bluetooth path does not use a — the reader connects directly over Bluetooth, not through the Handpoint Cloud."
+    "content": "The HiLite Bluetooth path does not use a — the reader connects directly over Bluetooth, not through the Handpoint Cloud. The shared secret is required: it secures the link between the SDK and the reader. Since SDK 7.1015.0 the SDK converts it to uppercase, so a lowercase secret works."
   },
   {
     "pageTitle": "Android HiLite — Integration Guide",
@@ -639,7 +631,7 @@ export const referenceIndex = [
     "heading": "Option B — Direct connect by MAC address",
     "anchor": "option-b-direct-connect-by-mac-address",
     "level": 3,
-    "content": "By default, the SDK reconnects automatically if the connection is lost. To disable:"
+    "content": "By default, the SDK reconnects automatically if the connection is lost. To disable it, pass a instance at initialisation:"
   },
   {
     "pageTitle": "Android HiLite — Integration Guide",
@@ -679,7 +671,7 @@ export const referenceIndex = [
     "heading": "Device management",
     "anchor": "device-management",
     "level": 2,
-    "content": "Methods available on the instance for managing the HiLite connection and terminal state. HiLite limitations always returns on HiLite (BluetoothConnection is not an AndroidPaymentConnection). is PAX-only and is not available on HiLite."
+    "content": "Methods available on the instance for managing the HiLite connection and terminal state. HiLite limitations always returns on HiLite. is not available on the HiLite path: it returns and reports through . is PAX-only and is not available on HiLite."
   },
   {
     "pageTitle": "Android HiLite — Integration Guide",
@@ -908,10 +900,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Android SDK — HiLite Integration Walkthrough",
     "pagePath": "/reference/android-hilite-integration-walkthrough",
-    "heading": "Receipt printing",
-    "anchor": "receipt-printing",
+    "heading": "Receipts",
+    "anchor": "receipts",
     "level": 3,
-    "content": "in contains inline HTML or a hosted URL (depending on the setting in ). Pass it to — the SDK sends it to the HiLite terminal's printer: Print only after or . Never print for or ."
+    "content": "and in contain inline HTML or a hosted URL (depending on the setting in ). is not available on the HiLite path — it returns and reports . Show the receipt in your app, send it to the customer, or print it on a printer your app controls. Issue a receipt only after or . Never for or ."
   },
   {
     "pageTitle": "Android SDK — HiLite Integration Walkthrough",
@@ -1008,6 +1000,14 @@ export const referenceIndex = [
     "anchor": "logging",
     "level": 2,
     "content": "Logging is a support requirement, not a debugging convenience. When an issue reaches the support team, logs are the primary diagnostic tool. Capture everything."
+  },
+  {
+    "pageTitle": "Android SDK — HiLite Integration Walkthrough",
+    "pagePath": "/reference/android-hilite-integration-walkthrough",
+    "heading": "SDK log level",
+    "anchor": "sdk-log-level",
+    "level": 3,
+    "content": "sets the SDK log level and sends it to the HILITE. Levels: , , (default), , . New in 7.1015.0 The SDK log honours this level in every build: set while you reproduce an issue to see debug lines. Card numbers, expiry dates, cardholder names and credentials are redacted from SDK logs."
   },
   {
     "pageTitle": "Android SDK — HiLite Integration Walkthrough",
@@ -1215,7 +1215,7 @@ export const referenceIndex = [
     "heading": "Logcat tags",
     "anchor": "logcat-tags",
     "level": 3,
-    "content": "When sending logs to Handpoint Integration Support, include output from all of these tags: Include the terminal serial number, SDK version (), and the approximate time of the issue when filing a support request. Activity-side handling\nThis walkthrough covers the singleton side. Your Activity's implementation needs to:\nBranch on (or the corresponding enum) for each financial status in the finStatus table above\nExtract from and results\nShow + on and Surface as \"outcome unknown — verify with acquirer before retrying\"\nPrint the receipt via for terminal statuses (see Section 3) The demo app's is the reference for this side of the integration."
+    "content": "When sending logs to Handpoint Integration Support, include output from all of these tags: To include debug lines when reproducing an issue, call first, and set it back to afterwards. Include the terminal serial number, SDK version (), and the approximate time of the issue when filing a support request. Activity-side handling\nThis walkthrough covers the singleton side. Your Activity's implementation needs to:\nBranch on (or the corresponding enum) for each financial status in the finStatus table above\nExtract from and results\nShow + on and Surface as \"outcome unknown — verify with acquirer before retrying\"\nPrint the receipt via for terminal statuses (see Section 3) The demo app's is the reference for this side of the integration."
   },
   {
     "pageTitle": "Android SDK — Integration Walkthrough",
@@ -1247,7 +1247,7 @@ export const referenceIndex = [
     "heading": "`HandpointCredentials`",
     "anchor": "handpointcredentials",
     "level": 3,
-    "content": "A class holding the credentials used to authenticate with the payment terminal."
+    "content": "A class holding the credentials used to authenticate with the payment terminal. is optional New in 7.1015.0 — and have overloads without . The shared secret and the Cloud API key are then loaded from the terminal's remote configuration once it connects. See ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1255,7 +1255,7 @@ export const referenceIndex = [
     "heading": "`HapiFactory`",
     "anchor": "hapifactory",
     "level": 3,
-    "content": "A factory that creates the interface instance. Use the static method: On PAX with SDK 7.1015.0 or later, you can leave out the credentials: . The SDK then takes the shared secret and Cloud API key from the terminal's configuration. See Start without credentials. is a Java class — use positional arguments, not named arguments."
+    "content": "A factory that creates the interface instance. is a Kotlin ; is also a static method for Java callers. Initialisation without credentials New in 7.1015.0 — PAX SmartPOS only. Overloads without load the shared secret and the Cloud API key from the terminal's remote configuration once it connects. See Start without credentials: If the terminal is moved to another merchant, an SDK initialised with a shared secret refuses later operations until you re-initialise it with the new merchant's credentials; an SDK initialised without credentials follows the new merchant. See ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1263,7 +1263,7 @@ export const referenceIndex = [
     "heading": "`Settings`",
     "anchor": "settings",
     "level": 3,
-    "content": "Controls SDK behavior at initialization time. Settings class package is in every 7.x release. does not exist. If you get , change the import to ."
+    "content": "Controls SDK behavior at initialization time. All properties are public fields (), so Java code reads and writes them directly. Settings class package is in every 7.x release. does not exist. If you get , change the import to ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1271,7 +1271,7 @@ export const referenceIndex = [
     "heading": "`Device`",
     "anchor": "device",
     "level": 3,
-    "content": "Represents a payment terminal connection target. The property (or ) identifies the terminal in logs and support requests."
+    "content": "Represents a payment terminal connection target. has no serial number property. The terminal serial number is in ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1279,7 +1279,7 @@ export const referenceIndex = [
     "heading": "`OperationStartResult`",
     "anchor": "operationstartresult",
     "level": 3,
-    "content": "Returned synchronously by every financial operation (, , etc.)."
+    "content": "Returned synchronously by every financial operation (, , etc.). The constructor and gained the fourth parameter in 7.1015.0. Code compiled against 7.1014.x that creates or copies an (for example in a test fake) must be recompiled."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1348,16 +1348,16 @@ export const referenceIndex = [
   {
     "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
-    "heading": "`CardReadData` New in 7.1014.5",
-    "anchor": "cardreaddata-new-in-7-1014-5",
+    "heading": "`CardReadData` New in 7.1015.0",
+    "anchor": "cardreaddata",
     "level": 3,
-    "content": "Delivered by as soon as the SDK reads a card, before the transaction is sent to Handpoint. Never contains the full PAN (PCI DSS 3.4.1)."
+    "content": "Delivered by as soon as the SDK reads a chip, contactless or swiped card, before the transaction is sent to Handpoint. Never contains the full PAN (PCI DSS 3.4.1)."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
-    "heading": "`CardEntryMode` New in 7.1014.5",
-    "anchor": "cardentrymode-new-in-7-1014-5",
+    "heading": "`CardEntryMode` New in 7.1015.0",
+    "anchor": "cardentrymode",
     "level": 3,
     "content": "How the card was read, as reported in . Distinct from (which appears in the transaction result)."
   },
@@ -1399,7 +1399,7 @@ export const referenceIndex = [
     "heading": "`Status` enum (`StatusInfo.Status`)",
     "anchor": "status-enum",
     "level": 3,
-    "content": "Delivered as in . Key values: The full enum contains many values covering every step of the card interaction. Use the branch in your block to handle mid-transaction updates generically (update a status message in your UI with )."
+    "content": "Delivered as in . Key values: , , and their failure values report configuration updates, not terminal software updates. Status events are delivered on a thread pool: can arrive before or after and the failed transaction's , so do not rely on their order. The full enum contains many values covering every step of the card interaction. Use the branch in your block to handle mid-transaction updates generically (update a status message in your UI with )."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1407,7 +1407,7 @@ export const referenceIndex = [
     "heading": "`LogLevel`",
     "anchor": "loglevel",
     "level": 3,
-    "content": "Controls SDK and terminal log verbosity. Set via after ."
+    "content": "Controls SDK and terminal log verbosity. Set via after . Since 7.1015.0 also works on PAX, and card numbers, expiry dates, cardholder names, address verification data and credentials are redacted from the SDK log."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1415,7 +1415,7 @@ export const referenceIndex = [
     "heading": "`CardSchemeName`",
     "anchor": "cardschemename",
     "level": 3,
-    "content": "Card network string as emitted by the terminal firmware (always uppercase). Confirmed from live terminal captures: , , , . Other brands follow the same pattern."
+    "content": "is a , not an enum. It holds the card network name as emitted by the terminal firmware (always uppercase). Confirmed from live terminal captures: , , , . Other brands follow the same pattern."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1479,7 +1479,7 @@ export const referenceIndex = [
     "heading": "`Options` (base class)",
     "anchor": "options-base-class",
     "level": 3,
-    "content": "Available on every options object — the root of the options inheritance chain."
+    "content": "Available on every options object — the root of the options inheritance chain. and are not on since 7.1015.0. They come from the interface, implemented by , and . has only. How the SDK builds the amount (7.1015.0). For and , pass the base amount. The SDK charges base + tip + fee + tax: the fee is , or the deprecated when is not set;\nthe tax is (zero when is ), or the deprecated when is not set;\nis part of the tax and is never added twice. A (and ) sends the base amount plus tip only, with no fee, tax or Level 2 data — set them on the capture instead. The amount is sent as given, so it must already include the fee and the tax. Refunds (, , ) do not start when the options set , , or , even with a zero value: send the refund total as the amount."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1487,7 +1487,7 @@ export const referenceIndex = [
     "heading": "`SaleOptions`",
     "anchor": "saleoptions",
     "level": 3,
-    "content": "Options for and . Inherits from → → ."
+    "content": "Options for and for . Inherits from → → , and implements . Sale with a fee and Level 2 data (charges 100.00 + 3.00 + 1.04):"
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1503,7 +1503,7 @@ export const referenceIndex = [
     "heading": "`RefundOptions`",
     "anchor": "refundoptions",
     "level": 3,
-    "content": "Options for . Inherits , , , , from parent classes. Additional field:\n— same as .\n— Mastercard remittance."
+    "content": "Options for and . Inherits , , , , , from parent classes. Additional fields:\n— same as (default ).\n— Mastercard remittance. Pass it to the constructor. A refund does not start when the options set , or , even with a zero value. is and a follows, both with the message \"Refunds do not accept surcharge or tax amounts: send the refund total as the amount\"."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1511,15 +1511,15 @@ export const referenceIndex = [
     "heading": "`MoToOptions`",
     "anchor": "motooptions",
     "level": 3,
-    "content": "Options for all MOTO/keyed-entry operations."
+    "content": "Options for all card-not-present operations (Remote Sale, Remote Refund, Remote Pre-Authorization). Inherits from → . For , use ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
-    "heading": "`MoToSaleOptions`",
+    "heading": "`MoToSaleOptions` New in 7.1015.0",
     "anchor": "motosaleoptions",
     "level": 3,
-    "content": "Options for the overload. Extends . All fields (, , , , , , , ) are inherited from . The older overload is deprecated in favor of the one above."
+    "content": "Options for the overload. Extends and implements . All fields are inherited. It adds: The older overload is deprecated in favor of the one above."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1532,18 +1532,50 @@ export const referenceIndex = [
   {
     "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
-    "heading": "`PreAuthorizationCaptureOptions`",
+    "heading": "`PreAuthorizationCaptureOptions` New in 7.1015.0",
     "anchor": "preauthorizationcaptureoptions",
     "level": 3,
-    "content": "Options for the overload. Extends directly. The older overload is deprecated in favor of the one above."
+    "content": "Options for the overload. Extends directly and implements . The capture amount is sent as given: it must already include the fee and the tax. The older overload is deprecated in favor of the one above."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
-    "heading": "`TipAdjustmentOptions`",
+    "heading": "`TipAdjustmentOptions` New in 7.1015.0",
     "anchor": "tipadjustmentoptions",
     "level": 3,
-    "content": "Options for the overload. Extends directly. The older overload is deprecated in favor of the one above."
+    "content": "Options for the overload. Extends directly. It does not implement : it has but no . The older overload is deprecated in favor of the one above."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`Level2Options` New in 7.1015.0",
+    "anchor": "level2options",
+    "level": 3,
+    "content": "Interface implemented by the options of the operations that send Level 2 (B2B / corporate card) purchasing data: , and . Both properties are experimental and need . See Level 2 Purchasing Data. The SDK refuses the operation before it starts when: is set without a ;\nhas characters other than ;\nis longer than 25 characters. In 7.1014.1 these two fields were on the base class. Code compiled against 7.1014.x that uses them on or fails with ; move them to the options classes above."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`TaxInformation`",
+    "anchor": "taxinformation",
+    "level": 3,
+    "content": "Level 2 tax data. Set on or ; returned on . On and the SDK adds to the amount (zero when tax exempt)."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`Fee` New in 7.1015.0",
+    "anchor": "fee",
+    "level": 3,
+    "content": "Fee-mitigation input, set on . Supported on , and . Whether the fee is applied is decided by the gateway — see . See Fee Mitigation. The SDK refuses the operation when or is negative, when is also set with a different amount, or when is greater than ."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`FeeMitigationProgram` New in 7.1015.0",
+    "anchor": "feemitigationprogram",
+    "level": 3,
+    "content": ""
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1551,7 +1583,7 @@ export const referenceIndex = [
     "heading": "`MerchantAuth` and `Credential`",
     "anchor": "merchantauth-and-credential",
     "level": 3,
-    "content": "Used for multi-MID (sub-merchant) scenarios — overrides the terminal's default MID/TID for a single transaction. holds one or more objects: fields:"
+    "content": "Used for multi-MID (sub-merchant) scenarios — overrides the terminal's default MID/TID for a single transaction. holds one or more objects: fields: When is set, at least one of , or must be set. Invalid combinations throw when the credential is added to a . Binary changes in 7.1015.0\nThe primary constructor and have a fifth parameter, ; the one- to four-argument constructors are unchanged. was removed — use ( in Java). Recompile code that uses them."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1575,7 +1607,7 @@ export const referenceIndex = [
     "heading": "`Billing`",
     "anchor": "billing",
     "level": 3,
-    "content": "Billing address for Address Verification Service (AVS) checks on MOTO transactions."
+    "content": "Billing address for Address Verification Service (AVS) checks on card-not-present transactions."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1583,7 +1615,7 @@ export const referenceIndex = [
     "heading": "`Balance`",
     "anchor": "balance",
     "level": 3,
-    "content": "Balance returned by the issuer (e.g. for prepaid or debit cards). Use or for sign checks."
+    "content": "Balance returned by the issuer (e.g. for prepaid or debit cards). Use or ( / in Java) for sign checks."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1660,18 +1692,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
-    "heading": "`DeviceCapabilities`",
-    "anchor": "devicecapabilities",
-    "level": 2,
-    "content": "Returned via ."
-  },
-  {
-    "pageTitle": "Android SDK — Objects Reference",
-    "pagePath": "/reference/android-objects-reference",
     "heading": "`AddressVerification`",
     "anchor": "addressverification",
     "level": 2,
-    "content": "AVS result — present on for MOTO transactions that performed an AVS check. enum values: , , , , , , , , , , ."
+    "content": "AVS result — present on for card-not-present transactions that performed an AVS check. enum values: , , , , , , , , , , ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1695,7 +1719,7 @@ export const referenceIndex = [
     "heading": "`OperationDto` sealed class",
     "anchor": "operationdto-sealed-class",
     "level": 2,
-    "content": "Specifies the financial operation to execute after card tokenization. Passed to ."
+    "content": "Specifies the financial operation to execute after card tokenization. Passed to and to ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1703,7 +1727,7 @@ export const referenceIndex = [
     "heading": "Subclasses",
     "anchor": "subclasses",
     "level": 3,
-    "content": ""
+    "content": "is required on every subclass."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1711,15 +1735,15 @@ export const referenceIndex = [
     "heading": "`ResumeCallback` interface",
     "anchor": "resumecallback-interface",
     "level": 2,
-    "content": "Returned in . Call one method to continue or abort the tokenized operation."
+    "content": "Returned in . Call one method to continue or abort the tokenized operation. Each method can be called once. A second call throws , or (if the wait timed out); any other invalid state throws . Resumed sale options (7.1015.0): when you resume with , the SDK merges its options with those of the original request: , , , and left in the resumed options take the value of the original request;\nis if either the resumed or the original options set it. There is no way to clear one of these fields on resume, and they are not re-validated against a different resumed amount or currency. The SDK adds the fee and the tax to the resumed amount, as for ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
     "pagePath": "/reference/android-objects-reference",
-    "heading": "`ResumeDependantOperationExecutor` interface",
-    "anchor": "resumedependantoperationexecutor-interface",
+    "heading": "`ResumeDependantOperation` interface",
+    "anchor": "resumedependantoperation-interface",
     "level": 2,
-    "content": "Returned in and for cloud tokenized flow operations."
+    "content": "Passed to for Cloud tokenized refunds, refund reversals and sale reversals: Call one method to continue or abort the operation. Each method can be called once; a second call throws , or . subclasses: holds an amount in minor units and throws if it is not greater than zero."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1727,7 +1751,7 @@ export const referenceIndex = [
     "heading": "`Acquirer` enum",
     "anchor": "acquirer-enum",
     "level": 2,
-    "content": "Supported acquirers for merchant authentication."
+    "content": "Supported acquirers for merchant authentication. Each value has a property ( in Java), which replaces the method removed in 7.1015.0. is what returns for an unrecognised value. A with is rejected."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1743,7 +1767,23 @@ export const referenceIndex = [
     "heading": "`Surcharge` object",
     "anchor": "surcharge-object",
     "level": 2,
-    "content": "Fee mitigation surcharge detail. returns a object (not a ) since SDK 7.1014.5. Deprecated — use () instead. See Transaction Result Object. Only present when fee mitigation is enabled for the merchant. See Fee Mitigation for merchant configuration details."
+    "content": "Deprecated — use (). is still filled for a surcharge. See Transaction Result Object. is when the gateway response has no surcharge information. Card-present pre-authorizations return it too since 7.1015.0. See Fee Mitigation for merchant configuration details."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`FeeResult` object New in 7.1015.0",
+    "anchor": "feeresult",
+    "level": 2,
+    "content": "Outcome of a sent on a sale, Remote Sale or pre-authorization capture. Returned as ; if no fee was sent."
+  },
+  {
+    "pageTitle": "Android SDK — Objects Reference",
+    "pagePath": "/reference/android-objects-reference",
+    "heading": "`FeeReason`",
+    "anchor": "feereason",
+    "level": 3,
+    "content": "See Fee Mitigation for what each reason means."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1783,7 +1823,7 @@ export const referenceIndex = [
     "heading": "Authentication",
     "anchor": "authentication",
     "level": 2,
-    "content": "The is a 64-character hex string unique to the merchant. The is not required for standard card-present integrations."
+    "content": "The is a 64-character hex string unique to the merchant; the SDK converts it to uppercase (SDK 7.1015.0+). The is not required for standard card-present integrations. Since SDK 7.1015.0 you can also initialise without credentials: the SDK then loads the shared secret and the Cloud API key from the terminal's remote configuration once it connects. See step 4."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -1831,7 +1871,7 @@ export const referenceIndex = [
     "heading": "4. Implement the Events interface and initialise",
     "anchor": "4-implement-the-events-interface-and-initialise",
     "level": 3,
-    "content": "Wait for InitialisationComplete\nDo not call or any financial operation until fires with . Calling before initialisation results in or ."
+    "content": "Wait for InitialisationComplete\nDo not call or any financial operation until fires with . Calling before initialisation results in or . Terminal moved to another merchant (SDK 7.1015.0+)\nIf the terminal is reassigned to another merchant, the transaction in flight ends with \"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials.\" and receives . If you initialised with a shared secret, later operations are refused until you re-initialise with the new merchant's credentials. If you initialised without credentials, the SDK follows the new merchant."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -1860,10 +1900,18 @@ export const referenceIndex = [
   {
     "pageTitle": "Android PAX — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
+    "heading": "Fees, tax and Level 2 data (SDK 7.1015.0+)",
+    "anchor": "fees-tax-and-level-2-data-sdk-7-1015-0",
+    "level": 3,
+    "content": "Pass the base amount to , (a with ) and . The SDK charges base + tip + fee + tax: the fee is (or the deprecated ), and the tax is (zero when tax exempt, or the deprecated when is not set). is part of the tax and is not added twice. Level 2 data (, ) goes on , or . has only.\nThe SDK refuses, before the operation starts, without a , and a that is longer than 25 characters or has characters other than .\nThe result reports the outcome in major units: (, with , and ), the deprecated , , and . See Fee Mitigation and Level 2 Purchasing Data."
+  },
+  {
+    "pageTitle": "Android PAX — Integration Guide",
+    "pagePath": "/reference/android-pax-integration-guide",
     "heading": "Transaction recovery",
     "anchor": "transaction-recovery",
     "level": 2,
-    "content": "Always persist the to your database before calling any financial operation. If the result does not arrive in within your timeout (typically 90 s), poll in the background: → Full implementation with code examples: Transaction recovery — Android SDK"
+    "content": "Always persist the returned in to your database as soon as the operation starts, before waiting for the result. If the result does not arrive in within your timeout (typically 90 s), poll in the background: → Full implementation with code examples: Transaction recovery — Android SDK"
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -1879,7 +1927,7 @@ export const referenceIndex = [
     "heading": "Refund",
     "anchor": "refund",
     "level": 3,
-    "content": "Use for post-settlement returns where the cardholder presents their card at the terminal. For same-day cancellations of unsettled transactions, use Reversal instead — it is faster and incurs no interchange fees. Check . A linked refund fails if the refund amount exceeds the original ."
+    "content": "Use for post-settlement returns where the cardholder presents their card at the terminal. For same-day cancellations of unsettled transactions, use Reversal instead — it is faster and incurs no interchange fees. Check . A linked refund fails if the refund amount exceeds the original . Pass the refund total as the amount. Since SDK 7.1015.0, , and do not start when the options set , , or (even zero): is and delivers a result with \"Refunds do not accept surcharge or tax amounts: send the refund total as the amount\"."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -1895,15 +1943,15 @@ export const referenceIndex = [
     "heading": "Pre-Authorization",
     "anchor": "pre-authorization",
     "level": 3,
-    "content": "Use for hotel check-ins, car rentals, or any flow where the final amount is unknown at card presentation. Supporting pre-auth means implementing the full lifecycle: Create → (optional Increase / Decrease) → Capture → or Reversal to release unused holds. Both Capture and Reversal results arrive in . Always reverse unused pre-auths — unreleased holds affect cardholder available credit and expire after 7–30 days. To pass a on capture, use : . The overload is deprecated in favor of this one."
+    "content": "Use for hotel check-ins, car rentals, or any flow where the final amount is unknown at card presentation. Supporting pre-auth means implementing the full lifecycle: Create → (optional Increase / Decrease) → Capture → or Reversal to release unused holds. Both Capture and Reversal results arrive in . Always reverse unused pre-auths — unreleased holds affect cardholder available credit and expire after 7–30 days. Since SDK 7.1015.0, a pre-authorization holds the base amount (plus tip) only: no surcharge, fee, tax or Level 2 data is sent with it. Set them on the capture instead. The capture amount is sent as given, so it must already include the fee and the tax: also carries and (). The overload is deprecated in favor of this one."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
-    "heading": "MOTO Sale (Key Entry)",
+    "heading": "Remote Sale (Keyed Entry)",
     "anchor": "moto-sale-key-entry",
     "level": 3,
-    "content": "Use when a cardholder reads their card details over the phone and an operator keys them directly on the PAX terminal's touchscreen. Despite using the physical terminal, this is processed as a MOTO (card-not-present) transaction and incurs higher interchange rates — confirm the fee structure with your acquirer. Requires in and MOTO enabled for the merchant by Handpoint. Check — means the operator exited the entry screen."
+    "content": "Use when a cardholder reads their card details over the phone and an operator keys them directly on the PAX terminal's touchscreen. Despite using the physical terminal, this is processed as a card-not-present transaction and incurs higher interchange rates — confirm the fee structure with your acquirer. Requires a Cloud API key (in , or from the terminal's remote configuration when you initialise without credentials) and Remote Sale enabled for the merchant by Handpoint. Check — means the operator exited the entry screen. To pass a fee, Level 2 data or a card token, use ; the overload is deprecated (SDK 7.1015.0+). Since SDK 7.1015.0, Remote Sale, Remote Refund and Remote Pre-Authorization results include , and , fires for them, and a gateway decline ends with the issuer response code and "
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -1919,7 +1967,7 @@ export const referenceIndex = [
     "heading": "Tip Adjustment",
     "anchor": "tip-adjustment",
     "level": 3,
-    "content": "Use in tip-at-table flows — the cardholder signs a paper receipt after the sale and writes in a tip, and the cashier enters it before batch close. This is distinct from Sale with Tip, which collects the tip at checkout before authorisation. means the SDK sent the adjustment to the gateway. Must be called before batch close — see the Utility methods table for confirmed PAX return values."
+    "content": "Use in tip-at-table flows — the cardholder signs a paper receipt after the sale and writes in a tip, and the cashier enters it before batch close. This is distinct from Sale with Tip, which collects the tip at checkout before authorisation. To send Level 2 tax data with the adjustment, use (). The overload that takes plain is deprecated (SDK 7.1015.0+). means the SDK sent the adjustment to the gateway. Must be called before batch close — see the Utility methods table for confirmed PAX return values."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -1940,26 +1988,26 @@ export const referenceIndex = [
   {
     "pageTitle": "Android PAX — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
-    "heading": "MOTO Refund",
+    "heading": "Remote Refund",
     "anchor": "moto-refund",
     "level": 3,
-    "content": "Use for card-not-present refunds processed over the phone or through a back-office operator. No card presentation is required. Requires in and MOTO enabled for the merchant. The linked variant limits the refund amount to that of the original transaction."
+    "content": "Use for card-not-present refunds processed over the phone or through a back-office operator. No card presentation is required. Requires a Cloud API key and Remote Refund enabled for the merchant. The linked variant limits the refund amount to that of the original transaction. Pass the refund total; a surcharge, fee or tax in the options is rejected (SDK 7.1015.0+)."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
-    "heading": "MOTO Reversal",
+    "heading": "Remote Reversal",
     "anchor": "moto-reversal",
     "level": 3,
-    "content": "Use to void a MOTO sale or MOTO refund before the batch closes. No card is required. Must be called before batch close. After settlement, use a MOTO Refund instead."
+    "content": "Use to void a Remote Sale or Remote Refund before the batch closes. No card is required. Must be called before batch close. After settlement, use a Remote Refund instead."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
     "pagePath": "/reference/android-pax-integration-guide",
-    "heading": "MOTO Pre-Authorization",
+    "heading": "Remote Pre-Authorization",
     "anchor": "moto-pre-authorization",
     "level": 3,
-    "content": "Use to place a card-not-present pre-authorization hold — for example, when taking a booking by phone. The cardholder's card details are keyed in by the operator on the terminal. Capture or reverse the hold using or as with a card-present pre-auth. Requires MOTO to be enabled for the merchant."
+    "content": "Use to place a card-not-present pre-authorization hold — for example, when taking a booking by phone. The cardholder's card details are keyed in by the operator on the terminal. Capture or reverse the hold using or as with a card-present pre-auth. As with a card-present pre-auth, the hold is the base amount (plus tip) only; put any fee and tax on the capture (SDK 7.1015.0+). Requires Remote Pre-Authorization to be enabled for the merchant."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -1984,6 +2032,14 @@ export const referenceIndex = [
     "anchor": "tokenized-sale",
     "level": 3,
     "content": "Use when you want to tokenize the card and then immediately complete a sale in a single card-tap flow. The SDK fires after tokenization — your app decides whether to proceed with the sale or cancel. Only is valid when calling — passing any other operation type returns . Calling any method after timeout or cancellation throws an exception."
+  },
+  {
+    "pageTitle": "Android PAX — Integration Guide",
+    "pagePath": "/reference/android-pax-integration-guide",
+    "heading": "Batch operations (experimental)",
+    "anchor": "batch-operations-experimental",
+    "level": 3,
+    "content": "SDK 7.1015.0 adds , and . They are : opt in with , and expect the API to change. Each call returns when the request was accepted; the outcome arrives on an event interface. A batch that does not exist is reported as . Batch operations work only for acquirers that offer them. In 7.1015.0, returns at most the 5 most recent transactions, and a failed close may still have closed the batch: see Batch events before you use them."
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -2143,7 +2199,7 @@ export const referenceIndex = [
     "heading": "Permissions your app must declare",
     "anchor": "permissions-your-app-must-declare",
     "level": 3,
-    "content": "SDK-merged permissions\nThe SDK's own automatically merges PAX-specific permissions (, , etc.) into your APK — you do not need to declare them manually."
+    "content": "The SDK does not need or (SDK 7.1014.1+). The SDK no longer downloads or installs terminal software updates; PAX device software is managed through PAX Store. SDK-merged permissions\nThe SDK's own automatically merges PAX-specific permissions (, , etc.) into your APK — you do not need to declare them manually."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2159,7 +2215,15 @@ export const referenceIndex = [
     "heading": "4. Initialize the SDK",
     "anchor": "4-initialize-the-sdk",
     "level": 2,
-    "content": "Optional event interfaces\nBeyond the required interface, the SDK exposes additional event interfaces you can implement on the same delegate class for additional callbacks: For PAX, is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the HiLite guide). For HiLite / Bluetooth, trigger discovery instead of calling directly:"
+    "content": ""
+  },
+  {
+    "pageTitle": "Android SDK — Setup & Initialization",
+    "pagePath": "/reference/android-sdk-setup",
+    "heading": "Initialise without credentials (SDK 7.1015.0+)",
+    "anchor": "initialise-without-credentials-sdk-7-1015-0",
+    "level": 3,
+    "content": "On PAX SmartPOS you can leave out and let the terminal's configuration supply the shared secret and the Cloud API key. See Start without credentials, which also covers what happens when the terminal is moved to another merchant. Optional event interfaces\nBeyond the required interface, the SDK exposes additional event interfaces you can implement on the same delegate class for additional callbacks: For PAX, is not required — the terminal renders its own signature capture screen. For HiLite/Bluetooth, implement it (see the HiLite guide). For HiLite / Bluetooth, trigger discovery instead of calling directly:"
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2191,7 +2255,7 @@ export const referenceIndex = [
     "heading": "Handle a merchant change",
     "anchor": "handle-a-merchant-change",
     "level": 3,
-    "content": "Without credentials, the merchant is decided in TMS, not by your app: if the terminal is reassigned in TMS, its payments go to the new merchant. Watch for the change: delivers when a configuration update moves the terminal to another merchant.\nThe transaction that was in progress ends with and the message. It was not sent for authorization, so nothing was charged. Start it again if the new merchant is the right one.\ncan arrive before or after and the failed transaction's . Don't rely on their order. Keep if your app must guarantee which merchant it processes for."
+    "content": "Without credentials, the merchant is decided in TMS, not by your app: if the terminal is reassigned in TMS, its payments go to the new merchant. Watch for the change: delivers when a configuration update moves the terminal to another merchant.\nThe transaction that was in progress ends with and the message \"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials.\" It was not resent under the new merchant, so nothing was charged. Start it again if the new merchant is the right one.\ncan arrive before or after and the failed transaction's . Don't rely on their order. With a shared secret, call again with the new merchant's credentials. A shared secret that doesn't match the terminal for any other reason fails with \"Merchant credentials don't match "
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2231,7 +2295,7 @@ export const referenceIndex = [
     "heading": "`Settings` fields",
     "anchor": "settings-fields",
     "level": 2,
-    "content": ""
+    "content": "is . All its fields are , so Java code assigns them directly ()."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2240,6 +2304,14 @@ export const referenceIndex = [
     "anchor": "available-operations",
     "level": 2,
     "content": "All financial operations return (except where noted). Check before persisting the transaction reference — see the Integration Walkthrough for the full transaction lifecycle. Amounts are always in minor units (cents, pence, etc.) as . 100 = $1.00 USD, 100 = £1.00 GBP."
+  },
+  {
+    "pageTitle": "Android SDK — Setup & Initialization",
+    "pagePath": "/reference/android-sdk-setup",
+    "heading": "How the SDK builds the amount (SDK 7.1015.0+)",
+    "anchor": "how-the-sdk-builds-the-amount-sdk-7-1015-0",
+    "level": 3,
+    "content": "Level 2 data (, ) is accepted by , and ; accepts only. These fields are . See Fee Mitigation and Level 2 Purchasing Data."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2263,7 +2335,7 @@ export const referenceIndex = [
     "heading": "Keyed entry operations",
     "anchor": "keyed-entry-operations",
     "level": 3,
-    "content": "The cardholder keys their card details directly into the PAX terminal — no physical card read. Requires merchant-level enablement — contact Handpoint Integration Support. must be present in ."
+    "content": "The cardholder keys their card details directly into the PAX terminal — no physical card read. Requires merchant-level enablement — contact Handpoint Integration Support. must be present in . Since SDK 7.1015.0, Remote Sale, Remote Refund and Remote Pre-Authorization results include , and , fires for them, and a gateway decline ends with the issuer response code and text (before, )."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2279,7 +2351,15 @@ export const referenceIndex = [
     "heading": "Transaction options",
     "anchor": "transaction-options",
     "level": 2,
-    "content": "Options classes live in . Add the relevant imports alongside the Section 4 imports: inherits from , which inherits from :"
+    "content": "Options classes live in . , , , and live in , and / in . Add the relevant imports alongside the Section 4 imports: inherits from , which inherits from :"
+  },
+  {
+    "pageTitle": "Android SDK — Setup & Initialization",
+    "pagePath": "/reference/android-sdk-setup",
+    "heading": "Fee, tax and Level 2 data (SDK 7.1015.0+)",
+    "anchor": "fee-tax-and-level-2-data-sdk-7-1015-0",
+    "level": 3,
+    "content": "Pass the base amount to ; the SDK adds the fee and the tax (see How the SDK builds the amount). replaces the deprecated , and replaces the deprecated . All amounts in options are minor units. The same Level 2 fields are on (for ) and (for ). has only. Before the operation starts, the SDK refuses: without a ;\na with characters other than , or longer than 25 characters;\na negative fee amount, a and a with different amounts, or a greater than . is . See Fee Mitigation and Level 2 Purchasing Data for the full rules."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2287,7 +2367,7 @@ export const referenceIndex = [
     "heading": "`TipConfiguration`",
     "anchor": "tipconfiguration",
     "level": 3,
-    "content": "Field names below are shown as Kotlin property names. If the underlying SDK class is Java, the IDE will synthesize Kotlin property accessors from getters/setters — verify the exact names with IDE autocomplete on a instance."
+    "content": "is a Kotlin class in . Its main fields:"
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2303,7 +2383,7 @@ export const referenceIndex = [
     "heading": "`MoToOptions`",
     "anchor": "motooptions",
     "level": 3,
-    "content": "Used for all MOTO operations. Inherits and from , and from — MOTO operations support multi-MID credential overrides via . is an enum in : For basic MOTO, with no configuration is sufficient."
+    "content": "Used for the card-not-present operations (Remote Sale, Remote Refund, Remote Pre-Authorization, keyed reversal, automatic refund). Inherits and from , and from — these operations support multi-MID credential overrides via . is an enum in : For a basic Remote Sale, or with no configuration is sufficient. The overload is deprecated (SDK 7.1015.0+)."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2319,7 +2399,7 @@ export const referenceIndex = [
     "heading": "`LogLevel` values",
     "anchor": "loglevel-values",
     "level": 3,
-    "content": "Pass to after :"
+    "content": "Pass to after . From least to most verbose: Since SDK 7.1015.0, the SDK log ( in Logcat) honours this level in every build: debug lines appear only after . also works on PAX. Card numbers, expiry dates, cardholder names, address verification data and credentials are redacted from the logs."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2340,10 +2420,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Android SDK — Setup & Initialization",
     "pagePath": "/reference/android-sdk-setup",
-    "heading": "`setLogLevel` fails with `DeviceIsBusyVerification` right after InitialisationComplete",
-    "anchor": "setloglevel-fails-with-deviceisbusyverification-right-after-initialisationcomplete",
+    "heading": "`setLogLevel` fails with `DeviceIsBusyVerification` right after InitialisationComplete (SDK 7.1014.x and earlier)",
+    "anchor": "setloglevel-fails-with-deviceisbusyverification-right-after-initialisationcomplete-sdk-7-1014-x-and-earlier",
     "level": 3,
-    "content": "Symptom: You call in your handler and the SDK logs: Cause: When fires, the cloud MOTO service initialization is still running in parallel. This briefly blocks the PAX terminal from accepting new commands. Fix: This error is non-critical. The SDK remains fully functional for card-present operations. You can either ignore the error (the log level defaults to in production builds) or retry after a short delay."
+    "content": "Fixed in SDK 7.1015.0\nOn PAX, now only sets the SDK log level and returns ; it no longer fails with . The rest of this entry applies to earlier versions only. Symptom: You call in your handler and the SDK logs: Cause: When fires, the cloud service initialization is still running in parallel. This briefly blocks the PAX terminal from accepting new commands. Fix: Upgrade to SDK 7.1015.0. On earlier versions the error is non-critical: the SDK remains fully functional for card-present operations, and you can ignore the error or retry after a short delay."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2351,7 +2431,7 @@ export const referenceIndex = [
     "heading": "`com.handpoint.api.shared.Settings` — Unresolved reference",
     "anchor": "com-handpoint-api-shared-settings-unresolved-reference",
     "level": 3,
-    "content": "Symptom: Build fails with when you write . Cause: In RC builds (7.1014.0+), the class moved from to . Fix:"
+    "content": "Symptom: Build fails with when you write . Cause: The SDK class is in the package, not . Fix:"
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2407,7 +2487,7 @@ export const referenceIndex = [
     "heading": "Card entry types — chip and contactless only",
     "anchor": "card-entry-types-chip-and-contactless-only",
     "level": 2,
-    "content": "SAF accepts chip (EMV contact) and contactless (NFC) transactions only. From SDK 7.1014.4 (SDKS-449), the SDK actively declines every mag-stripe (swipe) attempt in SAF mode. The terminal refuses the card and returns — the transaction is never stored. No application-side detection is needed or possible."
+    "content": "SAF accepts chip (EMV contact) and contactless (NFC) transactions only. From SDK 7.1015.0, the SDK refuses every mag-stripe (swipe) card in SAF mode, including a fallback swipe after a chip read failure. returns and an asking for the card to be inserted or tapped (see SAF declines). The SDK does not ask for a PIN, does not store the sale and does not keep the card data. No application-side detection is needed."
   },
   {
     "pageTitle": "Store-and-Forward — Android SDK",
@@ -2423,7 +2503,7 @@ export const referenceIndex = [
     "heading": "1. Gradle dependency",
     "anchor": "1-gradle-dependency",
     "level": 3,
-    "content": "SAF uses the same SDK artifact as standard PAX integration. No separate dependency is required. Minimum recommended version: 7.1014.4\nSeveral critical SAF bugs were fixed after the initial 7.1014.0 release:\n7.1014.3 (SDKS-448): Production SAF sales were routed to the staging SAF service — a critical data-loss bug affecting any integration on 7.1014.0–7.1014.2.\n7.1014.4 (SDKS-450, SDKS-454): The flag and the override were not being sent in stored transactions, causing gateway duplicate-check failures at forwarding time. Upgrade to 7.1014.4 or later before testing or going live with SAF. See Android SDK — Setup & Initialization for the full Gradle configuration including , packaging, and desugaring options."
+    "content": "SAF uses the same SDK artifact as standard PAX integration. No separate dependency is required. Minimum recommended version: 7.1015.0\nSeveral critical SAF bugs are fixed in 7.1015.0. On 7.1014.1 and earlier:\nProduction terminals forwarded their stored sales to the staging SAF service, so the sales never reached the acquirer and their status stayed in progress.\nEvery SAF sale in a currency other than GBP was declined as an invalid currency, whatever currency TMS set.\nStored sales were forwarded with the duplicate check, so the gateway could decline them as duplicates.\nin the result was not in MMYY format. Upgrade to 7.1015.0 or later before testing or going live with SAF. See Android SDK — Setup & Initialization for the full Gradle configuration including , packaging, and desugaring options"
   },
   {
     "pageTitle": "Store-and-Forward — Android SDK",
@@ -2439,7 +2519,7 @@ export const referenceIndex = [
     "heading": "3. Initialise the SAF API",
     "anchor": "3-initialise-the-saf-api",
     "level": 3,
-    "content": "Use instead of the standard . Then register the delegate explicitly and call . Always call after the factory\nAs of SDK 7.1014.0, does not auto-register the delegate. Omitting means none of your callbacks fire."
+    "content": "Use instead of the standard . Then register the delegate explicitly and call . Initialisation without credentials New in 7.1015.0 — has an overload without . The shared secret and the Cloud API key are loaded from the terminal's remote configuration once it connects. You still register the delegate and call : Always call after the factory\nAs of SDK 7.1014.0, does not auto-register the delegate. Omitting means none of your callbacks fire."
   },
   {
     "pageTitle": "Store-and-Forward — Android SDK",
@@ -2447,7 +2527,7 @@ export const referenceIndex = [
     "heading": "SAF sale",
     "anchor": "saf-sale",
     "level": 2,
-    "content": "Always set for SAF\nPass on every SAF sale. The SDK enables the duplicate check by default, but in SAF mode it runs at the gateway when the transaction is forwarded — potentially hours after the card was accepted. A transaction flagged as a duplicate is permanently declined with no cardholder present to confirm the retry. There is no recovery path. Check before assuming the sale was queued:"
+    "content": "Stored sales are forwarded without the duplicate check\nFrom SDK 7.1015.0, the SDK always forwards a stored sale with the gateway duplicate check disabled, whatever you set. The card was already accepted offline, so the gateway must not decline the sale as a duplicate when it is forwarded, hours later, with no cardholder present. On 7.1014.1 and earlier, pass on every SAF sale. Check before assuming the sale was queued: The card limit and the batch limit are checked after the card is read, when the sale is stored. A sale refused there returns and ends with a . See Limits and validation."
   },
   {
     "pageTitle": "Store-and-Forward — Android SDK",
@@ -2519,7 +2599,15 @@ export const referenceIndex = [
     "heading": "Limits and validation",
     "anchor": "limits-and-validation",
     "level": 2,
-    "content": "SAF limits are configured per-merchant in TMS. The SDK enforces them before a transaction is queued: When the sale is rejected before queuing, fires with:\n= empty string\n= / describing the limit that was exceeded Check for blank first to distinguish pre-validation failures from post-forward results:"
+    "content": "SAF limits are configured per-merchant in TMS. The SDK enforces them before a sale is stored: The currency is checked before the per-sale limit, because the limit is in the SAF currency. A sale refused by any of these checks is not stored. A SAF sale that carries a is also checked with the same fee rules as an online sale (see Fee Mitigation). When a sale is refused before the card is read, both the returned and the carry the sale's and the translated New in 7.1015.0 . On 7.1014.1 and earlier, the of that result was empty."
+  },
+  {
+    "pageTitle": "Store-and-Forward — Android SDK",
+    "pagePath": "/reference/android-store-and-forward-guide",
+    "heading": "SAF declines",
+    "anchor": "saf-declines",
+    "level": 3,
+    "content": "New in 7.1015.0 A sale refused by the SDK in SAF mode ends with a translated text in and . The text states the limit as an amount (or the accepted currency), in the card language when it is known, otherwise in the SDK's current language. Show to the merchant. On 7.1014.1 and earlier, held texts such as \"Invalid amount\" or \"Invalid currency: X. Expected: Y\"."
   },
   {
     "pageTitle": "Store-and-Forward — Android SDK",
@@ -2535,7 +2623,7 @@ export const referenceIndex = [
     "heading": "Receipt guidance",
     "anchor": "receipt-guidance",
     "level": 2,
-    "content": "Print two receipts for every SAF transaction: Many jurisdictions require a paper receipt at the time of sale even for deferred transactions. The deferred receipt should include the amount, time, and a reference number so the cardholder can be contacted if the final status is declined."
+    "content": "Print two receipts for every SAF transaction: The SAF result reports the card expiry in as MMYY (for example ) from SDK 7.1015.0. Many jurisdictions require a paper receipt at the time of sale even for deferred transactions. The deferred receipt should include the amount, time, and a reference number so the cardholder can be contacted if the final status is declined."
   },
   {
     "pageTitle": "Store-and-Forward — Android SDK",
@@ -2551,7 +2639,7 @@ export const referenceIndex = [
     "heading": "MAGStripe (swipe) in Store-and-Forward",
     "anchor": "magstripe-swipe-in-store-and-forward",
     "level": 2,
-    "content": "SDK 7.1014.4+ (SDKS-449) declines every swipe in SAF mode at the SDK level — no swipe transaction is ever stored or forwarded. The terminal refuses the card, and returns . No application code is required to block swipe. On SDK versions before 7.1014.4, swipe transactions were stored and forwarded, with significant risks: Upgrade to SDK 7.1014.4 or later (minimum recommended for SAF anyway — see the version callout at the top of this guide)."
+    "content": "SDK 7.1015.0+ refuses every swipe in SAF mode, including a fallback swipe after a chip read failure — no swipe transaction is ever stored or forwarded. returns with the text \"Offline sales do not accept swiped cards. Insert or tap the card.\" The SDK does not ask for a PIN and does not keep the card data. No application code is required to block swipe. On SDK 7.1014.1 and earlier, a swipe was stored when the terminal had network, with significant risks: Upgrade to SDK 7.1015.0 or later (minimum recommended for SAF anyway — see the version callout at the top of this guide)."
   },
   {
     "pageTitle": "Store-and-Forward — Android SDK",
@@ -2575,7 +2663,7 @@ export const referenceIndex = [
     "heading": "`transactionsStoredList` fires with zero amounts when the queue is empty",
     "anchor": "transactionsstoredlist-fires-with-zero-amounts-when-the-queue-is-empty",
     "level": 3,
-    "content": "The SDK returns internally when the queue is empty, which sets both and to zero even though a valid SAF config is loaded. Cache the (batch limit) from the first non-zero callback and reuse it for display."
+    "content": "When the queue is empty, the SDK sets both and to zero even though a valid SAF config is loaded. Cache the (batch limit) from the first non-zero callback and reuse it for display."
   },
   {
     "pageTitle": "Store-and-Forward — Android SDK",
@@ -2727,7 +2815,7 @@ export const referenceIndex = [
     "heading": "Reading the AVS merchant flag (Android SDK)",
     "anchor": "reading-the-avs-merchant-flag-android-sdk",
     "level": 3,
-    "content": "Use this to conditionally show or hide billing fields in your own UI — the key maps to the backend flag."
+    "content": "The flag is the parameter of the terminal configuration. Read it with the configuration manager, which is experimental (): Use this to conditionally show or hide billing fields in your own UI — the key maps to the backend flag."
   },
   {
     "pageTitle": "AVS",
@@ -4463,7 +4551,23 @@ export const referenceIndex = [
     "heading": "Error codes — Fee mitigation",
     "anchor": "error-codes-fee-mitigation",
     "level": 2,
-    "content": "Availability\nFee mitigation is available in Android SDK 7.1015.0 on a PAX terminal. Cloud API support is coming\nsoon. The gateway refuses these requests before the authorization, so the transaction never reaches\nthe acquirer. They apply to a sale, a MOTO sale and a pre-authorization capture that carries a object. See fee mitigation for the contract. A fee that the gateway drops is not an error. The transaction continues, and is with a that explains it. See\nwhy the fee was applied or dropped. The Android SDK checks the first three rules before it sends, and raises a verification error\ninstead of starting a transaction."
+    "content": "Availability\nFee mitigation is available in Android SDK 7.1015.0 on a PAX terminal. Cloud API support is coming\nsoon. The gateway refuses these requests before the authorization, so the transaction never reaches\nthe acquirer. They apply to a sale, a MOTO sale and a pre-authorization capture that carries a object. See fee mitigation for the contract. A fee that the gateway drops is not an error. The transaction continues, and is with a that explains it. See\nwhy the fee was applied or dropped. The Android SDK checks its own fee rules before it sends: a negative or ,\na and a deprecated with different amounts, and a greater than\n. A request that breaks one of them does not start. See\nAndroid SDK — requests refused before they start."
+  },
+  {
+    "pageTitle": "Error codes",
+    "pagePath": "/reference/error-codes",
+    "heading": "Android SDK — requests refused before they start",
+    "anchor": "android-sdk-refused",
+    "level": 2,
+    "content": "The Android SDK checks these rules before it starts the operation. When one fails, the call returns with and the message in , and delivers a result with the same message. Branch on ; the\ntexts below are the English ones and are translated. See also Level 2 Purchasing Data and Fee Mitigation.\nStore-and-Forward sales have their own messages: see SAF declines."
+  },
+  {
+    "pageTitle": "Error codes",
+    "pagePath": "/reference/error-codes",
+    "heading": "Android SDK — other result messages and codes",
+    "anchor": "android-sdk-other-result-messages-and-codes",
+    "level": 2,
+    "content": ""
   },
   {
     "pageTitle": "Error codes",
@@ -4471,7 +4575,7 @@ export const referenceIndex = [
     "heading": "`UNDEFINED` status",
     "anchor": "undefined-status",
     "level": 2,
-    "content": "means the terminal sent the transaction to the gateway but no result was received. The transaction may or may not have been processed — do not retry. Recovery — in order: Call the status query — fastest path: Returns the final if the gateway has the result. If , poll every 10 s. If , proceed to step 2. Query the Transaction Feed API — if the status query returns or if was not echoed (e.g. on-terminal MOTO — see known issue KI-2026-008): query the Transaction Feed API by terminal serial number and the approximate transaction time window to locate the settled record. Android SDK alternative: wraps step 1 without a direct HTTP call. → Full recovery flow with code examples: Transaction recovery — Cloud API PAX terminals only recovery applies to PAX terminals. HiLite BT handles disconnection di"
+    "content": "means the terminal sent the transaction to the gateway but no result was received. The transaction may or may not have been processed — do not retry. From Android SDK 7.1015.0, a transaction also ends with when its forced reversal fails without a response — the automatic reversal after a declined or timed-out partial approval, a card decline at the second generate AC, or a cancelled signature. The reversal may not have reached the gateway, so the original transaction may still be approved. Keep it pending and query its status. Before 7.1015.0, this case could end , or with . Recovery — in order: Call the status query — fastest path: Returns the final if the gateway has the result. If , poll every 10 s. If , proceed to step 2. Query the Transaction Feed API — if the status query returns or "
   },
   {
     "pageTitle": "Error Handling Guide",
@@ -8495,7 +8599,7 @@ export const referenceIndex = [
     "heading": "Request fields",
     "anchor": "request-fields",
     "level": 2,
-    "content": "The deprecated is added to the amount\nThe top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release. It does not work like Cloud API : the payment terminal adds it to . with charges 1.10. If you still send it, send the amount before tax, and never send it together with . An integration that sends a tax-inclusive amount plus charges the tax twice. Android SDK 7.1014.5+ — is added to the amount\nOn Android SDK 7.1014.5 and later, is added to the amount by the SDK (like the deprecated top-level ). Send the base amount before tax; the SDK adds the tax before sending the IREQ. This differs from the Cloud API, where must already include the tax. If you send both Cloud API and Android SDK requests, use different amount-assembly logic for each."
+    "content": "The deprecated is added to the amount\nThe top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release. It does not work like Cloud API : the payment terminal adds it to . with charges 1.10. If you still send it, send the amount before tax, and never send it together with . An integration that sends a tax-inclusive amount plus charges the tax twice. Android SDK 7.1015.0+ — is added to the amount\nOn Android SDK 7.1015.0 and later, is added to the sale amount by the SDK (like the deprecated top-level ). Send the base amount before tax; the SDK adds the tax to the amount it sends to the gateway and, on card-present sales, to the amount presented to the card. A tax-exempt adds nothing. In 7.1014.1 only the deprecated was added. This differs from"
   },
   {
     "pageTitle": "Level 2 Purchasing Data",
@@ -8511,7 +8615,7 @@ export const referenceIndex = [
     "heading": "Response fields",
     "anchor": "response-fields",
     "level": 2,
-    "content": "Level 2 data comes back in one of two shapes, depending on where the response comes from. Transaction result (callback or ): the payment terminal echoes and as they were sent, with : Gateway responses (, and ): when the gateway returns Level 2 data, it carries the tax as the gateway recorded it, in decimal major units, with instead of : Tip adjustment response (): only , with as a Number in major units and , when the gateway returns them. It never includes : In every case, the fields are left out when they are not available."
+    "content": "Level 2 data comes back in one of two shapes, depending on where the response comes from. Transaction result (callback or ): the payment terminal returns the and the gateway recorded, with in minor units and : Gateway responses (, and ): when the gateway returns Level 2 data, it carries the tax as the gateway recorded it, in decimal major units, with instead of : Tip adjustment response (): only , with as a Number in major units and , when the gateway returns them. It never includes : In every case, the fields are left out when they are not available."
   },
   {
     "pageTitle": "Level 2 Purchasing Data",
@@ -8528,6 +8632,54 @@ export const referenceIndex = [
     "anchor": "examples",
     "level": 2,
     "content": "Sale () Tax-exempt MOTO sale () Pre-authorization capture () Tip adjustment ()"
+  },
+  {
+    "pageTitle": "Level 2 Purchasing Data",
+    "pagePath": "/reference/level-2-purchasing-data",
+    "heading": "Android SDK",
+    "anchor": "android-sdk",
+    "level": 2,
+    "content": "Experimental\nOn the Android SDK, and are (SDK 7.1015.0+): opt in with . They may change in a future release."
+  },
+  {
+    "pageTitle": "Level 2 Purchasing Data",
+    "pagePath": "/reference/level-2-purchasing-data",
+    "heading": "Options per operation",
+    "anchor": "options-per-operation",
+    "level": 3,
+    "content": "Level 2 fields are only on the options of the operations that support them. In 7.1014.1 they were on the base class; code compiled against that version fails with and must be rebuilt. The , and overloads are deprecated: they cannot carry Level 2 data. takes as a in minor units, like the operation amount."
+  },
+  {
+    "pageTitle": "Level 2 Purchasing Data",
+    "pagePath": "/reference/level-2-purchasing-data",
+    "heading": "Amount rules",
+    "anchor": "amount-rules",
+    "level": 3,
+    "content": "Sale (including sale and tokenize) and Remote Sale: pass the base amount. The SDK charges base + tip + fee + tax, where the tax is (zero when is ). When both and the deprecated are set, only counts. A fee's is part of the tax and is not added twice.\nPre-authorization (, Remote Pre-Authorization ): carries no tax and no Level 2 data. Send them on the capture.\nPre-authorization capture: the amount is sent as given, so it must already include the tax (and any fee). and are sent as Level 2 data.\nTip adjustment: is sent with the tip adjustment and is not added to the tip amount.\nRefunds (, Remote Refund , ) have no Level 2 data. A refund whose options set the deprecated , a or a , even zero, does not start. Send the refund total as the amount."
+  },
+  {
+    "pageTitle": "Level 2 Purchasing Data",
+    "pagePath": "/reference/level-2-purchasing-data",
+    "heading": "Validation",
+    "anchor": "validation",
+    "level": 3,
+    "content": "The SDK checks Level 2 data before the operation starts. A refused operation does not start: it returns ( for ), and a FAILED carries the message below. Messages are shown here in English; the SDK translates them to the current language."
+  },
+  {
+    "pageTitle": "Level 2 Purchasing Data",
+    "pagePath": "/reference/level-2-purchasing-data",
+    "heading": "Result",
+    "anchor": "result",
+    "level": 3,
+    "content": "and return the Level 2 data the gateway recorded, on card-present and Remote results and on pre-authorization capture ( also on tip adjustment). is in minor units. Both are when the gateway response has none. The deprecated is a in major units. See Transaction result object."
+  },
+  {
+    "pageTitle": "Level 2 Purchasing Data",
+    "pagePath": "/reference/level-2-purchasing-data",
+    "heading": "Example",
+    "anchor": "example",
+    "level": 3,
+    "content": ""
   },
   {
     "pageTitle": "Manual key injection — debug terminals",
@@ -11071,7 +11223,7 @@ export const referenceIndex = [
     "heading": "`FeeResult`",
     "anchor": "feeresult",
     "level": 3,
-    "content": "Populated on (SDK 7.1015.0+) when the request carried a . Read\nFee mitigation for the programs and the rules. These amounts are in major units, like the deprecated and — not minor units like and .\nThe you send uses minor units, so the units change between the request and the result. For a surcharge the SDK fills as well, so an integration written against the\ndeprecated object keeps working."
+    "content": "Populated on (SDK 7.1015.0+) when the request carried a . Read\nFee mitigation for the programs and the rules. These amounts are in major units, like the deprecated and — not minor units like and .\nThe you send uses minor units, so the units change between the request and the result. For a surcharge ( ) the SDK fills as well, with the\nsame amount (major units), so an integration written against the deprecated object keeps working. For\nthe other programs, is ."
   },
   {
     "pageTitle": "Transaction result object",
@@ -11119,7 +11271,7 @@ export const referenceIndex = [
     "heading": "Per-operation field population",
     "anchor": "per-operation-field-population",
     "level": 3,
-    "content": "Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73. [ and contactless transactions] (Transaction Status Information, tag 9B) is only populated for contact chip (ICC insert) transactions. It is empty on contactless (NFC tap) transactions even though the EMV chip is processed over the air. All other EMV fields (, , , ) are populated on both insert and tap. [Linked vs unlinked refund]\nBoth linked () and unlinked () card-present refunds return . The only field that distinguishes them is — populated on linked, empty on unlinked. Linking is a Handpoint gateway concept, not an acquirer-level one. If a merchant is configured in Handpoint to require linked refunds, the gateway decl"
+    "content": "Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73. The and / values of the Remote columns reflect the change in SDK 7.1015.0. [ and contactless transactions] (Transaction Status Information, tag 9B) is only populated for contact chip (ICC insert) transactions. It is empty on contactless (NFC tap) transactions even though the EMV chip is processed over the air. All other EMV fields (, , , ) are populated on both insert and tap. [Linked vs unlinked refund]\nBoth linked () and unlinked () card-present refunds return . The only field that distinguishes them is — populated on linked, empty on unlinked. Linking is a Handpoint gateway concept, not an acquirer-level one. If a merc"
   },
   {
     "pageTitle": "Transaction result object",
