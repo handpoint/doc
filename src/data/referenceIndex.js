@@ -4751,7 +4751,15 @@ export const referenceIndex = [
     "heading": "How the Android SDK builds the amount",
     "anchor": "amount",
     "level": 2,
-    "content": "Send the base amount. The Android SDK adds the tip, the fee and the tax: The rule applies to a sale on every card entry (chip, contactless and swipe) and to a MOTO sale, which has no tip. The card amount (EMV tag ) is the same value.\nis , or when is . The SDK uses the deprecated only when is not set.\nA pre-authorization uses the same rule. Its amount includes the fee and the tax, and its capture uses the rule too. The total of the capture is never above the amount that was authorized. Coming soon\nThe capture rule comes with Android SDK 7.1015.0. Until then, the SDK captures the amount that you\nsend, and sends the fee and the tax as fields only. Do not put the tax in Before Android SDK 7.1014.5, the SDK did not add . If your integration puts\nthe tax in , the customer pays it two times."
+    "content": "Send the base amount. The Android SDK adds the tip, the fee and the tax: The rule applies to a sale on every card entry (chip, contactless and swipe), to a sale and tokenize, and to a MOTO sale, which has no tip. The card amount (EMV tag ) is the same value.\nis , or when is . The SDK uses the deprecated only when is not set.\nToday a pre-authorization does not use the rule. Its amount has no fee and no tax.\nA pre-authorization capture will use the rule too. The total of the capture is never above the amount that was authorized. Coming soon\nThe capture rule comes with Android SDK 7.1015.0. Until then, the SDK captures the amount that you\nsend, and sends the fee and the tax as fields only. The amount for each operation gives the rule for every operation, on the Android\nSDK and on the Cloud AP"
+  },
+  {
+    "pageTitle": "Fee mitigation",
+    "pagePath": "/reference/fee-mitigation",
+    "heading": "The amount for each operation",
+    "anchor": "amount-table",
+    "level": 2,
+    "content": "What contains depends on the operation and on where you send the request. The Android SDK and Cloud API . The request goes to the terminal. Send the base amount. The terminal adds the tip, the fee and the tax.\nThe full-amount endpoints. Cloud API , , and the other requests that go directly to the gateway (the gateway REST API). Send the full amount: base + tip + fee + tax. Nothing is added to it. On both paths, the gateway receives the full amount. When a fee does not apply to the card, for\nexample a surcharge on a debit card, the gateway subtracts and from it. The Android SDK and take amounts in minor units. , and take amounts in major units."
   },
   {
     "pageTitle": "Fee mitigation",
@@ -8487,7 +8495,7 @@ export const referenceIndex = [
     "heading": "Request fields",
     "anchor": "request-fields",
     "level": 2,
-    "content": "The deprecated is added to the amount\nThe top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release. It does not work like Cloud API : the payment terminal adds it to . with charges 1.10. If you still send it, send the amount before tax, and never send it together with . An integration that sends a tax-inclusive amount plus charges the tax twice. Android SDK 7.1014.5+ — is added to the amount\nOn Android SDK 7.1014.5 and later, is added to the amount by the SDK (like the deprecated top-level ). Send the base amount before tax; the SDK adds the tax before sending the IREQ. This differs from the Cloud API, where must already include the tax. If you send both Cloud API and Android SDK requests, use different amount-assembly logic for each."
+    "content": "The deprecated is added to the amount\nThe top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release. It works like on a sale: the payment terminal adds it to . with charges 1.10. If you still send it, send the amount before tax, and never send it together with . An integration that sends a tax-inclusive amount plus charges the tax twice. Android SDK 7.1014.5+ — is added to the amount\nOn Android SDK 7.1014.5 and later, is added to the amount by the SDK (like the deprecated top-level ). Send the base amount before tax; the SDK adds the tax before sending the IREQ. Cloud API follows the same rule, because the terminal builds the amount. The endpoints that go directly to the gateway take the full amount. See the amount for each operation."
   },
   {
     "pageTitle": "Level 2 Purchasing Data",
@@ -9615,7 +9623,7 @@ export const referenceIndex = [
     "heading": "How the amount is assembled",
     "anchor": "amount-semantics",
     "level": 2,
-    "content": "The two paths differ\nThe Cloud API and the Android SDK expect the transaction amount to be built differently. Sending an Android-shaped amount to the Cloud API overcharges the cardholder by the surcharge and tax; sending a Cloud-shaped amount to the SDK double-counts them."
+    "content": "The endpoints differ\nThe Android SDK and Cloud API expect the base amount: the terminal adds the surcharge and the tax. Cloud API , and the other requests that go directly to the gateway expect the full amount. If you send the full amount to the terminal, the customer pays the surcharge and the tax two times."
   },
   {
     "pageTitle": "Surcharging",
@@ -9623,7 +9631,7 @@ export const referenceIndex = [
     "heading": "Code",
     "anchor": "code",
     "level": 2,
-    "content": "is the portion of that is the surcharge — it is already included in , not added to it. Both and are optional strings in the minor unit of currency. Omit them when they do not apply. Read the configuration once when your checkout screen is created, then set on the options object. Pass the base amount — the SDK adds the surcharge and tax on top. is also available on (MOTO sale). On a capture, use . Never set it on a refund — see Refunds. Passing omits the field from the request. Do not set it on the pre-authorization itself. Today the SDK drops it on the initial authorization, so the surcharge is realized at capture. After SDKS-519 (wave 3 of PRODUCT-26), the pre-authorization carries the fee. See Pre-authorization and capture. Terminal configuration can change remotely at any time. Reload y"
+    "content": "is deprecated in favor of . Send the base amount. The terminal adds and to it. They are not already included in . The terminal charges . Both and are optional strings in the minor unit of currency. Omit them when they do not apply. Read the configuration once when your checkout screen is created, then set on the options object. Pass the base amount — the SDK adds the surcharge and tax on top. is also available on (MOTO sale). On a capture, use . Never set it on a refund — see Refunds. Passing omits the field from the request. Do not set it on the pre-authorization itself. Today the SDK drops it on the initial authorization, so the surcharge is realized at capture. After SDKS-519 (wave 3 of PRODUCT-26), the pre-authorization carries the fee. See Pre-authorization and capture. Terminal confi"
   },
   {
     "pageTitle": "Surcharging",

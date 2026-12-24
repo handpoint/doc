@@ -173,6 +173,10 @@ Includes every fix in [7.1014.1](#710141).
 SDK objects are now serialized with kotlinx.serialization, and some JSON keys differ from the Kotlin property names (for example `TipConfiguration.isSkipEnabled` is `skipEnabled` in JSON). If you build SDK options from JSON with a reflection-based library such as Gson, those fields are silently dropped and keep their default values. Set them through the setters instead.
 :::
 
+:::caution Breaking change from 7.1014.5: a swipe sale adds the fee and the tax
+From 7.1014.5, a magstripe (swipe) sale adds the surcharge and the tax to `amount`, as a chip or contactless sale does. From 7.1015.0, it adds `fee.amount` too. Before 7.1014.5, a swipe sale added only the tip. If your integration puts the fee or the tax in `amount` on a swipe, the customer now pays them two times. Send the base amount on every card entry. See [the amount for each operation](/reference/fee-mitigation#amount-table).
+:::
+
 **New Features**
 
 - **Level II data.** Send `taxInformation` (`taxAmount`, `taxExempt`) and `purchaseOrderNumber` on sale, MOTO sale, pre-auth capture and tip adjustment. Both come back on `TransactionResult`. The SDK adds `taxInformation.taxAmount` to the amount, so send the amount before tax. See [Level 2 purchasing data](/reference/level-2-purchasing-data).
