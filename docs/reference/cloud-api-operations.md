@@ -148,6 +148,8 @@ curl https://cloud.handpoint.com/transaction-result/082104578-1788700677769 \
 | `fee` | object | — | No | — | **Coming soon.** Fee mitigation fee — see [fee](#fee). `amount` stays the base amount. Replaces the deprecated `surchargeAmount`. |
 | `taxInformation` | object | — | No | — | **Coming soon.** Level 2 tax — see [taxInformation](#taxinformation-and-purchaseordernumber). Replaces the deprecated `taxAmount`. |
 | `purchaseOrderNumber` | string | — | With `taxInformation` | — | **Coming soon.** Level 2 purchase order number. |
+| `surchargeAmount` | string | minor | No | — | **Deprecated**, use `fee`. Surcharge that the terminal adds to `amount`. Only on some operations — see [deprecated fields](#deprecated-surchargeamount-and-taxamount). |
+| `taxAmount` | string | minor | No | — | **Deprecated**, use `taxInformation`. Tax that the terminal adds to `amount`. Only on some operations — see [deprecated fields](#deprecated-surchargeamount-and-taxamount). |
 | `merchantAuth` | array | — | No | — | Multi-MID credential override — see [merchantAuth](#merchantauth) |
 | `metadata` | object | — | No | — | `{ "metadata1": "…", …, "metadata5": "…" }` — max 250 chars each |
 | `moneyRemittanceOptions` | object | — | No | — | emerchantpay only — see [moneyRemittanceOptions](#moneyremittanceoptions) |
@@ -1481,6 +1483,8 @@ When a card's EMV configuration requires PIN verification, the terminal enforces
 
 Valid for `sale` only (not `saleAndTokenizeCard`, `moToSale`, etc.).
 
+From Cloud API 2.35.0, `tipConfiguration` on `preAuthorizationCapture`, `preAuthorizationIncrease` or `moToPreAuthorization` returns `400` `tipConfiguration is not supported for operation [<operation>]`. Earlier versions accept it, and the terminal drops the tip with no error. To capture a pre-authorization with a tip, use [`POST /preauthorization/capture`](#pre-authorization) with `tipAmount`.
+
 | Field | Type | Unit | Required | Default | Description |
 |---|---|---|---|---|---|
 | `baseAmount` | string | minor | No | Transaction `amount` | Amount used to calculate percentage buttons. Minor units, digits only. |
@@ -1529,6 +1533,28 @@ Valid for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture
 :::warning Tax-exempt sale
 The gateway declines a sale with `taxExempt: true` when the merchant has Level 2 validation (error `4265`). Do not send one until Handpoint announces a fix.
 :::
+
+---
+
+### Deprecated `surchargeAmount` and `taxAmount` {#deprecated-surchargeamount-and-taxamount}
+
+`surchargeAmount` is replaced by [`fee`](#fee), and the top-level `taxAmount` by [`taxInformation`](#taxinformation-and-purchaseordernumber). They are kept for compatibility and will be removed in a future release.
+
+Valid for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`. From Cloud API 2.35.0, any other operation returns `400`:
+
+| Message | Cause |
+|---|---|
+| `surchargeAmount is not supported for operation [<operation>]` | `surchargeAmount` sent on an operation not in the list, for example `refund` or `preAuthorization` |
+| `taxAmount is not supported for operation [<operation>]` | `taxAmount` sent on an operation not in the list |
+
+An empty value (`""`) or `null` is the same as no field, and is accepted on every operation. Earlier versions accept the fields on every operation: the terminal ignores them, or, from Android SDK 7.1014.5, refuses a refund that sets them after Cloud API returns `202`.
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `surchargeAmount` | string | minor | Surcharge. Minor units, digits only, max 12 characters. The terminal adds it to the base `amount`. |
+| `taxAmount` | string | minor | Tax. Minor units, digits only, max 12 characters. The terminal adds it to the base `amount`. Do not send it together with `taxInformation`. |
+
+See [Surcharging](/reference/surcharging#code) and [Level 2 purchasing data](/reference/level-2-purchasing-data).
 
 ---
 

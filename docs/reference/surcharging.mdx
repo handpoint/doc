@@ -133,6 +133,8 @@ The Android SDK and Cloud API `POST /transactions` expect the base amount: the t
 
 `surchargeAmount` is deprecated in favor of [`fee`](/reference/fee-mitigation#code). Send the **base** amount. The terminal adds `surchargeAmount` and `taxAmount` to it. They are not already included in `amount`.
 
+Send them only on `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`. From Cloud API 2.35.0, any other operation returns `400`, for example `surchargeAmount is not supported for operation [refund]`. See [deprecated fields](/reference/cloud-api-operations#deprecated-surchargeamount-and-taxamount).
+
 ```http
 POST https://cloud.handpoint.com/transactions
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
@@ -280,7 +282,7 @@ Tips are not refunded proportionally — handle them separately according to you
 | The surcharge block is absent from the result | No surcharge information came back. Record no surcharge for this transaction. |
 | `applied` is `false` | The gateway chose not to apply it, typically because the card was debit. Record no surcharge. |
 | The merchant waives the surcharge | Only offer this when `bypassSurcharge` is `true`, and omit the field. |
-| `surchargeAmount` set on a pre-authorization | Dropped. From Android SDK 7.1016.0, set `fee` instead: the pre-authorization amount includes it. |
+| `surchargeAmount` set on a pre-authorization | Dropped by the Android SDK. From Cloud API 2.35.0, `POST /transactions` returns `400`. From Android SDK 7.1016.0, set `fee` instead: the pre-authorization amount includes it. |
 
 ## What to persist after a transaction
 

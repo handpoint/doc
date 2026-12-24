@@ -3551,7 +3551,7 @@ export const referenceIndex = [
     "heading": "`tipConfiguration`",
     "anchor": "tipconfiguration",
     "level": 3,
-    "content": "Valid for only (not , , etc.). appears in the result (not the request) with the amount the cardholder selected, in minor units."
+    "content": "Valid for only (not , , etc.). From Cloud API 2.35.0, on , or returns . Earlier versions accept it, and the terminal drops the tip with no error. To capture a pre-authorization with a tip, use with . appears in the result (not the request) with the amount the cardholder selected, in minor units."
   },
   {
     "pageTitle": "Cloud API — Operations Reference",
@@ -3568,6 +3568,14 @@ export const referenceIndex = [
     "anchor": "taxinformation-and-purchaseordernumber",
     "level": 3,
     "content": "Coming soon\nNeeds Android SDK 7.1015.0 or later on the terminal. A terminal on 7.1014.x ignores both fields and completes the sale without the Level 2 tax, with no error. Valid for , , and . Any other operation returns . Send both fields together: a request with only one returns . Both come back in the transaction result. Tax-exempt sale\nThe gateway declines a sale with when the merchant has Level 2 validation (error ). Do not send one until Handpoint announces a fix."
+  },
+  {
+    "pageTitle": "Cloud API — Operations Reference",
+    "pagePath": "/reference/cloud-api-operations",
+    "heading": "Deprecated `surchargeAmount` and `taxAmount`",
+    "anchor": "deprecated-surchargeamount-and-taxamount",
+    "level": 3,
+    "content": "is replaced by , and the top-level by . They are kept for compatibility and will be removed in a future release. Valid for , , and . From Cloud API 2.35.0, any other operation returns : An empty value () or is the same as no field, and is accepted on every operation. Earlier versions accept the fields on every operation: the terminal ignores them, or, from Android SDK 7.1014.5, refuses a refund that sets them after Cloud API returns . See Surcharging and Level 2 purchasing data."
   },
   {
     "pageTitle": "Cloud API — Operations Reference",
@@ -8503,7 +8511,7 @@ export const referenceIndex = [
     "heading": "Request fields",
     "anchor": "request-fields",
     "level": 2,
-    "content": "The deprecated is added to the amount\nThe top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release. It works like on a sale: the payment terminal adds it to . with charges 1.10. If you still send it, send the amount before tax, and never send it together with . An integration that sends a tax-inclusive amount plus charges the tax twice. Android SDK 7.1014.5+ — is added to the amount\nOn Android SDK 7.1014.5 and later, is added to the amount by the SDK (like the deprecated top-level ). Send the base amount before tax; the SDK adds the tax before sending the IREQ. Cloud API follows the same rule, because the terminal builds the amount. The endpoints that go directly to the gateway take the full amount. See the amount for each operation."
+    "content": "The deprecated is added to the amount\nThe top-level of is deprecated: use instead. It is kept for compatibility and will be removed in a future release. Send it only on , , and : from Cloud API 2.35.0, any other operation returns . It works like on a sale: the payment terminal adds it to . with charges 1.10. If you still send it, send the amount before tax, and never send it together with . An integration that sends a tax-inclusive amount plus charges the tax twice. Android SDK 7.1014.5+ — is added to the amount\nOn Android SDK 7.1014.5 and later, is added to the amount by the SDK (like the deprecated top-level ). Send the base amount before tax; the SDK adds the tax before sending the IREQ. Cloud API follows the same rule, because the terminal builds the amount. The endpoints that go direc"
   },
   {
     "pageTitle": "Level 2 Purchasing Data",
@@ -9639,7 +9647,7 @@ export const referenceIndex = [
     "heading": "Code",
     "anchor": "code",
     "level": 2,
-    "content": "is deprecated in favor of . Send the base amount. The terminal adds and to it. They are not already included in . The terminal charges . Both and are optional strings in the minor unit of currency. Omit them when they do not apply. Read the configuration once when your checkout screen is created, then set on the options object. Pass the base amount — the SDK adds the surcharge and tax on top. is also available on (MOTO sale). On a pre-authorization and its capture, use . Never set it on a refund — see Refunds. Passing omits the field from the request. The SDK does not apply to a pre-authorization. From Android SDK 7.1016.0, set on the pre-authorization: its amount includes the fee and the tax, so the hold covers what the customer will pay. Earlier versions drop the fee on a pre-authorizati"
+    "content": "is deprecated in favor of . Send the base amount. The terminal adds and to it. They are not already included in . Send them only on , , and . From Cloud API 2.35.0, any other operation returns , for example . See deprecated fields. The terminal charges . Both and are optional strings in the minor unit of currency. Omit them when they do not apply. Read the configuration once when your checkout screen is created, then set on the options object. Pass the base amount — the SDK adds the surcharge and tax on top. is also available on (MOTO sale). On a pre-authorization and its capture, use . Never set it on a refund — see Refunds. Passing omits the field from the request. The SDK does not apply to a pre-authorization. From Android SDK 7.1016.0, set on the pre-authorization: its amount includes "
   },
   {
     "pageTitle": "Surcharging",
