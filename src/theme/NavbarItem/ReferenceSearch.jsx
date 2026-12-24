@@ -1,13 +1,13 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useHistory } from '@docusaurus/router';
-import { referenceIndex } from '@site/src/data/referenceIndex';
+import loadReferenceIndex from '@site/src/utils/loadReferenceIndex';
+import { escapeRegExp, searchReferenceIndex, snippetAround } from '@site/src/utils/referenceSearch';
 
 const DROPDOWN_MAX = 8;
 
 function highlight(text, term) {
   if (!term) return text;
-  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
+  const parts = text.split(new RegExp(`(${escapeRegExp(term)})`, 'gi'));
   return parts.map((p, i) =>
     p.toLowerCase() === term.toLowerCase()
       ? <mark key={i} className="ns-mark">{p}</mark>
@@ -15,34 +15,12 @@ function highlight(text, term) {
   );
 }
 
-function getSnippet(content, term) {
-  if (!content) return null;
-  const idx = content.toLowerCase().indexOf(term.toLowerCase());
-  if (idx === -1) return null;
-  const start = Math.max(0, idx - 60);
-  const end = Math.min(content.length, idx + term.length + 60);
-  return (start > 0 ? '…' : '') + content.slice(start, end) + (end < content.length ? '…' : '');
-}
-
-function searchIndex(term) {
-  if (!term.trim()) return [];
-  const tl = term.toLowerCase();
-  const scored = [];
-  for (const entry of referenceIndex) {
-    const inHeading = entry.heading.toLowerCase().includes(tl);
-    const inContent = (entry.content || '').toLowerCase().includes(tl);
-    const inPage = entry.pageTitle.toLowerCase().includes(tl);
-    if (!inHeading && !inContent && !inPage) continue;
-    scored.push({ entry, score: (inHeading ? 100 : 0) + (inPage ? 10 : 0) + (inContent ? 1 : 0) });
-  }
-  scored.sort((a, b) => b.score - a.score);
-  return scored.map(s => s.entry);
-}
-
 export default function ReferenceSearchNavbarItem() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
+  const [totalMatches, setTotalMatches] = useState(0);
+  const [data, setData] = useState(null);
   const [activeIdx, setActiveIdx] = useState(-1);
   const inputRef = useRef(null);
   const containerRef = useRef(null);
@@ -53,10 +31,14 @@ export default function ReferenceSearchNavbarItem() {
   const allResultsUrl = `/reference/reference-search?q=${encodeURIComponent(query)}`;
 
   const runSearch = useCallback((v) => {
-    const all = searchIndex(v);
+    const all = data && v.trim() ? searchReferenceIndex(data.referenceIndex, v, data.searchAliases) : [];
     setResults(all.slice(0, DROPDOWN_MAX));
+    setTotalMatches(all.length);
     setActiveIdx(-1);
-  }, []);
+  }, [data]);
+
+  // The index loads when the search box opens. Search again when it arrives.
+  useEffect(() => { if (data) runSearch(query); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleChange = useCallback((e) => {
     const v = e.target.value;
@@ -67,6 +49,7 @@ export default function ReferenceSearchNavbarItem() {
 
   const openSearch = useCallback(() => {
     setOpen(true);
+    loadReferenceIndex().then(setData, () => {});
     setTimeout(() => inputRef.current?.focus(), 0);
   }, []);
 
@@ -74,6 +57,7 @@ export default function ReferenceSearchNavbarItem() {
     setOpen(false);
     setQuery('');
     setResults([]);
+    setTotalMatches(0);
     setActiveIdx(-1);
   }, []);
 
@@ -107,14 +91,12 @@ export default function ReferenceSearchNavbarItem() {
       if (activeIdx === results.length) {
         navigate(allResultsUrl); // "View all results" row
       } else if (activeIdx >= 0 && results[activeIdx]) {
-        navigate(url(results[activeIdx]));
+        navigate(url(results[activeIdx].entry));
       } else if (query.trim()) {
         navigate(allResultsUrl);
       }
     }
   }, [results, activeIdx, query, allResultsUrl, navigate, url]);
-
-  const totalMatches = searchIndex(query).length;
 
   return (
     <div className="ns-wrap" ref={containerRef}>
@@ -153,11 +135,11 @@ export default function ReferenceSearchNavbarItem() {
           {query.trim() && (
             <div className="ns-dropdown" role="listbox">
               {results.length === 0 ? (
-                <div className="ns-dropdown__empty">No results for "{query}"</div>
+                <div className="ns-dropdown__empty">{data ? `No results for "${query}"` : 'Loading…'}</div>
               ) : (
                 <>
-                  {results.map((r, i) => {
-                    const snippet = getSnippet(r.content, query.trim());
+                  {results.map(({ entry: r, term }, i) => {
+                    const snippet = snippetAround(r.content, term, 60);
                     return (
                       <a
                         key={i}
@@ -168,16 +150,16 @@ export default function ReferenceSearchNavbarItem() {
                         aria-selected={activeIdx === i}
                       >
                         <div className="ns-result__breadcrumb">
-                          <span className="ns-result__page">{highlight(r.pageTitle, query.trim())}</span>
+                          <span className="ns-result__page">{highlight(r.pageTitle, term)}</span>
                           {r.heading && (
                             <>
                               <span className="ns-result__sep"> › </span>
-                              <span className="ns-result__heading">{highlight(r.heading, query.trim())}</span>
+                              <span className="ns-result__heading">{highlight(r.heading, term)}</span>
                             </>
                           )}
                         </div>
                         {snippet && (
-                          <div className="ns-result__snippet">{highlight(snippet, query.trim())}</div>
+                          <div className="ns-result__snippet">{highlight(snippet, term)}</div>
                         )}
                       </a>
                     );
