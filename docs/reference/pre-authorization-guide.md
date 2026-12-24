@@ -71,6 +71,8 @@ Create (AUTHORISED — hold placed)
 
 The cardholder presents their card. A hold is placed for the estimated amount.
 
+When the pre-authorization carries a [fee](/reference/fee-mitigation#transaction-types), the pre-authorization amount includes the fee and the tax. Send the base amount with `fee` and `taxInformation`, and the terminal adds them, so the hold covers what the customer will pay. This comes with Android SDK 7.1016.0. On Cloud API `POST /transactions` it is coming soon: today a `fee` or a `taxInformation` on a `preAuthorization` returns `400`.
+
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
@@ -146,6 +148,7 @@ Adjusts the held amount before capture — for example, a hotel stay extended (i
 - There is no separate decrease operation — a decrease is an increase carrying a decrease signal. The signal differs by integration path; see the tab for yours.
 - The result returns `holdAmount`, the running total after this adjustment. Use it to confirm the new hold rather than recalculating it yourself. `increaseAmount` echoes the delta you sent and `originalAmount` is the amount approved on the Create.
 - A declined adjustment leaves the hold unchanged.
+- A pre-authorization increase carries no fee and no tax. The fee and the tax of the hold come from the pre-authorization.
 - The gateway applies no upper limit to an increase. The ceiling comes from the acquirer, the issuer, and the card-scheme tolerances in [Hold durations by card network](#hold-durations).
 - A decrease that would take the hold to zero or below is rejected. To release the hold entirely, send a [pre-authorization reversal](#pre-auth-reversal) instead.
 - Once the pre-authorization has been captured or reversed, no further adjustment is accepted.
@@ -184,7 +187,7 @@ To decrease: add `"subtract": "1"` to the body. `increaseAmount` is always a pos
 | `subtract` | string | No | `"1"` subtracts the delta instead of adding it. `"1"` is the only accepted value |
 | `customerReference` | string | No | Merchant reference, forwarded as-is |
 
-An adjustment carries no tip or tax amount. Send those on the [Capture](#capture) instead.
+An adjustment carries no tip, no fee and no tax amount. Send the tip and the tax on the [Capture](#capture) instead.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -238,6 +241,8 @@ Adjustments are rejected with a dedicated error code when the pre-authorization 
 ## Step 3a — Capture {#capture}
 
 Finalizes the hold and charges the cardholder. Use the actual amount. It may be lower than the hold, but it must not exceed the current hold total — if the final charge is higher, [increase the hold](#increase-decrease) first.
+
+The pre-authorization amount includes the fee and the tax, and so does the total of the capture. On `POST /preauthorization/capture`, `capturedAmount` is the full amount: base + fee + tax. `tipAmount` is a separate field, and the gateway adds it. See [the amount for each operation](/reference/fee-mitigation#amount-table).
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -328,6 +333,8 @@ override fun endOfTransaction(result: TransactionResult, ref: TransactionReferen
     }
 }
 ```
+
+From Android SDK 7.1016.0, pass the base amount: the SDK adds the fee and the tax of the options to the captured amount. Earlier versions capture the amount that you send. See [how the SDK builds the amount](/reference/fee-mitigation#amount).
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
@@ -551,7 +558,7 @@ See [transaction recovery & status query](/reference/transaction-recovery) for f
 | Store `transactionReference` from Create | Enables `/status/all` queries for the full chain at any time |
 | Do not send `transactionReference` on Capture, Increase, or pre-authorization reversal | Only on the original Create. Subsequent operations are linked via `originalTransactionId` |
 | Partial capture is usually allowed | Capture less than the hold amount when the final charge is lower — no need to void and re-charge |
-| Increase before capturing more than the hold | A capture above the current hold total is rejected — raise the hold first |
+| Increase before capturing more than the hold | A capture above the current hold total is rejected — raise the hold first. The hold includes the fee and the tax of the pre-authorization. An increase carries no fee and no tax |
 | Release a hold with a reversal, not a decrease | A decrease to zero is rejected; only a pre-authorization reversal releases the hold in full |
 | After settlement, use Refund — not capture reversal | Capture reversal only works before the batch closes |
 

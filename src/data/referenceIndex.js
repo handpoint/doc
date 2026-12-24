@@ -4751,7 +4751,7 @@ export const referenceIndex = [
     "heading": "How the Android SDK builds the amount",
     "anchor": "amount",
     "level": 2,
-    "content": "Send the base amount. The Android SDK adds the tip, the fee and the tax: The rule applies to a sale on every card entry (chip, contactless and swipe), to a sale and tokenize, and to a MOTO sale, which has no tip. The card amount (EMV tag ) is the same value.\nis , or when is . The SDK uses the deprecated only when is not set.\nToday a pre-authorization does not use the rule. Its amount has no fee and no tax.\nA pre-authorization capture will use the rule too. The total of the capture is never above the amount that was authorized. Coming soon\nThe capture rule comes with Android SDK 7.1015.0. Until then, the SDK captures the amount that you\nsend, and sends the fee and the tax as fields only. The amount for each operation gives the rule for every operation, on the Android\nSDK and on the Cloud AP"
+    "content": "Send the base amount. The Android SDK adds the tip, the fee and the tax: The rule applies to a sale on every card entry (chip, contactless and swipe), to a sale and tokenize, and to a MOTO sale, which has no tip. The card amount (EMV tag ) is the same value.\nis , or when is . The SDK uses the deprecated only when is not set.\nFrom Android SDK 7.1016.0, a pre-authorization uses the rule, with no tip. Its amount includes the fee and the tax, so the hold covers what the customer will pay. The deprecated and are not applied to a pre-authorization. Before 7.1016.0, the SDK drops the fee and the tax on a pre-authorization.\nA pre-authorization increase carries no fee and no tax.\nFrom Android SDK 7.1016.0, a pre-authorization capture uses the rule too, with no tip. Here the deprecated and are appli"
   },
   {
     "pageTitle": "Fee mitigation",
@@ -4855,7 +4855,7 @@ export const referenceIndex = [
     "heading": "Decisions for this release",
     "anchor": "decisions",
     "level": 2,
-    "content": "Product has decided each point below. Build exactly this. Nothing in this section waits for an\nanswer. What is built today\nThe table says what to build. These decisions are not in a release yet: Decision 7, : planned. No component reads it yet, and today the two booleans are the settings. It will be a Console terminal parameter (MPP-573, PRODUCT-210).\nDecision 8, fee on a pre-authorization: today (Android SDK 7.1016.0) the SDK drops the fee on a pre-authorization. SDKS-519 (wave 3 of PRODUCT-26) changes this.\nDecision 10, error : coming soon (GW-877). Today the gateway drops the fee and the transaction continues. The Cloud API already refuses it with HTTP 400."
+    "content": "Product has decided each point below. Build exactly this. Nothing in this section waits for an\nanswer. What is built today\nThe table says what to build. These decisions are not in a release yet: Decision 7, : planned. No component reads it yet, and today the two booleans are the settings. It will be a Console terminal parameter (MPP-573, PRODUCT-210).\nDecision 8, fee on a pre-authorization: Android SDK 7.1016.0 adds the fee and the tax to the amount of a pre-authorization, a MOTO pre-authorization and a pre-authorization capture. Earlier versions drop them on a pre-authorization, and capture the amount that you send. Cloud API does not accept a on a yet.\nDecision 10, error : coming soon (GW-877). Today the gateway drops the fee and the transaction continues. The Cloud API already refuses i"
   },
   {
     "pageTitle": "Fee mitigation",
@@ -6504,6 +6504,14 @@ export const referenceIndex = [
     "anchor": "fee-mitigation",
     "level": 3,
     "content": "A group of programs that recover card processing costs: surcharge, dual pricing, cash discount and admin fee."
+  },
+  {
+    "pageTitle": "Glossary",
+    "pagePath": "/reference/glossary",
+    "heading": "Full amount",
+    "anchor": "full-amount",
+    "level": 3,
+    "content": "The amount with the tip, the fee and the tax in it: base + tip + fee + tax. The endpoints that go directly to the gateway take it."
   },
   {
     "pageTitle": "Glossary",
@@ -9007,7 +9015,7 @@ export const referenceIndex = [
     "heading": "Step 1 — Create a pre-authorization",
     "anchor": "step-1-create-a-pre-authorization",
     "level": 2,
-    "content": "The cardholder presents their card. A hold is placed for the estimated amount. Store from the result:\n— required for Capture, pre-authorization reversal, and Increase\n— use to query the full operation chain via Pre-authorization is not supported on the HiLite Bluetooth path. Use the Cloud API from your server. Pre-authorization is not supported on the iOS HiLite path. Use the Cloud API from your server."
+    "content": "The cardholder presents their card. A hold is placed for the estimated amount. When the pre-authorization carries a fee, the pre-authorization amount includes the fee and the tax. Send the base amount with and , and the terminal adds them, so the hold covers what the customer will pay. This comes with Android SDK 7.1016.0. On Cloud API it is coming soon: today a or a on a returns . Store from the result:\n— required for Capture, pre-authorization reversal, and Increase\n— use to query the full operation chain via Pre-authorization is not supported on the HiLite Bluetooth path. Use the Cloud API from your server. Pre-authorization is not supported on the iOS HiLite path. Use the Cloud API from your server."
   },
   {
     "pageTitle": "Pre-authorization guide",
@@ -9023,7 +9031,7 @@ export const referenceIndex = [
     "heading": "Step 3a — Capture",
     "anchor": "capture",
     "level": 2,
-    "content": "Finalizes the hold and charges the cardholder. Use the actual amount. It may be lower than the hold, but it must not exceed the current hold total — if the final charge is higher, increase the hold first. is the from the pre-authorization result. is in major currency units as a decimal string — = $95.00. To include a tip: holds major-unit decimal strings, in the format of , and they are part of . plus above returns . With in the request, the HTTP 200 response holds , the answer of the gateway about the fee. Without in the request, the response has no . See Fee mitigation for the fee programs. capturedAmount uses major-unit decimal and are major-unit decimal strings — consistent with all Cloud API back-office (no-reader) calls. captures $95.00. This differs from on-device operations (Androi"
+    "content": "Finalizes the hold and charges the cardholder. Use the actual amount. It may be lower than the hold, but it must not exceed the current hold total — if the final charge is higher, increase the hold first. The pre-authorization amount includes the fee and the tax, and so does the total of the capture. On , is the full amount: base + fee + tax. is a separate field, and the gateway adds it. See the amount for each operation. is the from the pre-authorization result. is in major currency units as a decimal string — = $95.00. To include a tip: holds major-unit decimal strings, in the format of , and they are part of . plus above returns . With in the request, the HTTP 200 response holds , the answer of the gateway about the fee. Without in the request, the response has no . See Fee mitigation f"
   },
   {
     "pageTitle": "Pre-authorization guide",
@@ -9631,7 +9639,7 @@ export const referenceIndex = [
     "heading": "Code",
     "anchor": "code",
     "level": 2,
-    "content": "is deprecated in favor of . Send the base amount. The terminal adds and to it. They are not already included in . The terminal charges . Both and are optional strings in the minor unit of currency. Omit them when they do not apply. Read the configuration once when your checkout screen is created, then set on the options object. Pass the base amount — the SDK adds the surcharge and tax on top. is also available on (MOTO sale). On a capture, use . Never set it on a refund — see Refunds. Passing omits the field from the request. Do not set it on the pre-authorization itself. Today the SDK drops it on the initial authorization, so the surcharge is realized at capture. After SDKS-519 (wave 3 of PRODUCT-26), the pre-authorization carries the fee. See Pre-authorization and capture. Terminal confi"
+    "content": "is deprecated in favor of . Send the base amount. The terminal adds and to it. They are not already included in . The terminal charges . Both and are optional strings in the minor unit of currency. Omit them when they do not apply. Read the configuration once when your checkout screen is created, then set on the options object. Pass the base amount — the SDK adds the surcharge and tax on top. is also available on (MOTO sale). On a pre-authorization and its capture, use . Never set it on a refund — see Refunds. Passing omits the field from the request. The SDK does not apply to a pre-authorization. From Android SDK 7.1016.0, set on the pre-authorization: its amount includes the fee and the tax, so the hold covers what the customer will pay. Earlier versions drop the fee on a pre-authorizati"
   },
   {
     "pageTitle": "Surcharging",

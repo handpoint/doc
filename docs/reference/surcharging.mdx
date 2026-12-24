@@ -122,7 +122,8 @@ The Android SDK and Cloud API `POST /transactions` expect the base amount: the t
 |---|---|---|
 | **Cloud API** | It depends on the endpoint and the operation. See [the amount for each operation](/reference/fee-mitigation#amount-table) | — |
 | **Android SDK** — sale, MOTO sale | The **base only** — the SDK adds surcharge and tax on top | `sale(5000)` with `surchargeAmount = 162`, `taxAmount = 400` → 5562 charged |
-| **Android SDK** — pre-authorization capture | The **base only** — the SDK adds fee and tax on top (7.1015.0, coming soon) | See [how the SDK builds the amount](/reference/fee-mitigation#amount) |
+| **Android SDK** — pre-authorization | The **base only** — from Android SDK 7.1016.0, the SDK adds `fee` and the tax on top | See [how the SDK builds the amount](/reference/fee-mitigation#amount) |
+| **Android SDK** — pre-authorization capture | The **base only** — from Android SDK 7.1016.0, the SDK adds `fee` and the tax on top. Earlier versions capture the amount that you send | See [the amount for each operation](/reference/fee-mitigation#amount-table) |
 | **Android SDK and Cloud API** — refund, MOTO refund | The **refund total** — set no surcharge, fee or tax field | See [Refunds](#refunds) |
 
 ## Code {#code}
@@ -188,9 +189,9 @@ val options = SaleOptions().apply {
 hapi.sale(BigInteger.valueOf(saleAmount), Currency.USD, options)
 ```
 
-`surchargeAmount` is also available on `MoToOptions` (MOTO sale). On a capture, use `fee`. Never set it on a refund — see [Refunds](#refunds). Passing `null` omits the field from the request.
+`surchargeAmount` is also available on `MoToOptions` (MOTO sale). On a pre-authorization and its capture, use `fee`. Never set it on a refund — see [Refunds](#refunds). Passing `null` omits the field from the request.
 
-Do not set it on the pre-authorization itself. Today the SDK drops it on the initial authorization, so the surcharge is realized at capture. After SDKS-519 (wave 3 of PRODUCT-26), the pre-authorization carries the fee. See [Pre-authorization and capture](/reference/fee-mitigation#transaction-types).
+The SDK does not apply `surchargeAmount` to a pre-authorization. From Android SDK 7.1016.0, set `fee` on the pre-authorization: its amount includes the fee and the tax, so the hold covers what the customer will pay. Earlier versions drop the fee on a pre-authorization. See [Pre-authorization and capture](/reference/fee-mitigation#transaction-types).
 
 Terminal configuration can change remotely at any time. Reload your cached values when the SDK raises `Events.ConfigurationUpdatesEvent`:
 
@@ -279,7 +280,7 @@ Tips are not refunded proportionally — handle them separately according to you
 | The surcharge block is absent from the result | No surcharge information came back. Record no surcharge for this transaction. |
 | `applied` is `false` | The gateway chose not to apply it, typically because the card was debit. Record no surcharge. |
 | The merchant waives the surcharge | Only offer this when `bypassSurcharge` is `true`, and omit the field. |
-| Surcharge set on a pre-authorization | Dropped. The surcharge belongs on the capture. |
+| `surchargeAmount` set on a pre-authorization | Dropped. From Android SDK 7.1016.0, set `fee` instead: the pre-authorization amount includes it. |
 
 ## What to persist after a transaction
 

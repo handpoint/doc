@@ -744,7 +744,12 @@ This is validated during self-testing (trigger amount `3757`) and required for H
 
 **Coming soon on this path.** `POST /transactions` does not accept `fee` yet. Use the Android SDK on a
 PAX terminal for fee mitigation today. When the Cloud API accepts it, `POST /transactions` takes a
-nested `fee` object for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`.
+nested `fee` object for `sale`, `moToSale`, `saleAndTokenizeCard` and `preAuthorizationCapture`
+(`preAuthorization` is coming soon; today it returns `400`). The pre-authorization amount includes the
+fee and the tax. A pre-authorization increase carries no fee and no tax. On `preAuthorizationCapture`,
+`amount` is the base amount and the terminal adds the fee and the tax (Android SDK 7.1016.0 on the
+terminal; earlier versions capture `amount` as given). Send no `tipConfiguration` on a capture. On `POST /preauthorization/capture`, `capturedAmount` is the full amount (base +
+fee + tax) and `tipAmount` is a separate field that the gateway adds.
 Any other operation with a `fee` returns `400`. `amount` is the base
 amount: the terminal adds the tip, the fee and the tax amount to it. Amounts are minor-unit strings.
 
