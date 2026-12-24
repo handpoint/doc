@@ -2509,7 +2509,7 @@ Amount in **major currency units** — `9.00` = $9.00. Synchronous — result re
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
-Returns `Boolean` synchronously — no `endOfTransaction` callback fires.
+Returns `Boolean`: `true` means the request started, not that the tip was approved. The result arrives in `endOfTransaction`: `AUTHORISED`, `DECLINED` or `FAILED`.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
