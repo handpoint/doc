@@ -36,6 +36,9 @@ Choose this path when merchants need to accept payments away from a fixed counte
 - **Pre-authorization** — no on-device pre-authorization flow on HiLite
 - **Remote sale on-terminal** — HiLite has no manual card entry keypad
 - **`getTransactionStatus` polling** — currently PAX only
+- **Fee mitigation and Level II data** — the SDK sends the reader the amount you pass, unchanged. It does not add a fee or a tax and does not send `fee`, `surchargeAmount`, `taxInformation` or `purchaseOrderNumber` to the reader. See [Fee Mitigation](/reference/fee-mitigation)
+- **Initialisation without credentials** — the `HapiFactory.getAsyncInterface(...)` overloads without `HandpointCredentials` load the credentials from a PAX terminal's remote configuration. With a HiLite, always pass `HandpointCredentials`
+- **PAX-only SDK 7.1015.0 features** — `Events.CardRead`, the experimental batch operations (`batchClose`, `batchSummary`, `batchDetails`), the `MerchantChanged` status and Store and Forward are not available on the HiLite path
 
 ## How it works
 
@@ -62,6 +65,8 @@ endOfTransaction(TransactionResult)
 | `sharedSecret` | Authenticates your app to the HiLite reader | Handpoint Integration Support |
 
 The HiLite Bluetooth path does not use a `cloudApiKey` — the reader connects directly over Bluetooth, not through the Handpoint Cloud.
+
+The shared secret is required: it secures the link between the SDK and the reader. Since SDK 7.1015.0 the SDK converts it to uppercase, so a lowercase secret works.
 
 ## Setup
 
@@ -144,6 +149,7 @@ class MainActivity : AppCompatActivity(), Events.MposRequired {
             sharedSecret = "0102030405060708091011121314151617181920212223242526272829303132"
         )
         hapi = HapiFactory.getAsyncInterface(this, this, credentials, Settings())
+        hapi.registerEventsDelegate(this)
     }
 
     // Required: fires when an operation completes
@@ -193,15 +199,17 @@ val device = Device(
 hapi.connect(device)
 ```
 
-By default, the SDK reconnects automatically if the connection is lost. To disable:
+By default, the SDK reconnects automatically if the connection is lost. To disable it, pass a `Settings` instance at initialisation:
 ```kotlin
-Settings.automaticReconnection = false
+val settings = Settings().apply { automaticReconnection = false }
+hapi = HapiFactory.getAsyncInterface(this, this, credentials, settings)
 ```
 
 ## Your first transaction
 
 ```kotlin
 // Amount in smallest currency unit — £10.00 = BigInteger("1000")
+// The amount is sent to the reader as given: the SDK adds no fee and no tax on this path
 val op: OperationStartResult = hapi.sale(BigInteger("1000"), Currency.GBP)
 // Final result arrives in endOfTransaction
 ```
@@ -236,14 +244,14 @@ Always persist `transactionReference` before starting a transaction.
 | Operation | HiLite support |
 |---|---|
 | **Sale** | ✅ |
-| **Refund** | ✅ |
+| **Refund** | ✅ — send the refund total as the amount. <span class="badge badge--success">New in 7.1015.0</span> A refund whose options set `surchargeAmount`, `fee`, `taxAmount` or `taxInformation` does not start (`operationStarted = false` and a FAILED `endOfTransaction`) |
 | **Reversal** | ✅ |
 | **Tokenization** | ✅ |
 | **Pre-authorization** | ❌ HiLite SDK — ✅\* initial requires terminal; capture/increase via back office |
 | **MOTO Sale** | ❌ (no keypad) — ✅\* remote sale via back office (EPI/EMP, card token) |
-| **Tip adjustment** | ✅ (EPI, Paysafe — non-Interac cards only) |
+| **Tip adjustment** | ✅ (EPI, Paysafe — non-Interac cards only). A tip of zero removes the tip |
 | **Partial reversal** | ❌ HiLite SDK — ✅\* via back-office REST API (EPI only) |
-| **stopCurrentTransaction** | ❌ (returns false silently — BluetoothConnection is not AndroidPaymentConnection) |
+| **stopCurrentTransaction** | ❌ (always returns `false` on the HiLite path) |
 | **Get Transaction Status** | ❌ (PAX only) |
 
 \* Available server-side via [remote sale & refund guide](/reference/moto-guide) — no reader required.
@@ -262,11 +270,11 @@ Methods available on the `Hapi` instance for managing the HiLite connection and 
 | **Flash reset** | `hapi.deleteDeviceConfig()` | Sends a command to delete the terminal's stored configuration (factory-style reset). |
 | **Set locale** | `hapi.setLocale(locale: SupportedLocales)` | Sets the SDK UI language and regional number/date formatting. |
 | **Get manufacturer** | `hapi.getDeviceManufacturer(): Manufacturer` | Returns `Manufacturer.DATECS` for all HiLite hardware. |
-| **Print receipt** | `hapi.printReceipt(receipt: String, printer: Device): Boolean` | Sends a receipt string to the HiLite's built-in printer. |
-| **Update** | `hapi.update(device: Device): Boolean` | Triggers a firmware update on the connected HiLite. The device reboots as part of the update. |
+| **Set log level** | `hapi.setLogLevel(level: LogLevel): Boolean` | Sets the SDK log level and sends it to the reader. Levels: `None`, `Error`, `Info` (default), `Full`, `Debug`. <span class="badge badge--success">New in 7.1015.0</span> The SDK log honours this level in every build; card data and credentials are redacted from SDK logs. |
+| **Update** | `hapi.update(): Boolean` | Asks the connected HiLite to run its own update from the Handpoint server. Progress arrives in `currentTransactionStatus` as `UpdateStarted`, `UpdateProgress`, `UpdateFinished` or `UpdateFailed`. On PAX terminals `update()` only refreshes the configuration; that does not apply to the HiLite. |
 
 :::note HiLite limitations
-`stopCurrentTransaction()` always returns `false` on HiLite (BluetoothConnection is not an AndroidPaymentConnection). `getTransactionStatus()` is PAX-only and is not available on HiLite.
+`stopCurrentTransaction()` always returns `false` on HiLite. `printReceipt()` is not available on the HiLite path: it returns `false` and reports `PrintError.CantConnectToPrinter` through `Events.PrinterEvents.printError`. `getTransactionStatus()` is PAX-only and is not available on HiLite.
 :::
 
 ## Validation & certification

@@ -134,14 +134,14 @@ function SdkTerminalTable() {
           <TableHead>
             <TableRow sx={{ height: 30 }}>
               <TableCell></TableCell>
-              <TableCell align="center"><b><Link to="/android/androidintroduction"> Android SDK</Link></b>
+              <TableCell align="center"><b><Link to="pathname:///legacy/android/androidintroduction/"> Android SDK</Link></b>
               </TableCell>
-              <TableCell align="center"><b><Link to="/ios/iosintroduction"> iOS SDK</Link></b></TableCell>
-              <TableCell align="center"><b><Link to="/windows/windowsintroduction"> Windows SDK</Link></b></TableCell>
+              <TableCell align="center"><b><Link to="pathname:///legacy/ios/iosintroduction/"> iOS SDK</Link></b></TableCell>
+              <TableCell align="center"><b><Link to="pathname:///legacy/windows/windowsintroduction/"> Windows SDK</Link></b></TableCell>
               <TableCell align="center"><b><Link href="https://www.npmjs.com/package/cordova-plugin-handpoint"> Cordova Plugin</Link></b></TableCell>
-              <TableCell align="center"><b><Link to="/express/expressintroduction"> Express SDK</Link></b></TableCell>
-              <TableCell align="center"><b><Link to="/javascript/javascriptintroduction"> JavaScript SDK</Link></b></TableCell>
-              <TableCell align="center"><b><Link to="/restapi/restintroduction"> REST API</Link></b></TableCell>
+              <TableCell align="center"><b><Link to="pathname:///legacy/express/expressintroduction/"> Express SDK</Link></b></TableCell>
+              <TableCell align="center"><b><Link to="pathname:///legacy/javascript/javascriptintroduction/"> JavaScript SDK</Link></b></TableCell>
+              <TableCell align="center"><b><Link to="pathname:///legacy/restapi/restintroduction/"> REST API</Link></b></TableCell>
               <TableCell align="center"><b><Link href="https://github.com/thescruba/xamarin-handpoint-bindings"> Xamarin Plugin</Link></b><br></br>Community SDK not officially maintained by Handpoint</TableCell>
             </TableRow>
           </TableHead>
@@ -978,7 +978,7 @@ function StartYourIntegration() {
                     </div>
                     <div class="card__body" align="center">
                       <Link
-                        to="/android/androidintroduction">
+                        to="pathname:///legacy/android/androidintroduction/">
                         <img src="https://handpoint.imgix.net/ballicons/small/android.png"></img>
                       </Link>
 
@@ -987,7 +987,7 @@ function StartYourIntegration() {
                     <div class="card__footer" align="center">
                       <Link
                         className="button button--secondary button--lg"
-                        to="/android/androidintroduction">
+                        to="pathname:///legacy/android/androidintroduction/">
                         View the SDK
                       </Link>
                     </div>
@@ -1005,7 +1005,7 @@ function StartYourIntegration() {
                     <div class="card__body" align="center">
 
                       <Link
-                        to="/ios/iosintroduction">
+                        to="pathname:///legacy/ios/iosintroduction/">
                         <img src="https://handpoint.imgix.net/ballicons/small/ios-devices.png"></img>
                       </Link>
 
@@ -1013,7 +1013,7 @@ function StartYourIntegration() {
                     <div class="card__footer" align="center">
                       <Link
                         className="button button--secondary button--lg"
-                        to="/ios/iosintroduction">
+                        to="pathname:///legacy/ios/iosintroduction/">
                         View the SDK
                       </Link>
                     </div>
@@ -1031,14 +1031,14 @@ function StartYourIntegration() {
                     <div class="card__body" align="center">
 
                       <Link
-                        to="/windows/windowsintroduction">
+                        to="pathname:///legacy/windows/windowsintroduction/">
                         <img src="https://handpoint.imgix.net/ballicons/small/macbook.png"></img>
                       </Link>
                     </div>
                     <div class="card__footer" align="center">
                       <Link
                         className="button button--secondary button--lg"
-                        to="/windows/windowsintroduction">
+                        to="pathname:///legacy/windows/windowsintroduction/">
                         View the SDK
                       </Link>
                     </div>
@@ -1056,14 +1056,14 @@ function StartYourIntegration() {
                     <div class="card__body" align="center">
 
                       <Link
-                        to="/javascript/javascriptintroduction">
+                        to="pathname:///legacy/javascript/javascriptintroduction/">
                         <img src="https://handpoint.imgix.net/ballicons/small/cloud.png"></img>
                       </Link>
                     </div>
                     <div class="card__footer" align="center">
                       <Link
                         className="button button--secondary button--lg"
-                        to="/javascript/javascriptintroduction">
+                        to="pathname:///legacy/javascript/javascriptintroduction/">
                         View the SDK
                       </Link>
                     </div>
@@ -1087,14 +1087,14 @@ function StartYourIntegration() {
                     <div class="card__body" align="center">
 
                       <Link
-                        to="/restapi/restintroduction">
+                        to="pathname:///legacy/restapi/restintroduction/">
                         <img src="https://handpoint.imgix.net/ballicons/small/satellite.png"></img>
                       </Link>
                     </div>
                     <div class="card__footer" align="center">
                       <Link
                         className="button button--secondary button--lg"
-                        to="/restapi/restintroduction">
+                        to="pathname:///legacy/restapi/restintroduction/">
                         View the API
                       </Link>
                     </div>
@@ -1136,14 +1136,14 @@ function StartYourIntegration() {
                     <div class="card__body" align="center">
 
                       <Link
-                        to="/express/expressintroduction">
+                        to="pathname:///legacy/express/expressintroduction/">
                         <img src="https://handpoint.imgix.net/ballicons/small/browser.png"></img>
                       </Link>
                     </div>
                     <div class="card__footer" align="center">
                       <Link
                         className="button button--secondary button--lg"
-                        to="/express/expressintroduction">
+                        to="pathname:///legacy/express/expressintroduction/">
                         View the SDK
                       </Link>
                     </div>
