@@ -237,10 +237,6 @@ export const ACQUIRER_DETAILS = [
       "avs-for-moto": {
         "cloud-api": "public",
         "android-pax": "public"
-      },
-      "fee-mitigation": {
-        "cloud-api": "coming-soon",
-        "android-pax": "coming-soon"
       }
     }
   },
@@ -479,10 +475,6 @@ export const ACQUIRER_DETAILS = [
       "avs-for-moto": {
         "cloud-api": "public",
         "android-pax": "public"
-      },
-      "fee-mitigation": {
-        "cloud-api": "coming-soon",
-        "android-pax": "coming-soon"
       }
     }
   },

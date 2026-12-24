@@ -276,11 +276,6 @@ Send `transactionReference` on originating operations only: Sale, MOTO Sale, Pre
 Don't send it on follow-ups (Reversal, linked Refund, Pre-Auth Capture, Pre-Auth Void, Tip Adjustment): they link to
 the original by `originalGuid`. Rules: https://developer.handpoint.com/reference/transaction-reference
 
-## Fee mitigation
-
-Merchants enrolled in fee mitigation get a `fee` object per transaction: `amount`, `mitigationProgram`, `taxOnFee`,
-`applied`, `reason`. Other merchants have none. Reference: https://developer.handpoint.com/reference/fee-mitigation
-
 ## See also
 
 - Transaction Feed API: https://developer.handpoint.com/back-office/transaction-feed-api

@@ -113,7 +113,6 @@ processors:
 | `android-sdk-setup.md` | Android PAX + Android HiLite |
 | `transaction-result-object.md` | All paths |
 | `moto-guide.md` | Cloud API + Android PAX; EPI only |
-| `fee-mitigation.md` | Cloud API; EPI only |
 | `pre-authorization-guide.md` | Cloud API + Android; EPI, EmerchantPay, Paystrax |
 | `avs.md` | Cloud API; EPI only |
 | `tip-adjustment.md` | Cloud API + Android PAX; EPI + PAYSAFE |
