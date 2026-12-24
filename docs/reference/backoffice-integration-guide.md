@@ -162,9 +162,9 @@ Pass the **`SALE`** `transactionID` (GUID) from the original transaction result.
 | `3112` | Transaction type not eligible — use `SALE` `transactionID` | Pass the `SALE` `transactionID`, not the reversal's |
 | `TOKENIZATION_NOT_ENABLED` | Not configured for this merchant | Contact Handpoint Integration Support |
 
-## Remote refund (card token, no terminal)
+## Remote refund (linked, no terminal)
 
-Refund against an original remote sale by GUID (linked) or by card token (unlinked):
+Refund a remote sale by its GUID (`originalGuid`). This endpoint makes linked refunds only. It has no `cardToken` field. To refund without an original transaction, run an unlinked refund on the terminal: a card-present `refund`, or a `moToRefund` that the operator keys on the terminal.
 
 **Linked refund:**
 ```http
@@ -176,20 +176,6 @@ Content-Type: application/json
   "amount": "10.00",
   "currency": "USD",
   "originalGuid": "transactionID-from-original-moto-sale",
-  "transactionReference": "YOUR_UNIQUE_REFERENCE"
-}
-```
-
-**Unlinked refund (by card token):**
-```http
-POST https://cloud.handpoint.com/moto/refund
-ApiKeyCloud: YOUR_MERCHANT_API_KEY
-Content-Type: application/json
-
-{
-  "amount": "10.00",
-  "currency": "USD",
-  "cardToken": "STORED_TOKEN",
   "transactionReference": "YOUR_UNIQUE_REFERENCE"
 }
 ```
@@ -528,7 +514,7 @@ See [remote reversal](/acquirers/epi#remote-reversal) on the acquirer page for a
 - [ ] Card token obtained via a card-present `tokenizeCard` or sale and tokenize
 - [ ] MOTO processing enabled in Handpoint Portal for the merchant
 - [ ] CVV requirement confirmed with acquirer (disable for recurring if needed)
-- [ ] Refund tested — linked by `originalGuid` and unlinked by `cardToken`
+- [ ] Refund tested — linked by `originalGuid`
 - [ ] Error codes `3107` and `5252` handled
 
 **Required for batch operations:**

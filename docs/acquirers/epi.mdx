@@ -28,7 +28,7 @@ integration-paths:
   - javascript-sdk
   - windows-sdk
   - backoffice
-last-reviewed: "2026-12-22"
+last-reviewed: "2026-12-24"
 pagination_next: null
 pagination_prev: null
 ---
@@ -1681,8 +1681,8 @@ Amount in **smallest currency unit**. The terminal shows a card entry screen —
 <TabItem value="android-pax" label="Android (PAX)">
 
 ```kotlin
-// Terminal shows manual card entry screen — no originalTransactionID needed
-hapi.motoRefund(BigInteger("1000"), Currency.USD)
+// Terminal shows manual card entry screen — null originalTransactionID = unlinked refund
+hapi.motoRefund(BigInteger("1000"), Currency.USD, null)
 
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     if (result.finStatus == FinancialStatus.AUTHORISED) {
@@ -2443,7 +2443,8 @@ The `transactionID` from the original sale goes in the URL path. To void a tip, 
 <TabItem value="android-pax" label="Android (PAX)">
 
 ```kotlin
-// tipAdjustment returns Boolean synchronously — no endOfTransaction callback fires
+// tipAdjustment returns true when the request starts — this is not the approval.
+// The result (TIP_ADJUSTMENT: AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 val accepted: Boolean = hapi.tipAdjustment(
     BigInteger("900"),  // 900 cents = $9.00
     Currency.USD,
@@ -2456,7 +2457,8 @@ val accepted: Boolean = hapi.tipAdjustment(
 <TabItem value="android-hilite" label="Android (HiLite)">
 
 ```kotlin
-// tipAdjustment returns Boolean synchronously — no endOfTransaction callback fires
+// tipAdjustment returns true when the request starts — this is not the approval.
+// The result (TIP_ADJUSTMENT: AUTHORISED, DECLINED or FAILED) arrives in endOfTransaction.
 val accepted: Boolean = hapi.tipAdjustment(
     BigInteger("900"),  // 900 cents = $9.00
     Currency.USD,
@@ -2518,7 +2520,7 @@ Amount in **major currency units** — `9.00` = $9.00. Synchronous — result re
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
-Returns `Boolean` synchronously — no `endOfTransaction` callback fires.
+Returns `Boolean`: `true` means the request started, not that the tip was approved. The result arrives in `endOfTransaction`: `AUTHORISED`, `DECLINED` or `FAILED`.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
