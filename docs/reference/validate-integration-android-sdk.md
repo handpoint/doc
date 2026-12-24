@@ -320,14 +320,14 @@ Run the scenarios below for each operation your integration supports. For the sh
 | Refund (linked) | `api.refund(amount, currency, originalTransactionID)` | Same card enforcement depends on acquirer |
 | Sale reversal | `api.saleReversal(amount, currency, originalTransactionID)` | Same batch only |
 | Refund reversal | `api.refundReversal(amount, currency, originalTransactionID)` | |
-| Tip adjustment | `api.tipAdjustment(tipAmount, originalTransactionID)` | Returns `Task<FinancialStatus>` — not an `OperationStartResult` |
+| Tip adjustment | `api.tipAdjustment(tipAmount, currency, originalTransactionID)` | Returns `Boolean` (the request started), not an `OperationStartResult`. The result arrives in `endOfTransaction` |
 | Pre-auth | `api.preAuthorization(amount, currency)` | |
 | Pre-auth increase | `api.preAuthorizationIncrease(amount, currency, originalTransactionID)` | |
 | Pre-auth capture | `api.preAuthorizationCapture(amount, currency, originalTransactionID)` | |
 | Pre-auth reversal | `api.preAuthorizationReversal(originalTransactionID)` | Void before or after capture |
-| MoTo sale | `api.moToSale(amount, currency)` | Card data entered on terminal screen |
+| MoTo sale | `api.motoSale(amount, currency)` | Card data entered on terminal screen |
 | Tokenize card | `api.tokenizeCard()` | No charge |
-| Sale + tokenize | `api.saleAndTokenizeCard(amount, currency)` | |
+| Sale + tokenize | `api.sale(amount, currency, SaleAndTokenizeOptions())` | |
 
 ### Additional Android-specific scenarios
 

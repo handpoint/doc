@@ -83,7 +83,16 @@ dependencies {
 allprojects {
     repositories {
         google()
-        mavenCentral()
+        mavenCentral()   // transitive dependencies only — the Handpoint SDK is not on Maven Central
+        maven {
+            name = "HandpointNexus"
+            url = uri("https://nexus.handpoint.ninja/repository/public/")
+            credentials {
+                // Keep the Nexus credentials out of source control (gradle.properties or local.properties)
+                username = findProperty("nexusUsername")
+                password = findProperty("nexusPassword")
+            }
+        }
     }
 }
 ```

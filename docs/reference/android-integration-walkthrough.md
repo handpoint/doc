@@ -104,7 +104,7 @@ fun init(context: Context) {
         BuildConfig.HANDPOINT_SHARED_SECRET,
         BuildConfig.HANDPOINT_CLOUD_API_KEY
     )
-    val settings = com.handpoint.api.shared.Settings().apply { automaticReconnection = true }
+    val settings = com.handpoint.api.Settings().apply { automaticReconnection = true }
     // The context parameter is accepted for API compatibility but not used internally —
     // the SDK provisions its own Application context via a ContentProvider at process start.
     // Passing Activity context, Application context, or null all behave identically.
@@ -456,18 +456,18 @@ import com.handpoint.api.shared.Events
 // import com.handpoint.api.shared.FinancialStatus  // uncomment only if using direct enum comparisons; examples here use .toString() throughout
 import com.handpoint.api.shared.LogLevel
 import com.handpoint.api.shared.OperationStartResult
-// com.handpoint.api.shared.Settings — used as a FQN below to avoid collision with
+// com.handpoint.api.Settings — used as a FQN below to avoid collision with
 // android.provider.Settings. Do not add a short import for Settings if you also import
-// android.provider.Settings — use com.handpoint.api.shared.Settings() at each use site.
+// android.provider.Settings — use com.handpoint.api.Settings() at each use site.
 import com.handpoint.api.shared.StatusInfo
 import com.handpoint.api.shared.TransactionResult
 import com.handpoint.api.shared.options.Options
 import com.handpoint.api.shared.options.SaleOptions
 import com.handpoint.api.shared.options.MoToOptions
-import com.handpoint.api.shared.options.MoToChannel
+import com.handpoint.api.shared.MoToChannel
 import com.handpoint.api.shared.options.SaleAndTokenizeOptions
-import com.handpoint.api.shared.options.MerchantAuth
-import com.handpoint.api.shared.options.Credential
+import com.handpoint.api.shared.agreements.MerchantAuth
+import com.handpoint.api.shared.agreements.Credential
 import java.math.BigInteger
 import java.text.SimpleDateFormat
 import java.util.Date

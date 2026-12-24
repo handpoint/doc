@@ -57,7 +57,7 @@ Content-Type: application/json
 | `serial_number` | string | Yes | Terminal serial number |
 | `transactionReference` | string | Recommended | UUID v4 you generate. Persist before sending. Required for recovery. Never include on subsequent operations (reversal, refund). |
 | `customerReference` | string | No | Free-text order reference stored with the result |
-| `tipAmount` | integer | EmerchantPay / Paystrax only | Tip in minor units at sale time — include in sale body, not via tip-adjustment |
+| `tipConfiguration.tipAmount` | string | EmerchantPay / Paystrax only | Tip in minor units at sale time, inside `tipConfiguration` — not via tip-adjustment. A top-level `tipAmount` is rejected with 422 |
 
 **202 response (accepted):**
 ```json
@@ -434,7 +434,7 @@ Content-Type: application/json
 
 **Batch cut-off:** tip-adjustment must be called before the batch closes. Cut-off time is set by the acquirer during merchant onboarding and is typically specified in the merchant's onboarding documents — Handpoint does not control it. Call tip-adjustment close to the original transaction (not end-of-day) to stay safely within the window. The batch close response will confirm whether the adjustment was included or return an error if the batch had already closed.
 
-EPI only — for EmerchantPay/Paystrax include `tipAmount` in the sale body at transaction time instead.
+EPI only — for EmerchantPay/Paystrax send the tip at sale time in `tipConfiguration.tipAmount` instead.
 
 **Success response (HTTP 200):** `{"statusMessage": "tip adjusted"}`
 

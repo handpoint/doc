@@ -11,7 +11,7 @@ The Handpoint Android Demo is a ready-to-run reference application for PAX Smart
 :::info What you need
 - A PAX **debug device** with staging keys injected via the **hiKeyLoader** app (for development) — or a production device enrolled via PAXStore RKI (for production)
 - Your **Shared Secret Key** (SSK) and **Cloud API Key** from the appropriate TMS environment (staging or production)
-- Android Studio with Kotlin 2.1+ or Gradle from the command line
+- Android Studio with Kotlin 2.3+ (required by SDK 7.1015.0) or Gradle from the command line
 - **RC SDK version** for staging/debug device testing; **stable SDK version** for production PAXStore builds — see [Development vs production environments](./android-sdk-setup.md#development-vs-production-environments)
 :::
 
