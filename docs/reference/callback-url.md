@@ -22,7 +22,7 @@ Add two fields to any `POST /transactions` request:
 :::warning SSL certificate compatibility — Android 5.1–12
 PAX terminals run Android 5.1 through 12. The terminal initiates the HTTPS connection to your `callbackUrl` and must verify your TLS certificate against its built-in CA trust store. Older Android versions have a limited set of trusted Certificate Authorities.
 
-Your endpoint's SSL certificate **must be issued by a widely recognized CA** — DigiCert, GlobalSign, or Comodo/Sectigo are all confirmed to work. Self-signed certificates and certificates from newer or uncommon issuers cause a silent TLS handshake failure: the terminal cannot deliver the result, you receive no error, and the result is only recoverable via polling.
+Your endpoint's SSL certificate **must be issued by a widely recognized CA** — DigiCert, GlobalSign, or Comodo/Sectigo are all confirmed to work. Self-signed certificates and certificates from newer or uncommon issuers cause a silent TLS handshake failure: the terminal cannot deliver the result, you receive no error, and the result is only recoverable through the [recovery flow](#recovery-flow--same-as-polling) with your `transactionReference`.
 :::
 
 ```json
@@ -38,7 +38,16 @@ Your endpoint's SSL certificate **must be issued by a widely recognized CA** —
 }
 ```
 
-The initial response is still `202 Accepted` with a `transactionResultId` — the card-present flow is unchanged. When the transaction completes, Handpoint delivers the result to your endpoint.
+The initial response is still `202 Accepted`, but it does **not** contain a `transactionResultId` — that field is only returned for polling, when no `callbackUrl` is sent:
+
+```json
+{
+  "statusMessage": "Operation Accepted",
+  "transactionReference": "your-unique-ref"
+}
+```
+
+When the transaction completes, Handpoint delivers the result to your endpoint.
 
 ## Callback delivery
 
@@ -87,6 +96,6 @@ If your endpoint returns a non-2xx, the terminal retries: every 5 seconds for th
 | **Recovery** | Same `{txnRef}/status` flow | Same `{txnRef}/status` flow |
 | **Result payload** | Identical to polling | — |
 
-:::info Both methods work together
-You can send a `callbackUrl` and still poll `GET /transaction-result/{transactionResultId}` as a fallback. The result is the same either way.
+:::info Choose one delivery method per request
+With a `callbackUrl` there is no `transactionResultId`, so you cannot also poll `GET /transaction-result/{transactionResultId}`. The result is delivered to your callback; if it never arrives, use the recovery flow with your `transactionReference`. Recovery is a fallback for an undelivered result, not a second delivery channel.
 :::
