@@ -1,15 +1,22 @@
 #!/usr/bin/env node
 /**
- * Generates src/data/referenceIndex.js — a searchable index of all reference page sections.
+ * Generates src/data/referenceIndex.js — a searchable index of all reference page sections, and the
+ * search aliases from data/glossary.yaml.
  * Run: node scripts/generate-reference-index.js
- * Re-run whenever reference pages change.
+ * Re-run whenever reference pages or the glossary change.
  */
 
 const fs = require('fs');
 const path = require('path');
+const yaml = require('js-yaml');
 
-const REFERENCE_DIR = path.join(__dirname, '../docs/reference');
-const OUTPUT = path.join(__dirname, '../src/data/referenceIndex.js');
+const ROOT = path.join(__dirname, '..');
+const REFERENCE_DIR = path.join(ROOT, 'docs/reference');
+const GLOSSARY_FILE = path.join(ROOT, 'data/glossary.yaml');
+const OUTPUT = path.join(ROOT, 'src/data/referenceIndex.js');
+
+// Text kept per section. Error-code and field tables are long, and a match past the limit is lost.
+const MAX_SECTION_CHARS = 6000;
 
 function parseFrontmatter(raw) {
   const match = raw.match(/^---\n([\s\S]*?)\n---\n/);
@@ -36,23 +43,44 @@ function slugify(text) {
     .replace(/^-|-$/g, '');
 }
 
+// A table row becomes its cells, separated by " · ". A divider row (|---|---|) is removed.
+function tableRowToText(line) {
+  const trimmed = line.trim();
+  if (/^\|?[\s|:-]+\|?$/.test(trimmed)) return '';
+  return trimmed
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim())
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
+ * Makes the searchable text of a section. Tables and inline code stay searchable: developers search
+ * error codes, field names and enum values. Fenced code blocks are left out.
+ */
 function stripMarkdown(text) {
+  // Keep inline code as it is written. The other rules below would change it, for example the
+  // emphasis rule would remove the underscores of SURCHARGE_NOT_ENABLED.
+  const code = [];
+  const protect = (s) => `\u0000${code.push(s) - 1}\u0000`;
   return text
-    .replace(/```[\s\S]*?```/g, '')        // fenced code blocks
-    .replace(/`[^`]+`/g, '')               // inline code
-    .replace(/^\s*\|.*\|.*$/gm, '')        // table rows
-    .replace(/^\s*[-|:]+[-|: ]*$/gm, '')   // table dividers
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // links/images → text
-    .replace(/^#+\s+/gm, '')               // heading markers
-    .replace(/[*_]{1,3}([^*_]+)[*_]{1,3}/g, '$1') // bold/italic
-    .replace(/^>\s*/gm, '')                // blockquotes
-    .replace(/^[-*+]\s+/gm, '')            // list bullets
-    .replace(/^\d+\.\s+/gm, '')            // ordered lists
-    .replace(/^import\s+.+$/gm, '')        // MDX imports
-    .replace(/<[^>]+>/g, ' ')              // JSX/HTML tags
-    .replace(/\{[^}]+\}/g, '')             // JSX expressions
-    .replace(/:::[\w]*/g, '')              // Docusaurus admonitions
-    .replace(/\s{2,}/g, ' ')              // collapse whitespace
+    .replace(/```[\s\S]*?```/g, '')                                   // fenced code blocks
+    .replace(/`([^`\n]+)`/g, (m, c) => protect(c))                     // inline code → kept
+    .replace(/^\s*\|.*\|\s*$/gm, (row) => tableRowToText(row))         // table rows → cells
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')                         // links/images → text
+    .replace(/^#+\s+/gm, '')                                           // heading markers
+    .replace(/(^|[^\w])([*_]{1,3})(?=\S)([^*_\n]+?)\2(?=[^\w]|$)/gm, '$1$3') // bold/italic, whole words only
+    .replace(/^>\s*/gm, '')                                            // blockquotes
+    .replace(/^[-*+]\s+/gm, '')                                        // list bullets
+    .replace(/^\d+\.\s+/gm, '')                                        // ordered lists
+    .replace(/^import\s+.+$/gm, '')                                    // MDX imports
+    .replace(/<[^>]+>/g, ' ')                                          // JSX/HTML tags
+    .replace(/\{[^}]+\}/g, '')                                         // JSX expressions
+    .replace(/:::[\w]*/g, '')                                          // Docusaurus admonitions
+    .replace(/\u0000(\d+)\u0000/g, (m, i) => code[Number(i)])           // inline code back
+    .replace(/\s{2,}/g, ' ')                                           // collapse whitespace
     .trim();
 }
 
@@ -68,7 +96,7 @@ function extractSections(content) {
   const flush = () => {
     if (currentHeading) {
       const raw = currentLines.join('\n');
-      const text = stripMarkdown(raw).slice(0, 800); // cap content per section
+      const text = stripMarkdown(raw).slice(0, MAX_SECTION_CHARS);
       sections.push({ heading: currentHeading, anchor: currentAnchor, level: currentLevel, content: text });
     }
     currentLines = [];
@@ -101,38 +129,69 @@ function extractSections(content) {
   return sections;
 }
 
-const files = fs.readdirSync(REFERENCE_DIR)
-  .filter(f => /\.(md|mdx)$/.test(f))
-  .sort();
-
-const index = [];
-
-for (const file of files) {
-  const filePath = path.join(REFERENCE_DIR, file);
-  const raw = fs.readFileSync(filePath, 'utf8');
-  const { id, title, rest } = parseFrontmatter(raw);
-
-  const pageId = id || file.replace(/\.mdx?$/, '');
-  const pageTitle = title || pageId;
-  const pagePath = `/reference/${pageId}`;
-
-  const sections = extractSections(rest);
-  for (const s of sections) {
-    index.push({
-      pageTitle,
-      pagePath,
-      heading: s.heading,
-      anchor: s.anchor,
-      level: s.level,
-      content: s.content,
-    });
+/**
+ * One group per glossary term that has aliases: the term and its aliases, in lowercase. A search for one
+ * name also finds the others. A part in parentheses is left out of the term: "Transaction ID (GUID)" gives
+ * "transaction id", and "guid" comes from the aliases.
+ */
+function buildAliasGroups(glossary) {
+  const groups = [];
+  for (const t of (glossary && glossary.terms) || []) {
+    if (!t.aliases || !t.aliases.length) continue;
+    const names = [t.term.replace(/\s*\([^)]*\)\s*$/, ''), ...t.aliases]
+      .map((n) => String(n).toLowerCase().replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    const unique = [...new Set(names)];
+    if (unique.length > 1) groups.push(unique);
   }
+  return groups;
 }
 
-const output = `// Auto-generated by scripts/generate-reference-index.js — do not edit manually.
+function buildIndex(referenceDir) {
+  const files = fs.readdirSync(referenceDir)
+    .filter(f => /\.(md|mdx)$/.test(f))
+    .sort();
+
+  const index = [];
+  for (const file of files) {
+    const raw = fs.readFileSync(path.join(referenceDir, file), 'utf8');
+    const { id, title, rest } = parseFrontmatter(raw);
+
+    const pageId = id || file.replace(/\.mdx?$/, '');
+    const pageTitle = title || pageId;
+    const pagePath = `/reference/${pageId}`;
+
+    for (const s of extractSections(rest)) {
+      index.push({
+        pageTitle,
+        pagePath,
+        heading: s.heading,
+        anchor: s.anchor,
+        level: s.level,
+        content: s.content,
+      });
+    }
+  }
+  return { index, fileCount: files.length };
+}
+
+function main() {
+  const { index, fileCount } = buildIndex(REFERENCE_DIR);
+  const glossary = fs.existsSync(GLOSSARY_FILE) ? yaml.load(fs.readFileSync(GLOSSARY_FILE, 'utf8')) : null;
+  const aliases = buildAliasGroups(glossary);
+
+  const output = `// Auto-generated by scripts/generate-reference-index.js — do not edit manually.
 // Re-run: node scripts/generate-reference-index.js
 export const referenceIndex = ${JSON.stringify(index, null, 2)};
+
+// Groups of equal names, from the aliases in data/glossary.yaml.
+export const searchAliases = ${JSON.stringify(aliases, null, 2)};
 `;
 
-fs.writeFileSync(OUTPUT, output, 'utf8');
-console.log(`Done — ${index.length} sections indexed across ${files.length} files.`);
+  fs.writeFileSync(OUTPUT, output, 'utf8');
+  console.log(`Done — ${index.length} sections indexed across ${fileCount} files, ${aliases.length} alias groups.`);
+}
+
+if (require.main === module) main();
+
+module.exports = { stripMarkdown, tableRowToText, extractSections, buildAliasGroups, slugify };

@@ -1,6 +1,7 @@
 # Glossary of the Handpoint developer documentation.
-# Source: the published pages of origin/internal-preview at commit 7961e13, 2026-11-06.
-# Each term names one concept, and each concept has one term.
+# Source: the published pages of origin/internal-preview. Reviewed on 2026-12-24 against Android SDK 7.1015.0,
+# the Cloud API, the Transaction Feed API and the Handpoint Payments App 4.15.0.
+# Each term names one concept, and each concept has one term. "aliases" are other names that readers search for.
 categories:
   - id: parties-and-accounts
     title: "Parties and accounts"
@@ -12,14 +13,18 @@ categories:
     title: "Devices and connection"
   - id: transaction-types
     title: "Transaction types"
+  - id: amounts
+    title: "Amounts"
   - id: results-and-statuses
     title: "Transaction results and statuses"
+  - id: identifiers-and-references
+    title: "Identifiers and references"
   - id: cards-and-card-data
     title: "Cards and card data"
   - id: batches-and-settlement
     title: "Batches and settlement"
   - id: acquirers-and-token-providers
-    title: "Acquirers and card token providers"
+    title: "Acquirers, processors and card token providers"
   - id: fee-mitigation
     title: "Fee mitigation"
   - id: receipts
@@ -69,7 +74,7 @@ terms:
   - term: "MID"
     category: parties-and-accounts
     definition: "The merchant ID. The acquirer assigns it to identify the merchant account."
-    identifiers: ["merchantID", "merchantId", "MERCHANT_ID", "merchant_id"]
+    identifiers: ["mid", "merchantId"]
     sources: ["docs/reference/multi-mid.md", "docs/reference/validate-integration.mdx", "docs/reference/transaction-result-object.md"]
   - term: "Multi-MID"
     category: parties-and-accounts
@@ -77,16 +82,24 @@ terms:
     sources: ["docs/reference/hilite-vs-pax.md", "docs/get-started/index.mdx", "docs/guides/practice-management.mdx"]
   - term: "Partner account"
     category: parties-and-accounts
-    definition: "The TMS account of a partner, such as an ISV. New merchants are created under it."
+    definition: "A TMS account type. TMS has two account types, Admin and Partner. In Console, a user also has a role, for example ISV or reseller."
     sources: ["docs/reference/android-demo-app.md"]
   - term: "Referring partner"
     category: parties-and-accounts
-    definition: "The entity that onboarded the developer to Handpoint. It arranges debug terminals and HiLite readers."
+    definition: "The entity that onboarded the developer to Handpoint. It arranges debug devices and HiLite readers."
     sources: ["docs/reference/development-hardware.md", "docs/reference/devices.md", "docs/reference/manual-injection.md"]
   - term: "Sub-MID"
     category: parties-and-accounts
     definition: "The MID of a sub-merchant. The software sends the external ID of the sub-merchant with a transaction to choose its Sub-MID."
     sources: ["docs/reference/multi-mid.md", "docs/guides/practice-management.mdx", "docs/guides/events.mdx"]
+  - term: "External ID"
+    category: parties-and-accounts
+    definition: "A merchant identifier that stands for a set of credentials. If it is present, no other credential field is allowed."
+    identifiers: ["externalId"]
+  - term: "Credential"
+    category: parties-and-accounts
+    definition: "The object that holds the acquirer, MID, TID, MCC or external ID of a merchant. The merchantAuth list carries it."
+    identifiers: ["Credential", "merchantAuth"]
   - term: "Sub-merchant"
     category: parties-and-accounts
     definition: "A business under the merchant agreement of a Multi-MID merchant, with its own Sub-MID and its own name."
@@ -94,15 +107,25 @@ terms:
   - term: "TID"
     category: parties-and-accounts
     definition: "The terminal ID. The acquirer assigns it to the terminal."
+    identifiers: ["tid"]
     sources: ["docs/reference/multi-mid.md", "docs/reference/validate-integration.mdx", "docs/reference/transaction-result-object.md"]
   - term: "TMS"
     category: parties-and-accounts
-    definition: "The Terminal Management System. Its web interface is the Handpoint Portal, where users create merchants, assign terminals, enable capabilities and keep credentials."
+    definition: "The Terminal Management System. Its web interface is the Handpoint Portal, where users create merchants and terminals, assign devices, enable capabilities and keep credentials."
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/android-demo-app.md", "docs/reference/multi-mid.md"]
+  - term: "Handpoint Portal"
+    category: parties-and-accounts
+    definition: "The web interface of TMS."
+  - term: "Console"
+    category: parties-and-accounts
+    definition: "The Handpoint web tool that replaces the web interface of TMS. Users set up merchants, terminals, terminal templates and devices in it."
   - term: "Android HiLite"
     category: products-and-integration
-    definition: "An integration path in which an Android or iOS POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data."
+    definition: "An integration path in which an Android POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data."
     sources: ["docs/reference/hilite-vs-pax.md", "docs/reference/testing-edge-cases.md", "docs/guides/field-service.mdx"]
+  - term: "iOS HiLite"
+    category: products-and-integration
+    definition: "An integration path in which an iOS POS app connects over Bluetooth to a HiLite card reader. The reader reads the card and encrypts the data."
   - term: "Android PAX"
     category: products-and-integration
     definition: "An integration path in which the POS app runs on the PAX terminal. The Android SDK talks to the Handpoint Payments App on the same device."
@@ -111,18 +134,21 @@ terms:
     category: products-and-integration
     definition: "The Handpoint software development kit for Android apps. Apps use it on a PAX terminal or with a HiLite reader."
     sources: ["docs/reference/devices.md", "docs/reference/surcharging.mdx", "docs/reference/authentication.md"]
-  - term: "Back office"
+  - term: "Back-office API"
     category: products-and-integration
-    definition: "The Handpoint REST API for operations that go directly to the payment gateway, with no terminal or SDK. Examples are remote sale, remote refund and batch operations."
+    definition: "The REST endpoints that go directly to the payment gateway, with no device or SDK. Examples are remote sale, remote refund, batch close and pre-authorization capture. They use major units."
+    identifiers: ["/moto/sale", "/moto/refund", "/moto/reversal", "/batch/close", "/preauthorization/capture", "/preauthorization/increase", "/transactions/{guid}/tip-adjustment"]
+    aliases: ["Back office", "Backoffice"]
     sources: ["docs/reference/hilite-vs-pax.md", "docs/get-started/index.mdx", "docs/reference/cloud-api-integration-guide.md"]
   - term: "Callback URL"
     category: products-and-integration
-    definition: "An HTTPS endpoint that the ISV supplies in a request. The terminal sends the transaction result to it when the transaction completes."
-    identifiers: ["callbackUrl", "callbackURL"]
+    definition: "An HTTPS endpoint that the ISV supplies in a request, also called a webhook. The device posts the transaction result to it. Its certificate must come from a widely recognized CA."
+    identifiers: ["callbackUrl"]
+    aliases: ["Webhook"]
     sources: ["docs/reference/callback-url.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/transaction-recovery.md"]
   - term: "Cloud API"
     category: products-and-integration
-    definition: "The Handpoint REST API. A server or separate POS app sends transaction requests to a terminal through the Handpoint Cloud."
+    definition: "The Handpoint REST API that sends transaction requests to a device through the Handpoint Cloud. A server or a separate POS app calls it. The Back-office API uses the same host and API key."
     sources: ["docs/get-started/index.mdx", "docs/reference/android-cloud-api-integration-guide.md", "docs/reference/testing-edge-cases.md"]
   - term: "Cordova SDK"
     category: products-and-integration
@@ -138,7 +164,7 @@ terms:
     sources: ["docs/get-started/index.mdx", "static/.well-known/skills/paths/ecommerce.md", "docs/acquirers/smartboard.mdx"]
   - term: "Integration path"
     category: products-and-integration
-    definition: "The way that an ISV connects its software to a terminal, for example Cloud API, Android PAX or Android HiLite."
+    definition: "The way that an ISV connects its software to Handpoint. The paths are Cloud API, Android PAX, Android HiLite, iOS HiLite, Cordova, JavaScript SDK, Windows SDK and Back-office API."
     sources: ["docs/get-started/index.mdx", "docs/reference/cloud-api-integration-guide.md", "docs/back-office/tms-apis.md"]
   - term: "JavaScript SDK"
     category: products-and-integration
@@ -147,11 +173,11 @@ terms:
   - term: "Listener"
     category: products-and-integration
     definition: "The interfaces and handlers that the app implements to receive SDK callbacks and state changes."
-    identifiers: ["eventHandler"]
+    identifiers: ["Events", "registerEventsDelegate", "unregisterEventsDelegate"]
     sources: ["docs/reference/android-integration-walkthrough.md", "docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/testing-edge-cases.md"]
-  - term: "Payments App"
+  - term: "Handpoint Payments App"
     category: products-and-integration
-    definition: "The Handpoint app on the PAX terminal that reads the card, encrypts the data and processes the transaction. The SDK reaches it through IPC."
+    definition: "The Handpoint app on a PAX device that reads the card, encrypts the data and processes the transaction. The SDK reaches it through IPC."
     sources: ["docs/reference/android-demo-app.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/android-pax-integration-guide.md"]
   - term: "Polling"
     category: products-and-integration
@@ -161,18 +187,18 @@ terms:
     category: products-and-integration
     definition: "The WebSocket channel that the Handpoint Cloud uses to push commands to the terminal and results to the SDK."
     sources: ["docs/reference/android-cloud-api-integration-guide.md", "docs/reference/javascript-sdk-setup.md", "docs/reference/transaction-recovery-javascript-sdk.md"]
-  - term: "SmartBoard"
+  - term: "Smartboard"
     category: products-and-integration
-    definition: "The Handpoint card-not-present gateway for online payments. It runs on the CardStream platform and is separate from the card-present SDK stack."
+    definition: "The Handpoint card-not-present gateway for online payments. It is separate from the card-present SDK stack."
     sources: ["docs/get-started/index.mdx", "src/pages/agents.mdx", "static/.well-known/skills/paths/ecommerce.md"]
   - term: "TMS API"
     category: products-and-integration
-    definition: "The server-side APIs of TMS that manage merchants, terminals and feature configuration. They need a partner-level API key, which ISV partners receive."
+    definition: "The server-side APIs of TMS. A user of a TMS partner account calls them to manage merchants, terminals and feature configuration."
     sources: ["docs/back-office/tms-apis.md", "docs/reference/cloud-api-device-commands.md", "docs/reference/surcharging.mdx"]
   - term: "Transaction Feed API"
     category: products-and-integration
-    definition: "A reporting API that returns processed transaction data. Clients use it for reconciliation and recovery."
-    identifiers: ["txn_feed"]
+    definition: "A reporting API that returns processed transaction data. Clients use it for reconciliation and recovery. Send the merchant API key in the AnalyticsApiKey header."
+    identifiers: ["AnalyticsApiKey"]
     sources: ["docs/get-started/index.mdx", "docs/reference/glossary.md", "docs/reference/multi-mid.md"]
   - term: "Windows SDK"
     category: products-and-integration
@@ -184,12 +210,13 @@ terms:
     sources: ["docs/get-started/index.mdx", "static/.well-known/skills/paths/ecommerce.md", "docs/acquirers/smartboard.mdx"]
   - term: "API key"
     category: credentials-and-security
-    definition: "A key that is unique to each merchant. It authenticates Cloud API and back-office calls in the ApiKeyCloud header."
-    identifiers: ["apiKey", "API_KEY", "api_key"]
+    definition: "A key that is unique to each merchant. Send it in the ApiKeyCloud header to the Cloud API and the Back-office API. Send the same value in the AnalyticsApiKey header to the Transaction Feed API."
+    identifiers: ["ApiKeyCloud", "AnalyticsApiKey", "cloudApiKey"]
     sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/validate-integration.mdx", "docs/reference/authentication.md"]
   - term: "Callback token"
     category: credentials-and-security
-    definition: "A unique value that the ISV generates for each request. The callback returns it so that the ISV can match the delivery to its request."
+    definition: "A unique value that the ISV generates for each request. The device returns it in the AUTH-TOKEN header of the callback, so that the ISV can match the delivery to its request."
+    identifiers: ["token", "AUTH-TOKEN"]
     sources: ["docs/reference/cloud-api-operations.md"]
   - term: "hiKeyLoader"
     category: credentials-and-security
@@ -201,7 +228,7 @@ terms:
     sources: ["docs/reference/manual-injection.md", "docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/development-hardware.md"]
   - term: "P2PE"
     category: credentials-and-security
-    definition: "Point-to-point encryption. The terminal or reader encrypts card data when it reads the card, so the integrator never handles raw card data."
+    definition: "Point-to-point encryption. The device encrypts card data when it reads the card, so the ISV never handles raw card data."
     sources: ["docs/reference/glossary.md", "docs/reference/android-hilite-integration-guide.md", "docs/reference/cloud-api-integration-guide.md"]
   - term: "Password protection"
     category: credentials-and-security
@@ -209,20 +236,21 @@ terms:
     sources: ["docs/reference/cloud-api-device-commands.md"]
   - term: "PCI scope"
     category: credentials-and-security
-    definition: "The set of systems that store, process or send raw card data and must follow PCI rules. Tokens and P2PE keep an integrator out of scope."
+    definition: "The set of systems that store, process or send raw card data and must follow PCI rules. Tokens and P2PE keep an ISV out of scope."
     sources: ["docs/get-started/index.mdx", "docs/guides/field-service.mdx", "docs/reference/android-pax-integration-guide.md"]
   - term: "RKI"
     category: credentials-and-security
-    definition: "Remote key injection. The production method that sends keys to a terminal through PAXStore, with no manual hiKeyLoader step."
+    definition: "Remote key injection. The production method that sends keys to a device through PAXSTORE or MAXSTORE, with no manual hiKeyLoader step."
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/android-demo-app.md"]
   - term: "Secure local storage"
     category: credentials-and-security
     definition: "The protected storage in which an app keeps merchant secrets, such as the Android Keystore. Plain preferences and hardcoded strings are not allowed."
     sources: ["docs/reference/validate-integration-android-sdk.md"]
-  - term: "SSK"
+  - term: "Shared secret key (SSK)"
     category: credentials-and-security
-    definition: "A 64-character hex string that is unique to each merchant. It authenticates the app to the Payments App or HiLite reader."
-    identifiers: ["sharedSecret", "SHARED_SECRET", "SharedSecret"]
+    definition: "A 64-character hex string in uppercase that is unique to each merchant. It authenticates the app to the Handpoint Payments App or the HiLite reader."
+    identifiers: ["sharedSecret", "SharedSecretInvalid"]
+    aliases: ["SSK", "Shared secret"]
     sources: ["docs/reference/android-demo-app.md", "docs/reference/android-sdk-setup.md", "docs/reference/android-cloud-api-integration-guide.md"]
   - term: "Automatic reconnection"
     category: devices-and-connection
@@ -233,18 +261,19 @@ terms:
     category: devices-and-connection
     definition: "The Android runtime permissions that an app needs before it discovers or connects to a Bluetooth device."
     sources: ["docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/android-hilite-integration-guide.md", "static/.well-known/skills/optional/prerequisites.md"]
-  - term: "Connection state"
+  - term: "Connection status"
     category: devices-and-connection
-    definition: "The state of the link between the app and the terminal. Values include Connecting, Connected, Disconnecting, Disconnected, NotConfigured and CloudConnected."
-    identifiers: ["ConnectionStatus", "connectionStatus"]
+    definition: "The state of the link between the app and the device. The SDK reports one ConnectionStatus value, for example Connected, Disconnected or CloudConnected."
+    identifiers: ["ConnectionStatus", "connectionStatusChanged"]
     sources: ["docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/validate-integration-android-sdk.md", "docs/reference/cordova-events.md"]
   - term: "Device commands"
     category: devices-and-connection
-    definition: "The Cloud API commands that configure or control a PAX terminal remotely, such as reboot, display language, brightness and unattended mode."
+    definition: "The Cloud API commands that configure or control a PAX device remotely, such as reboot, display language, brightness and unattended mode."
     sources: ["docs/reference/cloud-api-device-commands.md"]
   - term: "Device discovery"
     category: devices-and-connection
     definition: "The process that finds a HiLite reader by scan or by the list of paired devices. The app then connects to the chosen device."
+    identifiers: ["searchDevices", "getPairedDevices"]
     sources: ["docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/android-hilite-integration-guide.md", "docs/reference/android-sdk-setup.md"]
   - term: "Display language"
     category: devices-and-connection
@@ -266,10 +295,13 @@ terms:
     category: devices-and-connection
     definition: "An external Bluetooth card reader made by Datecs. It reads the card, encrypts the data and pairs with a phone, tablet or PC."
     identifiers: ["HILITE"]
+    aliases: ["Card reader"]
     sources: ["docs/reference/hilite-vs-pax.md", "docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/testing-edge-cases.md"]
-  - term: "Integrated mode"
+  - term: "Cloud mode"
     category: devices-and-connection
-    definition: "A terminal mode in which the terminal accepts commands from the Cloud API. Handpoint provisions it for the merchant, and a setting in the Payments App turns it on."
+    definition: "A mode of the Handpoint Payments App in which the device accepts commands from the Cloud API. Handpoint provisions it for the merchant, and a setting in the app turns it on."
+    identifiers: ["cloud_mode"]
+    aliases: ["Integrated mode"]
     sources: ["docs/reference/android-cloud-api-integration-guide.md", "docs/reference/android-pax-integration-guide.md", "docs/reference/full-matrix.mdx"]
   - term: "Keypad"
     category: devices-and-connection
@@ -277,15 +309,19 @@ terms:
     sources: ["docs/reference/android-hilite-integration-guide.md", "docs/reference/android-sdk-setup.md", "docs/reference/hilite-vs-pax.md"]
   - term: "PAX"
     category: devices-and-connection
-    definition: "An all-in-one Android payment terminal from PAX that runs the Handpoint Payments App. It can also run the integrator's POS app."
+    definition: "An all-in-one Android payment device from PAX that runs the Handpoint Payments App. It can also run the POS app of the ISV."
     sources: ["docs/reference/devices.md", "docs/reference/android-sdk-setup.md", "docs/get-started/index.mdx"]
-  - term: "PAXStore"
+  - term: "PAXSTORE"
     category: devices-and-connection
-    definition: "The PAX marketplace for app distribution. Release APKs, remote key injection and EMV kernel updates reach production terminals through it."
+    definition: "The PAX app store and device management portal for the US. Release APKs, remote key injection and EMV kernel updates reach production devices through it. MAXSTORE is the EMEA store."
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/android-demo-app.md", "docs/reference/manual-injection.md"]
-  - term: "Production terminal"
+  - term: "MAXSTORE"
     category: devices-and-connection
-    definition: "A PAX terminal with hardened firmware. It installs only signed APKs and processes real transactions."
+    definition: "The PAX app store and device management portal for EMEA. It works like PAXSTORE, the US store."
+  - term: "Production device"
+    category: devices-and-connection
+    definition: "A PAX device with hardened firmware. It installs only signed APKs and processes real transactions."
+    aliases: ["Production terminal"]
     sources: ["docs/reference/manual-injection.md", "docs/reference/android-sdk-setup.md", "docs/reference/development-hardware.md"]
   - term: "Reboot"
     category: devices-and-connection
@@ -301,26 +337,35 @@ terms:
     sources: ["docs/reference/cloud-api-device-commands.md"]
   - term: "Serial number"
     category: devices-and-connection
-    definition: "The identifier of a physical terminal. It is assigned to a merchant in TMS, and a Cloud API request uses it to name the terminal."
+    definition: "The identifier of a device. TMS or Console assigns the device to a terminal, and a Cloud API request uses the serial number to name the device."
     identifiers: ["serial_number", "serialNumber"]
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/android-cloud-api-integration-guide.md", "docs/reference/error-codes.mdx"]
   - term: "Standalone mode"
     category: devices-and-connection
-    definition: "A terminal state in which the terminal takes payments with no connection to a POS app."
+    definition: "A mode of the Handpoint Payments App in which the device takes payments with no connection to a POS app."
     identifiers: ["STANDALONE"]
     sources: ["docs/get-started/index.mdx", "docs/reference/android-cloud-api-integration-guide.md", "docs/reference/javascript-sdk-setup.md"]
   - term: "Terminal"
     category: devices-and-connection
-    definition: "The physical device that accepts card payments."
+    definition: "The record in TMS or Console for one point of sale. It holds the TID and the settings, before and after a device is assigned to it."
     sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/transaction-result-object.md", "docs/reference/android-hilite-integration-walkthrough.md"]
+  - term: "Device"
+    category: devices-and-connection
+    definition: "The physical payment hardware, for example a PAX A920. It has a serial number. TMS or Console assigns it to a terminal. The Console Reader Onboarding API calls it a reader."
+  - term: "Terminal template"
+    category: devices-and-connection
+    definition: "A preset of terminal settings in Console. A new terminal can start from it."
   - term: "Terminal status"
     category: devices-and-connection
     definition: "The lifecycle state of a terminal in TMS: unactivated, initialized, active, closed or disabled."
-    identifiers: ["deviceStatus"]
     sources: ["docs/reference/android-demo-app.md", "docs/reference/transaction-result-object.md", "docs/back-office/tms-apis.md"]
+  - term: "Device status"
+    category: devices-and-connection
+    definition: "The object in a result that holds the battery level, the power state, the application name and version, and the Bluetooth name of the device."
+    identifiers: ["deviceStatus", "DeviceStatus"]
   - term: "Terminal type"
     category: devices-and-connection
-    definition: "The identifier of a kind of terminal, for example PAXA920. Requests send it, for example in the URL path of a device command."
+    definition: "The identifier of a device model, for example PAXA920. Requests send it, for example in the URL path of a device command."
     identifiers: ["terminal_type", "deviceType", "terminalType"]
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/devices.md", "docs/reference/android-pax-integration-guide.md"]
   - term: "Unattended mode"
@@ -332,7 +377,7 @@ terms:
     definition: "A gateway-side construct for MOTO processing that appears in the device list. Transactions never go to it directly."
     sources: ["static/.well-known/skills/paths/cloud-api.md"]
   - term: "Authorization"
-    category: transaction-types
+    category: results-and-statuses
     definition: "The approval of an amount by the card issuer for a transaction."
     identifiers: ["AUTHORIZATION"]
     sources: ["docs/reference/pre-authorization-guide.md", "docs/reference/error-handling-guide.md", "docs/reference/transaction-recovery-cloud-api.md"]
@@ -346,9 +391,9 @@ terms:
     definition: "An operation that cancels a pre-authorization capture before batch close. The hold returns to the authorized state."
     sources: ["docs/reference/pre-authorization-guide.md", "docs/reference/cloud-api-integration-guide.md", "docs/guides/restaurant.mdx"]
   - term: "Currency code"
-    category: transaction-types
+    category: amounts
     definition: "The three-letter code of a currency, as ISO 4217 defines it."
-    identifiers: ["currencyCode"]
+    identifiers: ["currencyCode", "currency"]
     sources: ["docs/reference/cloud-api-operations.md", "docs/reference/transaction-result-object.md", "docs/back-office/transaction-feed-api.md"]
   - term: "Deferred tokenization"
     category: transaction-types
@@ -366,11 +411,12 @@ terms:
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/testing-edge-cases.md", "docs/reference/partial-approval.md"]
   - term: "Hold duration"
     category: transaction-types
-    definition: "The time that a pre-authorization hold lasts, which depends on the card network and issuer. An expired hold cannot be captured."
+    definition: "The time that a pre-authorization hold lasts. It depends on the card network and issuer. The merchant cannot capture an expired hold."
     sources: ["docs/reference/pre-authorization-guide.md", "docs/guides/practice-management.mdx", "src/partials/functions/pre-auth-void.mdx"]
   - term: "Installment"
     category: transaction-types
     definition: "The budget number of a sale that the cardholder pays in installments."
+    identifiers: ["budgetNumber"]
     sources: ["docs/reference/transaction-result-object.md", "src/partials/functions/sale.mdx"]
   - term: "Interac void"
     category: transaction-types
@@ -379,16 +425,25 @@ terms:
     sources: ["docs/reference/android-demo-app.md", "docs/reference/glossary.md", "docs/reference/interac-void.md"]
   - term: "Keyed entry"
     category: transaction-types
-    definition: "A sale in which the cashier types the PAN, expiry and CVV on the terminal. The terminal tokenizes the entry and processes it as MOTO."
+    definition: "A sale in which the cashier types the PAN, expiry and CVV on the device. The device tokenizes the entry and processes it as MOTO."
+    aliases: ["Manual entry", "Key entry"]
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/moto-guide.md", "docs/reference/avs.mdx"]
+  - term: "Store and forward"
+    category: transaction-types
+    definition: "A mode in which the device stores a sale when it cannot reach the gateway, and sends it later. The issuer decides only when the sale is sent. A stored sale is not approved, and the merchant carries the risk of a decline."
+    identifiers: ["sendSafTransactions", "AUTHORISED_DEFERRED"]
+    aliases: ["S&F", "SAF", "Store-and-forward"]
   - term: "Linked refund"
     category: transaction-types
     definition: "A refund that includes the GUID of the original transaction. The gateway checks the original transaction."
     sources: ["docs/reference/testing-edge-cases.md", "docs/reference/cloud-api-operations.md", "docs/reference/android-sdk-setup.md"]
   - term: "Minor unit"
-    category: transaction-types
-    definition: "The smallest unit of a currency, for example cents. Terminal endpoints send amounts in minor units, and back-office endpoints use major units."
+    category: amounts
+    definition: "The smallest unit of a currency, for example cents. Every request that goes to a device through POST /transactions uses minor units."
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/cloud-api-operations.md", "docs/reference/fee-mitigation.mdx"]
+  - term: "Major unit"
+    category: amounts
+    definition: "The main unit of a currency, for example dollars, written with a decimal point. The Back-office API uses major units."
   - term: "MIT"
     category: transaction-types
     definition: "A merchant-initiated transaction. The merchant charges a card on file without cardholder involvement, after an earlier cardholder-initiated transaction."
@@ -400,8 +455,8 @@ terms:
     sources: ["docs/reference/money-remittance-guide.md", "docs/reference/cloud-api-operations.md", "docs/reference/hilite-vs-pax.md"]
   - term: "MOTO"
     category: transaction-types
-    definition: "Mail order or telephone order. A card-not-present sale in which the card details are keyed on the terminal or sent remotely with a card token."
-    identifiers: ["MOTO", "MAIL_ORDER", "TELEPHONE_ORDER"]
+    definition: "Mail order or telephone order. A card-not-present sale. The cashier keys the card details on the device, or the app sends a card token."
+    identifiers: ["MOTO", "moToSale", "MO", "TO", "channel"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/cloud-api-operations.md", "docs/reference/moto-guide.md"]
   - term: "Operation chain"
     category: transaction-types
@@ -417,55 +472,67 @@ terms:
     sources: ["docs/reference/cloud-api-operations.md", "docs/reference/hilite-vs-pax.md", "docs/get-started/index.mdx"]
   - term: "Pre-authorization"
     category: transaction-types
-    definition: "A temporary hold of funds on a card, with no charge yet. The hold can later be captured, increased, decreased or reversed."
-    identifiers: ["preAuthorization", "PRE_AUTHORIZATION", "PreAuthorization", "PREAUTH", "preAuth"]
+    definition: "A temporary hold of funds on a card, with no charge yet. The merchant can later capture, increase, decrease or reverse the hold."
+    identifiers: ["preAuthorization", "PRE_AUTHORIZATION", "PREAUTHORIZATION"]
+    aliases: ["Pre-auth", "Preauth", "Preauthorization"]
     sources: ["docs/reference/pre-authorization-guide.md", "docs/reference/validate-integration.mdx", "docs/reference/cloud-api-operations.md"]
   - term: "Pre-authorization capture"
     category: transaction-types
-    definition: "An operation that finalizes a pre-authorization hold and charges the actual amount."
-    identifiers: ["preAuthorizationCapture", "PRE_AUTHORIZATION_CAPTURE", "PreAuthorizationCapture", "CAPTURE"]
+    definition: "An operation that finalizes a pre-authorization hold and charges the actual amount. On the Back-office API the amount uses major units."
+    identifiers: ["preAuthorizationCapture", "PRE_AUTHORIZATION_CAPTURE", "PREAUTH_CAPTURE", "/preauthorization/capture"]
     sources: ["docs/reference/pre-authorization-guide.md", "docs/reference/validate-integration.mdx", "docs/reference/android-sdk-setup.md"]
   - term: "Pre-authorization increase"
     category: transaction-types
-    definition: "An operation that changes the amount held on an open pre-authorization. The amount is a delta, not the new total."
-    identifiers: ["preAuthorizationIncrease", "PRE_AUTHORIZATION_INCREASE", "PreAuthorizationIncrease"]
+    definition: "An operation that changes the amount held on an open pre-authorization. The amount is a change, not the new total. On the device it uses minor units, and on the Back-office API major units."
+    identifiers: ["preAuthorizationIncrease", "PRE_AUTHORIZATION_INCREASE", "PREAUTH_INCREASE", "/preauthorization/increase", "increaseAmount"]
     sources: ["docs/reference/validate-integration.mdx", "docs/reference/android-sdk-setup.md", "docs/reference/hilite-vs-pax.md"]
   - term: "Pre-authorization reversal"
     category: transaction-types
     definition: "An operation that releases a pre-authorization hold without a charge."
-    identifiers: ["preAuthorizationReversal", "PreAuthorizationReversal", "PRE_AUTHORIZATION_REVERSAL"]
+    identifiers: ["preAuthorizationReversal", "PREAUTH_VOID"]
     sources: ["docs/reference/pre-authorization-guide.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/error-codes.mdx"]
   - term: "Refund"
     category: transaction-types
-    definition: "A return of funds to a cardholder, either linked to the original transaction or sent without a link."
-    identifiers: ["REFUND"]
+    definition: "A return of funds to a cardholder. A linked refund names the original transaction. An unlinked refund runs on the device only."
+    identifiers: ["REFUND", "refund"]
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/cloud-api-operations.md", "docs/reference/surcharging.mdx"]
   - term: "Refund reversal"
     category: transaction-types
-    definition: "An operation that cancels a refund that was issued in error. It must happen before batch close."
+    definition: "An operation that cancels a refund that the merchant issued in error. It must happen before batch close."
     identifiers: ["refundReversal", "RefundReversal"]
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/javascript-sdk-integration-guide.md", "docs/reference/validate-integration-android-sdk.md"]
   - term: "Remaining balance"
     category: transaction-types
     definition: "The part of the requested amount that a partial approval did not cover. Split tender collects it."
+    identifiers: ["dueAmount"]
     sources: ["docs/reference/partial-approval.md", "docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/android-integration-walkthrough.md"]
-  - term: "Remote refund"
+  - term: "Remote refund (MOTO)"
     category: transaction-types
-    definition: "A card-not-present refund that goes to the gateway with no terminal. It uses the GUID of the original transaction or a card token."
+    definition: "A card-not-present (CNP) refund on the Back-office API, with no device. The request must contain the GUID of the original transaction."
+    identifiers: ["/moto/refund", "originalGuid"]
+    aliases: ["MOTO refund"]
     sources: ["docs/reference/avs.mdx", "docs/reference/backoffice-integration-guide.md", "docs/get-started/index.mdx"]
-  - term: "Remote reversal"
+  - term: "Remote reversal (MOTO)"
     category: transaction-types
-    definition: "A reversal that goes directly to the payment gateway with no terminal. It returns a synchronous result and works only before batch close."
+    definition: "A reversal on the Back-office API, with no device. It returns a synchronous result. After batch close, the acquirer decides whether it works."
+    identifiers: ["/moto/reversal"]
+    aliases: ["MOTO reversal"]
     sources: ["docs/reference/backoffice-integration-guide.md", "docs/reference/validate-integration.mdx", "docs/reference/android-hilite-integration-guide.md"]
-  - term: "Remote sale"
+  - term: "Remote sale (MOTO)"
     category: transaction-types
-    definition: "A synchronous back-office charge of a stored card token. The cardholder and the terminal are not present."
+    definition: "A synchronous card-not-present (CNP) charge on the Back-office API. It charges a stored card token, with no cardholder and no device."
+    identifiers: ["/moto/sale"]
+    aliases: ["MOTO sale"]
     sources: ["docs/reference/avs.mdx", "docs/reference/error-codes.mdx", "docs/reference/glossary.md"]
   - term: "Requested amount"
-    category: transaction-types
+    category: amounts
     definition: "The amount that the ISV asks for in a request. After a partial approval or a tip, the total amount differs from it."
-    identifiers: ["requestedAmount", "totalAmount", "TotalAmount"]
+    identifiers: ["requestedAmount"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/validate-integration.mdx", "docs/reference/android-hilite-integration-walkthrough.md"]
+  - term: "Total amount"
+    category: amounts
+    definition: "The amount that the cardholder pays, with tip. After a partial approval it is lower than the requested amount."
+    identifiers: ["totalAmount"]
   - term: "Sale"
     category: transaction-types
     definition: "A card-present payment that authorizes and captures the amount in one step. The final result arrives later."
@@ -474,7 +541,7 @@ terms:
   - term: "Sale and tokenize"
     category: transaction-types
     definition: "An operation that charges the card and issues a card token in one step."
-    identifiers: ["saleAndTokenize"]
+    identifiers: ["saleAndTokenizeCard", "SALE_AND_TOKENIZE_CARD"]
     sources: ["docs/reference/fee-mitigation.mdx", "docs/reference/cloud-api-operations.md", "docs/reference/validate-integration.mdx"]
   - term: "Sale with tip"
     category: transaction-types
@@ -494,12 +561,16 @@ terms:
     sources: ["docs/reference/tipping-guide.md", "docs/reference/transaction-result-object.md", "docs/guides/restaurant.mdx"]
   - term: "Tip adjustment"
     category: transaction-types
-    definition: "An operation that sets the tip on a completed sale before batch close. The last adjustment replaces the earlier tip."
-    identifiers: ["tipAdjustment", "TipAdjustment", "TIP_ADJUSTMENT"]
+    definition: "An operation that sets the tip on a completed sale. In the SDK it returns true when the request starts, and the result arrives in endOfTransaction. On the Back-office API it is a synchronous call in major units."
+    identifiers: ["tipAdjustment", "TIP_ADJUSTMENT", "/transactions/{guid}/tip-adjustment"]
     sources: ["docs/guides/restaurant.mdx", "docs/reference/backoffice-integration-guide.md", "docs/reference/hilite-vs-pax.md"]
+  - term: "Tip configuration"
+    category: transaction-types
+    definition: "The settings for the tip screen: base amount, header name, tip percentages and footer."
+    identifiers: ["tipConfiguration", "baseAmount", "tipPercentages"]
   - term: "Tip at table"
     category: transaction-types
-    definition: "A hospitality flow in which the tip is entered after the sale is authorized. A tip adjustment then applies it."
+    definition: "A hospitality flow in which the cashier enters the tip after the sale is authorized. A tip adjustment then applies it."
     sources: ["src/partials/functions/sale/sale-and-tip.mdx", "src/partials/functions/tip-adjustment.mdx", "static/.well-known/skills/acquirers/paysafe.md"]
   - term: "Tokenized operation"
     category: transaction-types
@@ -513,25 +584,28 @@ terms:
   - term: "Transaction type"
     category: transaction-types
     definition: "An enum that identifies the operation of a transaction, for example SALE or REFUND."
-    identifiers: ["TransactionType", "transactionType"]
+    identifiers: ["TransactionType", "transactionType", "operation"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/fee-mitigation.mdx", "docs/reference/pre-authorization-guide.md"]
   - term: "Unlinked refund"
     category: transaction-types
-    definition: "A refund sent without the GUID of the original transaction. It has its own transaction reference."
+    definition: "A refund without the GUID of the original transaction. It runs on the device only. The Back-office API has no unlinked refund."
+    identifiers: ["refund", "REFUND"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/backoffice-integration-guide.md", "docs/reference/android-sdk-setup.md"]
   - term: "Authorized"
     category: results-and-statuses
-    definition: "A financial status that means the issuer allowed the transaction. The funds are captured or, for a pre-authorization, held."
-    identifiers: ["AUTHORISED", "APPROVED"]
+    definition: "A financial status that means the issuer approved the transaction. The funds are captured or, for a pre-authorization, held."
+    identifiers: ["AUTHORISED"]
+    aliases: ["Authorised", "Approved"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/android-integration-walkthrough.md"]
   - term: "Canceled"
     category: results-and-statuses
-    definition: "A final status that means the cardholder or terminal canceled the transaction. The terminal can cancel after the issuer approves."
+    definition: "A final status that means the cardholder or the device canceled the transaction. The device can cancel after the issuer approves."
     identifiers: ["CANCELLED"]
+    aliases: ["Cancelled"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/partial-approval.md", "docs/reference/error-codes.mdx"]
   - term: "Captured"
     category: results-and-statuses
-    definition: "A status that means a pre-authorization was captured."
+    definition: "A status that means the merchant captured a pre-authorization."
     identifiers: ["CAPTURED"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/pre-authorization-guide.md", "docs/reference/error-codes.mdx"]
   - term: "Declined"
@@ -562,7 +636,7 @@ terms:
   - term: "Issuer message"
     category: results-and-statuses
     definition: "The human-readable text that the issuer returns for the outcome. The app shows it to the merchant with the financial status."
-    identifiers: ["responseText"]
+    identifiers: ["statusMessage", "errorMessage"]
     sources: ["docs/reference/validate-integration-android-sdk.md", "docs/reference/error-codes.mdx", "docs/reference/error-handling-guide.md"]
   - term: "Issuer response code"
     category: results-and-statuses
@@ -570,13 +644,14 @@ terms:
     identifiers: ["issuerResponseCode", "responseCode"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/development-hardware.md"]
   - term: "Metadata"
-    category: results-and-statuses
+    category: transaction-types
     definition: "Custom fields that the ISV sends in a request. The result returns them."
+    identifiers: ["metadata1", "metadata2"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/windows-sdk-setup.md"]
   - term: "Partial approval"
     category: results-and-statuses
     definition: "An approval for less than the requested amount. The cardholder accepts or declines the lower amount on the terminal."
-    identifiers: ["PARTIAL_APPROVAL", "PartialApproval"]
+    identifiers: ["PARTIAL_APPROVAL", "PartialApproval", "PARTIALLY_APPROVED"]
     sources: ["docs/reference/partial-approval.md", "docs/reference/validate-integration.mdx", "docs/reference/testing-edge-cases.md"]
   - term: "Processed"
     category: results-and-statuses
@@ -600,14 +675,23 @@ terms:
     sources: ["docs/reference/glossary.md"]
   - term: "Undefined"
     category: results-and-statuses
-    definition: "A status that means no result was received. The transaction can be processed or not, so recovery must resolve it."
+    definition: "A status that means no result arrived. The transaction can be processed or not, so recovery must resolve it."
     identifiers: ["UNDEFINED"]
     sources: ["docs/reference/android-integration-walkthrough.md", "docs/reference/transaction-recovery-cloud-api.md", "docs/reference/cloud-api-operations.md"]
   - term: "Account type"
     category: cards-and-card-data
-    definition: "The account that the cardholder selects at the terminal, for example checking or savings. It is separate from the credit, debit or prepaid funding type."
-    identifiers: ["tenderType", "accountType", "TenderType"]
+    definition: "The account that the cardholder selects on the device, for example checking or savings. It is not the tender type."
+    identifiers: ["accountType", "AccountType"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/surcharging.mdx"]
+  - term: "Tender type"
+    category: cards-and-card-data
+    definition: "The funding type of the card: credit, debit or not set. The result returns it."
+    identifiers: ["tenderType", "TenderType"]
+  - term: "Level 2"
+    category: cards-and-card-data
+    definition: "Data that a merchant sends to lower interchange fees on business or purchasing cards, for example the tax amount and the purchase order number."
+    identifiers: ["taxInformation", "purchaseOrderNumber", "Level2Options"]
+    aliases: ["Level II"]
   - term: "ARC"
     category: cards-and-card-data
     definition: "The authorization response code. It is EMV tag 8A and gives the outcome of the EMV decision."
@@ -633,8 +717,8 @@ terms:
     sources: ["docs/reference/transaction-result-object.md"]
   - term: "Card entry"
     category: cards-and-card-data
-    definition: "The method that the terminal used to read the card: chip, contactless, swipe or keyed."
-    identifiers: ["entryMode"]
+    definition: "The method that the device used to read the card. The Cloud API reports MSR, ICC or CNP. Use the payment scenario for the detailed path."
+    identifiers: ["cardEntryType", "CardEntryType"]
     sources: ["docs/reference/devices.md", "docs/reference/development-hardware.md", "docs/reference/validate-integration-android-sdk.md"]
   - term: "Card fallback"
     category: cards-and-card-data
@@ -642,18 +726,25 @@ terms:
     sources: ["docs/reference/testing-edge-cases.md", "docs/reference/transaction-recovery.md", "docs/reference/android-hilite-integration-walkthrough.md"]
   - term: "Card network"
     category: cards-and-card-data
-    definition: "The network that runs a card payment, for example Visa, Mastercard or Amex. The result returns its name."
-    identifiers: ["cardBrand", "cardScheme"]
+    definition: "The network that runs a card payment, for example Visa, Mastercard or American Express. The result returns its name."
+    identifiers: ["cardSchemeName", "CardBrands", "cardBrand"]
+    aliases: ["Card scheme", "Card brand"]
     sources: ["docs/reference/fee-mitigation.mdx", "docs/reference/pre-authorization-guide.md", "docs/reference/transaction-result-object.md"]
+  - term: "American Express"
+    category: cards-and-card-data
+    definition: "A card network. The Cloud API returns American Express in cardSchemeName."
+    identifiers: ["AMEX"]
+    aliases: ["Amex"]
   - term: "Card token"
     category: cards-and-card-data
     definition: "An opaque string that a token provider manages and that stands for a card. Apps use it for later MOTO or remote charges."
-    identifiers: ["cardToken", "paymentToken", "TOKEN", "STORED_TOKEN", "CardToken"]
+    identifiers: ["cardToken", "CardToken"]
     sources: ["docs/reference/moto-guide.md", "docs/reference/backoffice-integration-guide.md", "docs/reference/cloud-api-operations.md"]
   - term: "Card-not-present"
     category: cards-and-card-data
     definition: "A transaction in which the card is not physically present, for example MOTO or ecommerce."
-    identifiers: ["CARD_NOT_PRESENT"]
+    identifiers: ["CNP"]
+    aliases: ["CNP"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/pre-authorization-guide.md", "docs/get-started/index.mdx"]
   - term: "Card-present"
     category: cards-and-card-data
@@ -720,7 +811,7 @@ terms:
   - term: "Tokenization"
     category: cards-and-card-data
     definition: "The process that stores a card with a token provider and returns a card token. It can happen alone or with a sale."
-    identifiers: ["TOKENIZATION", "TOKENIZE"]
+    identifiers: ["tokenizeCard", "TOKENIZE_CARD", "tokenize"]
     sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/error-codes.mdx", "docs/reference/transaction-result-object.md"]
   - term: "Batch"
     category: batches-and-settlement
@@ -728,9 +819,17 @@ terms:
     sources: ["docs/reference/backoffice-integration-guide.md", "docs/reference/validate-integration.mdx", "docs/reference/error-codes.mdx"]
   - term: "Batch close"
     category: batches-and-settlement
-    definition: "An operation that closes the open batch of transactions so that they settle. Reversals and tip adjustments are not possible after it."
-    identifiers: ["endOfDay", "closeBatch"]
+    definition: "An operation that closes the open batch so that its transactions settle. After it, the acquirer decides whether a reversal or a tip adjustment works."
+    identifiers: ["batchClose", "closeBatch", "/batch/close"]
     sources: ["docs/reference/backoffice-integration-guide.md", "docs/guides/restaurant.mdx", "docs/reference/glossary.md"]
+  - term: "Batch summary"
+    category: batches-and-settlement
+    definition: "An operation that returns the totals of a batch."
+    identifiers: ["batchSummary", "/batch/summary"]
+  - term: "Batch details"
+    category: batches-and-settlement
+    definition: "An operation that returns the list of transactions in a batch."
+    identifiers: ["batchDetails", "/batch/detail"]
   - term: "Batch number"
     category: batches-and-settlement
     definition: "The batch number that the acquirer returns for a transaction. It can be empty if it is not yet available."
@@ -750,19 +849,23 @@ terms:
     sources: ["docs/reference/glossary.md", "docs/reference/multi-mid.md", "docs/reference/android-sdk-setup.md"]
   - term: "Acquirer"
     category: acquirers-and-token-providers
-    definition: "The processor that authorizes and settles card transactions for a merchant. Supported operations differ by acquirer."
+    definition: "The financial institution that holds the merchant account and settles card funds to the merchant. It uses one or more processors. Supported operations differ by acquirer."
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/error-handling-guide.md", "docs/reference/multi-mid.md"]
+  - term: "Processor"
+    category: acquirers-and-token-providers
+    definition: "The company that carries the transaction messages between the gateway and the card networks for an acquirer. One acquirer can use several processors."
   - term: "Acquirer capabilities matrix"
     category: acquirers-and-token-providers
     definition: "A reference table that shows which operations each acquirer supports on each integration path."
     sources: ["docs/reference/acquirer-capabilities-matrix.mdx", "docs/get-started/index.mdx", "docs/reference/cloud-api-integration-guide.md"]
   - term: "Acquirer tag"
     category: acquirers-and-token-providers
-    definition: "A string that names an acquirer or gateway in the merchant credential object."
+    definition: "A string that names the processor or acquirer in the merchant credential object, for example TSYS, OMNIPAY or TNS."
+    identifiers: ["acquirer", "Acquirer"]
     sources: ["docs/reference/multi-mid.md", "docs/reference/cloud-api-operations.md"]
-  - term: "AMEX MID"
+  - term: "American Express MID"
     category: acquirers-and-token-providers
-    definition: "A separate merchant ID for AMEX that the merchant needs with some acquirers. Without it, AMEX cards are declined."
+    definition: "A separate merchant ID for American Express. Some acquirers need it. Without it, they decline American Express cards."
     sources: ["static/.well-known/skills/acquirers/emerchantpay.md", "static/.well-known/skills/acquirers/paystrax.md"]
   - term: "Cygma"
     category: acquirers-and-token-providers
@@ -770,7 +873,7 @@ terms:
     sources: ["docs/reference/glossary.md", "docs/reference/moto-guide.md", "docs/reference/android-pax-integration-guide.md"]
   - term: "emerchantpay"
     category: acquirers-and-token-providers
-    definition: "A European acquirer that uses the Omnipay integration. Settlement is automatic."
+    definition: "A European acquirer. It uses the Omnipay processor. Settlement is automatic."
     identifiers: ["EMERCHANTPAY"]
     sources: ["docs/reference/glossary.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/backoffice-integration-guide.md"]
   - term: "EPI"
@@ -778,37 +881,42 @@ terms:
     definition: "Handpoint's primary North American acquirer, for the US and Canada."
     sources: ["docs/reference/backoffice-integration-guide.md", "docs/reference/glossary.md", "docs/reference/full-matrix.mdx"]
   - term: "Gateway"
-    category: acquirers-and-token-providers
-    definition: "The Handpoint payment gateway. It receives transactions and can be queried for their status."
+    category: products-and-integration
+    definition: "The Handpoint payment gateway. It receives transactions. A client can query it for their status."
     sources: ["docs/reference/fee-mitigation.mdx", "docs/reference/error-handling-guide.md", "docs/reference/transaction-result-object.md"]
+  - term: "Developer Center"
+    category: products-and-integration
+    definition: "The Handpoint website for developers. It has guides, references and release notes."
+    aliases: ["Developer Portal"]
   - term: "Interac"
     category: acquirers-and-token-providers
-    definition: "The Canadian debit network. Interac card transactions run through the TNS protocol."
+    definition: "The Canadian debit network. Paysafe sends Interac transactions to the TNS processor."
     identifiers: ["INTERAC"]
     sources: ["docs/reference/interac-void.md", "docs/reference/development-hardware.md", "docs/guides/events.mdx"]
   - term: "Omnipay"
     category: acquirers-and-token-providers
-    definition: "The integration protocol that Paystrax and emerchantpay share."
+    definition: "A processor that emerchantpay and Paystrax use."
     identifiers: ["OMNIPAY"]
     sources: ["docs/reference/full-matrix.mdx", "docs/reference/glossary.md", "static/.well-known/skills/acquirers/paystrax.md"]
   - term: "Paysafe"
     category: acquirers-and-token-providers
-    definition: "An acquirer that Handpoint supports in North America. It supports Interac."
+    definition: "An acquirer that Handpoint supports in North America. It uses the TSYS processor for cards and the TNS processor for Interac. A merchant can have TSYS, TNS or both."
     identifiers: ["PAYSAFE"]
     sources: ["docs/reference/full-matrix.mdx", "docs/reference/cloud-api-integration-guide.md", "docs/guides/events.mdx"]
   - term: "Paystrax"
     category: acquirers-and-token-providers
-    definition: "A European acquirer, including Iceland, that uses the Omnipay integration."
+    definition: "A European acquirer, including Iceland. It uses the Omnipay processor."
     identifiers: ["PAYSTRAX"]
     sources: ["docs/reference/glossary.md", "docs/reference/backoffice-integration-guide.md", "docs/reference/cloud-api-integration-guide.md"]
   - term: "Single-use token"
     category: acquirers-and-token-providers
-    definition: "A short-lived one-time token that is passed to the Paysafe Customer Vault. The vault returns a permanent token."
+    definition: "A short-lived one-time token. The app passes it to the Paysafe Customer Vault, and the vault returns a permanent token."
     identifiers: ["singleUseToken"]
     sources: ["docs/reference/backoffice-integration-guide.md", "src/partials/functions/tokenization/paysafe-token.mdx", "src/partials/functions/tokenization/tokenex.mdx"]
   - term: "TNS"
     category: acquirers-and-token-providers
-    definition: "The processor that handles Interac card-present transactions."
+    definition: "A processor. Paysafe uses it for Interac transactions."
+    identifiers: ["TNS"]
     sources: ["docs/reference/interac-void.md", "docs/reference/development-hardware.md", "docs/reference/android-demo-app.md"]
   - term: "Token provider"
     category: acquirers-and-token-providers
@@ -821,7 +929,7 @@ terms:
     sources: ["docs/reference/glossary.md", "docs/reference/android-pax-integration-guide.md", "src/partials/functions/tokenization/tokenex.mdx"]
   - term: "TSYS"
     category: acquirers-and-token-providers
-    definition: "A card processor name that the documentation uses for some US acquirer configurations."
+    definition: "A processor. Paysafe uses it for card transactions. Interac transactions go to TNS."
     identifiers: ["TSYS"]
     sources: ["docs/reference/multi-mid.md", "docs/reference/testing-edge-cases.md", "src/pages/agents.mdx"]
   - term: "Admin fee"
@@ -874,7 +982,7 @@ terms:
   - term: "Card language"
     category: receipts
     definition: "The language preference that the card chip holds. The customer receipt uses it."
-    identifiers: ["cardLanguage"]
+    identifiers: ["cardLanguage", "cardLanguagePreference"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/receipt-compliance.md", "docs/reference/cordova-events.md"]
   - term: "Hosted URL"
     category: receipts
@@ -893,7 +1001,7 @@ terms:
   - term: "Retrieval reference number"
     category: receipts
     definition: "The reference number that the acquirer assigns to a card-present transaction. Receipts need it for disputes."
-    identifiers: ["retrievalReferenceNumber"]
+    identifiers: ["retrievalReferenceNumber", "rrn"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/validate-integration-android-sdk.md", "docs/reference/validate-integration.mdx"]
   - term: "Synthetic receipt"
     category: receipts
@@ -901,15 +1009,16 @@ terms:
     sources: ["docs/reference/validate-integration-android-sdk.md"]
   - term: "Transaction history"
     category: receipts
-    definition: "A searchable list of transactions in the ISV app. Users reprint or email receipts from it."
+    definition: "A searchable list of transactions in the ISV app. Users reprint or email receipts from it. It is not the Payments App history and not the Transaction Feed API."
     sources: ["docs/reference/validate-integration-android-sdk.md", "src/partials/functions/reversal/remote-reversal.mdx", "src/partials/functions/reversal/reversal.mdx"]
   - term: "Certification"
     category: testing-and-environments
     definition: "The mandatory scenario tests that Handpoint reviews before it issues production credentials."
     sources: ["docs/reference/validate-integration-android-sdk.md", "docs/reference/validate-integration.mdx", "docs/reference/partial-approval.md"]
-  - term: "Debug terminal"
+  - term: "Debug device"
     category: testing-and-environments
-    definition: "A PAX terminal in debug mode. It accepts unsigned debug builds and connects to staging."
+    definition: "A PAX device in debug mode. It accepts unsigned debug builds and connects to staging."
+    aliases: ["Debug terminal"]
     sources: ["docs/reference/manual-injection.md", "docs/reference/development-hardware.md", "docs/reference/android-demo-app.md"]
   - term: "Demo app"
     category: testing-and-environments
@@ -917,7 +1026,8 @@ terms:
     sources: ["docs/reference/android-integration-walkthrough.md", "docs/reference/android-demo-app.md", "docs/reference/android-hilite-integration-walkthrough.md"]
   - term: "DEMO merchant"
     category: testing-and-environments
-    definition: "A merchant account that uses ViscusDummy instead of a real acquirer. Transactions complete but no funds move."
+    definition: "A merchant account that uses the demo acquirer instead of a real acquirer. Transactions complete but no funds move."
+    aliases: ["Test merchant"]
     sources: ["docs/reference/development-hardware.md", "docs/reference/cloud-api-integration-guide.md", "docs/reference/testing-edge-cases.md"]
   - term: "Expired card"
     category: testing-and-environments
@@ -932,7 +1042,7 @@ terms:
     definition: "The required record of each SDK callback and payment event with a timestamp. The app keeps the logs for at least two weeks."
     sources: ["docs/reference/android-integration-walkthrough.md", "docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/validate-integration.mdx"]
   - term: "Nexus"
-    category: testing-and-environments
+    category: products-and-integration
     definition: "The private Handpoint artifact repository. It hosts RC and SNAPSHOT SDK builds and needs credentials."
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/manual-injection.md", "docs/reference/android-pax-integration-guide.md"]
   - term: "Production"
@@ -949,8 +1059,8 @@ terms:
     sources: ["docs/reference/validate-integration-android-sdk.md"]
   - term: "Staging"
     category: testing-and-environments
-    definition: "The non-production environment. Debug terminals use it with the RC SDK and staging credentials."
-    identifiers: ["SANDBOX"]
+    definition: "The non-production environment, also called the test environment. Debug devices use it with the RC SDK and staging credentials."
+    aliases: ["Test environment"]
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/android-demo-app.md", "docs/reference/development-hardware.md"]
   - term: "TNSDummy"
     category: testing-and-environments
@@ -958,25 +1068,25 @@ terms:
     sources: ["docs/reference/development-hardware.md", "docs/guides/events.mdx"]
   - term: "Trigger amount"
     category: testing-and-environments
-    definition: "A special amount that forces a test outcome on ViscusDummy. Any other amount is authorized."
+    definition: "A special amount that forces a test outcome on a DEMO merchant. The demo acquirer authorizes any other amount."
     sources: ["docs/reference/testing-edge-cases.md", "docs/reference/validate-integration-android-sdk.md", "docs/reference/cloud-api-integration-guide.md"]
-  - term: "ViscusDummy"
+  - term: "Demo acquirer"
     category: testing-and-environments
-    definition: "A Handpoint test server that stands in for an acquirer. It returns a result from the amount and moves no funds."
-    identifiers: ["ViscusDummy"]
+    definition: "A Handpoint test acquirer. It returns a result from the amount and moves no funds."
+    identifiers: ["SANDBOX", "ViscusDummy"]
     sources: ["docs/reference/development-hardware.md", "docs/reference/testing-edge-cases.md", "docs/reference/error-handling-guide.md"]
   - term: "Automatic reversal"
     category: errors-and-recovery
     definition: "A reversal that the terminal sends by itself after the issuer authorizes a transaction, when a later condition stops it. The result status is CANCELLED."
     sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/transaction-result-object.md", "docs/reference/error-handling-guide.md"]
-  - term: "Callback retry schedule"
+  - term: "Callback retry"
     category: errors-and-recovery
-    definition: "The terminal retry schedule for a callback that gets a non-2xx response. Handlers must be idempotent."
+    definition: "The device retries a callback that gets no 2xx response. The retry schedule comes from the server. Handlers must be idempotent."
     sources: ["docs/reference/callback-url.md", "docs/reference/cloud-api-integration-guide.md"]
   - term: "Duplicate check"
     category: errors-and-recovery
     definition: "A check that finds a request that duplicates a recent completed transaction. The gateway rejects such a request, and the terminal can ask the user to confirm."
-    identifiers: ["duplicate_check"]
+    identifiers: ["duplicate_check", "duplicationCheck"]
     sources: ["docs/reference/android-integration-walkthrough.md", "docs/reference/android-sdk-setup.md", "src/partials/functions/sale/emv-sale.mdx"]
   - term: "Error code"
     category: errors-and-recovery
@@ -996,14 +1106,16 @@ terms:
     category: errors-and-recovery
     definition: "An error that the gateway sets before it contacts the acquirer, for example a configuration or connection error."
     sources: ["docs/reference/error-handling-guide.md", "docs/reference/transaction-result-object.md", "docs/reference/validate-integration.mdx"]
-  - term: "GUID"
-    category: errors-and-recovery
+  - term: "Transaction ID (GUID)"
+    category: identifiers-and-references
     definition: "The UUID that Handpoint assigns to a completed transaction. Reversals, refunds, tip adjustments and token retrieval use it to point to the original."
-    identifiers: ["transactionID", "TransactionID", "transactionId"]
+    identifiers: ["transactionID", "eFTTransactionID", "efttransactionID", "originalEFTTransactionID", "originalGuid"]
+    aliases: ["GUID"]
     sources: ["docs/reference/error-codes.mdx", "docs/get-started/index.mdx", "docs/reference/validate-integration.mdx"]
   - term: "HTTP error"
     category: errors-and-recovery
-    definition: "An error status that the Cloud API returns before the 202 response, without polling. The request is rejected and no card interaction occurs."
+    definition: "An error status that the Cloud API returns before the 202 response. The request is rejected and no card interaction occurs. An unknown request field gives HTTP 422 VALIDATION_FAILED."
+    identifiers: ["VALIDATION_FAILED"]
     sources: ["docs/reference/cloud-api-integration-guide.md", "docs/reference/error-handling-guide.md", "docs/reference/multi-mid.md"]
   - term: "Internal device number"
     category: errors-and-recovery
@@ -1013,9 +1125,11 @@ terms:
     category: errors-and-recovery
     definition: "A merchant setting that enables an operation, such as pre-authorization, refund or MOTO. The gateway or the terminal rejects an operation that the setting does not enable."
     sources: ["docs/reference/validate-integration.mdx", "docs/reference/error-handling-guide.md"]
-  - term: "Merchant reference"
-    category: errors-and-recovery
-    definition: "A value that the merchant supplies. The gateway forwards it to the acquirer and returns it in the result."
+  - term: "Customer reference"
+    category: identifiers-and-references
+    definition: "A value that the ISV sends in customerReference. The gateway forwards it to the acquirer and returns it in the result. It does not need to be unique."
+    identifiers: ["customerReference"]
+    aliases: ["Merchant reference"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/pre-authorization-guide.md", "src/partials/functions/moto.mdx"]
   - term: "Rate limit"
     category: errors-and-recovery
@@ -1040,27 +1154,25 @@ terms:
   - term: "Status query"
     category: errors-and-recovery
     definition: "An operation that returns the outcome of a transaction by its reference. The Cloud API and the SDK provide it."
-    identifiers: ["getTransactionStatus", "GetTransactionStatus"]
+    identifiers: ["getTransactionStatus", "GetTransactionStatus", "/transactions/{transactionReference}/status"]
+    aliases: ["Transaction status"]
     sources: ["docs/reference/transaction-result-object.md", "docs/reference/transaction-recovery-cloud-api.md", "docs/reference/transaction-recovery.md"]
   - term: "Stop transaction"
     category: errors-and-recovery
     definition: "An operation that stops the transaction in progress on the terminal. It is the same as the Cancel button."
+    identifiers: ["stopCurrentTransaction"]
     sources: ["docs/reference/android-sdk-setup.md", "docs/reference/cordova-integration-guide.md", "docs/reference/javascript-sdk-integration-guide.md"]
   - term: "Terminal busy"
     category: errors-and-recovery
     definition: "A terminal state in which it cannot accept a new command because an operation is still active. The error is 1001."
     sources: ["docs/guides/events.mdx", "docs/reference/error-handling-guide.md", "docs/reference/cloud-api-integration-guide.md"]
-  - term: "Terminal recovery loop"
-    category: errors-and-recovery
-    definition: "The automatic retry cycle of the terminal when it cannot deliver a result to the callback URL. It retries every 5 seconds at first, then with exponential backoff."
-    sources: ["docs/reference/transaction-recovery.md", "docs/reference/transaction-result-object.md"]
   - term: "Transaction recovery"
     category: errors-and-recovery
     definition: "The process that finds the outcome of a transaction when no result arrived. The app saves the reference first and then polls the status."
     identifiers: ["RECOVERY"]
     sources: ["docs/reference/android-integration-walkthrough.md", "docs/reference/android-hilite-integration-walkthrough.md", "docs/reference/android-sdk-setup.md"]
   - term: "Transaction reference"
-    category: errors-and-recovery
+    category: identifiers-and-references
     definition: "A UUID that the ISV creates and stores before it sends a request. It links the request to its result and enables recovery."
     identifiers: ["transactionReference", "TransactionReference", "pendingRef", "transaction_reference"]
     sources: ["docs/reference/validate-integration-android-sdk.md", "docs/reference/android-demo-app.md", "docs/reference/android-integration-walkthrough.md"]

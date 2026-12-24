@@ -35,6 +35,12 @@ describe('buildGlossaryPage', () => {
     expect(md.match(/Identifiers:/g)).toHaveLength(1);
   });
 
+  test('shows the aliases after the definition, and no aliases line when there are none', () => {
+    const md = page([term('American Express', 'cards', { aliases: ['Amex'] }), term('PAN', 'cards')]);
+    expect(md).toContain('American Express definition.\n\nAlso called: Amex.');
+    expect(md.match(/Also called:/g)).toHaveLength(1);
+  });
+
   test('does not show the sources', () => {
     expect(page([term('PAN', 'cards', { sources: ['docs/reference/pan.md'] })])).not.toContain('docs/reference/pan.md');
   });
@@ -96,6 +102,17 @@ describe('buildGlossaryPage', () => {
     });
     test('when an identifier has a backtick', () => {
       expect(() => page([term('PAN', 'cards', { identifiers: ['card`Number'] })])).toThrow('The identifier "card`Number" of "PAN" has a backtick.');
+    });
+    test('when an alias has a character that MDX reads as code, or a backtick', () => {
+      expect(() => page([term('PAN', 'cards', { aliases: ['{pan}'] })])).toThrow('The alias "{pan}" of "PAN" has "{", "}", "<" or a backtick.');
+      expect(() => page([term('PAN', 'cards', { aliases: ['`pan`'] })])).toThrow('The alias "`pan`" of "PAN" has');
+    });
+    test('when an alias is not a text', () => {
+      expect(() => page([term('PAN', 'cards', { aliases: [16] })])).toThrow('An alias of "PAN" is not a text.');
+    });
+    test('when two terms have the same alias', () => {
+      expect(() => page([term('PAN', 'cards', { aliases: ['Card number'] }), term('Card', 'cards', { aliases: ['card number'] })]))
+        .toThrow('The alias "card number" is on "PAN" and "Card".');
     });
     test('with every problem in one message', () => {
       expect(() => page([{ term: 'PAN' }, { term: 'CVV', category: 'cards' }])).toThrow(/PAN" has no category[\s\S]*CVV" has no definition/);
