@@ -129,7 +129,7 @@ The result is delivered as a JSON POST to your `callbackUrl`, or retrieved via `
 | `statusMessage` | string | Human-readable status in the **cardholder's card language** (`cardLanguagePreference`), not the terminal's configured language. For example, a Spanish-issued Visa card returns `"Aprobado o completado con éxito"` even if the terminal is configured in English. |
 | `errorMessage` | string | Error detail if `finStatus` is `FAILED` or `DECLINED`. Empty on success. |
 | `errorCode` | string \| null | Gateway error code when the gateway refused the request (e.g. `"4066"` for a reversal above the original amount). `null` when not applicable. REST API 2.33.2+. |
-| `kernelErrorCode` | number | PAX terminals with Android SDK 7.1016.0+ only. On a `FAILED` result for a card reading error ("Read card error"), the return code of the card reading step that ended the transaction before the authorization, for example `-17`. Absent on all other results. See the Android SDK field of the same name. |
+| `kernelErrorCode` | number | PAX terminals with Android SDK 7.1016.0+ only. On a `FAILED` result for a contactless card reading error ("Read card error"), the return code of the card reading step that ended the transaction before the authorization, for example `-17`. Absent on all other results. See [Card reading errors on PAX](#card-reading-errors-on-pax). |
 | `multiLanguageStatusMessages` | object | Map of locale code → localised status message. May be empty. |
 | `multiLanguageErrorMessages` | object | Map of locale code → localised error detail. May be empty. |
 | `issuerResponseCode` | string | ISO 8583 response code from the issuer. `"00"` = authorized. |
@@ -524,7 +524,7 @@ result.deviceStatus.serialNumber        // "1850025030"
 | `statusMessage` | String | Human-readable status in the **cardholder's card language** (`cardLanguagePreference`), not the terminal's configured language. |
 | `errorMessage` | String | Error detail on failure. |
 | `errorCode` | String? | Gateway error code when the gateway refused the request (e.g. `"4066"` for reversal above original amount). `null` when not applicable. SDK 7.1014.5+. |
-| `kernelErrorCode` | Int? | PAX terminals only (SDK 7.1016.0+). On a `FAILED` result for a card reading error ("Read card error"), the return code of the card reading step that ended the transaction before the authorization. It is a return code of the EMV or contactless kernel (for example `-17` when the card did not give data that the kernel needs) or an SDK prompt code (for example `-300`). `null` on all other results, and then left out of the JSON. Use it to count card reading errors by code. See [Card reading errors on PAX](#card-reading-errors-on-pax). |
+| `kernelErrorCode` | Int? | PAX terminals only (SDK 7.1016.0+). On a `FAILED` result for a contactless card reading error ("Read card error"), the return code of the card reading step that ended the transaction before the authorization. It is a return code of the PAX kernel (for example `-17` when the card did not give data that the kernel needs) or an SDK prompt code (for example `-300`). `null` on all other results, and then left out of the JSON. Use it to count card reading errors by code. See [Card reading errors on PAX](#card-reading-errors-on-pax). |
 | `multiLanguageStatusMessages` | Map&lt;SupportedLocales, String&gt; | Localised status messages map. |
 | `multiLanguageErrorMessages` | Map&lt;SupportedLocales, String&gt; | Localised error details map. |
 | `issuerResponseCode` | String | ISO 8583 issuer response code. `"00"` = authorized. |
@@ -670,13 +670,13 @@ Linking is a **Handpoint gateway** concept, not an acquirer-level one. If a merc
 
 ### Card reading errors on PAX
 
-From SDK 7.1016.0, a PAX terminal gives more data when the card reading fails before the authorization. The result has `finStatus` `FAILED` and the status message "Read card error" (the English text).
+From SDK 7.1016.0, a PAX terminal gives more data when a contactless card reading fails before the authorization. The result has `finStatus` `FAILED` and the status message "Read card error" (the English text). A chip or magnetic stripe card reading error does not set `kernelErrorCode`.
 
 | Field | Value on a card reading error |
 |---|---|
 | `kernelErrorCode` | The return code of the step that ended the card reading. For example, `-17` means that the card did not give data that the kernel needs. |
-| `aid` | On a contactless payment, the AID of the card application that the terminal selected, for example `"A00000002501"`. Empty when the error came before the terminal selected an application. |
-| `cardSchemeName` | On a contactless payment, the card brand of that application, for example `"Amex"`. Empty when `aid` is empty. |
+| `aid` | The AID of the card application that the terminal selected, for example `"A00000002501"`. Empty when the error came before the terminal selected an application. |
+| `cardSchemeName` | The card brand of that application, for example `"Amex"`. Empty when `aid` is empty. |
 
 Use `kernelErrorCode` and `cardSchemeName` to count card reading errors by code and by card brand. The values of `kernelErrorCode` are PAX codes: do not compare them with codes from other terminals.
 
