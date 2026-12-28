@@ -51,12 +51,12 @@ curl 'https://cloud.handpoint.com/devices' \
 
 ```json
 [
-  { "merchant_id_alpha": "dem20261006202338650", "serial_number": "1240913735", "terminal_type": "PAXA80" },
-  { "merchant_id_alpha": "dem20261006202338650", "serial_number": "VT000000041593", "terminal_type": "VT" }
+  { "merchant_id_alpha": "dem20261006202338650", "serial_number": "1240913735", "ssk": "MERCHANT_SHARED_SECRET_KEY", "terminal_type": "PAXA80" },
+  { "merchant_id_alpha": "dem20261006202338650", "serial_number": "VT000000041593", "ssk": "MERCHANT_SHARED_SECRET_KEY", "terminal_type": "VT" }
 ]
 ```
 
-The response also contains each terminal's `ssk` (shared secret). Reporting doesn't need it: don't store or log it.
+`ssk` is the merchant's shared secret key, so it is the same on every entry. Reporting doesn't need it: don't store or log it.
 
 ## Search transactions
 

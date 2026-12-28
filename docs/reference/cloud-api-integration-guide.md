@@ -42,7 +42,8 @@ Your POS server
     │  ApiKeyCloud: YOUR_MERCHANT_API_KEY
     ▼
 Handpoint Cloud API
-    │  ← 202 Accepted (immediate) + transactionResultId
+    │  ← 202 Accepted (immediate)
+    │    + transactionResultId (polling only — omitted when you send a callbackUrl)
     │
     │  (validates request, routes to terminal)
     ▼
@@ -56,8 +57,10 @@ Transaction result
 ```
 
 1. Your server sends `POST /transactions` with the operation, amount, currency, terminal details, and your `transactionReference`.
-2. The Cloud validates the request and immediately responds `202 Accepted`, returning a `transactionResultId`. The terminal starts processing.
-3. When the transaction completes, the result reaches your server via **callback** (if you provided a `callbackUrl`) or is available via **polling** (using the `transactionResultId`).
+2. The Cloud validates the request and immediately responds `202 Accepted`. The terminal starts processing. If you did not send a `callbackUrl`, the response also contains a `transactionResultId` for polling.
+3. When the transaction completes, the result is delivered to your **callback** URL (if you provided a `callbackUrl`) or is available via **polling** (using the `transactionResultId`).
+
+Whichever delivery method you choose, **recovery always uses your `transactionReference`**: if the result is never delivered (callback not received, polling interrupted, server restart), query `GET /transactions/{transactionReference}/status` — see [Transaction recovery](#transaction-recovery). This is a fallback only; in the normal flow the result arrives through the callback or the poll.
 
 ## Authentication
 
@@ -87,7 +90,22 @@ To verify which terminals are assigned to your API key:
 curl https://cloud.handpoint.com/devices \
   -H "ApiKeyCloud: YOUR_MERCHANT_API_KEY"
 ```
-Returns an array of `{ "serial_number", "terminal_type", "merchant_id_alpha" }`. If a terminal serial is absent from this list, requests to it will fail with error 1004.
+Returns an array with one entry per terminal assigned to the merchant:
+
+```json
+[
+  {
+    "merchant_id_alpha": "dem20261006202338650",
+    "serial_number": "082104578",
+    "ssk": "MERCHANT_SHARED_SECRET_KEY",
+    "terminal_type": "PAXA920"
+  }
+]
+```
+
+`ssk` is the merchant's shared secret key. The public Cloud API and back-office calls do not need it; keep it on your server and do not log it.
+
+If a terminal serial is absent from this list, requests to it will fail with error 1004.
 
 ## Environments & credentials
 
@@ -179,12 +197,11 @@ curl -X POST https://cloud.handpoint.com/transactions \
 ```json
 {
   "statusMessage": "Operation Accepted",
-  "transactionResultId": "082104578-1786020446467",
   "transactionReference": "e0b8ea26-f9b7-4eee-b7a2-a5d9032ea47f"
 }
 ```
 
-`transactionReference` is echoed back only when you included it in the request body. `transactionResultId` is always present and is required for polling.
+`transactionReference` is echoed back only when you included it in the request body. There is no `transactionResultId` when you send a `callbackUrl`: the result is delivered to your callback, not polled. If the callback never arrives, recover the outcome with your `transactionReference` (see [Transaction recovery](#transaction-recovery)).
 
 The terminal processes the transaction. When complete, Handpoint POSTs the `TransactionResult` to your `callbackUrl` with the `auth-token` header set to your `token` value. Respond with any `2xx` to acknowledge receipt.
 

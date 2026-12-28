@@ -29,7 +29,7 @@ Verify assigned terminals before first transaction:
 GET https://cloud.handpoint.com/devices
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
-Returns array of objects. Each entry includes at minimum `"serial_number"`, `"terminal_type"`, `"merchant_id_alpha"`. Merchants with MOTO enabled also receive `"ssk"` (the merchant's shared-secret key — only used for Android/iOS SDK authentication, not required for Cloud API or back-office calls) and a `"VT"` (Virtual Terminal) entry. The `VT` is a gateway-side construct for MOTO processing — you never send transactions directly to a VT serial number; it is used internally for reconciliation and the transaction feed. A physical terminal absent from this list returns error 1004 on any transaction attempt.
+Returns array of objects. Each entry includes `"serial_number"`, `"terminal_type"`, `"merchant_id_alpha"` and `"ssk"` (the merchant's shared-secret key, the same on every entry — not required for the public Cloud API or back-office calls; keep it server-side and never log it). Merchants with MOTO enabled also receive a `"VT"` (Virtual Terminal) entry. The `VT` is a gateway-side construct for MOTO processing — you never send transactions directly to a VT serial number; it is used internally for reconciliation and the transaction feed. A physical terminal absent from this list returns error 1004 on any transaction attempt.
 
 ## Sale
 
@@ -63,7 +63,7 @@ Content-Type: application/json
 ```json
 { "statusMessage": "Operation Accepted", "transactionResultId": "abc-123", "transactionReference": "your-uuid" }
 ```
-`transactionReference` is echoed in the 202 body for operations where you sent one (sale, pre-auth). It is absent for MOTO on-terminal (`moToSale`) and subsequent operations (reversal, refund). Use `transactionResultId` to poll — not `transactionReference`.
+`transactionResultId` is returned only when the request has no `callbackUrl` (polling). With a `callbackUrl` the 202 has no `transactionResultId` and the result is delivered to the callback. `transactionReference` is echoed in the 202 body for operations where you sent one (sale, pre-auth). It is absent for MOTO on-terminal (`moToSale`) and subsequent operations (reversal, refund). Use `transactionResultId` to poll — not `transactionReference`. Recovery always uses `transactionReference` (`GET /transactions/{transactionReference}/status`), and only as a fallback when the result was not delivered by callback or poll.
 
 **Immediate error responses:**
 
