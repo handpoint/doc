@@ -38,7 +38,7 @@ Choose this path when merchants need to accept payments away from a fixed counte
 - **`getTransactionStatus` polling** — currently PAX only
 - **Fee mitigation and Level 2 data** — the SDK sends the reader the amount you pass, unchanged. It does not add a fee or a tax and does not send `fee`, `surchargeAmount`, `taxInformation` or `purchaseOrderNumber` to the reader. See [Fee Mitigation](/reference/fee-mitigation)
 - **Initialisation without credentials** — the `HapiFactory.getAsyncInterface(...)` overloads without `HandpointCredentials` load the credentials from a PAX terminal's remote configuration. With a HiLite, always pass `HandpointCredentials`
-- **PAX-only SDK 7.1015.0 features** — `Events.CardRead`, the experimental batch operations (`batchClose`, `batchSummary`, `batchDetails`), the `MerchantChanged` status and Store and Forward are not available on the HiLite path
+- **PAX-only SDK features** — `Events.CardRead` (7.1014.5+), the experimental batch operations (`batchClose`, `batchSummary`, `batchDetails`), the `MerchantChanged` status and Store and Forward are not available on the HiLite path
 
 ## How it works
 
