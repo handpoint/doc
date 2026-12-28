@@ -384,7 +384,8 @@ The following shows what a `TransactionResult` looks like for a successful conta
 // --- Core identifiers ---
 result.transactionID            // "e6254050-65ab-11f1-a9af-ffa530c6e21f"
 result.eFTTransactionID         // "e6254050-65ab-11f1-a9af-ffa530c6e21f"  (alias)
-result.eFTTimestamp             // Date(1781192438000)
+result.eFTTimestampInstant      // Instant.ofEpochMilli(1781192438000)  (SDK 7.1015.0+)
+result.eFTTimestamp             // Date(1781192438000)  (deprecated, use eFTTimestampInstant)
 result.transactionReference     // "cd5c85cf-e8be-4a62-ba0a-3abd7362f610"
 result.originalEFTTransactionID // ""  (empty on original transactions)
 result.transactionOrigin        // TransactionOrigin.CLOUD
@@ -394,7 +395,7 @@ result.finStatus                // FinancialStatus.AUTHORISED
 result.type                     // TransactionType.SALE
 result.statusMessage            // "Approved"
 result.errorMessage             // ""
-result.errorCode                // null  (or e.g. "4066" on gateway refusal — SDK 7.1014.5+)
+result.errorCode                // null  (or e.g. "4066" on gateway refusal — SDK 7.1015.0+)
 result.issuerResponseCode       // "00"
 result.authorisationCode        // "123456"
 result.isRecoveredTransaction   // false
@@ -405,8 +406,6 @@ result.totalAmount              // BigInteger("100")
 result.tipAmount                // BigInteger("0")
 result.tipPercentage            // 0.0
 result.dueAmount                // BigInteger("0")
-result.taxAmount                // DEPRECATED
-result.surcharge                // BigInteger("0")  (App 4.14.0 / SDK 7.1014.0+)
 result.currency                 // Currency.USD
 
 // --- Card ---
@@ -427,6 +426,7 @@ result.balance                  // null
 
 // --- Authorisation ---
 result.rrn                      // "0000611561639"
+result.transactionCounter       // ""  (transaction counter from the gateway — SDK 7.1015.0+)
 
 // --- EMV ---
 result.aid                      // "A0000000031010"
@@ -470,7 +470,8 @@ result.deviceStatus.serialNumber        // "1850025030"
 |---|---|---|
 | `transactionID` | String | UUID v4 — primary transaction identifier. Store for reversals, captures, tip adjustments. |
 | `eFTTransactionID` | String | Alias of `transactionID`. |
-| `eFTTimestamp` | Date | Transaction timestamp. |
+| `eFTTimestampInstant` | Instant | Transaction date and time as a `java.time.Instant`, at millisecond precision. SDK 7.1015.0+. |
+| `eFTTimestamp` | Date | **Deprecated** (SDK 7.1015.0+): use `eFTTimestampInstant`. Same moment as a `java.util.Date`, still filled. |
 | `transactionReference` | String | UUID v4 echoed from the request. |
 | `originalEFTTransactionID` | String | Original `transactionID` for refunds, reversals, captures. Empty on original transactions. |
 | `transactionOrigin` | TransactionOrigin? | `CLOUD` or `STANDALONE`. |
@@ -481,9 +482,9 @@ result.deviceStatus.serialNumber        // "1850025030"
 |---|---|---|
 | `finStatus` | FinancialStatus | **Primary result indicator.** See [FinancialStatus](#financialstatus-enum) below. |
 | `type` | TransactionType | Transaction type. See [TransactionType](#transactiontype-enum) below. |
-| `statusMessage` | String | Human-readable status in the **cardholder's card language** (`cardLanguagePreference`), not the terminal's configured language. |
+| `statusMessage` | String | Human-readable status in the **cardholder's card language** (`cardLanguagePreference`), not the terminal's configured language. Follow-up operations without a card (reversal without a card, pre-authorization capture, increase and reversal, tip adjustment) use the language of the **original card** (SDK 7.1015.0+). When no supported card language is known, the merchant's language is used. |
 | `errorMessage` | String | Error detail on failure. |
-| `errorCode` | String? | Gateway error code when the gateway refused the request (e.g. `"4066"` for reversal above original amount). `null` when not applicable. SDK 7.1014.5+. |
+| `errorCode` | String? | Gateway error code when the gateway refused the request (e.g. `"4066"` for reversal above original amount). `null` when the gateway did not send one. It is not linked to `errorMessage`: use it instead of `statusMessage` to handle a gateway refusal in code. SDK 7.1015.0+. |
 | `multiLanguageStatusMessages` | Map&lt;SupportedLocales, String&gt; | Localised status messages map. |
 | `multiLanguageErrorMessages` | Map&lt;SupportedLocales, String&gt; | Localised error messages map. |
 | `issuerResponseCode` | String | ISO 8583 issuer response code. `"00"` = approved. |
@@ -499,10 +500,10 @@ All amounts are `BigInteger` in the **smallest currency unit** (cents, pence, et
 | `requestedAmount` | BigInteger | Amount originally requested. |
 | `totalAmount` | BigInteger | Total charged, including tip. |
 | `tipAmount` | BigInteger | Tip amount. `BigInteger.ZERO` if none. |
-| `tipPercentage` | Double | Computed tip percentage. |
+| `tipPercentage` | Double | Tip as a percentage of the amount before tip (`totalAmount` − `tipAmount`), rounded to two decimals. Computed from `totalAmount` and `tipAmount`. |
 | `dueAmount` | BigInteger | Outstanding amount after partial payment. |
-| `taxAmount` | BigDecimal? | **Deprecated.** Tax amount (App 4.14.0 / SDK 7.1014.0+). `null` when not applicable. |
-| `surcharge` | Surcharge? | **Deprecated** (SDK 7.1014.5+). Surcharge object `{amount: BigDecimal (major units), applied: Boolean, reason: String}`. `null` if not applicable. |
+| `taxAmount` | BigDecimal? | **Deprecated.** Tax amount from the gateway response, in **major units** (e.g. `8.00`, not `800`) since SDK 7.1015.0. `null` when the response has none. |
+| `surcharge` | Surcharge? | **Deprecated** (SDK 7.1014.5+). Surcharge object `{amount: BigDecimal, applied: Boolean, reason: String}`, with `amount` in **major units** (e.g. `3.54`, not `354`) since SDK 7.1015.0. `null` when the gateway response has no surcharge information. |
 | `currency` | Currency | Currency enum. |
 
 ### Card
@@ -539,11 +540,12 @@ All amounts are `BigInteger` in the **smallest currency unit** (cents, pence, et
 
 | Field | Type | Description |
 |---|---|---|
-| `mid` | String | Merchant ID. Empty for MOTO/cloud-processed operations. |
-| `tid` | String | Terminal ID. Empty for MOTO/cloud-processed operations. |
+| `mid` | String | Merchant ID. On Remote (card-not-present) results, the acquirer merchant ID returned by the gateway (SDK 7.1015.0+). May be empty on other card-less operations. |
+| `tid` | String | Terminal ID. On Remote (card-not-present) results, the acquirer terminal ID returned by the gateway (SDK 7.1015.0+). May be empty on other card-less operations. |
 | `merchantName` | String | Merchant name from terminal config. Empty for MOTO/cloud-processed operations. |
 | `merchantAddress` | String | Merchant address from terminal config. Empty for MOTO/cloud-processed operations. |
-| `rrn` | String | Retrieval Reference Number from acquirer. Empty for MOTO/CNP operations. |
+| `rrn` | String | Retrieval Reference Number from acquirer. Also filled on Remote (card-not-present) results since SDK 7.1015.0. Empty when the gateway does not return one. |
+| `transactionCounter` | String | Transaction counter returned by the gateway. Empty when the gateway does not return one. SDK 7.1015.0+. |
 | `customerReference` | String | Echoed-back `customerReference` from request. |
 | `budgetNumber` | String | Budget/instalment number (SA acquirers). |
 | `batchNumber` | String | Batch number (App 4.14.0 / SDK 7.1014.0+). Empty string if not yet available or acquirer does not return it. |
@@ -570,9 +572,9 @@ All amounts are `BigInteger` in the **smallest currency unit** (cents, pence, et
 
 ### Per-operation field population
 
-Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73.
+Fields behave differently depending on the operation type. The following table summarises key differences, confirmed via live tests on a PAX A920 with SDK 7.1014.0-RC.73. The `rrn` and `mid` / `tid` values of the Remote columns reflect the change in SDK 7.1015.0.
 
-| Field | Card-present Sale | Card-present Refund (linked or unlinked) | MOTO Sale | Sale Reversal (`saleReversal`) | MOTO Refund / `automaticRefund` | Cancelled Sale |
+| Field | Card-present Sale | Card-present Refund (linked or unlinked) | Remote Sale (`motoSale`) | Sale Reversal (`saleReversal`) | Remote Refund (`motoRefund`) / `automaticRefund` | Cancelled Sale |
 |---|---|---|---|---|---|---|
 | `transactionID` / `eFTTransactionID` | UUID v4 | UUID v4 | UUID v4 | UUID v4 | UUID v4 | **Empty** |
 | `transactionReference` | UUID v4 (SDK key) | **Empty** | UUID v4 (SDK key) | Empty | Empty | UUID v4 |
@@ -582,8 +584,9 @@ Fields behave differently depending on the operation type. The following table s
 | `paymentScenario` | `CHIP` / `CHIPCONTACTLESS` / etc. | `CHIP` / `CHIPCONTACTLESS` / etc. | `MOTO` | `UNKNOWN` | `MOTO` | `UNKNOWN` |
 | `tenderType` | `CREDIT` / `DEBIT` | `CREDIT` / `DEBIT` | `NOT_SET` | `CREDIT` | `NOT_SET` | `NOT_SET` |
 | `batchNumber` | Populated | **Empty** | Populated | Populated | Populated | **Empty** |
-| `rrn` | Populated | **Empty** | **Empty** | Empty | **Empty** | Empty |
-| `mid` / `tid` / `merchantName` | Populated | Populated | **Empty** | Populated | **Empty** | Populated |
+| `rrn` | Populated | **Empty** | From the gateway (SDK 7.1015.0+) | Empty | From the gateway (SDK 7.1015.0+) | Empty |
+| `mid` / `tid` | Populated | Populated | From the gateway (SDK 7.1015.0+) | Populated | From the gateway (SDK 7.1015.0+) | Populated |
+| `merchantName` | Populated | Populated | **Empty** | Populated | **Empty** | Populated |
 | `aid` / `tvr` / `iad` | Populated (chip/contactless) | Populated (chip/contactless) | **Empty** | **Empty** | **Empty** | **Empty** |
 | `tsi` | Populated (insert only) | Populated (insert only) | **Empty** | **Empty** | **Empty** | **Empty** |
 | `arc` | Populated | Populated | Empty | `"0000"` | Empty | `"0000"` |
@@ -634,7 +637,7 @@ Linking is a **Handpoint gateway** concept, not an acquirer-level one. If a merc
 | `MOTO_REFUND` | `"MOTO REFUND"` | `motoRefund()` · `automaticRefund()` of a MOTO original |
 | `MOTO_REVERSAL` | `"MOTO REVERSAL"` | `motoReversal()` |
 | `TOKENIZE_CARD` | `"TOKENIZE CARD"` | `tokenizeCard()` |
-| `SALE_AND_TOKENIZE_CARD` | `"SALE AND TOKENIZE CARD"` | `saleAndTokenizeCard()` |
+| `SALE_AND_TOKENIZE_CARD` | `"SALE AND TOKENIZE CARD"` | `sale()` with `SaleAndTokenizeOptions` |
 | `TIP_ADJUSTMENT` | `"TIP ADJUSTMENT"` | `tipAdjustment()` |
 | `VOID_SALE` | `"SALE VOID"` | `saleReversal()` |
 | `TRANSACTION_STATUS` | `"TRANSACTION STATUS"` | `getTransactionStatus()` |

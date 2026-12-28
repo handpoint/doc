@@ -146,6 +146,7 @@ These appear in the polled `GET /transaction-result/{id}` response. `statusMessa
 | `Card declined the online authorization` *(or similar locale-dependent wording)* | — | EMV forced reversal: card was removed mid-chip before the full EMV flow completed, or the card's internal application declined (e.g. IAD mismatch). SDK auto-reversed the authorized hold. `/status` may have shown `AUTHORISED` briefly — the final `transaction-result` is `DECLINED`. | Display `statusMessage` to the merchant. Ask the cardholder to re-insert the card and leave it in until the terminal confirms. Do not retry without cardholder action. |
 | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE.` | — | `originalTransactionId` not found in the open batch | Verify GUID; batch may have closed — send a Refund instead |
 | `PARTIAL_REVERSAL_AMOUNT_EXCEEDS_ORIGINAL_AMOUNT` | — | Reversal amount exceeds original sale | Use the exact original sale amount |
+| `This transaction has a tip adjustment and cannot be reversed. Adjust the tip to zero, then send the reversal. After a partial reversal, you can adjust the tip again.` *(English; localized)* | — | Reversal of a tip-adjusted transaction. SDK 7.1015.0+ shows this translated text; earlier versions showed a raw key or an empty message | Adjust the tip to zero, send the reversal, then adjust the tip again if needed |
 | *(localized refund amount error)* | — | Linked refund amount exceeds original — card IS prompted before this error | Pre-validate amount on ISV side before sending |
 | *(issuer message, locale-dependent)* | — | Issuer declined — acquirer pass-through | Display `statusMessage` to the merchant as-is; use `finStatus` for programmatic logic |
 
@@ -234,9 +235,34 @@ Error shape: **Pattern B** (flat — read `error.code`). EPI only. Tip adjustmen
 
 On success: HTTP `200` with body `{"statusMessage": "tip adjusted"}`.
 
+## Android SDK — requests refused before they start {#android-sdk-refused}
+
+The Android SDK checks these rules before it starts the operation. When one fails, the call returns
+`OperationStartResult` with `operationStarted = false` and the message in `errorMessage`, and
+`endOfTransaction` delivers a `FAILED` result with the same message. Branch on `finStatus`; the
+texts below are the English ones and are translated.
+
+| Message (English) | Operations | Since | What to do |
+|---|---|---|---|
+| `The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials.` | Any operation, after the terminal was moved to another merchant, when the SDK was initialised with a shared secret | 7.1015.0 | Re-initialise the SDK with the new merchant's shared secret |
+
+Store-and-Forward sales have their own messages: see [SAF declines](/reference/android-store-and-forward-guide#saf-declines).
+
+## Android SDK — other result messages and codes
+
+| Case | Result | Since |
+|---|---|---|
+| Terminal moved to another merchant while a transaction is in flight | `FAILED` with *"The terminal was moved to another merchant. Re-initialise the SDK with the new merchant's credentials."* The SDK also sends the status `StatusInfo.Status.MerchantChanged`. Before 7.1015.0, the transaction was resent and could be approved under the new merchant. If the SDK was initialised without credentials, later operations follow the new merchant | 7.1015.0 |
+| Shared secret that does not match the terminal configuration | `FAILED` with *"Merchant credentials don't match the terminal configuration. Re-initialise the SDK."* (was *"We failed card reader authentication"*) | 7.1015.0 (new text) |
+| Gateway refuses a card-present request | `TransactionResult.errorCode` holds the gateway error code, for example `"4066"` for a reversal above the original amount; otherwise `null`. Use it instead of `statusMessage` to handle the decline in code. It is also sent to the Cloud API | 7.1015.0 |
+| Gateway declines a Remote Sale, Remote Refund, Remote Pre-Authorization or reversal with HTTP 403 | `DECLINED` with the issuer response code and text. Before 7.1015.0, it ended `FAILED` with a generic error message | 7.1015.0 |
+| Forced reversal fails without a response | `UNDEFINED` with `TRANSACTION_STATUS_SERVICE_NOT_AVAILABLE`. See [UNDEFINED status](#undefined-status) | 7.1015.0 |
+
 ## UNDEFINED status
 
 `finStatus: UNDEFINED` means the terminal sent the transaction to the gateway but no result was received. The transaction **may or may not have been processed** — do not retry.
+
+From Android SDK 7.1015.0, a transaction also ends `UNDEFINED` with `TRANSACTION_STATUS_SERVICE_NOT_AVAILABLE` when its **forced reversal** fails without a response — the automatic reversal after a declined or timed-out partial approval, a card decline at the second generate AC, or a cancelled signature. The reversal may not have reached the gateway, so the original transaction may still be approved. Keep it pending and query its status. Before 7.1015.0, this case could end `FAILED`, or `UNDEFINED` with `TRANSACTION_NOT_FOUND`.
 
 **Recovery — in order:**
 
