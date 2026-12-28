@@ -3023,7 +3023,7 @@ export const referenceIndex = [
     "heading": "How it works",
     "anchor": "how-it-works",
     "level": 2,
-    "content": "Your server sends with the operation, amount, currency, terminal details, and your .\nThe Handpoint Cloud validates the request and immediately responds , returning a . The terminal starts processing.\nWhen the transaction completes, the result reaches your server via callback (if you provided a ) or is available via polling (using the )."
+    "content": "Your server sends with the operation, amount, currency, terminal details, and your .\nThe Handpoint Cloud validates the request and immediately responds . The terminal starts processing. If you did not send a , the response also contains a for polling.\nWhen the transaction completes, the terminal sends the result to your callback URL (if you provided a ), or you get it by polling (using the ). With both methods, recovery uses your . If the result does not reach your server, follow transaction recovery. Recovery is a fallback only: in the normal flow, the result arrives through the callback or the poll."
   },
   {
     "pageTitle": "Cloud API — Integration Guide",
@@ -3031,7 +3031,7 @@ export const referenceIndex = [
     "heading": "Authentication",
     "anchor": "authentication",
     "level": 2,
-    "content": "All requests use the header: One API key per merchant — valid for all terminals assigned to that merchant.\nMulti-merchant POS systems must map each merchant to their own API key in your backend. API keys are never shared across merchants.\nCredentials are provisioned by Handpoint Integration Support. See Authentication for the full credential reference. Wrong or missing API key — HTTP 403: To verify which terminals are assigned to your API key: Returns an array of . If a terminal serial number is absent from this list, requests to it will fail with error 1004."
+    "content": "All requests use the header: One API key per merchant — valid for all terminals assigned to that merchant.\nMulti-merchant POS systems must map each merchant to their own API key in your backend. API keys are never shared across merchants.\nCredentials are provisioned by Handpoint Integration Support. See Authentication for the full credential reference. Wrong or missing API key — HTTP 403: To verify which terminals are assigned to your API key: Returns an array with one entry for each terminal assigned to the merchant: is the merchant's shared secret key. Cloud API and back-office requests do not need it. Keep it on your server and do not log it. If a terminal serial number is absent from this list, requests to it will fail with error 1004."
   },
   {
     "pageTitle": "Cloud API — Integration Guide",
@@ -3095,7 +3095,7 @@ export const referenceIndex = [
     "heading": "Option A — Callback URL (recommended)",
     "anchor": "option-a--callback-recommended",
     "level": 3,
-    "content": "Your server receives the result as an HTTP POST to your . Supply a to authenticate the incoming callback URL request — it is echoed as the header of the callback. Immediate response — 202 Accepted: is echoed back only when you included it in the request body. When the request has a , the response has no , so there is nothing to poll. Store your : if the callback does not arrive, it is the only key for transaction recovery. The terminal processes the transaction. When complete, the terminal (not the Handpoint Cloud) POSTs the to your with the header set to your value. Your endpoint must be reachable from the merchant's network, and the Cloud API refuses a that contains or . Respond with any to acknowledge receipt. For the full callback reference, see callback URL delivery. Callback payload "
+    "content": "Your server receives the result as an HTTP POST to your . Supply a to authenticate the incoming callback URL request — it is echoed as the header of the callback. Immediate response — 202 Accepted: is echoed back only when you included it in the request body. When the request has a , the response has no , so there is nothing to poll. Store your : if the callback does not arrive, it is the only key for transaction recovery. The Cloud API ignores a that does not start with or . The request then uses polling, and the contains a . The terminal processes the transaction. When complete, the terminal (not the Handpoint Cloud) POSTs the to your with the header set to your value. Your endpoint must be reachable from the merchant's network, and the Cloud API refuses a that contains or . Respond with"
   },
   {
     "pageTitle": "Cloud API — Integration Guide",
