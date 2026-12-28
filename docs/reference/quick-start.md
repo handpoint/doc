@@ -71,10 +71,11 @@ while True:
 Your Android app runs on the PAX terminal. The SDK communicates with the Handpoint Payments App on the same device via IPC.
 
 ```kotlin
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
 import com.handpoint.api.*
 import com.handpoint.api.shared.*
 import java.math.BigInteger
-import java.util.UUID
 
 class MainActivity : AppCompatActivity(), Events.SmartposRequired {
 
@@ -98,12 +99,14 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
     }
 
     private fun startSale() {
-        // Persist the reference BEFORE the call — needed for recovery if result is lost
-        val ref = UUID.randomUUID().toString()
-        db.savePendingTransaction(ref)
-
-        val options = SaleOptions().apply { transactionReference = ref }
-        hapi.sale(BigInteger("1000"), Currency.USD, options)  // $10.00
+        val start = hapi.sale(BigInteger("1000"), Currency.USD)  // $10.00
+        if (!start.operationStarted) {
+            showError()
+            return
+        }
+        // The SDK generates the transaction reference. Persist it at once:
+        // you need it to recover the result with getTransactionStatus() if the result is lost.
+        db.savePendingTransaction(start.transactionReference)
     }
 
     override fun endOfTransaction(result: TransactionResult, device: Device) {
@@ -132,10 +135,11 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
 Your Android app runs on a phone or tablet and connects to a HiLite card reader over Bluetooth.
 
 ```kotlin
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
 import com.handpoint.api.*
 import com.handpoint.api.shared.*
 import java.math.BigInteger
-import java.util.UUID
 
 class MainActivity : AppCompatActivity(), Events.MposRequired {
 
@@ -160,12 +164,13 @@ class MainActivity : AppCompatActivity(), Events.MposRequired {
     }
 
     private fun startSale() {
-        // Persist the reference BEFORE the call — needed for recovery if result is lost
-        val ref = UUID.randomUUID().toString()
-        db.savePendingTransaction(ref)
-
-        val options = SaleOptions().apply { transactionReference = ref }
-        hapi.sale(BigInteger("1000"), Currency.GBP, options)  // £10.00
+        val start = hapi.sale(BigInteger("1000"), Currency.GBP)  // £10.00
+        if (!start.operationStarted) {
+            showError()
+            return
+        }
+        // HiLite: getTransactionStatus() cannot recover a HiLite result.
+        // If the result is lost, reconcile the sale with the Transaction Feed API.
     }
 
     override fun endOfTransaction(result: TransactionResult, device: Device) {

@@ -23,7 +23,7 @@ integration-paths:
   - javascript-sdk
   - windows-sdk
   - backoffice
-last-reviewed: "2026-12-21"
+last-reviewed: "2026-12-24"
 pagination_next: null
 pagination_prev: null
 ---
@@ -1601,8 +1601,8 @@ Amount in **smallest currency unit**. The terminal shows a card entry screen —
 <TabItem value="android-pax" label="Android (PAX)">
 
 ```kotlin
-// Terminal shows manual card entry screen — no originalTransactionID needed
-hapi.motoRefund(BigInteger("1000"), Currency.USD)
+// Terminal shows manual card entry screen — null originalTransactionID = unlinked refund
+hapi.motoRefund(BigInteger("1000"), Currency.USD, null)
 
 override fun endOfTransaction(result: TransactionResult, device: Device) {
     if (result.finStatus == FinancialStatus.AUTHORISED) {

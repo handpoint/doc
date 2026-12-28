@@ -48,7 +48,7 @@ Handpoint has two separate environments, each requiring different hardware, cred
 
 1. Obtain a **production terminal** from your PAXStore account.
 2. Create a live merchant in TMS and obtain production credentials.
-3. Build your app with a **stable SDK version** using the standard Nexus or Maven Central dependency.
+3. Build your app with a **stable SDK version** from the Handpoint Nexus repository. The SDK is not on Maven Central.
 4. Upload the signed APK to PAXStore and deploy via Remote Key Injection (RKI) from the PAXStore portal.
 
 :::caution RC versions are for development only
@@ -106,10 +106,10 @@ In your **app-level** `build.gradle.kts` (Kotlin DSL):
 // app/build.gradle.kts
 android {
     compileSdk = 34
-    targetSdk = 34
 
     defaultConfig {
         minSdk = 22
+        targetSdk = 34
         multiDexEnabled = true
         ndk {
             // armeabi-v7a covers all supported PAX models including the A6650.
@@ -122,10 +122,6 @@ android {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     buildFeatures {
@@ -145,6 +141,14 @@ android {
                 "**/anim/*.xml", "**/layout/*.xml", "**/animator/*.xml"
             )
         }
+    }
+}
+
+// Kotlin 2.3 and later: set the JVM target with compilerOptions.
+// The old kotlinOptions { jvmTarget = "17" } block is a build error in Kotlin 2.3.
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -218,6 +222,18 @@ nexusPassword=YOUR_NEXUS_PASSWORD
 :::note Groovy / legacy projects
 If your project uses Groovy DSL and the `allprojects { repositories }` pattern in the root `build.gradle`, add the `maven { }` block there instead of in `settings.gradle.kts`. The credential loading still belongs in a gitignored file — adapt the pattern above using `Properties()` in `build.gradle`.
 :::
+
+### Kotlin requirement
+
+SDK 7.1015.0 is compiled with Kotlin 2.3 and depends on `kotlin-stdlib` 2.3.21. Use the Kotlin Gradle plugin 2.3 or later. With Kotlin 2.1, the build fails with `was compiled with an incompatible version of Kotlin`.
+
+```kotlin
+// Root build.gradle.kts — tested with SDK 7.1015.0
+plugins {
+    id("com.android.application") version "8.8.0" apply false
+    id("org.jetbrains.kotlin.android") version "2.3.21" apply false
+}
+```
 
 ### JDK requirement
 
@@ -379,7 +395,7 @@ import com.handpoint.api.shared.Events
 // import com.handpoint.api.shared.FinancialStatus  // uncomment only if using direct enum comparisons (result.finStatus == FinancialStatus.AUTHORISED); the template below uses .toString() throughout
 import com.handpoint.api.shared.LogLevel
 import com.handpoint.api.shared.OperationStartResult
-// com.handpoint.api.shared.Settings — used as a FQN in the code below to avoid
+// com.handpoint.api.Settings — used as a FQN in the code below to avoid
 // collision with android.provider.Settings (a common import). Do not add a short import
 // for Settings if you also import android.provider.Settings — use the FQN at each use site.
 import com.handpoint.api.shared.SignatureRequest  // needed if implementing Events.SignatureRequired
@@ -414,7 +430,7 @@ class MyActivity : AppCompatActivity(), Events.SmartposRequired {
             "YOUR_CLOUD_API_KEY"    // cloudApiKey — only needed for Cloud/integrated mode
         )
 
-        val settings = com.handpoint.api.shared.Settings().apply {
+        val settings = com.handpoint.api.Settings().apply {
             automaticReconnection = true
         }
 
@@ -536,8 +552,8 @@ class MyActivity : AppCompatActivity(), Events.SmartposRequired {
     // ⚠️ DO NOT add empty-body implementations of these methods in your Activity.
     // They belong in your SDK singleton (e.g. HpSdk.kt). If you copy this class,
     // the throw below ensures a loud runtime failure that points you to the walkthrough.
-    private fun loadRecoveryState() = throw NotImplementedError("loadRecoveryState must be in your HpSdk singleton — see Integration Walkthrough")
-    private fun recoverIfPending() = throw NotImplementedError("recoverIfPending must be in your HpSdk singleton — see Integration Walkthrough Section 4")
+    private fun loadRecoveryState(): Unit = throw NotImplementedError("loadRecoveryState must be in your HpSdk singleton — see Integration Walkthrough")
+    private fun recoverIfPending(): Unit = throw NotImplementedError("recoverIfPending must be in your HpSdk singleton — see Integration Walkthrough Section 4")
 }
 ```
 
@@ -552,14 +568,12 @@ import com.handpoint.api.shared.ConnectionStatus;
 import com.handpoint.api.shared.Device;
 import com.handpoint.api.shared.Events;
 import com.handpoint.api.shared.LogLevel;
-import com.handpoint.api.shared.Settings;  // use fully-qualified name if android.provider.Settings is also imported
+import com.handpoint.api.Settings;  // use fully-qualified name if android.provider.Settings is also imported
 import com.handpoint.api.shared.StatusInfo;
 import com.handpoint.api.shared.TransactionResult;
 
-// Settings fields are Kotlin `var` properties. Without @JvmField, Kotlin generates
-// a getter and setter — use the setter form shown below. If direct field access
-// (settings.automaticReconnection = true) is ever required (e.g. the field is @JvmField),
-// the compiler will tell you — the setter call is the safe default from Java.
+// Settings fields are @JvmField, so Java sets them directly
+// (settings.automaticReconnection = true). There are no setter methods.
 
 public class HandpointDelegate implements Events.SmartposRequired {
 
@@ -572,8 +586,7 @@ public class HandpointDelegate implements Events.SmartposRequired {
         );
 
         Settings settings = new Settings();
-        // Kotlin var properties — use the generated setter from Java:
-        settings.setAutomaticReconnection(true);
+        settings.automaticReconnection = true;
 
         // Restore any pending transaction reference BEFORE connecting (see Kotlin sample above).
         loadRecoveryState();
@@ -609,6 +622,15 @@ public class HandpointDelegate implements Events.SmartposRequired {
     public void connectionStatusChanged(ConnectionStatus status, Device device) {
         throw new UnsupportedOperationException("connectionStatusChanged: implement this — see Integration Walkthrough");
     }
+
+    // Implement these two in your SDK singleton — see Integration Walkthrough Section 4 (Recovery)
+    private void loadRecoveryState() {
+        throw new UnsupportedOperationException("loadRecoveryState: implement this in your SDK singleton");
+    }
+
+    private void recoverIfPending() {
+        throw new UnsupportedOperationException("recoverIfPending: implement this in your SDK singleton");
+    }
 }
 ```
 
@@ -638,7 +660,7 @@ class MyActivity : AppCompatActivity(), Events.MposRequired {
         super.onCreate(savedInstanceState)
         val credentials = HandpointCredentials("YOUR_SHARED_SECRET")
         // Four-arg form is the safe default — pass a default Settings() if you have no overrides.
-        api = HapiFactory.getAsyncInterface(this, this, credentials, com.handpoint.api.shared.Settings())
+        api = HapiFactory.getAsyncInterface(this, this, credentials, com.handpoint.api.Settings())
         // A three-arg overload (without Settings) may also be available — check with IDE autocomplete.
         api.searchDevices(ConnectionMethod.BLUETOOTH)
     }
@@ -715,7 +737,7 @@ On PAX terminals with SDK 7.1015.0 or later, you can also [start without credent
 The SDK can start without `HandpointCredentials`. It downloads the terminal's configuration from Handpoint and uses the shared secret and Cloud API key of the merchant the terminal is assigned to in TMS. Your app doesn't need to store or ship a shared secret, so one build can run on terminals of different merchants.
 
 ```kotlin
-val settings = com.handpoint.api.shared.Settings().apply {
+val settings = com.handpoint.api.Settings().apply {
     automaticReconnection = true
 }
 

@@ -1,6 +1,6 @@
 # Handpoint Developer Documentation
 # Fetch the acquirer URL for full implementation detail.
-# Generated: 2026-12-21T16:28:08.938Z
+# Generated: 2026-12-24T08:39:39.684Z
 
 ## Acquirers
 EPI | geography: US, Canada | sale(emv-sale+key-entry-sale+moto-sale+sale-and-tip+sale-and-tokenize), refund(card-present+moto-refund+key-entry-refund), reversal(reversal+remote-reversal), tip-adjustment, pre-auth(pre-auth-create+key-entry-pre-auth+pre-auth-adjust+pre-auth-capture+pre-auth-void), moto, tokenization(cygma), batching, pre-auth-capture-reversal, avs-for-moto, fee-mitigation, level-2 | cards: VISA, MC, Discover | url: /acquirers/epi

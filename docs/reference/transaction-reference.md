@@ -146,8 +146,8 @@ hapi.getTransactionStatus(transactionReference)
 | Integration path | Where to set `transactionReference` |
 |---|---|
 | Cloud API | Top-level field in the JSON request body |
-| Android PAX | `SaleOptions().apply { transactionReference = ref }` passed as the options argument |
-| Android HiLite | `SaleOptions().apply { transactionReference = ref }` — same as PAX |
+| Android PAX | The SDK generates it. Read it from `OperationStartResult.transactionReference` (the return value of `sale()`) and persist it at once |
+| Android HiLite | Not usable for recovery: the HiLite reference does not reach the gateway. Reconcile lost results with the Transaction Feed API |
 | iOS SDK (HiLite) | Not supported as a request field on iOS SDK |
 | Cordova | Top-level field in the options object passed to `HAPI.sale({ ..., transactionReference: ref })` |
 | Windows SDK | `SaleOptions` property |

@@ -104,12 +104,21 @@ dependencies {
 allprojects {
     repositories {
         google()
-        mavenCentral()
+        mavenCentral()   // transitive dependencies only — the Handpoint SDK is not on Maven Central
+        maven {
+            name = "HandpointNexus"
+            url = uri("https://nexus.handpoint.ninja/repository/public/")
+            credentials {
+                // Keep the Nexus credentials out of source control (gradle.properties or local.properties)
+                username = findProperty("nexusUsername")
+                password = findProperty("nexusPassword")
+            }
+        }
     }
 }
 ```
 
-RC (debug terminal) builds require the Handpoint Nexus server — contact Integration Support for credentials.
+Stable and RC builds come only from the Handpoint Nexus repository. Contact Integration Support for the Nexus credentials.
 
 **Required `build.gradle` settings:**
 

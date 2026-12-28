@@ -1263,7 +1263,7 @@ export const referenceIndex = [
     "heading": "`Settings`",
     "anchor": "settings",
     "level": 3,
-    "content": "Controls SDK behavior at initialization time. Settings class package\nIn SDK 7.1014.0+ RC builds, moved from to . If you get , change the import to ."
+    "content": "Controls SDK behavior at initialization time. Settings class package is in every 7.x release. does not exist. If you get , change the import to ."
   },
   {
     "pageTitle": "Android SDK — Objects Reference",
@@ -1815,7 +1815,7 @@ export const referenceIndex = [
     "heading": "2. Add the SDK dependency",
     "anchor": "2-add-the-sdk-dependency",
     "level": 3,
-    "content": "RC (debug terminal) builds require the Handpoint Nexus server — contact Integration Support for credentials. Required settings: If using AndroidX, add to :"
+    "content": "Stable and RC builds come only from the Handpoint Nexus repository. Contact Integration Support for the Nexus credentials. Required settings: If using AndroidX, add to :"
   },
   {
     "pageTitle": "Android PAX — Integration Guide",
@@ -2055,7 +2055,7 @@ export const referenceIndex = [
     "heading": "Production workflow",
     "anchor": "production-workflow",
     "level": 3,
-    "content": "Obtain a production terminal from your PAXStore account.\nCreate a live merchant in TMS and obtain production credentials.\nBuild your app with a stable SDK version using the standard Nexus or Maven Central dependency.\nUpload the signed APK to PAXStore and deploy via Remote Key Injection (RKI) from the PAXStore portal. RC versions are for development only\nNever submit an RC build to PAXStore or install it on a production terminal. RC versions connect to staging infrastructure and are not validated for live transaction processing."
+    "content": "Obtain a production terminal from your PAXStore account.\nCreate a live merchant in TMS and obtain production credentials.\nBuild your app with a stable SDK version from the Handpoint Nexus repository. The SDK is not on Maven Central.\nUpload the signed APK to PAXStore and deploy via Remote Key Injection (RKI) from the PAXStore portal. RC versions are for development only\nNever submit an RC build to PAXStore or install it on a production terminal. RC versions connect to staging infrastructure and are not validated for live transaction processing."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2096,6 +2096,14 @@ export const referenceIndex = [
     "anchor": "1-add-the-gradle-dependency",
     "level": 2,
     "content": "In your app-level (Kotlin DSL): Groovy DSL syntax differences\nIf your project uses Groovy DSL ( instead of ):\nString args use single quotes: Assignment omits : , uses with a quoted string: Exclude syntax: RC versions (e.g. ) are required for development with debug terminals and staging TMS. They are only available on the Handpoint Nexus server — contact your Handpoint integration engineer for the current RC version and your Nexus credentials. Stable versions (e.g. ) are used for production PAXStore builds. They resolve from the same Nexus server. Add the Handpoint Maven repository to ****. Modern Android projects use here instead of in the root : In (gitignored — never commit this file): Groovy / legacy projects\nIf your project uses Groovy DSL and the pattern in the root , add the block th"
+  },
+  {
+    "pageTitle": "Android SDK — Setup & Initialization",
+    "pagePath": "/reference/android-sdk-setup",
+    "heading": "Kotlin requirement",
+    "anchor": "kotlin-requirement",
+    "level": 3,
+    "content": "SDK 7.1015.0 is compiled with Kotlin 2.3 and depends on 2.3.21. Use the Kotlin Gradle plugin 2.3 or later. With Kotlin 2.1, the build fails with ."
   },
   {
     "pageTitle": "Android SDK — Setup & Initialization",
@@ -2804,10 +2812,10 @@ export const referenceIndex = [
   {
     "pageTitle": "Back-office REST API — Integration Guide",
     "pagePath": "/reference/backoffice-integration-guide",
-    "heading": "Remote refund (card token, no terminal)",
-    "anchor": "remote-refund-card-token-no-terminal",
+    "heading": "Remote refund (linked, no terminal)",
+    "anchor": "remote-refund-linked-no-terminal",
     "level": 2,
-    "content": "Refund against an original remote sale by GUID (linked) or by card token (unlinked): Linked refund: Unlinked refund (by card token): is in major currency units as a decimal string — = $10.00."
+    "content": "Refund a remote sale by its GUID (). This endpoint makes linked refunds only. It has no field. To refund without an original transaction, run an unlinked refund on the terminal: a card-present , or a that the operator keys on the terminal. Linked refund: is in major currency units as a decimal string — = $10.00."
   },
   {
     "pageTitle": "Back-office REST API — Integration Guide",
@@ -2887,7 +2895,7 @@ export const referenceIndex = [
     "heading": "Validation & certification",
     "anchor": "validation-certification",
     "level": 2,
-    "content": "Required for every MOTO integration: [ ] Card token obtained via a card-present or sale and tokenize\n[ ] MOTO processing enabled in Handpoint Portal for the merchant\n[ ] CVV requirement confirmed with acquirer (disable for recurring if needed)\n[ ] Refund tested — linked by and unlinked by [ ] Error codes and handled Required for batch operations: [ ] Batch close tested on DEMO merchant — no real card interaction needed\n[ ] Auto-close timing confirmed with acquirer to avoid → Error codes: Error codes"
+    "content": "Required for every MOTO integration: [ ] Card token obtained via a card-present or sale and tokenize\n[ ] MOTO processing enabled in Handpoint Portal for the merchant\n[ ] CVV requirement confirmed with acquirer (disable for recurring if needed)\n[ ] Refund tested — linked by [ ] Error codes and handled Required for batch operations: [ ] Batch close tested on DEMO merchant — no real card interaction needed\n[ ] Auto-close timing confirmed with acquirer to avoid → Error codes: Error codes"
   },
   {
     "pageTitle": "Callback URL delivery",

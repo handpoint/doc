@@ -164,15 +164,8 @@ POST https://cloud.handpoint.com/moto/refund
 }
 ```
 
-Unlinked (by card token):
-```json
-POST https://cloud.handpoint.com/moto/refund
-{
-  "amount": "10.00",
-  "currency": "USD",
-  "cardToken": "STORED_TOKEN"
-}
-```
+There is no unlinked back-office refund. `/moto/refund` requires `originalGuid` and has no `cardToken` field.
+An unlinked refund runs on the terminal: a card-present `refund`, or a keyed `moToRefund` (POST /transactions).
 
 `amount` is a **major-unit decimal string** — `"10.00"` = $10.00.
 
