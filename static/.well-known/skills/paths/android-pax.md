@@ -87,12 +87,12 @@ class MainActivity : AppCompatActivity(), Events.SmartposRequired {
     // Events.MessageHandling — showMessage(msg, dismissible, duration) / hideMessage(msg)
     // Events.SignatureRequired — signatureRequired(request, device); call hapi.signatureResult(true)
     //                            PAX ignores signatureResult(); safe to implement for HiLite compat
-    // Events.CardRead (SDK 7.1015.0+) — cardRead(CardReadData) as soon as a chip, contactless or
+    // Events.CardRead (SDK 7.1014.5+) — cardRead(CardReadData) as soon as a chip, contactless or
     //   swiped card is read, before the transaction goes online. CardReadData: bin (first 8 digits,
     //   or 6 for a card number shorter than 16 digits), lastFourDigits, maskedPan, cardBrand,
     //   entryMode (CHIP/CONTACTLESS/MAGSTRIPE), applicationLabel, aid. Never the full card number.
     // Events.CardBrandDisplay — supportedCardBrands(list) + readCard(usedCard)
-    //   (readCard is deprecated in 7.1015.0 — use Events.CardRead; still sent)
+    //   (readCard is deprecated in 7.1014.5 — use Events.CardRead; still sent)
 }
 ```
 
@@ -433,7 +433,7 @@ hapi.setLocale(SupportedLocales.en_US)             // set SDK UI locale
 | `SaleOptions` | `com.handpoint.api.shared.options` | Options for `sale()`. Use `SaleAndTokenizeOptions` to tokenize the card as well. |
 | `MoToOptions` | `com.handpoint.api.shared.options` | Options for MOTO operations. |
 | `TipConfiguration` | `com.handpoint.api.shared` | On-device tip prompt config. |
-| `CardReadData` | `com.handpoint.api.shared` | Payload of `Events.CardRead.cardRead` (7.1015.0+). |
+| `CardReadData` | `com.handpoint.api.shared` | Payload of `Events.CardRead.cardRead` (7.1014.5+). |
 | `BatchNumber` / `BatchSummary` / `BatchDetails` | `com.handpoint.api.shared.batching` | Batch API (`@HapiExperimental`, 7.1015.0+). |
 | `MerchantAuth` | `com.handpoint.api.shared.agreements` | Multi-MID credential override. |
 | `Metadata` | `com.handpoint.api.shared` | Custom key-value data echoed in result. |

@@ -261,7 +261,7 @@ The URL exists in the result immediately but the content returns HTTP 404 for 4�
 
 ---
 
-### `Events.CardRead` <span class="badge badge--success">New in 7.1015.0</span> {#eventscardread}
+### `Events.CardRead` <span class="badge badge--success">New in 7.1014.5</span> {#eventscardread}
 
 Fires as soon as the SDK reads a card — chip, contactless, or magstripe — **before** the transaction is sent to Handpoint. The SDK does not wait for this callback: the transaction continues while your handler runs. Use it to show card info (masked PAN, card brand) in your POS UI immediately after tap/insert.
 
@@ -285,7 +285,7 @@ class MyEventHandler : Events.SmartposRequired, Events.CardRead {
 
 `cardReadData` never contains the full card number.
 
-`Events.CardBrandDisplay.readCard(usedCard: CardBrands)` is **deprecated** since 7.1015.0 — it only delivers the card brand, with no BIN or masked PAN, and is not sent for swiped cards. It is still sent for chip and contactless cards. Migrate to `Events.CardRead`.
+`Events.CardBrandDisplay.readCard(usedCard: CardBrands)` is **deprecated** since 7.1014.5 — it only delivers the card brand, with no BIN or masked PAN, and is not sent for swiped cards. It is still sent for chip and contactless cards. Migrate to `Events.CardRead`.
 
 ---
 
@@ -293,7 +293,7 @@ class MyEventHandler : Events.SmartposRequired, Events.CardRead {
 
 Receive notifications about supported card brands and the brand of the card being used during a transaction. Used to update card brand logos in your UI.
 
-**`readCard` is deprecated** (7.1015.0) — use [`Events.CardRead`](#eventscardread) instead, which also provides the BIN, masked PAN, entry mode, and EMV data.
+**`readCard` is deprecated** (7.1014.5) — use [`Events.CardRead`](#eventscardread) instead, which also provides the BIN, masked PAN, entry mode, and EMV data.
 
 ```kotlin
 class MyEventHandler : Events.SmartposRequired, Events.CardBrandDisplay {

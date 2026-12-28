@@ -37,7 +37,7 @@ Choose this path when merchants need to accept payments away from a fixed counte
 - **Remote sale on-terminal** — HiLite has no manual card entry keypad
 - **`getTransactionStatus` polling** — currently PAX only
 - **Initialisation without credentials** — the `HapiFactory.getAsyncInterface(...)` overloads without `HandpointCredentials` load the credentials from a PAX terminal's remote configuration. With a HiLite, always pass `HandpointCredentials`
-- **PAX-only SDK 7.1015.0 features** — `Events.CardRead`, the experimental batch operations (`batchClose`, `batchSummary`, `batchDetails`), the `MerchantChanged` status and Store and Forward are not available on the HiLite path
+- **PAX-only SDK features** — `Events.CardRead` (7.1014.5+), the experimental batch operations (`batchClose`, `batchSummary`, `batchDetails`), the `MerchantChanged` status and Store and Forward are not available on the HiLite path
 
 ## How it works
 
