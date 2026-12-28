@@ -1,15 +1,15 @@
 #### What this does
-Reduces the authorised amount on a sale before settlement — the cardholder is charged only the reduced amount.
+Reduces the authorized amount on a sale before settlement — the cardholder is charged only the reduced amount.
 
 #### When to use it
-Use when the final amount is lower than the authorised amount and the batch is still open. Example: a pre-authorised $100 hotel stay costs only $80 at checkout. Do NOT attempt on closed batches — send a Refund instead.
+Use when the final amount is lower than the authorized amount and the batch is still open. Example: a pre-authorized $100 hotel stay costs only $80 at checkout. Do NOT attempt on closed batches — send a Refund instead.
 
 #### Implementation notes
 
 1. Requires **TMS enablement per merchant**. Contact your Handpoint integration engineer to enable partial reversal for a specific merchant account.
 2. The partial reversal uses the MasterCard flag in ISO 8583 internally.
-3. The result is non-cumulative — you cannot chain multiple partial reversals. The amount you send is the new final authorised amount, not a delta.
-4. Available via Cloud API and Android SDK (PAX). Not supported on HiLite or iOS paths.
+3. The result is non-cumulative — you cannot chain multiple partial reversals. The amount you send is the new final authorized amount, not a delta.
+4. Available via Cloud API and Android PAX. Not supported on HiLite or iOS paths.
 
 #### Code
 
@@ -31,7 +31,7 @@ Content-Type: application/json
 }
 ```
 
-Send `amount` less than the original authorised amount. The gateway recognises this as a partial reversal. Do not include a `transactionReference` — this is a subsequent operation linked to the original sale's reference.
+Send `amount` less than the original authorized amount. The gateway recognises this as a partial reversal. Do not include a `transactionReference` — this is a subsequent operation linked to the original sale's transaction reference.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -79,10 +79,10 @@ hapi.saleReversal(
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes (Cloud API) | Must be `"saleReversal"` |
-| `amount` | string | Yes | New final amount as a string (not a delta). Must be less than original authorised amount |
+| `amount` | string | Yes | New final amount as a string (not a delta). Must be less than original authorized amount |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original sale |
 | `serial_number` | string | Yes (Cloud API) | Target terminal serial number |
-| `terminal_type` | string | Yes (Cloud API) | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes (Cloud API) | Terminal type, e.g. `"PAXA920"` |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
 
 #### Errors
@@ -94,4 +94,4 @@ hapi.saleReversal(
 | `ORIGINAL_NOT_FOUND` | Reference not found | Verify reference |
 
 #### Testing
-Test partial reversals on the staging device (PAX debug) or TEST/DEMO merchant. Amount must be less than the original authorised amount. Verify that partial reversal is enabled for your test merchant before testing.
+Test partial reversals on the debug terminal or TEST/DEMO merchant. Amount must be less than the original authorized amount. Verify that partial reversal is enabled for your DEMO merchant before testing.

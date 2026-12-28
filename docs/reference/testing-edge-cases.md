@@ -12,14 +12,14 @@ Step-by-step scenarios for verifying that your integration handles the full rang
 
 | Requirement | Notes |
 |---|---|
-| Simulator merchant | The merchant must be configured against the **Simulator (ViscusDummy) acquirer** in Handpoint TMS — this is what enables trigger amounts, prevents real settlement, and allows expired cards. The device itself (production or debug hardware) does not determine this — only the merchant's acquirer configuration does. Contact your Handpoint integration engineer to have a test merchant provisioned. |
-| Trigger amounts | Specific amounts that force a particular gateway response. Only work when the merchant is on the Simulator acquirer — see [Development hardware](/reference/development-hardware#trigger-amounts). |
-| Expired cards | Accepted on the Simulator acquirer — test cards can be past their expiry date. |
+| DEMO merchant | The merchant must be configured against the **ViscusDummy acquirer** in Handpoint TMS — this is what enables trigger amounts, prevents real settlement, and allows expired cards. The terminal itself (production or debug terminal) does not determine this — only the merchant's acquirer configuration does. Contact your Handpoint integration engineer to have a DEMO merchant provisioned. |
+| Trigger amounts | Specific amounts that force a particular gateway response. Only work when the merchant is on the ViscusDummy acquirer — see [Development hardware](/reference/development-hardware#trigger-amounts). |
+| Expired cards | Accepted on the ViscusDummy acquirer — test cards can be past their expiry date. |
 | `transactionReference` log | A store (DB, log) where you record every UUID v4 you send before sending it. |
 
 :::tip Trigger amounts — quick reference
 
-These amounts force specific responses on a ViscusDummy/Simulator merchant. All amounts are in **minor currency units** (e.g. `3784` = $37.84 if sending USD).
+These amounts force specific responses on a DEMO merchant. All amounts are in **minor units** (e.g. `3784` = $37.84 if sending USD).
 
 | Amount | Forced `finStatus` | `statusMessage` |
 |---|---|---|
@@ -48,7 +48,7 @@ import TabItem from '@theme/TabItem';
 1. Send `POST /transactions` with a trigger amount for `DECLINED`.
 2. Verify the response body contains `"finStatus": "DECLINED"`.
 3. Confirm your POS surfaces the decline message to the operator.
-4. Verify no charge appears in your test merchant portal.
+4. Verify no charge appears in your DEMO merchant portal.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -56,12 +56,12 @@ import TabItem from '@theme/TabItem';
 1. Call `hapi.sale()` with a trigger amount for `DECLINED`.
 2. Verify `finStatus == FinancialStatus.DECLINED` in your `endOfTransaction` callback.
 3. Confirm the terminal displays "Declined".
-4. Verify no charge in your test merchant portal.
+4. Verify no charge in your DEMO merchant portal.
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
 
-Same steps as Android (PAX) — trigger amounts work identically over the HiLite Bluetooth path.
+Same steps as Android PAX — trigger amounts work identically over the HiLite Bluetooth path.
 
 </TabItem>
 <TabItem value="ios-hilite" label="iOS (HiLite)">
@@ -94,7 +94,7 @@ Tests your ability to recover a transaction result when your server missed the c
 4. Wait 15 seconds, then reconnect.
 5. Query `GET https://transactions.handpoint.com/transactions/{transactionReference}/status`.
 6. Expect `IN_PROGRESS` while the terminal processes, then `AUTHORISED` or `DECLINED` once complete.
-7. Verify your reconciliation flow correctly records the result from the status endpoint.
+7. Verify your reconciliation flow correctly records the result from the status query.
 8. Verify you do **not** send a second transaction with the same `transactionReference` during the wait.
 
 </TabItem>
@@ -140,7 +140,7 @@ Same as the underlying native platform (Android HiLite or iOS HiLite depending o
 1. Send `POST /transactions` with `transactionReference = "your-test-uuid"`. Note the result.
 2. Send the **exact same request** again with the same `transactionReference`.
 3. Verify the gateway returns the original result — not a second charge.
-4. Verify only one charge appears in your test merchant portal.
+4. Verify only one charge appears in your DEMO merchant portal.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -185,7 +185,7 @@ Card fallback is handled entirely by the terminal. From the Cloud API side:
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
-Requires a physical PAX device. This test may take up to 5 minutes.
+Requires a physical PAX terminal. This test may take up to 5 minutes.
 
 1. Start a sale (`hapi.sale()`).
 2. **Contactless fails:** tap a card that triggers a contactless retry (e.g. tap at wrong angle or use an unsupported card). Repeat until the terminal exhausts retries (3 attempts × 30s = up to 90s).
@@ -210,7 +210,7 @@ Same as Android HiLite — contactless only, no chip fallback on HiLite.
 </TabItem>
 <TabItem value="cordova" label="Cordova">
 
-Same as Android (PAX) if running on PAX hardware. Same as HiLite paths if running on a Bluetooth reader.
+Same as Android PAX if running on PAX hardware. Same as HiLite paths if running on a Bluetooth reader.
 
 </TabItem>
 </Tabs>
@@ -387,7 +387,7 @@ Call `handpoint.refund()` with an amount exceeding the original. Verify `result.
 2. Within the same business day (before batch cut-off), send `POST /transactions` with `"operation": "saleReversal"` and `"originalTransactionId"`.
 3. Verify no card interaction is required on the terminal.
 4. Verify `finStatus: AUTHORISED` (reversal approved, hold released).
-5. Verify no charge appears in your test merchant portal.
+5. Verify no charge appears in your DEMO merchant portal.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -455,7 +455,7 @@ Same via `handpoint.saleReversal()` after batch close.
 
 ---
 
-## Pre-Authorization lifecycle
+## Pre-authorization lifecycle
 
 ### Full lifecycle: create → capture
 
@@ -466,7 +466,7 @@ Same via `handpoint.saleReversal()` after batch close.
 2. Verify `finStatus: AUTHORISED` (hold placed — no funds captured).
 3. Send `POST /preauthorization/capture` with `{ "originalGuid": "{transactionID}", "capturedAmount": "{amount}" }`.
 4. Verify capture result `finStatus: AUTHORISED`.
-5. Query `GET /transactions/{transactionReference}/status/all` — verify **two** operations appear (Pre-Auth + Capture).
+5. Query `GET /transactions/{transactionReference}/status/all` — verify **two** operations appear (pre-authorization + Capture).
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -478,12 +478,12 @@ Same via `handpoint.saleReversal()` after batch close.
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
 
-Pre-auth is not available on HiLite — use Cloud API.
+Pre-authorization is not available on HiLite — use Cloud API.
 
 </TabItem>
 <TabItem value="ios-hilite" label="iOS (HiLite)">
 
-Pre-auth is not available on iOS HiLite — use Cloud API.
+Pre-authorization is not available on iOS HiLite — use Cloud API.
 
 </TabItem>
 <TabItem value="cordova" label="Cordova">
@@ -497,15 +497,15 @@ Pre-auth is not available on iOS HiLite — use Cloud API.
 
 ---
 
-### Create → void (release hold without capturing)
+### Create → pre-authorization reversal (release hold without capturing) {#create--void-release-hold-without-capturing}
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-1. Send a Pre-Auth create — note `transactionID`.
+1. Send a pre-authorization create — note `transactionID`.
 2. Send `POST /transactions` with `"operation": "preAuthorizationReversal"` and `"originalTransactionId"`.
 3. Verify `finStatus: AUTHORISED` (hold released).
-4. Verify no amount was captured in your test merchant portal.
+4. Verify no amount was captured in your DEMO merchant portal.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
@@ -582,7 +582,7 @@ Triggered when Apple Pay / Google Pay / Samsung Pay requires on-device biometric
 1. Send `POST /transactions` with `transactionReference`.
 2. On the terminal, tap with a mobile wallet card that triggers on-device CVM.
 3. When the "See Phone" screen appears, **do not complete biometric auth** — wait and observe.
-4. Verify the screen times out after 120 seconds and the transaction is declined/cancelled.
+4. Verify the screen times out after 120 seconds and the transaction is declined/canceled.
 5. Verify your `callbackUrl` receives the result within your 6-minute recovery window.
 
 </TabItem>
@@ -621,26 +621,26 @@ Run these on any integration path that supports `transactionReference` (Cloud AP
 | Check | Expected result |
 |---|---|
 | Send `transactionReference` on a Sale | Accepted; queryable via `/status` |
-| Send `transactionReference` on a Remote Sale | Accepted; queryable via `/status` |
-| Send `transactionReference` on a Pre-Auth create | Accepted; links all lifecycle operations |
-| Send `transactionReference` on an unlinked Refund | Accepted; queryable via `/status` |
+| Send `transactionReference` on a remote sale | Accepted; queryable via `/status` |
+| Send `transactionReference` on a pre-authorization create | Accepted; links all lifecycle operations |
+| Send `transactionReference` on an unlinked refund | Accepted; queryable via `/status` |
 | Send `transactionReference` on a Reversal | Should be ignored or rejected — do not send |
-| Send `transactionReference` on a linked Refund | Should be ignored or rejected — do not send |
-| Send `transactionReference` on a Pre-Auth Capture | Should be ignored or rejected — do not send |
-| Send `transactionReference` on a Pre-Auth Void | Should be ignored or rejected — do not send |
+| Send `transactionReference` on a linked refund | Should be ignored or rejected — do not send |
+| Send `transactionReference` on a pre-authorization capture | Should be ignored or rejected — do not send |
+| Send `transactionReference` on a pre-authorization reversal | Should be ignored or rejected — do not send |
 | Query `/status/all` after a Sale + Refund | Both operations appear in the array |
 | Query `/status/all` after a Sale + Reversal | Both operations appear in the array |
-| Query `/status` immediately after sending (terminal still processing) | `IN_PROGRESS` |
+| Query `/status` immediately after sending (transaction in progress) | `IN_PROGRESS` |
 | Query `/status` after result delivered | `AUTHORISED` or `DECLINED` |
 | Query `/status` with a random UUID that was never sent | `UNDEFINED` |
 
 ---
 
-## EMV Forced Reversal — card removed mid-chip {#emv-forced-reversal}
+## Automatic reversal — card removed mid-chip {#emv-forced-reversal}
 
-When a chip card is removed from the reader after the gateway has authorized the transaction but before the full EMV flow completes (or when the card's internal application declines after online authorization), the SDK sends a forced-reversal to release the hold and then delivers a `DECLINED` result.
+When a chip card is removed from the reader after the gateway has authorized the transaction but before the full EMV flow completes (or when the card's internal application declines after online authorization), the SDK sends an automatic reversal to release the hold and then delivers a `DECLINED` result.
 
-**The dangerous moment:** `/status` briefly shows `AUTHORISED` while the forced-reversal is in flight. An integration that saves the `/status` result immediately will record an incorrect approved transaction that was actually reversed.
+**The dangerous moment:** `/status` briefly shows `AUTHORISED` while the automatic reversal is in progress. An integration that saves the `/status` result immediately will record an incorrect authorized transaction that was actually reversed.
 
 This edge case is easy to reproduce on real hardware — no trigger amount required.
 
@@ -680,7 +680,7 @@ Not applicable on HiLite.
 </TabItem>
 <TabItem value="cordova" label="Cordova">
 
-Same steps as Android (PAX) if running on PAX hardware with chip capability.
+Same steps as Android PAX if running on PAX hardware with chip capability.
 
 </TabItem>
 </Tabs>
@@ -691,10 +691,10 @@ Display the `statusMessage` to the merchant. The standard instruction is: re-ins
 
 ---
 
-## Partial Approval (US only) {#partial-approval}
+## Partial approval (US only) {#partial-approval}
 
 :::info US acquirers only
-Partial approvals only occur on US acquirer configurations (EPI, TSYS, TNS/Interac). The trigger amount `3757` is only active when the merchant is provisioned on the Simulator acquirer with a US MCC. Do not test this on EU or non-US configurations.
+Partial approvals only occur on US acquirer configurations (EPI, Interac). The trigger amount `3757` is only active when the merchant is provisioned on the ViscusDummy acquirer with a US MCC. Do not test this on EU or non-US configurations.
 :::
 
 ### Accept flow — cardholder accepts the partial amount
@@ -735,7 +735,7 @@ Same as Android HiLite — US acquirer required.
 </TabItem>
 <TabItem value="cordova" label="Cordova">
 
-Same scenario as Android (PAX) using `handpoint.sale()`. Verify `result.finStatus === "PARTIAL_APPROVAL"` and `result.totalAmount` reflects the partial amount.
+Same scenario as Android PAX using `handpoint.sale()`. Verify `result.finStatus === "PARTIAL_APPROVAL"` and `result.totalAmount` reflects the partial amount.
 
 </TabItem>
 </Tabs>
@@ -797,7 +797,7 @@ If your integration policy is to never accept partial approvals, test the revers
 2. On the terminal, press **Accept** to produce a `finStatus: PARTIAL_APPROVAL` result with a `transactionID`.
 3. Immediately send `POST /reversal` with `{ "originalGuid": "{transactionID}" }` (no `amount` needed for a full reversal).
 4. Verify the reversal `finStatus: AUTHORISED`.
-5. Verify no net charge appears in your test merchant portal (the hold is released).
+5. Verify no net charge appears in your DEMO merchant portal (the hold is released).
 6. Verify your POS shows "Insufficient funds on this card" and prompts for an alternative payment method.
 
 :::danger Use `totalAmount` if sending `amount` on the reversal
@@ -836,5 +836,5 @@ US acquirer required. Same steps.
 
 - [Development hardware](/reference/development-hardware) — trigger amounts, test card PANs, Interac test cards
 - [Validate integration](/reference/validate-integration) — pre-launch checklist covering the full integration surface
-- [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api) — implementation guide for UNDEFINED and network-drop recovery
+- [Transaction recovery — Cloud API](/reference/transaction-recovery-cloud-api) — implementation guide for `UNDEFINED` and network-drop recovery
 - [Error codes](/reference/error-codes) — full error code reference with recovery steps

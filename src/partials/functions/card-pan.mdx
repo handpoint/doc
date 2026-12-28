@@ -1,7 +1,7 @@
 ## Card PAN
 
 ### What this does
-Prompts the cardholder to tap or insert their card, reads the card data (PAN, expiry, card scheme), and returns it without processing a payment. No transaction is created.
+Prompts the cardholder to tap or insert their card, reads the card data (PAN, expiry, card network), and returns it without processing a payment. No transaction is created.
 
 ### When to use it
 Use for enrollment flows where you need to associate a card with an account before the first transaction — for example, registering a loyalty card or creating an on-file payment method. The PAN returned is the raw PAN from the chip or magnetic stripe, **not a token**. Handle and store it only if your system is PCI-DSS compliant. For most use cases, use Tokenization instead to receive a safe card token.

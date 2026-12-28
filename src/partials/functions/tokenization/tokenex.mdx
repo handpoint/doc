@@ -5,7 +5,7 @@ Reads the card at the terminal and stores it in the **TokenEx token vault** — 
 Use for **loyalty programs** and **card-matching** flows — identifying that the same card is being used across multiple visits or transactions. TokenEx tokens let you correlate card-present transactions to a loyalty account or stored profile without ever handling PAN data.
 
 :::caution No detokenization — not for MOTO / remote charging
-TokenEx tokens cannot be detokenized through Handpoint. They **cannot** be used for back-office MOTO charges or remote sales. If you need card-not-present charging from a stored token, see the proCharge flavor (EPI acquirer) or Paysafe Single-Use Token flavor (Paysafe acquirer).
+TokenEx tokens cannot be detokenized through Handpoint. They **cannot** be used for back-office MOTO charges or remote sales. If you need card-not-present charging from a card token, see the Cygma flavor (EPI acquirer) or Paysafe single-use token flavor (Paysafe acquirer).
 :::
 
 #### Implementation notes
@@ -99,6 +99,40 @@ handpoint.tokenizeCard(
 ```
 
 </TabItem>
+<TabItem value="javascript-sdk" label="JavaScript SDK">
+
+```javascript
+// Tokenize only
+const { transactionResult } = hp.tokenizeCard('USD', { terminalType: 'PAXA920', serialNumber: '082104578' });
+const result = await transactionResult;
+const token = result.cardToken;  // TokenEx token — store for loyalty/card-matching
+
+// Sale and tokenize
+const { transactionResult: tr } = hp.saleAndTokenizeCard(1000, 'USD', { terminalType: 'PAXA920', serialNumber: '082104578' });
+const saleResult = await tr;
+const token = saleResult.cardToken;  // TokenEx token
+```
+
+</TabItem>
+<TabItem value="windows-sdk" label="Windows (.NET)">
+
+```csharp
+// Tokenize only
+var op = hapi.TokenizeCard(Currency.USD);
+
+// Sale and tokenize
+var options = new SaleAndTokenizeOptions();
+var op = hapi.Sale(new BigInteger(1000), Currency.USD, options);
+
+// Result delivered via EndOfTransaction callback
+public void EndOfTransaction(TransactionResult result, Device device)
+{
+    string token = result.CardToken;          // TokenEx token — store for loyalty/card-matching
+    string provider = result.CardTokenProvider; // "TOKENEX"
+}
+```
+
+</TabItem>
 </Tabs>
 
 #### Response fields
@@ -110,4 +144,4 @@ handpoint.tokenizeCard(
 | `expiryDateMMYY` | Token expiry (matches card expiry) |
 
 #### Testing
-Test tokens are returned on the TEST/DEMO merchant or staging device. Use the TokenEx sandbox to verify card-matching behavior before testing on production.
+Test tokens are returned on the TEST/DEMO merchant or debug terminal. Use the TokenEx sandbox to verify card-matching behavior before testing on production.

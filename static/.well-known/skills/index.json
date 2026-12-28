@@ -96,10 +96,10 @@
       {
         "id": "ecommerce",
         "title": "eCommerce (SmartBoard) — online CNP payments path skill",
-        "description": "SmartBoard Card-Not-Present gateway for EU merchants. merchantID + merchantSecret credentials (separate system from card-present). HPP, HPF, Direct, Batch paths. 3DS mandatory for ECOM. Europe only (EEA, UK, Monaco).",
+        "description": "SmartBoard Card-Not-Present gateway for EU merchants. merchantID + merchantSecret credentials (separate system from card-present). HPP, HPF, Direct, Batch paths. 3DS mandatory for ECOM. Apple Pay and Google Pay (built into HPP; own buttons on Direct/HPF). PHP-compatible SHA-512 signing. Europe only (EEA, UK, Monaco).",
         "path": "paths/ecommerce.md",
         "region": "Europe (EEA, UK, Monaco)",
-        "tags": ["ecommerce", "smartboard", "cnp", "online", "hpp", "hpf", "direct", "3ds", "europe", "cardstream"]
+        "tags": ["ecommerce", "smartboard", "cnp", "online", "hpp", "hpf", "direct", "3ds", "europe", "apple-pay", "google-pay", "wallets"]
       }
     ],
     "optional": [
@@ -113,7 +113,7 @@
       {
         "id": "transaction-feed",
         "title": "Transaction Feed API — recovery, reconciliation, reporting",
-        "description": "Load when the task involves UNDEFINED transaction recovery, reconciliation, transaction history queries, or the Transaction Feed API.",
+        "description": "Load when the task involves reporting, syncing transactions into another system, paging through transaction history, reconciliation, UNDEFINED transaction recovery, or the Transaction Feed API.",
         "path": "optional/transaction-feed.md",
         "tags": ["transaction-feed", "recovery", "undefined", "reconciliation", "reporting"]
       },

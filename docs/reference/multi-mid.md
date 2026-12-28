@@ -13,7 +13,7 @@ import TabItem from '@theme/TabItem';
 Multi-MID lets a single Handpoint integration support multiple merchant accounts (MIDs) from one credential. Any terminal assigned to the merchant can process against any of the configured sub-MIDs — the ISV selects which account to route to by including an `externalId` on each transaction request.
 
 :::info Availability
-Multi-MID is available via the **Cloud API**, **Android SDK (PAX)**, and **iOS SDK (HiLite)**. Contact your Handpoint Integration Engineer to enable sub-MIDs for a merchant.
+Multi-MID is available via the **Cloud API**, **Android PAX**, and **iOS SDK (HiLite)**. Contact your Handpoint Integration Engineer to enable sub-MIDs for a merchant.
 
 **Not supported:** Android HiLite (MerchantAuth is silently ignored — never serialized to EFT frames), Windows SDK (null hardcoded — not implemented), Cordova plugin (no implementation for either PAX or HiLite).
 :::
@@ -24,12 +24,12 @@ Multi-MID is available via the **Cloud API**, **Android SDK (PAX)**, and **iOS S
 |---|---|
 | Clinic with multiple doctors | One main MID for the clinic; a sub-MID per doctor. The ISV maps each doctor to an `externalId` and includes it in every transaction. |
 | Hair salon with independent stylists | Each stylist settles to their own account; the front-desk POS routes by chair or stylist selection. |
-| Event with multiple vendors | A single handheld device routes payments to individual vendor accounts based on the item being sold. |
+| Event with multiple vendors | A single handheld terminal routes payments to individual vendor accounts based on the item being sold. |
 | ISV managing a portfolio of merchants | One integration, one API key per merchant, `externalId` used to tag transactions to the correct account within a multi-location group. |
 
 ## How it works
 
-The main merchant account is configured in the TMS with an `externalId` (e.g. `"clinic"`). Sub-MIDs are configured as child accounts beneath it, each with their own `externalId` (e.g. `"dr-smith"`, `"dr-jones"`). At transaction time your software passes the `externalId` that maps to the correct account — Handpoint handles the routing.
+The main merchant account is configured in the TMS with an `externalId` (e.g. `"clinic"`). Sub-MIDs are configured beneath it, each with their own `externalId` (e.g. `"dr-smith"`, `"dr-jones"`). At transaction time your software passes the `externalId` that maps to the correct account — Handpoint handles the routing.
 
 **The ISV only deals with `externalId` strings.** Acquirer-level parameters (MID, TID, hostCapturePOSID, gateway config) are all opaque backend configuration managed by the Handpoint onboarding team. The onboarding team provisions the sub-MIDs and provides only the `externalId` values to the ISV.
 
@@ -51,11 +51,11 @@ Reconciliation is done via the [Transaction Feed API](/back-office/transaction-f
 
 `merchantAuth` is an array of **Credential** objects. Each Credential targets one acquirer. At most one Credential per acquirer is allowed in the array.
 
-### Credential fields
+### Credential fields (Cloud API and Android SDK)
 
 | Field | Type | Required | Constraints | Description |
 |---|---|---|---|---|
-| `externalId` | string | One of `externalId` **or** `acquirer` | Max 23 chars | Handpoint-assigned sub-merchant ID. When set, no other field may be present in the same object. |
+| `externalId` | string | One of `externalId` **or** `acquirer` | Max 23 chars | Handpoint-assigned sub-merchant ID. Must exactly match a `subMerchantExternalId` configured by the Handpoint onboarding team. When set, no other field may be present in the same object. |
 | `acquirer` | string | Required when `externalId` is absent | Known values: `"TSYS"`, `"TNS"`, `"ViscusDummy"` | Acquirer tag string. `"ViscusDummy"` is sandbox-only. |
 | `mid` | string | Optional | Max 23 chars | Merchant ID at the acquirer. At least one of `mid`, `tid`, or `mcc` must be present when using the `acquirer` pattern. |
 | `tid` | string | Optional | Max 23 chars | Terminal ID at the acquirer. |
@@ -66,7 +66,8 @@ Reconciliation is done via the [Transaction Feed API](/back-office/transaction-f
 - **`externalId` pattern (recommended):** Pass `externalId` alone. No other fields allowed in the same Credential object. Use this when Handpoint manages acquirer credentials (standard onboarding).
 - **`acquirer` + fields pattern:** Pass `acquirer` with at least one of `mid`, `tid`, or `mcc`. Use this when the ISV supplies acquirer credentials directly.
 - **Never mix patterns:** `externalId` and `acquirer` must not appear in the same Credential object.
-- **One Credential per acquirer:** If the array has multiple entries (e.g., TSYS and TNS), each must target a different acquirer.
+- **One Credential per acquirer.** If the array has multiple entries (e.g., EPI and Interac/TNS), each must target a different acquirer.
+- **iOS SDK:** The iOS HiLite SDK does not support `externalId` — see the iOS tab below for its separate pattern.
 
 ---
 
@@ -123,15 +124,15 @@ curl -X POST https://cloud.handpoint.com/transactions \
   }'
 ```
 
-`acquirer` must match one of the configured acquirer tag strings (`"TSYS"`, `"TNS"`, `"ViscusDummy"` for sandbox). At least one of `mid`, `tid`, or `mcc` must accompany it.
+`acquirer` must match one of the configured acquirer tag strings (`"TSYS"`, `"TNS"`, `"ViscusDummy"` for testing). At least one of `mid`, `tid`, or `mcc` must accompany it.
 
 </TabItem>
 <TabItem value="android-pax" label="Android (PAX)">
 
 Pass a `MerchantAuth` containing a `Credential` in the options. The recommended approach for Handpoint-managed sub-MIDs is `externalId` — the Handpoint backend resolves it to the correct acquirer credentials, so the app never stores raw MID/TID values.
 
-:::info externalId must be provisioned by Handpoint
-The `externalId` strings are configured in the Handpoint Portal / TMS by the **Handpoint onboarding team** when provisioning your sub-MIDs. Contact Handpoint Integration Support to get the `externalId` values for your merchant accounts before going live. An `externalId` that does not exactly match a provisioned sub-MID will result in a declined transaction (`"Invalid Merchant"`).
+:::info externalId is configured by the onboarding team in Handpoint Portal
+The `externalId` strings are configured in the Handpoint Portal / TMS by the **onboarding team** when provisioning your sub-MIDs. Contact the onboarding team to get the `externalId` values for your merchant accounts before going live. An `externalId` that does not exactly match a provisioned sub-MID (case-sensitive) will result in a declined transaction (`"Invalid Merchant"`).
 :::
 
 **Using `externalId` (recommended)**
@@ -179,10 +180,18 @@ The `MerchantAuth` overrides the terminal's default routing for this transaction
 </TabItem>
 <TabItem value="ios-hilite" label="iOS (HiLite)">
 
-`MerchantAuth` is fully implemented in the iOS SDK via `HapiRemoteService`. The pattern mirrors the Android SDK.
+`MerchantAuth` is supported in the iOS SDK via `HapiRemoteService`.
+
+:::caution externalId not available on iOS
+The iOS HiLite SDK `Credential` class does not have an `externalId` field. You must supply raw acquirer credentials (`acquirer`, `mid`, `tid`) directly. Get these values from your Handpoint Integration Engineer during onboarding.
+:::
 
 ```swift
-let credential = Credential(acquirer: Acquirer.TSYS, mid: "SUB_MERCHANT_ID", tid: "SUB_TERMINAL_ID")
+// iOS SDK requires acquirer + mid + tid — no externalId support
+let credential = Credential()
+credential.acquirer = TSYS  // For EPI-processed merchants
+credential.mid = "SUB_MERCHANT_ID"
+credential.tid = "SUB_TERMINAL_ID"
 let merchantAuth = MerchantAuth(credential: credential)
 
 let options = SaleOptions()
@@ -203,7 +212,7 @@ The `Acquirer` enum values in the iOS SDK: `UNDEFINED`, `AMEX`, `BORGUN`, `EVO`,
 An ISV can use both integration paths within the same merchant operation:
 
 - **Android PAX app** (card-present) — the on-device app handles walk-in patients, passing `Credential(externalId = "dr-smith")` in `MerchantAuth` per doctor selection
-- **Cloud API** (MOTO / back-office) — the clinic's back-office system submits phone payments using `"externalId": "dr-smith"` in `merchantAuth` to route to the same sub-MID
+- **Cloud API** (MOTO / back-office) — the clinic's back-office system submits MOTO payments using `"externalId": "dr-smith"` in `merchantAuth` to route to the same sub-MID
 
 Both paths use the same `externalId` string, settle to the same sub-MID, and appear in the transaction feed under the same sub-merchant — giving the clinic a unified view regardless of how the payment was taken.
 
@@ -230,18 +239,18 @@ The table below covers the Cloud API. For Android PAX and iOS HiLite, `MerchantA
 |---|---|---|---|
 | Card-present sale | `POST /transactions` `"operation": "sale"` | ✅ | Include `merchantAuth` on every card-present originating request |
 | Pre-authorization create | `POST /transactions` `"operation": "preAuthorization"` | ✅ | Routes the hold to the sub-MID |
-| Pre-auth increase/decrease (terminal) | `POST /transactions` `"operation": "preAuthorizationIncrease"` | ✅ | |
-| Pre-auth reversal (terminal) | `POST /transactions` `"operation": "preAuthorizationReversal"` | ✅ | |
-| Back-office capture | `POST /preauthorization/capture` | ✅ | Sub-MID routing preserved from original pre-auth — `merchantAuth` not required but allowed |
+| Pre-authorization increase/decrease (terminal) | `POST /transactions` `"operation": "preAuthorizationIncrease"` | ✅ | |
+| Pre-authorization reversal (terminal) | `POST /transactions` `"operation": "preAuthorizationReversal"` | ✅ | |
+| Back-office capture | `POST /preauthorization/capture` | ✅ | Sub-MID routing preserved from original pre-authorization — `merchantAuth` not required but allowed |
 | Back-office increase | `POST /preauthorization/increase` | ✅ | |
 | Back-office MOTO sale | `POST /moto/sale` | ✅ | Pass `merchantAuth` to route the MOTO charge to the correct sub-MID |
 | Back-office MOTO refund | `POST /moto/refund` | ✅ (linked: optional) | Linked refunds inherit the MID from the original sale; include `merchantAuth` on unlinked refunds |
 | Reversal | `POST /reversal` | ❌ | Reversal is linked to the original transaction's MID via `originalGuid` — no routing override needed |
 | Tip adjustment | `POST /transactions/{id}/tip-adjustment` | ❌ | Inherits MID from the original sale `transactionID` |
-| Get Card Token | `GET /transactions/{id}/token` | ❌ | Token retrieval is by transaction ID, not by MID |
+| Get card token | `GET /transactions/{id}/token` | ❌ | Token retrieval is by GUID, not by MID |
 | Batch close | `POST /batch/close` | ❌ | Batch operations are per-terminal, not per sub-MID |
 
-**Key rule:** Include `merchantAuth` on every **originating** operation (sale, MOTO sale, pre-auth create, unlinked refund) for a given sub-MID. Subsequent operations (reversal, capture, linked refund) inherit the MID automatically from the original transaction.
+**Key rule:** Include `merchantAuth` on every **originating** operation (sale, MOTO sale, pre-authorization create, unlinked refund) for a given sub-MID. Subsequent operations (reversal, capture, linked refund) inherit the MID automatically from the original transaction.
 
 ---
 

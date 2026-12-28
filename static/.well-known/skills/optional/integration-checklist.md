@@ -16,7 +16,7 @@ Also load: `paths/cloud-api.md`, `acquirers/{acquirer}.md`
 
 ---
 
-## Receipt compliance (EMV card scheme requirement)
+## Receipt compliance (EMV card network requirement)
 
 Every card transaction requires a receipt available to the cardholder on demand. Delivery is ISV's choice: email, SMS, print, in-app screen.
 
@@ -28,12 +28,12 @@ Every card transaction requires a receipt available to the cardholder on demand.
 | Transaction type | `type` | Always |
 | Outcome | `finStatus` + `statusMessage` | Always |
 | Amount | `totalAmount` + `currency` | Always — use `totalAmount`, not `requestedAmount` |
-| Card scheme | `cardSchemeName` or `cardTypeName` | Always |
+| Card network | `cardSchemeName` or `cardTypeName` | Always |
 | Masked PAN | `maskedCardNumber` | Always |
-| Authorisation code | `authorisationCode` | Always |
+| Authorization code | `authorisationCode` | Always |
 | Issuer response | `issuerResponseCode` + `issuerResponseText` | Always |
-| Transaction ID | `transactionID` | Always |
-| Retrieval reference | `retrievalReferenceNumber` | Always |
+| GUID | `transactionID` | Always |
+| Retrieval reference number | `retrievalReferenceNumber` | Always |
 | AID | `applicationIdentifier` | Conditional — EMV chip only, omit if absent |
 | TVR | `tvr` | Conditional — EMV chip only |
 | IAD | `iad` | Conditional — omit if absent |
@@ -51,7 +51,7 @@ Every card transaction requires a receipt available to the cardholder on demand.
 
 ### Known gap — recovered transactions
 
-Transactions recovered via `GET /transactions/{transactionReference}/status` do NOT include receipt URLs. ISV must build the receipt from the status response fields using the table above.
+Transactions recovered via `GET /transactions/{transactionReference}/status` do NOT include hosted URLs. ISV must build the receipt from the status query response fields using the table above.
 
 ---
 
@@ -151,11 +151,11 @@ When using `GET /status` for recovery and the result shows `finStatus: AUTHORISE
 1. Do NOT immediately save `AUTHORISED` as final when it comes from `/status` and amounts differ
 2. Wait 60 seconds for the normal `transaction-result` polling to deliver the true final result
 3. If no `transaction-result` arrives in 60s, re-query `/status` — the cardholder's decision will be reflected
-4. If `/status` now returns `CANCELLED`: the SDK auto-reversed; do not fulfil the order
+4. If `/status` now returns `CANCELLED`: the SDK sent an automatic reversal; do not fulfil the order
 
 Timeline: cardholder has ~30s to accept/decline; SDK timeout adds another ~20–30s. Total window = 60s.
 
-**Safe rule:** When recovering via `/status`, always re-query after 60s before saving a partial AUTHORISED as final.
+**Safe rule:** When recovering via `/status`, always re-query after 60s before saving a partial `AUTHORISED` as final.
 
 ---
 
@@ -193,18 +193,18 @@ async function reconcile(storedTransactions, apiKey) {
 | Mismatch | Likely cause | Action |
 |---|---|---|
 | Stored `DECLINED`, live `AUTHORISED` | Recovery flow missed the result | Correct record; verify fulfilment |
-| Stored `AUTHORISED`, live `CANCELLED` | Partial approval cardholder-cancelled | Correct record; verify no charge |
-| Stored `AUTHORISED`, live `UNDEFINED` | Wrong reference or gateway issue | Re-query after 24h; escalate if persistent |
+| Stored `AUTHORISED`, live `CANCELLED` | Partial approval cardholder-canceled | Correct record; verify no charge |
+| Stored `AUTHORISED`, live `UNDEFINED` | Wrong transaction reference or gateway issue | Re-query after 24h; escalate if persistent |
 
 ---
 
 ## Trigger amounts — ViscusDummy staging / DEMO merchant
 
-Outcome is determined by the request `amount` (minor units — cents/pence). Any physical card works; card numbers are not validated.
+Outcome is determined by the request `amount` (minor units — cents/pence). Any physical card works; PANs are not validated.
 
 | Amount | `finStatus` | Scenario |
 |---|---|---|
-| Any non-listed amount | `AUTHORISED` | Approved |
+| Any non-listed amount | `AUTHORISED` | Authorized |
 | `3784` | `DECLINED` | Issuer decline — not authorized |
 | `3779` | `DECLINED` | Refer to card issuer |
 | `3793` | `DECLINED` | Pick up card |
@@ -212,13 +212,13 @@ Outcome is determined by the request `amount` (minor units — cents/pence). Any
 | `3768` | `FAILED` | Request timeout |
 | `3741` | `FAILED` | Processing error |
 
-For SCA triggers and Interac test card numbers, see `development-hardware.md`.
+For SCA triggers and Interac test cards, see `development-hardware.md`.
 
 **Required validation scenarios:**
-- Approved (any non-trigger amount) — verify `AUTHORISED`, `transactionID` non-empty, receipt present
+- Authorized (any non-trigger amount) — verify `AUTHORISED`, `transactionID` non-empty, receipt present
 - Decline (`3784`) — verify `DECLINED`, `transactionID` is empty string, no charge
 - Partial approval (`3757`) — verify `PARTIAL_APPROVAL`, 60s timing guard applied if using `/status`, `totalAmount` used for reversal not `requestedAmount`
-- FAILED (`3768`) — verify `FAILED`, logged, not auto-retried
+- `FAILED` (`3768`) — verify `FAILED`, logged, not auto-retried
 - Connection drop mid-transaction — verify recovery flow resolves correctly
 - Page refresh / app crash mid-poll — verify `recoverOnStartup()` finds state and resolves
 

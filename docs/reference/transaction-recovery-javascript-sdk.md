@@ -1,17 +1,17 @@
 ---
-title: Transaction Recovery — JavaScript SDK
+title: Transaction recovery — JavaScript SDK
 sidebar_position: 1
 description: How to implement robust transaction recovery in the Handpoint JavaScript SDK using transactionReference.
 ---
 
-# Transaction Recovery — JavaScript SDK
+# Transaction recovery — JavaScript SDK
 
-When using the JavaScript SDK, transaction results are delivered to the browser over the Pusher WebSocket connection established by `hp.connect()`. If that connection drops between the card tap and the result arriving, the result is lost — the device has processed the payment but your application has no confirmation.
+When using the JavaScript SDK, transaction results are delivered to the browser over the Pusher WebSocket connection established by `hp.connect()`. If that connection drops between the card tap and the result arriving, the result is lost — the terminal has processed the payment but your application has no confirmation.
 
-This guide explains how to handle this reliably using `transactionReference` and the Cloud status endpoint.
+This guide explains how to handle this reliably using `transactionReference` and the Handpoint Cloud status query.
 
 :::info No callbackUrl support
-The JavaScript SDK removes `callbackUrl` from every outgoing command by design. The recovery pattern described here — polling the status endpoint — is the correct fallback for all JavaScript SDK integrations.
+The JavaScript SDK removes `callbackUrl` from every outgoing command by design. The recovery pattern described here — polling the status query — is the correct fallback for all JavaScript SDK integrations.
 :::
 
 ## How results are delivered
@@ -29,20 +29,24 @@ The `callback` parameter of `hp.sale()` is a **status update callback** — it f
 
 | `finStatus` | Meaning | What to do |
 |---|---|---|
-| `IN_PROGRESS` | Transaction still processing on device or host | Keep polling |
-| `UNDEFINED` | Result received but status could not be resolved | Keep polling |
-| `AUTHORISED` | Approved — card charged | **Final.** Do not retry. |
+| `IN_PROGRESS` | Transaction in progress on terminal or host | Keep polling |
+| `UNDEFINED` | Result received but financial status could not be resolved | **Do not act.** Poll `/status` — card may have been charged. |
+| `AUTHORISED` | Authorized — card charged | **Final.** Do not retry. |
 | `DECLINED` | Declined by issuer | **Final.** Card not charged. Safe to retry. |
 | `PROCESSED` | Completed (tokenization, MOTO) | **Final.** Do not retry. |
 | `FAILED` | Technical failure | **Final.** Card not charged. Safe to retry. |
-| `CANCELLED` | Cancelled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
+| `CANCELLED` | Canceled by cardholder or merchant | **Final.** Card not charged. Safe to retry. |
 | `PARTIAL_APPROVAL` | Partial amount approved *(US only)* | **Final.** Wait 60 s before acting — see note below. |
 | `REFUNDED` | Refund processed | **Final.** Do not retry. |
-| `CAPTURED` | Pre-authorisation captured | **Final.** Do not retry. |
+| `CAPTURED` | Pre-authorization captured | **Final.** Do not retry. |
+
+:::danger Never retry before confirming the outcome
+Retrying a sale before confirming the previous transaction was not charged risks double-charging the cardholder. Always obtain a final non-`AUTHORISED` status from the recovery flow before initiating a new sale.
+:::
 
 ## Recovery flow
 
-The recommended pattern has two layers: a **UI timeout** that unblocks the clerk immediately, and a **background recovery** that resolves the outcome and auto-reverses if needed.
+The recommended pattern has two layers: a **UI timeout** that unblocks the clerk immediately, and a **background recovery** that resolves the outcome and sends an automatic reversal if needed.
 
 ```
 T+0s    Transaction initiated — transactionReference persisted to DB
@@ -126,8 +130,8 @@ async function recoverInBackground(ref, saleOp) {
     await sleep(POLL_INTERVAL_MS)
 
     const response = await fetch(
-      `https://cloud.handpoint.com/transactions/${ref}`,
-      { headers: { Authentication: 'YOUR_API_KEY' } }
+      `https://transactions.handpoint.com/transactions/${ref}/status`,
+      { headers: { ApiKeyCloud: 'YOUR_API_KEY' } }
     ).catch(() => null)
 
     if (!response?.ok) continue
@@ -169,7 +173,7 @@ async function sendReversal(originalTransactionID) {
       operation: 'saleReversal',
       originalTransactionID,
       terminal_type: 'PAXA920',   // terminal type of the original transaction
-      serial_number: '0821599465', // serial number of the original terminal
+      serial_number: '082104578', // serial number of the original terminal
       transactionReference: crypto.randomUUID(),
     }),
   })
@@ -203,6 +207,45 @@ if (pending) {
 }
 ```
 
+## Browser navigation and page unload
+
+For single-page apps (SPAs), navigating away from the payment screen while a transaction is active carries the same risk as closing the tab: the in-memory `saleOp.transactionResult` promise is lost. The `transactionReference` saved in your backend (Step 1) is the only recovery path once the page is gone.
+
+### Intercept tab close and page reload
+
+Use `beforeunload` to warn the user when a transaction is in progress:
+
+```javascript
+let transactionActive = false
+
+window.addEventListener('beforeunload', (e) => {
+  if (transactionActive) {
+    e.preventDefault()
+    e.returnValue = '' // triggers the browser's generic "Leave site?" dialog
+  }
+})
+```
+
+Set `transactionActive = true` before calling `hp.sale()` and clear it when the result handler runs (normal or background recovery path).
+
+### SPA route change (React / Vue / Angular)
+
+When your framework unmounts the payment component mid-transaction, the in-flight promise is abandoned. Before unmounting, confirm the `transactionReference` is already persisted in your backend. The `recoverInBackground` async function (Step 4) continues running as long as the browser tab stays open — component unmount does not cancel it.
+
+```javascript
+// React — cleanup on unmount
+useEffect(() => {
+  return () => {
+    // Component unmounting: transactionReference is in DB, background recovery continues.
+    // If the tab closes before recovery completes, it resumes on next page load via
+    // db.getPendingTransaction() in the "Recovering on page load" pattern above.
+    transactionActive = false
+  }
+}, [])
+```
+
+If the tab closes before recovery finishes, `recoverInBackground(savedRef, null)` on next page load — passing `null` for `saleOp` skips the promise race and goes straight to polling.
+
 :::note Partial approvals (US only)
-If `finStatus` is `PARTIAL_APPROVAL`, the device may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse before sending a reversal.
+If `finStatus` is `PARTIAL_APPROVAL`, the terminal may be showing an accept/decline prompt to the cardholder with approximately a 30-second timeout. The 60-second wait built into the recovery flow above covers this window. Do not act on a partial approval result immediately — always allow the full wait period to elapse before sending a reversal.
 :::

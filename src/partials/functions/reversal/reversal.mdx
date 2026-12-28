@@ -1,8 +1,8 @@
 #### What this does
-Cancels an unsettled transaction before batch settlement — the full authorised amount is released to the cardholder without interchange fees. No card present required.
+Cancels an unsettled transaction before batch settlement — the full authorized amount is released to the cardholder without interchange fees. No card present required.
 
 #### When to use it
-Use when a transaction needs to be cancelled before the batch closes (same business day, before cut-off time). This is always preferable to a post-settlement Refund — faster and fee-free. Do NOT use after settlement — send a Refund instead.
+Use when a transaction needs to be canceled before the batch closes (same business day, before cut-off time). This is always preferable to a post-settlement Refund — faster and fee-free. Do NOT use after settlement — send a Refund instead.
 
 #### Implementation notes
 
@@ -15,7 +15,7 @@ Use when a transaction needs to be cancelled before the batch closes (same busin
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
 
-Routes through the connected terminal SDK — the reversal is processed by the device and **appears in the device app transaction history**. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. Amount in minor units.
+Routes through the connected terminal SDK — the reversal is processed by the terminal and **appears in the Payments App transaction history**. Asynchronous — poll `GET /transaction-result/{transactionResultId}` for the outcome. Amount in minor units.
 
 ```http
 POST https://cloud.handpoint.com/transactions
@@ -27,7 +27,7 @@ Content-Type: application/json
   "amount": "1100",
   "currency": "USD",
   "terminal_type": "PAXA920",
-  "serial_number": "0821599465",
+  "serial_number": "082104578",
   "originalTransactionId": "f2075470-9194-11f1-90c9-a73194216a3b"
 }
 ```
@@ -36,7 +36,7 @@ Response:
 ```json
 {
   "statusMessage": "Operation Accepted",
-  "transactionResultId": "0821599465-1786020446467"
+  "transactionResultId": "082104578-1786020446467"
 }
 ```
 
@@ -97,52 +97,139 @@ handpoint.saleReversal(
 ```
 
 </TabItem>
+<TabItem value="javascript-sdk" label="JavaScript SDK">
+
+```javascript
+// @handpoint/cloud-js-sdk
+const { transactionResult } = hp.saleReversal(
+  1000,
+  'USD',
+  '01236fc0-8192-11eb-9aca-ad4b0e95f241'  // originalTransactionID from sale result
+);
+const result = await transactionResult;
+if (result.finStatus === 'AUTHORISED') {
+  // reversal accepted — no card prompt, no settlement
+}
+```
+
+</TabItem>
+<TabItem value="windows-sdk" label="Windows (.NET)">
+
+```csharp
+hapi.SaleReversal(
+    new BigInteger(1000),
+    Currency.USD,
+    "01236fc0-8192-11eb-9aca-ad4b0e95f241"  // originalTransactionID from sale result
+);
+
+public void EndOfTransaction(TransactionResult result, Device device)
+{
+    if (result.FinStatus == FinancialStatus.AUTHORISED)
+    {
+        // reversal accepted — no card prompt, no settlement
+    }
+}
+```
+
+</TabItem>
 </Tabs>
 
 {/* PARTIAL_REVERSAL_INJECTION_POINT */}
 
 #### Parameters
 
-**Cloud API** — `POST /transactions`:
+<Tabs groupId="integration-path">
+<TabItem value="cloud-api" label="Cloud API">
+
+Routes through the terminal. Amount in **minor units** (e.g. `"1100"` = $11.00). Asynchronous — poll `GET /transaction-result/{transactionResultId}`.
 
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `operation` | string | Yes | Must be `"saleReversal"` |
-| `amount` | string | Yes | Full original sale amount in **minor units** as a string, e.g. `"1100"` = $11.00 |
+| `amount` | string | Yes | Full original sale amount in minor units as a string, e.g. `"1100"` = $11.00 |
 | `currency` | string | Yes | ISO 4217 currency code — must match the original sale |
-| `terminal_type` | string | Yes | Terminal model, e.g. `"PAXA920"` |
+| `terminal_type` | string | Yes | Terminal type, e.g. `"PAXA920"` |
 | `serial_number` | string | Yes | Terminal serial number |
 | `originalTransactionId` | string | Yes | `transactionID` from the original sale result |
-| `callbackUrl` | string | No | URL to receive the transaction result via HTTP POST when complete |
-| `token` | string | No | Opaque value included alongside the push notification. Only used when `callbackUrl` is set |
+| `callbackUrl` | string | No | URL to receive the result via HTTP POST. If omitted, poll `GET /transaction-result/{transactionResultId}` |
+| `token` | string | No | A value that you generate. The terminal sends it back in the `AUTH-TOKEN` header of the callback request. Only used when `callbackUrl` is set |
 
-**Android SDK / iOS SDK**:
+</TabItem>
+<TabItem value="android-pax" label="Android (PAX)">
 
-| Name | Type | Description |
-|---|---|---|
-| `amount` | `BigInteger` | Full original sale amount in minor currency units |
-| `currency` | `Currency` | Currency of the original sale |
-| `originalTransactionID` | `String` | `transactionID` from the original sale result |
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `BigInteger` | Yes | Full original sale amount in minor currency units |
+| `currency` | `Currency` | Yes | Currency of the original sale, e.g. `Currency.USD` |
+| `originalTransactionID` | `String` | Yes | `transactionID` from the original sale result |
+
+</TabItem>
+<TabItem value="android-hilite" label="Android (HiLite)">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `BigInteger` | Yes | Full original sale amount in minor currency units |
+| `currency` | `Currency` | Yes | Currency of the original sale, e.g. `Currency.USD` |
+| `originalTransactionID` | `String` | Yes | `transactionID` from the original sale result |
+
+</TabItem>
+<TabItem value="ios-hilite" label="iOS (HiLite)">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `NSInteger` | Yes | Full original sale amount in minor currency units |
+| `currency` | `NSString *` | Yes | ISO 4217 currency code as string, e.g. `@"USD"` |
+| `transaction` | `NSString *` | Yes | `transactionID` from the original sale result |
+
+</TabItem>
+<TabItem value="cordova" label="Cordova">
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `amount` | number | Yes | Full original sale amount in minor currency units |
+| `currency` | string | Yes | Currency constant, e.g. `handpoint.Currency.USD` |
+| `originalTransactionID` | string | Yes | `transactionID` from the original sale result |
+
+</TabItem>
+<TabItem value="javascript-sdk" label="JavaScript SDK">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | number | Yes | Full original sale amount in minor currency units |
+| `currency` | string | Yes | ISO 4217 code, e.g. `'USD'` |
+| `originalTransactionID` | string | Yes | `transactionID` from the original sale result |
+
+</TabItem>
+<TabItem value="windows-sdk" label="Windows (.NET)">
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `amount` | `BigInteger` | Yes | Full original sale amount in minor currency units |
+| `currency` | `Currency` | Yes | Currency of the original sale, e.g. `Currency.USD` |
+| `originalTransactionID` | `string` | Yes | `transactionID` from the original sale result |
+
+</TabItem>
+</Tabs>
 
 #### Errors
 
-Errors arrive in the polled result object, not in the initial 202. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized.
+Errors arrive in the transaction result object, not in the initial 202. Check `finStatus` — do not parse `statusMessage` for programmatic logic as it can be localized.
 
 | `finStatus` | `statusMessage` | Meaning | What to do |
 |---|---|---|---|
 | `DECLINED` | `UNABLE_TO_FIND_MESSAGE_TO_REVERSE.` | `originalTransactionId` not found in the open batch | Verify the GUID; if the batch has closed, send a Refund instead |
-| `FAILED` | `Transaction failed, error: Error getting advanced transaction status...` | `originalTransactionId` not found (pre-auth reversal path) | Verify the GUID is from the pre-auth create result |
+| `FAILED` | `Transaction failed, error: Error getting advanced transaction status...` | `originalTransactionId` not found (pre-authorization reversal path) | Verify the GUID is from the pre-authorization create result |
 
 **Immediate HTTP errors** (returned before the 202):
 
 | HTTP | `message` | Meaning | What to do |
 |---|---|---|---|
-| `403` | `No valid key found in header` | Invalid API key | Check `ApiKeyCLoud` header value |
+| `403` | `No valid key found in header` | Invalid API key | Check `ApiKeyCloud` header value |
 | `400` | `{"error":1001,"message":"Device is busy"}` | Terminal is processing another operation | Wait and retry; implement a short backoff |
 
 #### Testing
 
-Test reversals on the TEST/DEMO merchant or staging device.
+Test reversals on the TEST/DEMO merchant or debug terminal.
 
 <Tabs groupId="integration-path">
 <TabItem value="cloud-api" label="Cloud API">
@@ -159,7 +246,7 @@ Test reversals on the TEST/DEMO merchant or staging device.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `hapi.saleReversal()` same day — verify no card prompt, `finStatus == AUTHORISED` |
-| After cut-off | Close batch, then call `hapi.saleReversal()` — verify `DECLINED` or error |
+| After cut-off | Batch close, then call `hapi.saleReversal()` — verify `DECLINED` or error |
 
 </TabItem>
 <TabItem value="android-hilite" label="Android (HiLite)">
@@ -172,7 +259,7 @@ Same as Android PAX.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `heftClient.saleVoidWithAmount:currency:transaction:` same day — verify success |
-| After cut-off | Close batch, attempt void — verify failure in delegate |
+| After cut-off | Batch close, attempt reversal — verify failure in delegate |
 
 </TabItem>
 <TabItem value="cordova" label="Cordova">
@@ -180,7 +267,23 @@ Same as Android PAX.
 | Scenario | How to trigger |
 |---|---|
 | Before cut-off | `handpoint.saleReversal()` same day — verify `AUTHORISED` |
-| After cut-off | Close batch, attempt reversal — verify error |
+| After cut-off | Batch close, attempt reversal — verify error |
+
+</TabItem>
+<TabItem value="javascript-sdk" label="JavaScript SDK">
+
+| Scenario | How to trigger |
+|---|---|
+| Before cut-off | `hp.saleReversal()` same day — verify `finStatus === 'AUTHORISED'` |
+| After cut-off | Close batch, then attempt reversal — verify error in result |
+
+</TabItem>
+<TabItem value="windows-sdk" label="Windows (.NET)">
+
+| Scenario | How to trigger |
+|---|---|
+| Before cut-off | `hapi.SaleReversal()` same day — verify `FinStatus == AUTHORISED` |
+| After cut-off | Close batch, then attempt — verify `DECLINED` or error |
 
 </TabItem>
 </Tabs>
