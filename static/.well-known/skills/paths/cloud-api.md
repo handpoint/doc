@@ -29,7 +29,7 @@ Verify assigned terminals before first transaction:
 GET https://cloud.handpoint.com/devices
 ApiKeyCloud: YOUR_MERCHANT_API_KEY
 ```
-Returns array of objects. Each entry includes at minimum `"serial_number"`, `"terminal_type"`, `"merchant_id_alpha"`. Merchants with MOTO enabled also receive `"ssk"` (the merchant's shared-secret key — only used for Android/iOS SDK authentication, not required for Cloud API or back-office calls) and a `"VT"` (virtual terminal) entry. The `VT` is a gateway-side construct for MOTO processing — you never send transactions directly to a VT serial number; it is used internally for reconciliation and the transaction feed. A physical terminal absent from this list returns error 1004 on any transaction attempt.
+Returns array of objects. Each entry includes `"serial_number"`, `"terminal_type"`, `"merchant_id_alpha"` and `"ssk"` (the merchant's shared secret key, the same on every entry). Cloud API and back-office requests do not need the `ssk`: keep it on your server and never log it. Merchants with MOTO enabled also receive a `"VT"` (virtual terminal) entry. The `VT` is a gateway-side construct for MOTO processing — you never send transactions directly to a VT serial number; it is used internally for reconciliation and the transaction feed. A physical terminal absent from this list returns error 1004 on any transaction attempt.
 
 ## Sale
 
@@ -63,7 +63,9 @@ Content-Type: application/json
 ```json
 { "statusMessage": "Operation Accepted", "transactionResultId": "abc-123", "transactionReference": "your-uuid" }
 ```
-`transactionReference` is echoed in the 202 body for operations where you sent one (sale, pre-authorization). It is absent for MOTO on-terminal (`moToSale`) and subsequent operations (reversal, refund). Use `transactionResultId` to poll — not `transactionReference`.
+`transactionResultId` is returned only for polling, when the request has no `callbackUrl`. With a `callbackUrl`, the 202 has no `transactionResultId` and the terminal sends the result to the callback URL. A `callbackUrl` that does not start with `http://` or `https://` is ignored: the request uses polling and the 202 has a `transactionResultId`.
+
+`transactionReference` is echoed in the 202 body for operations where you sent one (sale, pre-authorization). It is absent for MOTO on-terminal (`moToSale`) and subsequent operations (reversal, refund). Use `transactionResultId` to poll — not `transactionReference`. Recovery uses `transactionReference` (`GET https://transactions.handpoint.com/transactions/{transactionReference}/status`), only as a fallback when the result did not arrive by callback or poll.
 
 **Immediate error responses:**
 
