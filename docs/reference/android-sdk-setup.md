@@ -83,7 +83,7 @@ Use the checklist below as your reference throughout. If anything is unclear, as
 
 - [ ] **Production terminal** — a non-debug terminal from your PAXStore account.
 - [ ] **Keys injected via PAXStore RKI** — production keys are injected remotely through the PAXStore portal (Remote Key Injection). No manual hiKeyLoader step.
-- [ ] **Serial number assigned in TMS Production** — terminal must be assigned to a live merchant at `tms.handpoint.com`.
+- [ ] **Serial number assigned in TMS Production** — terminal must be assigned to a live merchant at `portal.handpoint.com`.
 - [ ] **Stable SDK version** — use the latest stable release, not an RC. Nexus credentials are still required (same credentials as staging).
 - [ ] **Live merchant credentials** — SSK and (if applicable) Cloud API key from the production TMS merchant record.
 - [ ] **Upload APK to PAXStore** — no APK signing is required by PAXStore. Upload the release APK directly:

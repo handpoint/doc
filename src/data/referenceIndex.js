@@ -5239,7 +5239,7 @@ export const referenceIndex = [
     "heading": "TMS API",
     "anchor": "tms-api",
     "level": 3,
-    "content": "The server-side APIs of TMS that manage merchants, terminals and feature configuration. They need a partner-level API key, which ISV partners receive."
+    "content": "The server-side APIs of TMS that manage merchants, terminals and feature configuration. Integrations sign in to them with application credentials."
   },
   {
     "pageTitle": "Glossary",
