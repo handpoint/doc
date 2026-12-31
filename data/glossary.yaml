@@ -167,7 +167,7 @@ terms:
     sources: ["docs/get-started/index.mdx", "src/pages/agents.mdx", "static/.well-known/skills/paths/ecommerce.md"]
   - term: "TMS API"
     category: products-and-integration
-    definition: "The server-side APIs of TMS that manage merchants, terminals and feature configuration. They need a partner-level API key, which ISV partners receive."
+    definition: "The server-side APIs of TMS that manage merchants, terminals and feature configuration. Integrations sign in to them with application credentials."
     sources: ["docs/back-office/tms-apis.md", "docs/reference/cloud-api-device-commands.md", "docs/reference/surcharging.mdx"]
   - term: "Transaction Feed API"
     category: products-and-integration

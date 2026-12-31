@@ -10,7 +10,7 @@ This guide is for partners whose systems or scripts call the TMS API with a user
 
 ## What changes
 
-Today your system signs in with `POST /ops/login` and a username and password. Handpoint will retire this method for integration accounts on **11 January 2027**.
+Today your system signs in with `POST /ops/login` and a username and password. Handpoint will retire this method for integration accounts. Handpoint tells you the retirement date in a separate message.
 
 Use application credentials instead. This is the OAuth 2.0 client credentials grant.
 
@@ -25,7 +25,7 @@ Use application credentials instead. This is the OAuth 2.0 client credentials gr
 
 Your other TMS API calls do not change. You send the token in the header `Authorization: Bearer <token>`. The token gives the same access as your integration account.
 
-This change applies only to systems and scripts. People continue to sign in to TMS Portal and Console with their own accounts.
+This change applies only to systems and scripts. People continue to sign in to the Handpoint Portal with their own accounts.
 
 ## Environments
 
@@ -38,7 +38,7 @@ This change applies only to systems and scripts. People continue to sign in to T
 
 1. Make a list of the systems and scripts that call `POST /ops/login`.
 2. Find the username that each one uses.
-3. Make sure that no person uses the same account. An integration account cannot sign in to TMS Portal or Console. If a person uses the account, ask Handpoint Support for a separate account for that person.
+3. Make sure that no person uses the same account. An integration account cannot sign in to the Handpoint Portal. If a person uses the account, ask Handpoint Support for a separate account for that person.
 
 ## Step 1: Ask for your credentials
 
@@ -119,7 +119,7 @@ The body of an error has the form `{"error": "<code>"}`.
 
 ## Change or revoke a secret
 
-Ask Handpoint Support to change or revoke a secret. The Console page for partners to do this is not available yet.
+Ask Handpoint Support to change or revoke a secret.
 
 **To change a secret without downtime:**
 
