@@ -49,6 +49,7 @@ const sidebars = {
           items: [
             'back-office/transaction-feed-api',
             'back-office/tms-apis',
+            'back-office/tms-application-credentials',
           ],
         },
       ],
