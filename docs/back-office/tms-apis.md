@@ -7,7 +7,7 @@ description: Terminal Management System APIs for merchant and terminal configura
 # TMS APIs
 
 :::info Available with any integration path
-TMS APIs are available regardless of which card-present integration path you chose. Merchant configuration, terminal management, and feature flags are managed server-side and apply to all integration paths. A partner-level API key (distinct from the merchant transaction key) is required.
+TMS APIs are available regardless of which card-present integration path you chose. Merchant configuration, terminal management, and feature flags are managed server-side and apply to all integration paths. Your integration needs [application credentials](/back-office/tms-application-credentials).
 :::
 
 The Terminal Management System (TMS) APIs let you manage merchants, terminals, and feature configuration programmatically. Access is gated — contact your Handpoint integration engineer to enable partner API access and to get the correct acquirer IDs and acquirer-specific payload fields for your environment.
@@ -15,18 +15,18 @@ The Terminal Management System (TMS) APIs let you manage merchants, terminals, a
 ## Base URL
 
 ```
-https://tms.handpoint.com
+https://portal.handpoint.com
 ```
 
 ## Authentication
 
-All requests require the partner API key in the `Authorization` header:
+Request an access token with your application credentials from `POST /ops/oauth/token`. Then send the token in the `Authorization` header of each request:
 
 ```http
-Authorization: YOUR_PARTNER_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-The partner key is different from the merchant transaction key used for `POST /transactions` calls.
+To get credentials and tokens, see [Move to application credentials](/back-office/tms-application-credentials). For the endpoints, see the [TMS API reference](https://tmsdoc.handpoint.com).
 
 ---
 
@@ -38,7 +38,7 @@ The required fields depend on your acquirer — the example below shows the mini
 
 ```http
 POST /merchants
-Authorization: YOUR_PARTNER_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
 Content-Type: application/json
 
 {
@@ -73,14 +73,14 @@ Countries without a defined format rule are not validated. A missing or null `zi
 
 ```http
 GET /merchants
-Authorization: YOUR_PARTNER_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
 ### Get a merchant
 
 ```http
 GET /merchants/{merchant_id}
-Authorization: YOUR_PARTNER_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
 ---
@@ -91,14 +91,14 @@ Authorization: YOUR_PARTNER_API_KEY
 
 ```http
 GET /terminals
-Authorization: YOUR_PARTNER_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
 ### Get terminal status
 
 ```http
 GET /terminals/{serial_number}
-Authorization: YOUR_PARTNER_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
 ### Assign terminal to merchant
@@ -109,7 +109,7 @@ Omitting `customFieldsByProtocol` returns a `500` error. The fields inside it ar
 
 ```http
 POST /merchants/{merchant_id}/terminals
-Authorization: YOUR_PARTNER_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
 Content-Type: application/json
 
 {
@@ -128,7 +128,7 @@ Returns `201 Created` on success.
 
 ```http
 DELETE /merchants/{merchant_id}/terminals/{serial_number}
-Authorization: YOUR_PARTNER_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
 :::caution Unassign removes the terminal record
